@@ -1,0 +1,874 @@
+<!doctype html>
+<html class="theme-next use-motion theme-next-mist">
+<head>
+  
+<meta charset="UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+
+
+
+  <link rel="stylesheet" type="text/css" href="/vendors/fancybox/source/jquery.fancybox.css?v=2.1.5"/>
+
+
+  <link rel="shorticon icon" type="image/x-icon" href="/favicon.ico?v=0.4.5.1" />
+
+
+<link rel="stylesheet" type="text/css" href="/css/main.css?v=0.4.5.1"/>
+
+  <meta name="keywords" content="hibernate,jpa,映射,不卜" />
+
+
+<meta name="description" content="对象-关系映射（Object/Relation Mapping，简称ORM），是随着面向对象的软件开发方法发展而产生的,是一种为了解决面向对象与关系数据库存在的互不匹配的现象的技术,本质上就是将数据从一种形式转换到另外一种形式。  
+面向对象的开发方法是当今企业级应用开发环境中的主流开发方法，关系数据库是企业级应用环境中永久存放数据的主流数据存储系统。对象和关系数据是业务实体的两种表现形式，业务实">
+<meta property="og:type" content="article">
+<meta property="og:title" content="hibernate映射-[基础，组件，集合]">
+<meta property="og:url" content="http://kuku940.github.io/2015/12/16/hibernate映射-[基础，组件，集合]/index.html">
+<meta property="og:site_name" content="不卜博客 - 不卜的个人博客站点">
+<meta property="og:description" content="对象-关系映射（Object/Relation Mapping，简称ORM），是随着面向对象的软件开发方法发展而产生的,是一种为了解决面向对象与关系数据库存在的互不匹配的现象的技术,本质上就是将数据从一种形式转换到另外一种形式。  
+面向对象的开发方法是当今企业级应用开发环境中的主流开发方法，关系数据库是企业级应用环境中永久存放数据的主流数据存储系统。对象和关系数据是业务实体的两种表现形式，业务实">
+<meta property="og:image" content="http://7xljab.com1.z0.glb.clouddn.com/不卜个人博客/image/hibernate映射图.png">
+<meta property="og:updated_time" content="2015-12-16T15:45:40.992Z">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="hibernate映射-[基础，组件，集合]">
+<meta name="twitter:description" content="对象-关系映射（Object/Relation Mapping，简称ORM），是随着面向对象的软件开发方法发展而产生的,是一种为了解决面向对象与关系数据库存在的互不匹配的现象的技术,本质上就是将数据从一种形式转换到另外一种形式。  
+面向对象的开发方法是当今企业级应用开发环境中的主流开发方法，关系数据库是企业级应用环境中永久存放数据的主流数据存储系统。对象和关系数据是业务实体的两种表现形式，业务实">
+
+<script type="text/javascript" id="hexo.configuration">
+  var CONFIG = {
+    scheme: 'Mist',
+    sidebar: 'post'
+  };
+</script>
+
+  <title> hibernate映射-[基础，组件，集合] | 不卜博客 - 不卜的个人博客站点 </title>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" lang="zh-Hans">
+
+  <!--[if lte IE 8]>
+  <div style=' clear: both; height: 59px; padding:0 0 0 15px; position: relative;margin:0 auto;'>
+    <a href="http://windows.microsoft.com/en-US/internet-explorer/products/ie/home?ocid=ie6_countdown_bannercode">
+      <img src="http://7u2nvr.com1.z0.glb.clouddn.com/picouterie.jpg" border="0" height="42" width="820"
+           alt="You are using an outdated browser. For a faster, safer browsing experience, upgrade for free today or use other browser ,like chrome firefox safari."
+           style='margin-left:auto;margin-right:auto;display: block;'/>
+    </a>
+  </div>
+<![endif]-->
+  
+
+  <script type="text/javascript">
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?a1718d105ac5c566eeca9ca427859200";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+
+
+
+  <div class="container one-column page-post-detail">
+    <div class="headband"></div>
+
+    <header id="header" class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><h1 class="site-meta">
+  <span class="logo-line-before"><i></i></span>
+  <a href="/" class="brand" rel="start">
+      <span class="logo">
+        <i class="icon-next-logo"></i>
+      </span>
+      <span class="site-title">不卜</span>
+  </a>
+  <span class="logo-line-after"><i></i></span>
+</h1>
+
+<div class="site-nav-toggle">
+  <button>
+    <span class="btn-bar"></span>
+    <span class="btn-bar"></span>
+    <span class="btn-bar"></span>
+  </button>
+</div>
+
+<nav class="site-nav">
+  
+
+  
+    <ul id="menu" class="menu menu-left">
+      
+        
+        <li class="menu-item menu-item-home">
+          <a href="/" rel="section">
+            <i class="menu-item-icon icon-next-home"></i> <br />
+            首页
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-categories">
+          <a href="/categories" rel="section">
+            <i class="menu-item-icon icon-next-categories"></i> <br />
+            分类
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-about">
+          <a href="/about" rel="section">
+            <i class="menu-item-icon icon-next-about"></i> <br />
+            关于
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-archives">
+          <a href="/archives" rel="section">
+            <i class="menu-item-icon icon-next-archives"></i> <br />
+            归档
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-tags">
+          <a href="/tags" rel="section">
+            <i class="menu-item-icon icon-next-tags"></i> <br />
+            标签
+          </a>
+        </li>
+      
+
+      
+      
+    </ul>
+  
+
+  
+    <div class="site-search">
+      
+  
+  <form class="site-search-form">
+    <input type="text" id="st-search-input" class="st-search-input st-default-search-input" />
+  </form>
+
+
+<script type="text/javascript">
+  (function(w,d,t,u,n,s,e){w['SwiftypeObject']=n;w[n]=w[n]||function(){
+    (w[n].q=w[n].q||[]).push(arguments);};s=d.createElement(t);
+    e=d.getElementsByTagName(t)[0];s.async=1;s.src=u;e.parentNode.insertBefore(s,e);
+  })(window,document,'script','//s.swiftypecdn.com/install/v2/st.js','_st');
+
+  _st('install', 'szZeQCByKssqztmey91S','2.0.0');
+</script>
+
+
+
+    </div>
+  
+</nav>
+
+ </div>
+    </header>
+
+    <main id="main" class="main">
+      <div class="main-inner">
+        <div id="content" class="content"> 
+
+  <div id="posts" class="posts-expand">
+    
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <header class="post-header">
+
+      
+      
+        <h1 class="post-title" itemprop="name headline">
+          
+          
+            
+              hibernate映射-[基础，组件，集合]
+            
+          
+        </h1>
+      
+
+      <div class="post-meta">
+        <span class="post-time">
+          发表于
+          <time itemprop="dateCreated" datetime="2015-12-16T20:50:20+08:00" content="2015-12-16">
+            2015-12-16
+          </time>
+        </span>
+
+        
+          <span class="post-category" >
+            &nbsp; | &nbsp; 分类于
+            
+              <span itemprop="about" itemscope itemtype="https://schema.org/Thing">
+                <a href="/categories/hibernate/" itemprop="url" rel="index">
+                  <span itemprop="name">hibernate</span>
+                </a>
+              </span>
+
+              
+              
+
+            
+          </span>
+        
+
+        
+          
+            <span class="post-comments-count">
+              &nbsp; | &nbsp;
+              <a href="/2015/12/16/hibernate映射-[基础，组件，集合]/#comments" itemprop="discussionUrl">
+                <span class="post-comments-count ds-thread-count" data-thread-key="2015/12/16/hibernate映射-[基础，组件，集合]/" itemprop="commentsCount"></span>
+              </a>
+            </span>
+          
+        
+      </div>
+    </header>
+
+    <div class="post-body">
+
+      
+      
+
+      
+        <span itemprop="articleBody"><p><strong>对象-关系映射</strong>（Object/Relation Mapping，简称ORM），是随着面向对象的软件开发方法发展而产生的,是一种为了解决面向对象与关系数据库存在的互不匹配的现象的技术,本质上就是将数据从一种形式转换到另外一种形式。  </p>
+<p>面向对象的开发方法是当今企业级应用开发环境中的主流开发方法，关系数据库是企业级应用环境中永久存放数据的主流数据存储系统。对象和关系数据是业务实体的两种表现形式，业务实体在内存中表现为对象，在数据库中表现为关系数据。内存中的对象之间存在关联和继承关系，而在数据库中，关系数据无法直接表达多对多关联和继承关系。因此，对象-关系映射(ORM)系统一般以中间件的形式存在，主要实现程序对象到关系数据库数据的映射。 </p>
+<a id="more"></a>
+<p>简单的说，ORM是通过使用描述对象和数据库之间映射的元数据，将java程序中的对象自动持久化到关系数据库中，实现ORM的框架很多,其中当属Hibernate最为流行,下面通过几篇文章来看一下Hibernate是如何实现ORM的，即Hibernate的几种映射。<br><img src="http://7xljab.com1.z0.glb.clouddn.com/不卜个人博客/image/hibernate映射图.png" alt=""></p>
+<p>Hibernate在实现ORM功能的时候主要用到的文件有：</p>
+<p>1、 映射类（*.java）：它是描述数据库表的结构，表中的字段在类中被描述成属性，将来就可以实现把表中的记录映射成为该类的对象了。</p>
+<p>2、映射文件（*.hbm.xml）：它是指定数据库表和映射类之间的关系，包括映射类和数据库表的对应关系、表字段和类属性类型的对应关系以及表字段和类属性名称的对应关系等。</p>
+<p>3、 hibernate核心配置文件（<em>.properties/</em>.cfg.xml）：它指定hibernate的一些核心配置，包含与数据库连接时需要的连接信息，比如连接哪种数据库、登录数据库的用户名、登录密码以及连接字符串等。映射文件的地址信息也放在这里</p>
+<h1 id="基本映射">基本映射</h1><h2 id="JPA方式映射">JPA方式映射</h2><pre><code><span class="variable">@Entity</span> ，用于注解实体，通常无需指定属性。
+<span class="variable">@Table</span>  ，指定实体的表名。通过name属性来指定表名。
+          还可通过schema、catalog指定该表所在数据库Schema和Catalog。
+          uniqueConstrainter － 为表指定唯一约束。
+<span class="variable">@Id</span> ， 映射主键。
+<span class="variable">@Column</span> ： 映射列名。可指定name、length、scale、precision等属性
+<span class="variable">@GeneratedValue</span>： 通过stragery指定主键生成策略。
+<span class="variable">@Transient</span>： 用于标注某个属性，指定该属性不作为持久化属性，不映射到底层数据表。
+    为什么Hibernate的XML映射文件中没有与该Annotation对应的东西？
+    因为XML映射文件中不配置&lt;property.../&gt;，自动就不会作为持久化属性。
+<span class="variable">@Temporal</span>： 专门用于修饰实体类的Date类型的属性。
+    默认情况下，java.util.Date类型的值既包含日期，也包含了时间。
+    但有些时候，数据列只要日期、或只要时间部分、或者是时间戳。
+    此时就需要使用<span class="variable">@Temporal</span>修饰。
+<span class="variable">@Enumerated</span>： 修饰枚举类型的属性。
+</code></pre><p>JPA简单示例User类：</p>
+<pre><code><span class="comment">@Entity</span>
+<span class="comment">@Table(name="user")</span>
+public class User {
+    <span class="comment">@Id</span>
+    <span class="comment">@GeneratedValue(strategy=GenerationType.IDENTITY)</span>
+    private int id;
+    private String username;
+    private String password;
+
+    /<span class="keyword">*</span><span class="keyword">*</span>
+     <span class="keyword">*</span>  专门用于修饰实体类的Date类型的属性。
+     <span class="keyword">*</span>  默认情况下，java.util.Date类型的值既包含日期，也包含了时间。
+     <span class="keyword">*</span>  但有些时候，数据列只要日期、或只要时间部分、或者是时间戳。
+     <span class="keyword">*</span>/
+    <span class="comment">@Temporal(TemporalType.DATE)</span>
+    private Date birth;
+    private String imgurl;
+
+    /<span class="keyword">*</span><span class="keyword">*</span>
+     <span class="keyword">*</span> 这儿表示这个filed是枚举类型
+     <span class="keyword">*</span> EnumType.ORDINAL   表示的底层数据库保存的是枚举值的序号
+     <span class="keyword">*</span> EnumType.STRING    表示的底层数据库保存的是枚举值的名称
+     <span class="keyword">*</span> 这儿的Role是一个枚举类
+     <span class="keyword">*</span>/
+    <span class="comment">@Enumerated(EnumType.ORDINAL)</span>
+    <span class="comment">@Column(name="role_num")</span>
+    private Role role;
+
+    /<span class="keyword">*</span><span class="keyword">*</span>
+     <span class="keyword">*</span> 表示不想持久化保存这个Field
+     <span class="keyword">*</span>/
+    <span class="comment">@Transient</span>
+    private String remark;
+
+    // getter 和 setter方法
+}
+</code></pre><h2 id="XML方式映射">XML方式映射</h2><p>User.hibernate.xml配置文件如下：</p>
+<pre><code><span class="pi">&lt;?xml version="1.0" encoding="utf-8"?&gt;</span>
+<span class="doctype">&lt;!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+"http://hibernate.sourceforge.net/hibernate-mapping-3.0.dtd"&gt;</span>
+<span class="tag">&lt;<span class="title">hibernate-mapping</span>&gt;</span>
+    <span class="tag">&lt;<span class="title">class</span> <span class="attribute">name</span>=<span class="value">"cn.xiaoyu.jpa.domain"</span> <span class="attribute">table</span>=<span class="value">"user"</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">id</span> <span class="attribute">name</span>=<span class="value">"id"</span> <span class="attribute">column</span>=<span class="value">"id"</span> <span class="attribute">length</span>=<span class="value">"10"</span> <span class="attribute">type</span>=<span class="value">"integer"</span>&gt;</span>
+            <span class="comment">&lt;!-- 
+                这儿的主键映射一般根据使用的数据库不同而是用不同的方案
+                mysql:increment sqlserver:indentity oracle:sequence
+            --&gt;</span>
+            <span class="tag">&lt;<span class="title">generator</span> <span class="attribute">class</span>=<span class="value">"identity"</span> /&gt;</span>
+        <span class="tag">&lt;/<span class="title">id</span>&gt;</span>
+
+        <span class="tag">&lt;<span class="title">property</span> <span class="attribute">name</span>=<span class="value">"username"</span> <span class="attribute">length</span>=<span class="value">"50"</span> /&gt;</span>
+        <span class="tag">&lt;<span class="title">property</span> <span class="attribute">name</span>=<span class="value">"password"</span> <span class="attribute">length</span>=<span class="value">"50"</span> /&gt;</span>
+
+        <span class="comment">&lt;!-- 这儿type有date,datetime,timestamp三个类型 --&gt;</span>
+        <span class="tag">&lt;<span class="title">property</span> <span class="attribute">name</span>=<span class="value">"birth"</span> <span class="attribute">type</span>=<span class="value">"date"</span> <span class="attribute">update</span>=<span class="value">"false"</span> /&gt;</span>
+        <span class="tag">&lt;<span class="title">property</span> <span class="attribute">name</span>=<span class="value">"imgurl"</span> <span class="attribute">length</span>=<span class="value">"50"</span> /&gt;</span>
+
+        <span class="tag">&lt;<span class="title">property</span> <span class="attribute">name</span>=<span class="value">"role"</span>&gt;</span>
+            <span class="tag">&lt;<span class="title">type</span> <span class="attribute">name</span>=<span class="value">"org.hibernate.type.EnumType"</span>&gt;</span>
+                <span class="tag">&lt;<span class="title">param</span> <span class="attribute">name</span>=<span class="value">"enumClass"</span>&gt;</span>cn.xiaoyu.jpa.domain.Role<span class="tag">&lt;/<span class="title">param</span>&gt;</span>
+                <span class="comment">&lt;!-- 
+                    12为java.sql.Types.VARCHAR常量值，即保存枚举的字面值到数据库。 
+                    如果不指定type参数，保存枚举的索引值(从0开始)到数据库 
+                    默认是存的ordinal，也可指明4，即Integer。 
+                --&gt;</span>
+                <span class="tag">&lt;<span class="title">param</span> <span class="attribute">name</span>=<span class="value">"type"</span>&gt;</span>12<span class="tag">&lt;/<span class="title">param</span>&gt;</span>
+            <span class="tag">&lt;/<span class="title">type</span>&gt;</span>
+        <span class="tag">&lt;/<span class="title">property</span>&gt;</span>
+    <span class="tag">&lt;/<span class="title">class</span>&gt;</span>
+<span class="tag">&lt;/<span class="title">hibernate-mapping</span>&gt;</span>
+</code></pre><h1 id="组件映射">组件映射</h1><h2 id="JPA方式映射-1">JPA方式映射</h2><h3 id="映射复合类型的属性">映射复合类型的属性</h3><p>在有些时候，实体属性的类型不是基本数据类型，也不是String,java.util.Date等简单类型，而是用户自定义的复合类型。</p>
+<p>自定义的复合类型Cat类：</p>
+<pre><code><span class="annotation">@Embeddable</span>
+<span class="keyword">public</span> <span class="class"><span class="keyword">class</span> <span class="title">Cat</span> {</span>
+    <span class="keyword">private</span> String name;
+    <span class="keyword">private</span> String color;
+
+    <span class="comment">// getter 和 setter 方法    </span>
+}
+</code></pre><p>包含复合类型(Cat类)属性的Person实体类</p>
+<pre><code><span class="variable">@Entity</span>
+<span class="variable">@Table</span>(name=<span class="string">"person"</span>)
+<span class="variable">@IdClass</span>(Name.class)
+public class Person {
+    <span class="variable">@Id</span>
+    private String first;
+    <span class="variable">@Id</span>
+    private String last;
+
+    <span class="comment">// 组件映射</span>
+    <span class="variable">@Embedded</span>
+    <span class="variable">@AttributeOverrides</span>({
+        <span class="variable">@AttributeOverride</span>(name=<span class="string">"name"</span>
+            ,column=<span class="variable">@Column</span>(name=<span class="string">"cat_name"</span>)),
+        <span class="variable">@AttributeOverride</span>(name=<span class="string">"color"</span>
+            ,column=<span class="variable">@Column</span>(name=<span class="string">"cat_color"</span>))
+    })
+    private Cat cat;
+
+    <span class="comment">// getter 和 setter 方法        </span>
+}
+</code></pre><p>在使用@Embeddable时不需要制定任何属性，而且Cat类不使用@Embeddable修饰也没有任何问题</p>
+<h3 id="映射实体类的主键">映射实体类的主键</h3><p>1.Person实体类和上面的实体类一样</p>
+<pre><code><span class="keyword">public</span> <span class="keyword">class</span> Name {
+    <span class="keyword">private</span> <span class="built_in">String</span> first;
+    <span class="keyword">private</span> <span class="built_in">String</span> last;
+    <span class="comment">// getter 和 setter 方法    </span>
+}
+</code></pre><p>这样使用@IdClass和@Id完成了实体内复合主键的映射</p>
+<p>2.Name类和第一步中Name类一样</p>
+<pre><code><span class="variable">@Entity</span>
+<span class="variable">@Table</span>(name=<span class="string">"person"</span>)
+public class Person {
+    <span class="comment">// 主键映射</span>
+    <span class="variable">@Embedded</span>
+    <span class="variable">@AttributeOverrides</span>({
+        <span class="variable">@AttributeOverride</span>(name=<span class="string">"first"</span>
+                ,column=<span class="variable">@Column</span>(name=<span class="string">"first_name"</span>)),
+        <span class="variable">@AttributeOverride</span>(name=<span class="string">"last"</span>
+                ,column=<span class="variable">@Column</span>(name=<span class="string">"last_name"</span>))
+    })
+    private Name name;
+
+    <span class="comment">// 组件映射</span>
+    <span class="variable">@Embedded</span>
+    <span class="variable">@AttributeOverrides</span>({
+        <span class="variable">@AttributeOverride</span>(name=<span class="string">"name"</span>
+            ,column=<span class="variable">@Column</span>(name=<span class="string">"cat_name"</span>)),
+        <span class="variable">@AttributeOverride</span>(name=<span class="string">"color"</span>
+            ,column=<span class="variable">@Column</span>(name=<span class="string">"cat_color"</span>))
+    })
+    private Cat cat;
+
+    <span class="comment">// getter 和 setter 方法    </span>
+}
+</code></pre><h2 id="XML方式映射-1">XML方式映射</h2><h3 id="映射复合类型的属性-1">映射复合类型的属性</h3><pre><code>&lt;component <span class="property">name</span>=<span class="string">"name"</span> <span class="type">class</span>=<span class="string">"Name"</span>&gt;
+    &lt;<span class="keyword">property</span> <span class="property">name</span>=<span class="string">"first"</span> /&gt;
+    &lt;<span class="keyword">property</span> <span class="property">name</span>=<span class="string">"last"</span> /&gt;
+&lt;/component&gt;
+</code></pre><h3 id="映射主键的实体">映射主键的实体</h3><pre><code>&lt;component-<span class="property">id</span> <span class="property">name</span>=<span class="string">"name"</span> <span class="type">class</span>=<span class="string">"Name"</span>&gt;
+    &lt;key-<span class="keyword">property</span> <span class="property">name</span>=<span class="string">"first"</span> /&gt;
+    &lt;key-<span class="keyword">property</span> <span class="property">name</span>=<span class="string">"last"</span> /&gt;
+&lt;/component-<span class="property">id</span>&gt;
+</code></pre><h1 id="集合映射">集合映射</h1><h2 id="XML方式映射-2">XML方式映射</h2><h3 id="List集合属性">List集合属性</h3><pre><code>private List<span class="tag">&lt;<span class="title">String</span>&gt;</span> schools = new ArrayList<span class="tag">&lt;<span class="title">String</span>&gt;</span>();
+
+<span class="comment">&lt;!-- 映射List集合属性 --&gt;</span>
+<span class="tag">&lt;<span class="title">list</span> <span class="attribute">name</span>=<span class="value">"schools"</span> <span class="attribute">table</span>=<span class="value">"school"</span>&gt;</span>
+    <span class="tag">&lt;<span class="title">key</span> <span class="attribute">column</span>=<span class="value">"personid"</span> <span class="attribute">not-null</span>=<span class="value">"true"</span> /&gt;</span>
+    <span class="tag">&lt;<span class="title">list-index</span> <span class="attribute">column</span>=<span class="value">"list_order"</span> /&gt;</span>
+    <span class="tag">&lt;<span class="title">element</span> <span class="attribute">type</span>=<span class="value">"string"</span> <span class="attribute">column</span>=<span class="value">"school_name"</span> /&gt;</span>
+<span class="tag">&lt;/<span class="title">list</span>&gt;</span>
+</code></pre><p>数据库中会生成school表，personid和list_order共同作为school表中的联合主键</p>
+<h3 id="数组属性">数组属性</h3><pre><code><span class="keyword">private</span> <span class="built_in">String</span>[] schools;
+
+&lt;<span class="built_in">array</span> name=<span class="string">"schools"</span> table=<span class="string">"school"</span>&gt;
+    &lt;key column=<span class="string">"personid"</span> <span class="keyword">not</span>-<span class="literal">null</span>=<span class="string">"true"</span> /&gt;
+    &lt;list-index column=<span class="string">"list_order"</span> /&gt;
+    &lt;element type=<span class="string">"string"</span> column=<span class="string">"school_name"</span> /&gt;
+&lt;/<span class="built_in">array</span>&gt;
+</code></pre><h3 id="Set集合属性">Set集合属性</h3><pre><code><span class="keyword">private</span> <span class="keyword">Set</span>&lt;<span class="built_in">String</span>&gt; schools = <span class="keyword">new</span> HashSet&lt;<span class="built_in">String</span>&gt;();
+
+&lt;<span class="keyword">set</span> name=<span class="string">"schools"</span> table=<span class="string">"school"</span>&gt;
+    &lt;key column=<span class="string">"personid"</span> <span class="keyword">not</span>-<span class="literal">null</span>=<span class="string">"true"</span> /&gt;
+    &lt;element type=<span class="string">"string"</span> column=<span class="string">"school_name"</span> <span class="keyword">not</span>-<span class="literal">null</span>=<span class="string">"true"</span>/&gt;
+&lt;/<span class="keyword">set</span>&gt;    
+</code></pre><h3 id="Collection集合属性">Collection集合属性</h3><bag>元素既可以映射List集合属性，也可以映射Set集合属性，甚至可以映射Collection集合属性。<br><br>    private Collection<string> schools = new ArrayList<string>();<br><br>    <bag name="schools" table="school"><br>        <key column="personid" not-null="true"><br>        <element type="string" column="school_name" not-null="true"><br>    </element></key></bag>
+
+<h3 id="Map集合属性">Map集合属性</h3><pre><code><span class="keyword">private</span> Map&lt;<span class="keyword">String</span>,Float&gt; scores = <span class="keyword">new</span> <span class="keyword">HashMap</span>&lt;<span class="keyword">String</span>,Float&gt;();
+
+&lt;<span class="built_in">map</span> name=<span class="string">"scores"</span> table=<span class="string">"score"</span>&gt;
+    &lt;<span class="variable">key</span> column=<span class="string">"personid"</span> not-<span class="keyword">null</span>=<span class="string">"true"</span> /&gt;
+    &lt;<span class="built_in">map</span>-<span class="variable">key</span> column=<span class="string">"subject"</span> type=<span class="string">"string"</span> /&gt;
+    &lt;element type=<span class="string">"float"</span> column=<span class="string">"grade"</span> /&gt;
+&lt;/<span class="built_in">map</span>&gt; 
+</code></pre></string></string></bag></span>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+        <div class="post-tags">
+          
+            <a href="/tags/hibernate/" rel="tag">#hibernate</a>
+          
+            <a href="/tags/jpa/" rel="tag">#jpa</a>
+          
+            <a href="/tags/映射/" rel="tag">#映射</a>
+          
+        </div>
+      
+
+      
+        <div class="post-nav">
+          <div class="post-nav-prev post-nav-item">
+            
+              <a href="/2015/12/22/Java使用WebSocket/" rel="prev">Java使用WebSocket</a>
+            
+          </div>
+
+          <div class="post-nav-next post-nav-item">
+            
+              <a href="/2015/12/15/hibernate缓存机制-转载/" rel="next">hibernate缓存机制-转载</a>
+            
+          </div>
+        </div>
+      
+
+      
+      
+    </footer>
+  </article>
+
+
+
+    <div class="post-spread">
+      
+    </div>
+  </div>
+
+ </div>
+
+        
+
+        
+          <div class="comments" id="comments">
+            
+              <div class="ds-thread" data-thread-key="2015/12/16/hibernate映射-[基础，组件，集合]/"
+                   data-title="hibernate映射-[基础，组件，集合]" data-url="http://kuku940.github.io/2015/12/16/hibernate映射-[基础，组件，集合]/">
+              </div>
+            
+          </div>
+        
+      </div>
+
+      
+  
+  <div class="sidebar-toggle">
+    <div class="sidebar-toggle-line-wrap">
+      <span class="sidebar-toggle-line sidebar-toggle-line-first"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-middle"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-last"></span>
+    </div>
+  </div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-inner">
+
+      
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc sidebar-nav-active" data-target="post-toc-wrap" >
+            文章目录
+          </li>
+          <li class="sidebar-nav-overview" data-target="site-overview">
+            站点简介
+          </li>
+        </ul>
+      
+
+      <section class="site-overview">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+          <img class="site-author-image" src="http://7xljab.com1.z0.glb.clouddn.com/博客|个人博客|不卜个人博客|不卜" alt="不卜" itemprop="image"/>
+          <p class="site-author-name" itemprop="name">不卜</p>
+        </div>
+        <p class="site-description motion-element" itemprop="description">善易者不卜</p>
+        <nav class="site-state motion-element">
+          <div class="site-state-item site-state-posts">
+            <a href="/archives">
+              <span class="site-state-item-count">29</span>
+              <span class="site-state-item-name">日志</span>
+            </a>
+          </div>
+
+          <div class="site-state-item site-state-categories">
+            <a href="/categories">
+              <span class="site-state-item-count">16</span>
+              <span class="site-state-item-name">分类</span>
+              </a>
+          </div>
+
+          <div class="site-state-item site-state-tags">
+            <a href="/tags">
+              <span class="site-state-item-count">52</span>
+              <span class="site-state-item-name">标签</span>
+              </a>
+          </div>
+
+        </nav>
+
+        
+
+        <div class="links-of-author motion-element">
+          
+            
+              <span class="links-of-author-item">
+                <a href="https://github.com/kuku940" target="_blank">GitHub</a>
+              </span>
+            
+              <span class="links-of-author-item">
+                <a href="http://www.zhihu.com/people/roingeek" target="_blank">ZhiHu</a>
+              </span>
+            
+          
+        </div>
+
+        
+        
+
+        <div class="links-of-author motion-element">
+          
+            <p class="site-author-name">友情链接</p>
+            
+              <span class="links-of-author-item">
+              <a href="http://zhumang.top/" target="_blank">竹芒</a>
+              </span>
+            
+          
+        </div>
+
+      </section>
+
+      
+        <section class="post-toc-wrap sidebar-panel-active">
+          <div class="post-toc-indicator-top post-toc-indicator"></div>
+          <div class="post-toc">
+            
+            
+              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#基本映射"><span class="nav-number">1.</span> <span class="nav-text">基本映射</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#JPA方式映射"><span class="nav-number">1.1.</span> <span class="nav-text">JPA方式映射</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#XML方式映射"><span class="nav-number">1.2.</span> <span class="nav-text">XML方式映射</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#组件映射"><span class="nav-number">2.</span> <span class="nav-text">组件映射</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#JPA方式映射-1"><span class="nav-number">2.1.</span> <span class="nav-text">JPA方式映射</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#映射复合类型的属性"><span class="nav-number">2.1.1.</span> <span class="nav-text">映射复合类型的属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#映射实体类的主键"><span class="nav-number">2.1.2.</span> <span class="nav-text">映射实体类的主键</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#XML方式映射-1"><span class="nav-number">2.2.</span> <span class="nav-text">XML方式映射</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#映射复合类型的属性-1"><span class="nav-number">2.2.1.</span> <span class="nav-text">映射复合类型的属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#映射主键的实体"><span class="nav-number">2.2.2.</span> <span class="nav-text">映射主键的实体</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#集合映射"><span class="nav-number">3.</span> <span class="nav-text">集合映射</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#XML方式映射-2"><span class="nav-number">3.1.</span> <span class="nav-text">XML方式映射</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#List集合属性"><span class="nav-number">3.1.1.</span> <span class="nav-text">List集合属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#数组属性"><span class="nav-number">3.1.2.</span> <span class="nav-text">数组属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Set集合属性"><span class="nav-number">3.1.3.</span> <span class="nav-text">Set集合属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Collection集合属性"><span class="nav-number">3.1.4.</span> <span class="nav-text">Collection集合属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Map集合属性"><span class="nav-number">3.1.5.</span> <span class="nav-text">Map集合属性</span></a></li></ol></li></ol></li></ol></div>
+            
+          </div>
+          <div class="post-toc-indicator-bottom post-toc-indicator"></div>
+        </section>
+      
+
+    </div>
+  </aside>
+
+
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="footer-inner"> <div class="copyright" >
+  
+  &copy; &nbsp;  2015 - 
+  <span itemprop="copyrightYear">2016</span>
+  <span class="with-love">
+    <i class="icon-next-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">不卜</span>
+</div>
+
+<div class="powered-by">
+  由 <a class="theme-link" href="http://hexo.io">Hexo</a> 搭建
+</div>
+
+<div class="theme-info">
+  主题 -
+  <a class="theme-link" href="https://github.com/iissnan/hexo-theme-next">
+    NexT.Mist
+  </a>
+</div>
+
+
+ </div>
+    </footer>
+
+    <div class="back-to-top"></div>
+  </div>
+
+  <script type="text/javascript" src="/vendors/jquery/index.js?v=2.1.3"></script>
+
+  
+  
+  
+    
+
+  
+    
+  
+
+  <script type="text/javascript">
+    var duoshuoQuery = {short_name:"roingeek"};
+    (function() {
+      var ds = document.createElement('script');
+      ds.type = 'text/javascript';ds.async = true;
+      ds.src = (document.location.protocol == 'https:' ? 'https:' : 'http:') + '//static.duoshuo.com/embed.js';
+      ds.charset = 'UTF-8';
+      (document.getElementsByTagName('head')[0]
+      || document.getElementsByTagName('body')[0]).appendChild(ds);
+    })();
+  </script>
+    
+     
+
+    
+  
+  
+  <script type="text/javascript" src="/vendors/fancybox/source/jquery.fancybox.pack.js"></script>
+  <script type="text/javascript" src="/js/fancy-box.js?v=0.4.5.1"></script>
+
+
+  <script type="text/javascript" src="/js/helpers.js?v=0.4.5.1"></script>
+  
+
+  <script type="text/javascript" src="/vendors/velocity/velocity.min.js"></script>
+  <script type="text/javascript" src="/vendors/velocity/velocity.ui.min.js"></script>
+
+  <script type="text/javascript" src="/js/motion_global.js?v=0.4.5.1" id="motion.global"></script>
+
+
+
+
+  <script type="text/javascript" src="/js/nav-toggle.js?v=0.4.5.1"></script>
+  <script type="text/javascript" src="/vendors/fastclick/lib/fastclick.min.js?v=1.0.6"></script>
+
+  
+  
+<script type="text/javascript" src="/js/bootstrap.scrollspy.js?v=0.4.5.1" id="bootstrap.scrollspy.custom"></script>
+
+
+<script type="text/javascript" id="sidebar.toc.highlight">
+  $(document).ready(function () {
+    var tocSelector = '.post-toc';
+    var $tocSelector = $(tocSelector);
+    var activeCurrentSelector = '.active-current';
+
+    $tocSelector
+      .on('activate.bs.scrollspy', function () {
+        var $currentActiveElement = $(tocSelector + ' .active').last();
+
+        removeCurrentActiveClass();
+        $currentActiveElement.addClass('active-current');
+
+        $tocSelector[0].scrollTop = $currentActiveElement.position().top;
+      })
+      .on('clear.bs.scrollspy', function () {
+        removeCurrentActiveClass();
+      });
+
+    function removeCurrentActiveClass () {
+      $(tocSelector + ' ' + activeCurrentSelector)
+        .removeClass(activeCurrentSelector.substring(1));
+    }
+
+    function processTOC () {
+      getTOCMaxHeight();
+      toggleTOCOverflowIndicators();
+    }
+
+    function getTOCMaxHeight () {
+      var height = $('.sidebar').height() -
+                   $tocSelector.position().top -
+                   $('.post-toc-indicator-bottom').height();
+
+      $tocSelector.css('height', height);
+
+      return height;
+    }
+
+    function toggleTOCOverflowIndicators () {
+      tocOverflowIndicator(
+        '.post-toc-indicator-top',
+        $tocSelector.scrollTop() > 0 ? 'show' : 'hide'
+      );
+
+      tocOverflowIndicator(
+        '.post-toc-indicator-bottom',
+        $tocSelector.scrollTop() >= $tocSelector.find('ol').height() - $tocSelector.height() ? 'hide' : 'show'
+      )
+    }
+
+    $(document).on('sidebar.motion.complete', function () {
+      processTOC();
+    });
+
+    $('body').scrollspy({ target: tocSelector });
+    $(window).on('resize', function () {
+      if ( $('.sidebar').hasClass('sidebar-active') ) {
+        processTOC();
+      }
+    });
+
+    onScroll($tocSelector);
+
+    function onScroll (element) {
+      element.on('mousewheel DOMMouseScroll', function (event) {
+          var oe = event.originalEvent;
+          var delta = oe.wheelDelta || -oe.detail;
+
+          this.scrollTop += ( delta < 0 ? 1 : -1 ) * 30;
+          event.preventDefault();
+
+          toggleTOCOverflowIndicators();
+      });
+    }
+
+    function tocOverflowIndicator (indicator, action) {
+      var $indicator = $(indicator);
+      var opacity = action === 'show' ? 0.4 : 0;
+      $indicator.velocity ?
+        $indicator.velocity('stop').velocity({
+          opacity: opacity
+        }, { duration: 100 }) :
+        $indicator.stop().animate({
+          opacity: opacity
+        }, 100);
+    }
+
+  });
+</script>
+
+<script type="text/javascript" id="sidebar.nav">
+  $(document).ready(function () {
+    var html = $('html');
+    var TAB_ANIMATE_DURATION = 200;
+    var hasVelocity = $.isFunction(html.velocity);
+
+    $('.sidebar-nav li').on('click', function () {
+      var item = $(this);
+      var activeTabClassName = 'sidebar-nav-active';
+      var activePanelClassName = 'sidebar-panel-active';
+      if (item.hasClass(activeTabClassName)) {
+        return;
+      }
+
+      var currentTarget = $('.' + activePanelClassName);
+      var target = $('.' + item.data('target'));
+
+      hasVelocity ?
+        currentTarget.velocity('transition.slideUpOut', TAB_ANIMATE_DURATION, function () {
+          target
+            .velocity('stop')
+            .velocity('transition.slideDownIn', TAB_ANIMATE_DURATION)
+            .addClass(activePanelClassName);
+        }) :
+        currentTarget.animate({ opacity: 0 }, TAB_ANIMATE_DURATION, function () {
+          currentTarget.hide();
+          target
+            .stop()
+            .css({'opacity': 0, 'display': 'block'})
+            .animate({ opacity: 1 }, TAB_ANIMATE_DURATION, function () {
+              currentTarget.removeClass(activePanelClassName);
+              target.addClass(activePanelClassName);
+            });
+        });
+
+      item.siblings().removeClass(activeTabClassName);
+      item.addClass(activeTabClassName);
+    });
+
+    $('.post-toc a').on('click', function (e) {
+      e.preventDefault();
+      var targetSelector = escapeSelector(this.getAttribute('href'));
+      var offset = $(targetSelector).offset().top;
+      hasVelocity ?
+        html.velocity('stop').velocity('scroll', {
+          offset: offset  + 'px',
+          mobileHA: false
+        }) :
+        $('html, body').stop().animate({
+          scrollTop: offset
+        }, 500);
+    });
+
+    // Expand sidebar on post detail page by default, when post has a toc.
+    var $tocContent = $('.post-toc-content');
+    if (isDesktop() && CONFIG.sidebar === 'post') {
+      if ($tocContent.length > 0 && $tocContent.html().trim().length > 0) {
+        displaySidebar();
+      }
+    }
+  });
+</script>
+
+
+
+  <script type="text/javascript">
+    $(document).ready(function () {
+      if (CONFIG.sidebar === 'always') {
+        displaySidebar();
+      }
+      if (isMobile()) {
+        FastClick.attach(document.body);
+      }
+    });
+  </script>
+
+  
+
+  
+  
+
+<script>window._bd_share_config={"common":{"bdSnsKey":{},"bdText":"","bdMini":"1","bdMiniList":false,"bdPic":"","bdStyle":"0","bdSize":"16"},"slide":{"type":"slide","bdImg":"3","bdPos":"left","bdTop":"250"}};with(document)0[(getElementsByTagName('head')[0]||body).appendChild(createElement('script')).src='http://bdimg.share.baidu.com/static/api/js/share.js?v=89860593.js?cdnversion='+~(-new Date()/36e5)];</script>
+
+
+
+  
+  <script type="text/javascript" src="/js/lazyload.js"></script>
+  <script type="text/javascript">
+    $(function () {
+      $("#posts").find('img').lazyload({
+        placeholder: "/images/loading.gif",
+        effect: "fadeIn"
+      });
+    });
+  </script>
+</body>
+</html>

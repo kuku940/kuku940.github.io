@@ -1,0 +1,825 @@
+<!doctype html>
+<html class="theme-next use-motion theme-next-mist">
+<head>
+  
+<meta charset="UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+
+
+
+  <link rel="stylesheet" type="text/css" href="/vendors/fancybox/source/jquery.fancybox.css?v=2.1.5"/>
+
+
+  <link rel="shorticon icon" type="image/x-icon" href="/favicon.ico?v=0.4.5.1" />
+
+
+<link rel="stylesheet" type="text/css" href="/css/main.css?v=0.4.5.1"/>
+
+  <meta name="keywords" content="XStream,xml,不卜" />
+
+
+<meta name="description" content="xStream不仅对XML的转换非常友好，而且提供annotation注解，可以在JavaBean中完成对xml节点、属性的描述。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="XStream解析和序列化xml">
+<meta property="og:url" content="http://kuku940.github.io/2015/10/09/XStream解析和序列化xml/index.html">
+<meta property="og:site_name" content="不卜博客 - 不卜的个人博客站点">
+<meta property="og:description" content="xStream不仅对XML的转换非常友好，而且提供annotation注解，可以在JavaBean中完成对xml节点、属性的描述。">
+<meta property="og:updated_time" content="2015-11-26T22:21:55.134Z">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="XStream解析和序列化xml">
+<meta name="twitter:description" content="xStream不仅对XML的转换非常友好，而且提供annotation注解，可以在JavaBean中完成对xml节点、属性的描述。">
+
+<script type="text/javascript" id="hexo.configuration">
+  var CONFIG = {
+    scheme: 'Mist',
+    sidebar: 'post'
+  };
+</script>
+
+  <title> XStream解析和序列化xml | 不卜博客 - 不卜的个人博客站点 </title>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" lang="zh-Hans">
+
+  <!--[if lte IE 8]>
+  <div style=' clear: both; height: 59px; padding:0 0 0 15px; position: relative;margin:0 auto;'>
+    <a href="http://windows.microsoft.com/en-US/internet-explorer/products/ie/home?ocid=ie6_countdown_bannercode">
+      <img src="http://7u2nvr.com1.z0.glb.clouddn.com/picouterie.jpg" border="0" height="42" width="820"
+           alt="You are using an outdated browser. For a faster, safer browsing experience, upgrade for free today or use other browser ,like chrome firefox safari."
+           style='margin-left:auto;margin-right:auto;display: block;'/>
+    </a>
+  </div>
+<![endif]-->
+  
+
+  <script type="text/javascript">
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?a1718d105ac5c566eeca9ca427859200";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+
+
+
+  <div class="container one-column page-post-detail">
+    <div class="headband"></div>
+
+    <header id="header" class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><h1 class="site-meta">
+  <span class="logo-line-before"><i></i></span>
+  <a href="/" class="brand" rel="start">
+      <span class="logo">
+        <i class="icon-next-logo"></i>
+      </span>
+      <span class="site-title">不卜</span>
+  </a>
+  <span class="logo-line-after"><i></i></span>
+</h1>
+
+<div class="site-nav-toggle">
+  <button>
+    <span class="btn-bar"></span>
+    <span class="btn-bar"></span>
+    <span class="btn-bar"></span>
+  </button>
+</div>
+
+<nav class="site-nav">
+  
+
+  
+    <ul id="menu" class="menu menu-left">
+      
+        
+        <li class="menu-item menu-item-home">
+          <a href="/" rel="section">
+            <i class="menu-item-icon icon-next-home"></i> <br />
+            首页
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-categories">
+          <a href="/categories" rel="section">
+            <i class="menu-item-icon icon-next-categories"></i> <br />
+            分类
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-about">
+          <a href="/about" rel="section">
+            <i class="menu-item-icon icon-next-about"></i> <br />
+            关于
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-archives">
+          <a href="/archives" rel="section">
+            <i class="menu-item-icon icon-next-archives"></i> <br />
+            归档
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-tags">
+          <a href="/tags" rel="section">
+            <i class="menu-item-icon icon-next-tags"></i> <br />
+            标签
+          </a>
+        </li>
+      
+
+      
+      
+    </ul>
+  
+
+  
+    <div class="site-search">
+      
+  
+  <form class="site-search-form">
+    <input type="text" id="st-search-input" class="st-search-input st-default-search-input" />
+  </form>
+
+
+<script type="text/javascript">
+  (function(w,d,t,u,n,s,e){w['SwiftypeObject']=n;w[n]=w[n]||function(){
+    (w[n].q=w[n].q||[]).push(arguments);};s=d.createElement(t);
+    e=d.getElementsByTagName(t)[0];s.async=1;s.src=u;e.parentNode.insertBefore(s,e);
+  })(window,document,'script','//s.swiftypecdn.com/install/v2/st.js','_st');
+
+  _st('install', 'szZeQCByKssqztmey91S','2.0.0');
+</script>
+
+
+
+    </div>
+  
+</nav>
+
+ </div>
+    </header>
+
+    <main id="main" class="main">
+      <div class="main-inner">
+        <div id="content" class="content"> 
+
+  <div id="posts" class="posts-expand">
+    
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <header class="post-header">
+
+      
+      
+        <h1 class="post-title" itemprop="name headline">
+          
+          
+            
+              XStream解析和序列化xml
+            
+          
+        </h1>
+      
+
+      <div class="post-meta">
+        <span class="post-time">
+          发表于
+          <time itemprop="dateCreated" datetime="2015-10-09T05:21:29+08:00" content="2015-10-09">
+            2015-10-09
+          </time>
+        </span>
+
+        
+          <span class="post-category" >
+            &nbsp; | &nbsp; 分类于
+            
+              <span itemprop="about" itemscope itemtype="https://schema.org/Thing">
+                <a href="/categories/Java/" itemprop="url" rel="index">
+                  <span itemprop="name">Java</span>
+                </a>
+              </span>
+
+              
+              
+
+            
+          </span>
+        
+
+        
+          
+            <span class="post-comments-count">
+              &nbsp; | &nbsp;
+              <a href="/2015/10/09/XStream解析和序列化xml/#comments" itemprop="discussionUrl">
+                <span class="post-comments-count ds-thread-count" data-thread-key="2015/10/09/XStream解析和序列化xml/" itemprop="commentsCount"></span>
+              </a>
+            </span>
+          
+        
+      </div>
+    </header>
+
+    <div class="post-body">
+
+      
+      
+
+      
+        <span itemprop="articleBody"><p>xStream不仅对XML的转换非常友好，而且提供annotation注解，可以在JavaBean中完成对xml节点、属性的描述。<br><a id="more"></a></p>
+<h2 id="隐式集合">隐式集合</h2><p>当我们使用集合类时不想显示集合,只显示里面的元素即可.<br>使用隐式集合前: </p>
+<pre><code><span class="tag">&lt;list&gt;</span> 
+    <span class="tag">&lt;element /&gt;</span> 
+    <span class="tag">&lt;element /&gt;</span> 
+<span class="tag">&lt;list&gt;</span> 
+</code></pre><p>使用隐式集合:   <code>xstream.addImplicitCollection(Person.class, &quot;list&quot;);</code><br>使用隐式集合后:</p>
+<pre><code><span class="tag">&lt;element /&gt;</span> 
+<span class="tag">&lt;element /&gt;</span>
+</code></pre><h2 id="下载jar包">下载jar包</h2><p>可以在<a href="http://mvnrepository.com/" target="_blank" rel="external">maven</a>上面下载如下jar包：<br><a href="http://central.maven.org/maven2/com/thoughtworks/xstream/xstream/1.3.1/xstream-1.3.1.jar" target="_blank" rel="external">xstream-1.3.1.jar</a><br><a href="http://central.maven.org/maven2/xpp3/xpp3/1.1.3.3/xpp3-1.1.3.3.jar" target="_blank" rel="external">xpp3-1.1.3.3.jar</a>  </p>
+<h1 id="XStream常用注释">XStream常用注释</h1><blockquote>
+<p>@XStreamAlias(“message”) 别名注解<br>作用目标: 类,字段<br>@XStreamImplicit 隐式集合  是指在集合中不显示集合的名称<br>@XStreamImplicit(itemFieldName=”part”)<br>作用目标: 集合字段<br>@XStreamConverter(SingleValueCalendarConverter.class) 注入转换器<br>作用目标: 对象<br>@XStreamAsAttribute 转换成属性<br>作用目标: 字段<br>@XStreamOmitField 忽略字段<br>作用目标: 字段</p>
+</blockquote>
+<h1 id="简单Demo">简单Demo</h1><h2 id="User类">User类</h2><pre><code><span class="keyword">package</span> cn.xiaoyu.xstream.domain;
+
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Date;
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">import</span> com.thoughtworks.xstream.annotations.XStreamAlias;
+<span class="keyword">import</span> com.thoughtworks.xstream.annotations.XStreamAsAttribute;
+<span class="keyword">import</span> com.thoughtworks.xstream.annotations.XStreamImplicit;
+
+<span class="annotation">@XStreamAlias</span>(<span class="string">"user"</span>)  <span class="comment">// 设置User类在xml中的别名</span>
+<span class="keyword">public</span> <span class="class"><span class="keyword">class</span> <span class="title">User</span> </span>{
+    <span class="keyword">private</span> Integer id;
+    <span class="annotation">@XStreamAsAttribute</span>()  <span class="comment">// 将name设置为XML user元素的attribute</span>
+    <span class="keyword">private</span> String name;
+    <span class="keyword">private</span> Date birth;
+    <span class="annotation">@XStreamImplicit</span>(itemFieldName=<span class="string">"role"</span>)  <span class="comment">// 将这个字段从xml中去掉</span>
+    <span class="keyword">private</span> List&lt;String&gt; roles = <span class="keyword">new</span> ArrayList&lt;String&gt;();
+<span class="comment">//    @XStreamImplicit(itemFieldName="address")  // 这儿和在Address.java上面添加@XStreamAlias("address")效果一样  </span>
+    <span class="keyword">private</span> List&lt;Address&gt; addresses = <span class="keyword">new</span> ArrayList&lt;&gt;();
+    <span class="function"><span class="keyword">public</span> Integer <span class="title">getId</span><span class="params">()</span> </span>{
+        <span class="keyword">return</span> id;
+    }
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">setId</span><span class="params">(Integer id)</span> </span>{
+        <span class="keyword">this</span>.id = id;
+    }
+    <span class="function"><span class="keyword">public</span> String <span class="title">getName</span><span class="params">()</span> </span>{
+        <span class="keyword">return</span> name;
+    }
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">setName</span><span class="params">(String name)</span> </span>{
+        <span class="keyword">this</span>.name = name;
+    }
+    <span class="function"><span class="keyword">public</span> Date <span class="title">getBirth</span><span class="params">()</span> </span>{
+        <span class="keyword">return</span> birth;
+    }
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">setBirth</span><span class="params">(Date birth)</span> </span>{
+        <span class="keyword">this</span>.birth = birth;
+    }
+    <span class="function"><span class="keyword">public</span> List&lt;String&gt; <span class="title">getRoles</span><span class="params">()</span> </span>{
+        <span class="keyword">return</span> roles;
+    }
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">setRoles</span><span class="params">(List&lt;String&gt; roles)</span> </span>{
+        <span class="keyword">this</span>.roles = roles;
+    }
+
+
+    <span class="function"><span class="keyword">public</span> List&lt;Address&gt; <span class="title">getAddresses</span><span class="params">()</span> </span>{
+        <span class="keyword">return</span> addresses;
+    }
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">setAddresses</span><span class="params">(List&lt;Address&gt; addresses)</span> </span>{
+        <span class="keyword">this</span>.addresses = addresses;
+    }
+    <span class="function"><span class="keyword">public</span> <span class="title">User</span><span class="params">()</span></span>{}
+    <span class="function"><span class="keyword">public</span> <span class="title">User</span><span class="params">(<span class="keyword">int</span> id, String name, Date birth)</span> </span>{
+        <span class="keyword">super</span>();
+        <span class="keyword">this</span>.id = id;
+        <span class="keyword">this</span>.name = name;
+        <span class="keyword">this</span>.birth = birth;
+    }
+
+}
+</code></pre><h2 id="Address类">Address类</h2><pre><code><span class="keyword">package</span> cn.xiaoyu.xstream.domain;
+
+<span class="keyword">import</span> com.thoughtworks.xstream.annotations.XStreamAlias;
+
+<span class="annotation">@XStreamAlias</span>(<span class="string">"address"</span>) 
+<span class="keyword">public</span> <span class="class"><span class="keyword">class</span> <span class="title">Address</span> </span>{
+    <span class="keyword">private</span> String addr;
+    <span class="keyword">private</span> <span class="keyword">int</span> number;
+    <span class="function"><span class="keyword">public</span> String <span class="title">getAddr</span><span class="params">()</span> </span>{
+        <span class="keyword">return</span> addr;
+    }
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">setAddr</span><span class="params">(String addr)</span> </span>{
+        <span class="keyword">this</span>.addr = addr;
+    }
+    <span class="function"><span class="keyword">public</span> <span class="keyword">int</span> <span class="title">getNumber</span><span class="params">()</span> </span>{
+        <span class="keyword">return</span> number;
+    }
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">setNumber</span><span class="params">(<span class="keyword">int</span> number)</span> </span>{
+        <span class="keyword">this</span>.number = number;
+    }
+
+    <span class="function"><span class="keyword">public</span> <span class="title">Address</span><span class="params">()</span> </span>{}
+    <span class="function"><span class="keyword">public</span> <span class="title">Address</span><span class="params">(String addr, <span class="keyword">int</span> number)</span> </span>{
+        <span class="keyword">super</span>();
+        <span class="keyword">this</span>.addr = addr;
+        <span class="keyword">this</span>.number = number;
+    }
+
+}
+</code></pre><h2 id="Demo类">Demo类</h2><pre><code><span class="keyword">package</span> cn.xiaoyu.xstream.demo;
+
+<span class="keyword">import</span> java.util.Date;
+
+<span class="keyword">import</span> com.thoughtworks.xstream.XStream;
+
+<span class="keyword">import</span> cn.xiaoyu.xstream.domain.Address;
+<span class="keyword">import</span> cn.xiaoyu.xstream.domain.User;
+
+<span class="keyword">public</span> <span class="keyword">class</span> Demo {
+    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> main(String[] args) {
+        <span class="comment">// 初始化user对象</span>
+        User user = <span class="keyword">new</span> User(<span class="number">1</span>,<span class="string">"bubu"</span>,<span class="keyword">new</span> Date());
+        user.getRoles().add(<span class="string">"coder"</span>);        
+        user.getRoles().add(<span class="string">"student"</span>);
+
+        user.getAddresses().add(<span class="keyword">new</span> Address(<span class="string">"shenzhen"</span>,<span class="number">1234</span>));
+        user.getAddresses().add(<span class="keyword">new</span> Address(<span class="string">"anqing"</span>,<span class="number">5678</span>));
+
+        <span class="comment">// 将对象转换成xml</span>
+        XStream xStream = <span class="keyword">new</span> XStream();
+<span class="comment">//      这句和@XStreamAlias("user")等效</span>
+<span class="comment">//        xStream.alias("user",User.class);</span>
+<span class="comment">//        xStream.alias("address",Address.class);</span>
+        xStream.setMode(XStream.NO_REFERENCES);
+<span class="comment">//      这句和@XStreamImplicit()等效 </span>
+<span class="comment">//      xStream.addImplicitCollection(User.class, "addresses"); </span>
+<span class="comment">//      这句和@XStreamAsAttribute()         </span>
+<span class="comment">//      xStream.useAttributeFor(User.class,"name");</span>
+        <span class="comment">//注册使用了注解的VO </span>
+        xStream.processAnnotations(<span class="keyword">new</span> <span class="keyword">Class</span>[]{User.<span class="keyword">class</span>,Address.<span class="keyword">class</span>});
+        String xml = xStream.toXML(user);
+        System.out.<span class="keyword">println</span>(xml);
+
+
+        <span class="comment">// 将xml转换为User对象</span>
+        XStream xs = <span class="keyword">new</span> XStream();
+<span class="comment">//      这句和@XStreamAlias("user")等效</span>
+<span class="comment">//        xs.alias("user",User.class);</span>
+<span class="comment">//        xs.alias("address",Address.class);</span>
+        xs.setMode(XStream.NO_REFERENCES);
+<span class="comment">//      这句和@XStreamImplicit()等效 </span>
+<span class="comment">//      xs.addImplicitCollection(User.class, "addresses"); </span>
+<span class="comment">//      这句和@XStreamAsAttribute()         </span>
+<span class="comment">//      xs.useAttributeFor(User.class,"name");</span>
+        xs.processAnnotations(<span class="keyword">new</span> <span class="keyword">Class</span>[]{User.<span class="keyword">class</span>,Address.<span class="keyword">class</span>});
+        User bubu = (User) xs.fromXML(xml);
+        System.out.<span class="keyword">println</span>(bubu.getAddresses().get(<span class="number">0</span>).getNumber()+<span class="string">"---"</span>+bubu.getName());
+    }
+}
+</code></pre><h1 id="注：">注：</h1><p>在生成xml时候出现：<br><code>Element roles of type java.lang.String is not defined as field in type cn.xiaoyu.xstream.domain.User</code><br>或者在解析xml的时候出现：<br><code>com.thoughtworks.xstream.mapper.CannotResolveClassException: user : user</code></p>
+<p>两个异常在使用注释的时候可能是因为没有<strong>注册使用了注解的VO</strong>，<br>在不使用注释的情况可能是因为<strong>某些别名，隐式集合没有设置正确</strong>，仔细检查一下。</p>
+</span>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+        <div class="post-tags">
+          
+            <a href="/tags/XStream/" rel="tag">#XStream</a>
+          
+            <a href="/tags/xml/" rel="tag">#xml</a>
+          
+        </div>
+      
+
+      
+        <div class="post-nav">
+          <div class="post-nav-prev post-nav-item">
+            
+              <a href="/2015/10/10/ActiveMQ消息系统/" rel="prev">ActiveMQ消息系统</a>
+            
+          </div>
+
+          <div class="post-nav-next post-nav-item">
+            
+              <a href="/2015/10/09/jackson解析和序列化json串/" rel="next">jackson解析和序列化json串</a>
+            
+          </div>
+        </div>
+      
+
+      
+      
+    </footer>
+  </article>
+
+
+
+    <div class="post-spread">
+      
+    </div>
+  </div>
+
+ </div>
+
+        
+
+        
+          <div class="comments" id="comments">
+            
+              <div class="ds-thread" data-thread-key="2015/10/09/XStream解析和序列化xml/"
+                   data-title="XStream解析和序列化xml" data-url="http://kuku940.github.io/2015/10/09/XStream解析和序列化xml/">
+              </div>
+            
+          </div>
+        
+      </div>
+
+      
+  
+  <div class="sidebar-toggle">
+    <div class="sidebar-toggle-line-wrap">
+      <span class="sidebar-toggle-line sidebar-toggle-line-first"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-middle"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-last"></span>
+    </div>
+  </div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-inner">
+
+      
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc sidebar-nav-active" data-target="post-toc-wrap" >
+            文章目录
+          </li>
+          <li class="sidebar-nav-overview" data-target="site-overview">
+            站点简介
+          </li>
+        </ul>
+      
+
+      <section class="site-overview">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+          <img class="site-author-image" src="http://7xljab.com1.z0.glb.clouddn.com/博客|个人博客|不卜个人博客|不卜" alt="不卜" itemprop="image"/>
+          <p class="site-author-name" itemprop="name">不卜</p>
+        </div>
+        <p class="site-description motion-element" itemprop="description">善易者不卜</p>
+        <nav class="site-state motion-element">
+          <div class="site-state-item site-state-posts">
+            <a href="/archives">
+              <span class="site-state-item-count">29</span>
+              <span class="site-state-item-name">日志</span>
+            </a>
+          </div>
+
+          <div class="site-state-item site-state-categories">
+            <a href="/categories">
+              <span class="site-state-item-count">16</span>
+              <span class="site-state-item-name">分类</span>
+              </a>
+          </div>
+
+          <div class="site-state-item site-state-tags">
+            <a href="/tags">
+              <span class="site-state-item-count">52</span>
+              <span class="site-state-item-name">标签</span>
+              </a>
+          </div>
+
+        </nav>
+
+        
+
+        <div class="links-of-author motion-element">
+          
+            
+              <span class="links-of-author-item">
+                <a href="https://github.com/kuku940" target="_blank">GitHub</a>
+              </span>
+            
+              <span class="links-of-author-item">
+                <a href="http://www.zhihu.com/people/roingeek" target="_blank">ZhiHu</a>
+              </span>
+            
+          
+        </div>
+
+        
+        
+
+        <div class="links-of-author motion-element">
+          
+            <p class="site-author-name">友情链接</p>
+            
+              <span class="links-of-author-item">
+              <a href="http://zhumang.top/" target="_blank">竹芒</a>
+              </span>
+            
+          
+        </div>
+
+      </section>
+
+      
+        <section class="post-toc-wrap sidebar-panel-active">
+          <div class="post-toc-indicator-top post-toc-indicator"></div>
+          <div class="post-toc">
+            
+            
+              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#隐式集合"><span class="nav-number">1.</span> <span class="nav-text">隐式集合</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#下载jar包"><span class="nav-number">2.</span> <span class="nav-text">下载jar包</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#XStream常用注释"><span class="nav-number"></span> <span class="nav-text">XStream常用注释</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#简单Demo"><span class="nav-number"></span> <span class="nav-text">简单Demo</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#User类"><span class="nav-number">1.</span> <span class="nav-text">User类</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Address类"><span class="nav-number">2.</span> <span class="nav-text">Address类</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Demo类"><span class="nav-number">3.</span> <span class="nav-text">Demo类</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#注："><span class="nav-number"></span> <span class="nav-text">注：</span></a></div>
+            
+          </div>
+          <div class="post-toc-indicator-bottom post-toc-indicator"></div>
+        </section>
+      
+
+    </div>
+  </aside>
+
+
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="footer-inner"> <div class="copyright" >
+  
+  &copy; &nbsp;  2015 - 
+  <span itemprop="copyrightYear">2016</span>
+  <span class="with-love">
+    <i class="icon-next-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">不卜</span>
+</div>
+
+<div class="powered-by">
+  由 <a class="theme-link" href="http://hexo.io">Hexo</a> 搭建
+</div>
+
+<div class="theme-info">
+  主题 -
+  <a class="theme-link" href="https://github.com/iissnan/hexo-theme-next">
+    NexT.Mist
+  </a>
+</div>
+
+
+ </div>
+    </footer>
+
+    <div class="back-to-top"></div>
+  </div>
+
+  <script type="text/javascript" src="/vendors/jquery/index.js?v=2.1.3"></script>
+
+  
+  
+  
+    
+
+  
+    
+  
+
+  <script type="text/javascript">
+    var duoshuoQuery = {short_name:"roingeek"};
+    (function() {
+      var ds = document.createElement('script');
+      ds.type = 'text/javascript';ds.async = true;
+      ds.src = (document.location.protocol == 'https:' ? 'https:' : 'http:') + '//static.duoshuo.com/embed.js';
+      ds.charset = 'UTF-8';
+      (document.getElementsByTagName('head')[0]
+      || document.getElementsByTagName('body')[0]).appendChild(ds);
+    })();
+  </script>
+    
+     
+
+    
+  
+  
+  <script type="text/javascript" src="/vendors/fancybox/source/jquery.fancybox.pack.js"></script>
+  <script type="text/javascript" src="/js/fancy-box.js?v=0.4.5.1"></script>
+
+
+  <script type="text/javascript" src="/js/helpers.js?v=0.4.5.1"></script>
+  
+
+  <script type="text/javascript" src="/vendors/velocity/velocity.min.js"></script>
+  <script type="text/javascript" src="/vendors/velocity/velocity.ui.min.js"></script>
+
+  <script type="text/javascript" src="/js/motion_global.js?v=0.4.5.1" id="motion.global"></script>
+
+
+
+
+  <script type="text/javascript" src="/js/nav-toggle.js?v=0.4.5.1"></script>
+  <script type="text/javascript" src="/vendors/fastclick/lib/fastclick.min.js?v=1.0.6"></script>
+
+  
+  
+<script type="text/javascript" src="/js/bootstrap.scrollspy.js?v=0.4.5.1" id="bootstrap.scrollspy.custom"></script>
+
+
+<script type="text/javascript" id="sidebar.toc.highlight">
+  $(document).ready(function () {
+    var tocSelector = '.post-toc';
+    var $tocSelector = $(tocSelector);
+    var activeCurrentSelector = '.active-current';
+
+    $tocSelector
+      .on('activate.bs.scrollspy', function () {
+        var $currentActiveElement = $(tocSelector + ' .active').last();
+
+        removeCurrentActiveClass();
+        $currentActiveElement.addClass('active-current');
+
+        $tocSelector[0].scrollTop = $currentActiveElement.position().top;
+      })
+      .on('clear.bs.scrollspy', function () {
+        removeCurrentActiveClass();
+      });
+
+    function removeCurrentActiveClass () {
+      $(tocSelector + ' ' + activeCurrentSelector)
+        .removeClass(activeCurrentSelector.substring(1));
+    }
+
+    function processTOC () {
+      getTOCMaxHeight();
+      toggleTOCOverflowIndicators();
+    }
+
+    function getTOCMaxHeight () {
+      var height = $('.sidebar').height() -
+                   $tocSelector.position().top -
+                   $('.post-toc-indicator-bottom').height();
+
+      $tocSelector.css('height', height);
+
+      return height;
+    }
+
+    function toggleTOCOverflowIndicators () {
+      tocOverflowIndicator(
+        '.post-toc-indicator-top',
+        $tocSelector.scrollTop() > 0 ? 'show' : 'hide'
+      );
+
+      tocOverflowIndicator(
+        '.post-toc-indicator-bottom',
+        $tocSelector.scrollTop() >= $tocSelector.find('ol').height() - $tocSelector.height() ? 'hide' : 'show'
+      )
+    }
+
+    $(document).on('sidebar.motion.complete', function () {
+      processTOC();
+    });
+
+    $('body').scrollspy({ target: tocSelector });
+    $(window).on('resize', function () {
+      if ( $('.sidebar').hasClass('sidebar-active') ) {
+        processTOC();
+      }
+    });
+
+    onScroll($tocSelector);
+
+    function onScroll (element) {
+      element.on('mousewheel DOMMouseScroll', function (event) {
+          var oe = event.originalEvent;
+          var delta = oe.wheelDelta || -oe.detail;
+
+          this.scrollTop += ( delta < 0 ? 1 : -1 ) * 30;
+          event.preventDefault();
+
+          toggleTOCOverflowIndicators();
+      });
+    }
+
+    function tocOverflowIndicator (indicator, action) {
+      var $indicator = $(indicator);
+      var opacity = action === 'show' ? 0.4 : 0;
+      $indicator.velocity ?
+        $indicator.velocity('stop').velocity({
+          opacity: opacity
+        }, { duration: 100 }) :
+        $indicator.stop().animate({
+          opacity: opacity
+        }, 100);
+    }
+
+  });
+</script>
+
+<script type="text/javascript" id="sidebar.nav">
+  $(document).ready(function () {
+    var html = $('html');
+    var TAB_ANIMATE_DURATION = 200;
+    var hasVelocity = $.isFunction(html.velocity);
+
+    $('.sidebar-nav li').on('click', function () {
+      var item = $(this);
+      var activeTabClassName = 'sidebar-nav-active';
+      var activePanelClassName = 'sidebar-panel-active';
+      if (item.hasClass(activeTabClassName)) {
+        return;
+      }
+
+      var currentTarget = $('.' + activePanelClassName);
+      var target = $('.' + item.data('target'));
+
+      hasVelocity ?
+        currentTarget.velocity('transition.slideUpOut', TAB_ANIMATE_DURATION, function () {
+          target
+            .velocity('stop')
+            .velocity('transition.slideDownIn', TAB_ANIMATE_DURATION)
+            .addClass(activePanelClassName);
+        }) :
+        currentTarget.animate({ opacity: 0 }, TAB_ANIMATE_DURATION, function () {
+          currentTarget.hide();
+          target
+            .stop()
+            .css({'opacity': 0, 'display': 'block'})
+            .animate({ opacity: 1 }, TAB_ANIMATE_DURATION, function () {
+              currentTarget.removeClass(activePanelClassName);
+              target.addClass(activePanelClassName);
+            });
+        });
+
+      item.siblings().removeClass(activeTabClassName);
+      item.addClass(activeTabClassName);
+    });
+
+    $('.post-toc a').on('click', function (e) {
+      e.preventDefault();
+      var targetSelector = escapeSelector(this.getAttribute('href'));
+      var offset = $(targetSelector).offset().top;
+      hasVelocity ?
+        html.velocity('stop').velocity('scroll', {
+          offset: offset  + 'px',
+          mobileHA: false
+        }) :
+        $('html, body').stop().animate({
+          scrollTop: offset
+        }, 500);
+    });
+
+    // Expand sidebar on post detail page by default, when post has a toc.
+    var $tocContent = $('.post-toc-content');
+    if (isDesktop() && CONFIG.sidebar === 'post') {
+      if ($tocContent.length > 0 && $tocContent.html().trim().length > 0) {
+        displaySidebar();
+      }
+    }
+  });
+</script>
+
+
+
+  <script type="text/javascript">
+    $(document).ready(function () {
+      if (CONFIG.sidebar === 'always') {
+        displaySidebar();
+      }
+      if (isMobile()) {
+        FastClick.attach(document.body);
+      }
+    });
+  </script>
+
+  
+
+  
+  
+
+<script>window._bd_share_config={"common":{"bdSnsKey":{},"bdText":"","bdMini":"1","bdMiniList":false,"bdPic":"","bdStyle":"0","bdSize":"16"},"slide":{"type":"slide","bdImg":"3","bdPos":"left","bdTop":"250"}};with(document)0[(getElementsByTagName('head')[0]||body).appendChild(createElement('script')).src='http://bdimg.share.baidu.com/static/api/js/share.js?v=89860593.js?cdnversion='+~(-new Date()/36e5)];</script>
+
+
+
+  
+  <script type="text/javascript" src="/js/lazyload.js"></script>
+  <script type="text/javascript">
+    $(function () {
+      $("#posts").find('img').lazyload({
+        placeholder: "/images/loading.gif",
+        effect: "fadeIn"
+      });
+    });
+  </script>
+</body>
+</html>

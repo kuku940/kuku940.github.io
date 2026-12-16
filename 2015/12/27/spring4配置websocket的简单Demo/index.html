@@ -1,0 +1,882 @@
+<!doctype html>
+<html class="theme-next use-motion theme-next-mist">
+<head>
+  
+<meta charset="UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+
+
+
+  <link rel="stylesheet" type="text/css" href="/vendors/fancybox/source/jquery.fancybox.css?v=2.1.5"/>
+
+
+  <link rel="shorticon icon" type="image/x-icon" href="/favicon.ico?v=0.4.5.1" />
+
+
+<link rel="stylesheet" type="text/css" href="/css/main.css?v=0.4.5.1"/>
+
+  <meta name="keywords" content="Java,spring,websocket,不卜" />
+
+
+<meta name="description" content="正如你可能已经看到的,Spring Framework 4.0 第一个里程碑版本已经宣布，且我们已经发布了早期的WebSocket支持。为什么WebSocket重要呢？在web上，需要在客户端（典型如浏览器）和服务器间进行高频率低延迟的消息交换是在应用中必不可少的，它使有效的，双向的通信成为可能。常见的例子包括交易，游戏，协作，数据可视化，其他的一系列场景和用例将随时间而增加。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="spring4配置websocket的简单Demo">
+<meta property="og:url" content="http://kuku940.github.io/2015/12/27/spring4配置websocket的简单Demo/index.html">
+<meta property="og:site_name" content="不卜博客 - 不卜的个人博客站点">
+<meta property="og:description" content="正如你可能已经看到的,Spring Framework 4.0 第一个里程碑版本已经宣布，且我们已经发布了早期的WebSocket支持。为什么WebSocket重要呢？在web上，需要在客户端（典型如浏览器）和服务器间进行高频率低延迟的消息交换是在应用中必不可少的，它使有效的，双向的通信成为可能。常见的例子包括交易，游戏，协作，数据可视化，其他的一系列场景和用例将随时间而增加。">
+<meta property="og:image" content="http://7xljab.com1.z0.glb.clouddn.com/%E4%B8%8D%E5%8D%9C%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%2Fimage%2Fspring%2Bsocket%E8%BF%90%E8%A1%8C%E6%88%AA%E5%9B%BE.png">
+<meta property="og:image" content="http://7xljab.com1.z0.glb.clouddn.com/%E4%B8%8D%E5%8D%9C%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%2Fimage%2Fspringsocket%E9%A1%B9%E7%9B%AE%E6%88%AA%E5%9B%BE.png">
+<meta property="og:updated_time" content="2015-12-27T10:00:36.970Z">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="spring4配置websocket的简单Demo">
+<meta name="twitter:description" content="正如你可能已经看到的,Spring Framework 4.0 第一个里程碑版本已经宣布，且我们已经发布了早期的WebSocket支持。为什么WebSocket重要呢？在web上，需要在客户端（典型如浏览器）和服务器间进行高频率低延迟的消息交换是在应用中必不可少的，它使有效的，双向的通信成为可能。常见的例子包括交易，游戏，协作，数据可视化，其他的一系列场景和用例将随时间而增加。">
+
+<script type="text/javascript" id="hexo.configuration">
+  var CONFIG = {
+    scheme: 'Mist',
+    sidebar: 'post'
+  };
+</script>
+
+  <title> spring4配置websocket的简单Demo | 不卜博客 - 不卜的个人博客站点 </title>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" lang="zh-Hans">
+
+  <!--[if lte IE 8]>
+  <div style=' clear: both; height: 59px; padding:0 0 0 15px; position: relative;margin:0 auto;'>
+    <a href="http://windows.microsoft.com/en-US/internet-explorer/products/ie/home?ocid=ie6_countdown_bannercode">
+      <img src="http://7u2nvr.com1.z0.glb.clouddn.com/picouterie.jpg" border="0" height="42" width="820"
+           alt="You are using an outdated browser. For a faster, safer browsing experience, upgrade for free today or use other browser ,like chrome firefox safari."
+           style='margin-left:auto;margin-right:auto;display: block;'/>
+    </a>
+  </div>
+<![endif]-->
+  
+
+  <script type="text/javascript">
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "//hm.baidu.com/hm.js?a1718d105ac5c566eeca9ca427859200";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+
+
+
+  <div class="container one-column page-post-detail">
+    <div class="headband"></div>
+
+    <header id="header" class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><h1 class="site-meta">
+  <span class="logo-line-before"><i></i></span>
+  <a href="/" class="brand" rel="start">
+      <span class="logo">
+        <i class="icon-next-logo"></i>
+      </span>
+      <span class="site-title">不卜</span>
+  </a>
+  <span class="logo-line-after"><i></i></span>
+</h1>
+
+<div class="site-nav-toggle">
+  <button>
+    <span class="btn-bar"></span>
+    <span class="btn-bar"></span>
+    <span class="btn-bar"></span>
+  </button>
+</div>
+
+<nav class="site-nav">
+  
+
+  
+    <ul id="menu" class="menu menu-left">
+      
+        
+        <li class="menu-item menu-item-home">
+          <a href="/" rel="section">
+            <i class="menu-item-icon icon-next-home"></i> <br />
+            首页
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-categories">
+          <a href="/categories" rel="section">
+            <i class="menu-item-icon icon-next-categories"></i> <br />
+            分类
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-about">
+          <a href="/about" rel="section">
+            <i class="menu-item-icon icon-next-about"></i> <br />
+            关于
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-archives">
+          <a href="/archives" rel="section">
+            <i class="menu-item-icon icon-next-archives"></i> <br />
+            归档
+          </a>
+        </li>
+      
+        
+        <li class="menu-item menu-item-tags">
+          <a href="/tags" rel="section">
+            <i class="menu-item-icon icon-next-tags"></i> <br />
+            标签
+          </a>
+        </li>
+      
+
+      
+      
+    </ul>
+  
+
+  
+    <div class="site-search">
+      
+  
+  <form class="site-search-form">
+    <input type="text" id="st-search-input" class="st-search-input st-default-search-input" />
+  </form>
+
+
+<script type="text/javascript">
+  (function(w,d,t,u,n,s,e){w['SwiftypeObject']=n;w[n]=w[n]||function(){
+    (w[n].q=w[n].q||[]).push(arguments);};s=d.createElement(t);
+    e=d.getElementsByTagName(t)[0];s.async=1;s.src=u;e.parentNode.insertBefore(s,e);
+  })(window,document,'script','//s.swiftypecdn.com/install/v2/st.js','_st');
+
+  _st('install', 'szZeQCByKssqztmey91S','2.0.0');
+</script>
+
+
+
+    </div>
+  
+</nav>
+
+ </div>
+    </header>
+
+    <main id="main" class="main">
+      <div class="main-inner">
+        <div id="content" class="content"> 
+
+  <div id="posts" class="posts-expand">
+    
+
+  <article class="post post-type-normal " itemscope itemtype="http://schema.org/Article">
+    <header class="post-header">
+
+      
+      
+        <h1 class="post-title" itemprop="name headline">
+          
+          
+            
+              spring4配置websocket的简单Demo
+            
+          
+        </h1>
+      
+
+      <div class="post-meta">
+        <span class="post-time">
+          发表于
+          <time itemprop="dateCreated" datetime="2015-12-27T17:22:20+08:00" content="2015-12-27">
+            2015-12-27
+          </time>
+        </span>
+
+        
+          <span class="post-category" >
+            &nbsp; | &nbsp; 分类于
+            
+              <span itemprop="about" itemscope itemtype="https://schema.org/Thing">
+                <a href="/categories/Java/" itemprop="url" rel="index">
+                  <span itemprop="name">Java</span>
+                </a>
+              </span>
+
+              
+              
+
+            
+          </span>
+        
+
+        
+          
+            <span class="post-comments-count">
+              &nbsp; | &nbsp;
+              <a href="/2015/12/27/spring4配置websocket的简单Demo/#comments" itemprop="discussionUrl">
+                <span class="post-comments-count ds-thread-count" data-thread-key="2015/12/27/spring4配置websocket的简单Demo/" itemprop="commentsCount"></span>
+              </a>
+            </span>
+          
+        
+      </div>
+    </header>
+
+    <div class="post-body">
+
+      
+      
+
+      
+        <span itemprop="articleBody"><p>正如你可能已经看到的,Spring Framework 4.0 第一个里程碑版本已经宣布，且我们已经发布了早期的WebSocket支持。为什么WebSocket重要呢？在web上，需要在客户端（典型如浏览器）和服务器间进行高频率低延迟的消息交换是在应用中必不可少的，它使有效的，双向的通信成为可能。常见的例子包括交易，游戏，协作，数据可视化，其他的一系列场景和用例将随时间而增加。  </p>
+<a id="more"></a>
+<h1 id="搭建运行环境">搭建运行环境</h1><h2 id="测试环境">测试环境</h2><p>spring 4.2.4<br>tomcat 7.0.47+</p>
+<h2 id="Springmvc环境的搭建">Springmvc环境的搭建</h2><p>1、 引入spring-framework-4.2.4.RELEASE/libs下面的相关jar包<br>2、配置web.xml，引入springmvc的支持  </p>
+<pre><code><span class="pi">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="tag">&lt;<span class="title">web-app</span> <span class="attribute">version</span>=<span class="value">"3.0"</span> <span class="attribute">xmlns</span>=<span class="value">"http://java.sun.com/xml/ns/javaee"</span>
+    <span class="attribute">xmlns:xsi</span>=<span class="value">"http://www.w3.org/2001/XMLSchema-instance"</span>
+    <span class="attribute">xsi:schemaLocation</span>=<span class="value">"http://java.sun.com/xml/ns/javaee 
+    http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"</span>&gt;</span>
+    <span class="tag">&lt;<span class="title">display-name</span>&gt;</span>springsocket<span class="tag">&lt;/<span class="title">display-name</span>&gt;</span>
+    <span class="tag">&lt;<span class="title">servlet</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">servlet-name</span>&gt;</span>springmvc<span class="tag">&lt;/<span class="title">servlet-name</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">servlet-class</span>&gt;</span>org.springframework.web.servlet.DispatcherServlet<span class="tag">&lt;/<span class="title">servlet-class</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">init-param</span>&gt;</span>
+            <span class="tag">&lt;<span class="title">param-name</span>&gt;</span>contextConfigLocation<span class="tag">&lt;/<span class="title">param-name</span>&gt;</span>
+            <span class="tag">&lt;<span class="title">param-value</span>&gt;</span>classpath*:springmvc.xml<span class="tag">&lt;/<span class="title">param-value</span>&gt;</span>
+        <span class="tag">&lt;/<span class="title">init-param</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">load-on-startup</span>&gt;</span>1<span class="tag">&lt;/<span class="title">load-on-startup</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">async-supported</span>&gt;</span>true<span class="tag">&lt;/<span class="title">async-supported</span>&gt;</span>
+    <span class="tag">&lt;/<span class="title">servlet</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">servlet-mapping</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">servlet-name</span>&gt;</span>springmvc<span class="tag">&lt;/<span class="title">servlet-name</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">url-pattern</span>&gt;</span>/<span class="tag">&lt;/<span class="title">url-pattern</span>&gt;</span>
+    <span class="tag">&lt;/<span class="title">servlet-mapping</span>&gt;</span>
+<span class="tag">&lt;/<span class="title">web-app</span>&gt;</span>
+</code></pre><p>3、 创建springmvc.xml配置文件  </p>
+<pre><code><span class="tag">&lt;<span class="title">beans</span> <span class="attribute">xmlns</span>=<span class="value">"http://www.springframework.org/schema/beans"</span>
+    <span class="attribute">xmlns:xsi</span>=<span class="value">"http://www.w3.org/2001/XMLSchema-instance"</span> <span class="attribute">xmlns:aop</span>=<span class="value">"http://www.springframework.org/schema/aop"</span>
+    <span class="attribute">xmlns:context</span>=<span class="value">"http://www.springframework.org/schema/context"</span> <span class="attribute">xmlns:tx</span>=<span class="value">"http://www.springframework.org/schema/tx"</span>
+    <span class="attribute">xmlns:mvc</span>=<span class="value">"http://www.springframework.org/schema/mvc"</span>
+    <span class="attribute">xsi:schemaLocation</span>=<span class="value">"http://www.springframework.org/schema/beans
+                         http://www.springframework.org/schema/beans/spring-beans.xsd
+                        http://www.springframework.org/schema/context
+                          http://www.springframework.org/schema/context/spring-context.xsd
+                        http://www.springframework.org/schema/websocket
+                        http://www.springframework.org/schema/websocket/spring-websocket.xsd
+                        http://www.springframework.org/schema/mvc 
+                        http://www.springframework.org/schema/mvc/spring-mvc-3.0.xsd"</span>&gt;</span>
+    <span class="tag">&lt;<span class="title">mvc:annotation-driven</span> /&gt;</span>
+    <span class="tag">&lt;<span class="title">mvc:default-servlet-handler</span> /&gt;</span>
+
+    <span class="tag">&lt;<span class="title">bean</span> <span class="attribute">class</span>=<span class="value">"org.springframework.web.servlet.view.InternalResourceViewResolver"</span>&gt;</span>
+        <span class="tag">&lt;<span class="title">property</span> <span class="attribute">name</span>=<span class="value">"viewClass"</span> <span class="attribute">value</span>=<span class="value">"org.springframework.web.servlet.view.JstlView"</span> /&gt;</span>
+        <span class="tag">&lt;<span class="title">property</span> <span class="attribute">name</span>=<span class="value">"contentType"</span> <span class="attribute">value</span>=<span class="value">"text/html"</span> /&gt;</span>
+        <span class="tag">&lt;<span class="title">property</span> <span class="attribute">name</span>=<span class="value">"prefix"</span> <span class="attribute">value</span>=<span class="value">"/WEB-INF/jsp/"</span> /&gt;</span>
+        <span class="tag">&lt;<span class="title">property</span> <span class="attribute">name</span>=<span class="value">"suffix"</span> <span class="attribute">value</span>=<span class="value">".jsp"</span> /&gt;</span>
+    <span class="tag">&lt;/<span class="title">bean</span>&gt;</span>
+
+    <span class="tag">&lt;<span class="title">context:component-scan</span> <span class="attribute">base-package</span>=<span class="value">"cn.xiaoyu.springsocket,cn.xiaoyu.socket"</span> /&gt;</span>
+
+    <span class="comment">&lt;!-- HandlerMapping-处理请求映射 --&gt;</span>
+    <span class="tag">&lt;<span class="title">bean</span> <span class="attribute">class</span>=<span class="value">"org.springframework.web.servlet.handler.BeanNameUrlHandlerMapping"</span> /&gt;</span>
+    <span class="comment">&lt;!-- HandlerAdapter接口-处理请求的映射 --&gt;</span>
+    <span class="tag">&lt;<span class="title">bean</span> <span class="attribute">class</span>=<span class="value">"org.springframework.web.servlet.mvc.SimpleControllerHandlerAdapter"</span> /&gt;</span>
+
+<span class="tag">&lt;/<span class="title">beans</span>&gt;</span>
+</code></pre><p>4、 测试首页</p>
+<p>创建HelloWorldController类，来测试环境是否搭建成功</p>
+<pre><code>@<span class="type">Controller</span>
+@<span class="type">RequestMapping</span>(value = <span class="string">"/"</span>)
+public class <span class="type">HelloWorldController</span> {
+
+    @<span class="type">RequestMapping</span>(value=<span class="string">"/index"</span>, <span class="keyword">method</span> = {<span class="type">RequestMethod</span>.<span class="type">GET</span>})
+    public <span class="type">String</span> login(<span class="type">Model</span> model){
+        model.addAttribute(<span class="string">"message"</span>, <span class="string">"Hello Roin!"</span>);
+        <span class="keyword">return</span> <span class="string">"index"</span>;
+    }
+}
+</code></pre><h1 id="springWebsocket工程搭建">springWebsocket工程搭建</h1><h2 id="WebSocketConfig类">WebSocketConfig类</h2><pre><code><span class="annotation">@Configuration</span>
+<span class="annotation">@EnableWebSocket</span>
+<span class="keyword">public</span> <span class="class"><span class="keyword">class</span> <span class="title">WebSocketConfig</span> <span class="keyword">extends</span> <span class="title">WebMvcConfigurerAdapter</span> <span class="keyword">implements</span>
+        <span class="title">WebSocketConfigurer</span> </span>{
+
+    <span class="function"><span class="keyword">public</span> <span class="title">WebSocketConfig</span><span class="params">()</span> </span>{
+
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">registerWebSocketHandlers</span><span class="params">(WebSocketHandlerRegistry registry)</span> </span>{
+        <span class="comment">// 用来注册websocket server实现类，第二个参数是访问websocket的地址</span>
+        registry.addHandler(systemWebSocketHandler(), <span class="string">"/webSocketServer"</span>).addInterceptors(<span class="keyword">new</span> HandshakeInterceptor());
+        <span class="comment">// 使用Sockjs的注册方法</span>
+        registry.addHandler(systemWebSocketHandler(), <span class="string">"/sockjs/webSocketServer"</span>).addInterceptors(<span class="keyword">new</span> HandshakeInterceptor()).withSockJS();
+        System.out.println(<span class="string">"注册spring websocket成功!"</span>);
+    }
+
+    <span class="annotation">@Bean</span>
+    <span class="function"><span class="keyword">public</span> WebSocketHandler <span class="title">systemWebSocketHandler</span><span class="params">()</span> </span>{
+        <span class="keyword">return</span> <span class="keyword">new</span> SystemWebSocketHandler();
+    }
+
+}
+</code></pre><h2 id="SystemWebSocketHandler类">SystemWebSocketHandler类</h2><pre><code><span class="annotation">@Component</span>
+<span class="keyword">public</span> <span class="class"><span class="keyword">class</span> <span class="title">SystemWebSocketHandler</span> <span class="keyword">implements</span> <span class="title">WebSocketHandler</span> </span>{
+    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> List&lt;WebSocketSession&gt; sessions = <span class="keyword">new</span> ArrayList&lt;WebSocketSession&gt;();
+    <span class="annotation">@Override</span>
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">afterConnectionEstablished</span><span class="params">(WebSocketSession session)</span> <span class="keyword">throws</span> Exception </span>{
+        System.out.println(<span class="string">"链接webSocket成功"</span>);
+        sessions.add(session);
+        session.sendMessage(<span class="keyword">new</span> TextMessage(<span class="string">"服务端链接成功！"</span>));
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">handleMessage</span><span class="params">(WebSocketSession wss, WebSocketMessage&lt;?&gt; wsm)</span> <span class="keyword">throws</span> Exception </span>{
+<span class="comment">//        TextMessage returnMessage = new TextMessage(wss.getId() + ":" + wsm.getPayload());</span>
+        TextMessage returnMessage = <span class="keyword">new</span> TextMessage(<span class="string">"用户"</span>+wss.getId()+<span class="string">"说:"</span> + wsm.getPayload());
+        System.out.println(returnMessage.toString());
+<span class="comment">//        wss.sendMessage(returnMessage);</span>
+        <span class="keyword">for</span> (WebSocketSession session : sessions) {
+            session.sendMessage(returnMessage);
+        }
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">handleTransportError</span><span class="params">(WebSocketSession wss, Throwable thrwbl)</span> <span class="keyword">throws</span> Exception </span>{
+        <span class="keyword">if</span>(wss.isOpen()){
+            wss.close();
+        }
+       System.out.println(<span class="string">"WebSocket出错！"</span>);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">afterConnectionClosed</span><span class="params">(WebSocketSession wss, CloseStatus cs)</span> <span class="keyword">throws</span> Exception </span>{
+        System.out.println(<span class="string">"WebSocket关闭！"</span>);
+    }
+
+    <span class="annotation">@Override</span>
+    <span class="function"><span class="keyword">public</span> <span class="keyword">boolean</span> <span class="title">supportsPartialMessages</span><span class="params">()</span> </span>{
+        <span class="keyword">return</span> <span class="keyword">false</span>;
+    }
+}
+</code></pre><h2 id="HandshakeInterceptor类">HandshakeInterceptor类</h2><pre><code><span class="annotation">@Component</span>
+public <span class="class"><span class="keyword">class</span> <span class="title">HandshakeInterceptor</span> <span class="keyword"><span class="keyword">extends</span></span> <span class="title">HttpSessionHandshakeInterceptor</span> {</span>
+
+    <span class="annotation">@Override</span>
+    public boolean beforeHandshake(<span class="type">ServerHttpRequest</span> request,
+            <span class="type">ServerHttpResponse</span> response, <span class="type">WebSocketHandler</span> wsHandler,
+            <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Object</span>&gt; attributes) <span class="keyword">throws</span> <span class="type">Exception</span> {
+        <span class="type">System</span>.out.println(<span class="string">"握手前..."</span>);
+        <span class="keyword">return</span> <span class="keyword">super</span>.beforeHandshake(request, response, wsHandler, attributes);
+    }
+
+    <span class="annotation">@Override</span>
+    public void afterHandshake(<span class="type">ServerHttpRequest</span> request,
+            <span class="type">ServerHttpResponse</span> response, <span class="type">WebSocketHandler</span> wsHandler,
+            <span class="type">Exception</span> ex) {
+        <span class="type">System</span>.out.println(<span class="string">"握手后..."</span>);
+        <span class="keyword">super</span>.afterHandshake(request, response, wsHandler, ex);
+    }
+
+}
+</code></pre><h2 id="index-jsp页面">index.jsp页面</h2><pre><code><span class="xml"></span><span class="vbscript">&lt;%@ page language=<span class="string">"java"</span> contentType=<span class="string">"text/html; charset=UTF-8"</span> pageEncoding=<span class="string">"UTF-8"</span>%&gt;</span><span class="xml">
+</span><span class="vbscript">&lt;%
+    <span class="built_in">String</span> path = <span class="built_in">request</span>.getContextPath();
+    <span class="built_in">String</span> basePath = <span class="built_in">request</span>.getScheme() + <span class="string">"://"</span> + <span class="built_in">request</span>.getServerName() + <span class="string">":"</span> + <span class="built_in">request</span>.getServerPort() + path + <span class="string">"/"</span>;
+%&gt;</span><span class="xml">
+<span class="doctype">&lt;!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"&gt;</span>
+<span class="tag">&lt;<span class="title">html</span>&gt;</span>
+<span class="tag">&lt;<span class="title">head</span>&gt;</span>
+<span class="tag">&lt;<span class="title">meta</span> <span class="attribute">http-equiv</span>=<span class="value">"Content-Type"</span> <span class="attribute">content</span>=<span class="value">"text/html; charset=UTF-8"</span>&gt;</span>
+<span class="tag">&lt;<span class="title">title</span>&gt;</span>Insert title here<span class="tag">&lt;/<span class="title">title</span>&gt;</span>
+<span class="tag">&lt;<span class="title">base</span> <span class="attribute">href</span>=<span class="value">"</span></span></span><span class="vbscript">&lt;%=basePath%&gt;</span><span class="xml"><span class="tag"><span class="value">"</span>&gt;</span>
+<span class="tag">&lt;<span class="title">script</span> <span class="attribute">type</span>=<span class="value">"text/javascript"</span> <span class="attribute">src</span>=<span class="value">"js/jquery.js"</span>&gt;</span><span class="undefined"></span><span class="tag">&lt;/<span class="title">script</span>&gt;</span>
+<span class="tag">&lt;<span class="title">script</span> <span class="attribute">src</span>=<span class="value">"//cdn.bootcss.com/sockjs-client/1.0.3/sockjs.js"</span>&gt;</span><span class="undefined"></span><span class="tag">&lt;/<span class="title">script</span>&gt;</span>
+<span class="tag">&lt;<span class="title">script</span>&gt;</span><span class="javascript">
+    <span class="keyword">var</span> websocket;
+    <span class="keyword">if</span> (<span class="string">'WebSocket'</span> <span class="keyword">in</span> <span class="built_in">window</span>) {
+        websocket = <span class="keyword">new</span> WebSocket(<span class="string">"ws://localhost/springsocket/webSocketServer"</span>);
+    } <span class="keyword">else</span> <span class="keyword">if</span> (<span class="string">'MozWebSocket'</span> <span class="keyword">in</span> <span class="built_in">window</span>) {
+        websocket = <span class="keyword">new</span> MozWebSocket(<span class="string">"ws://localhost/springsocket/webSocketServer"</span>);
+    } <span class="keyword">else</span> {
+        websocket = <span class="keyword">new</span> SockJS(<span class="string">"http://localhost/springsocket/sockjs/webSocketServer"</span>);
+    }
+
+    websocket.onopen = <span class="function"><span class="keyword">function</span> (<span class="params">evnt</span>) </span>{
+        $(<span class="string">"#msgcount"</span>).append(<span class="string">"WebSocket链接开始！&lt;br/&gt;"</span>);
+    };
+    websocket.onmessage = <span class="function"><span class="keyword">function</span> (<span class="params">evnt</span>) </span>{
+           $(<span class="string">"#msgcount"</span>).append(evnt.data+<span class="string">"&lt;br/&gt;"</span>);
+    };
+    websocket.onerror = <span class="function"><span class="keyword">function</span> (<span class="params">evnt</span>) </span>{
+        $(<span class="string">"#msgcount"</span>).append(<span class="string">"WebSocket链接出错！&lt;br/&gt;"</span>);
+    };
+    websocket.onclose = <span class="function"><span class="keyword">function</span> (<span class="params">evnt</span>) </span>{
+        $(<span class="string">"#msgcount"</span>).append(<span class="string">"WebSocket链接关闭！&lt;br/&gt;"</span>);
+    };
+    <span class="function"><span class="keyword">function</span> <span class="title">send</span>(<span class="params"></span>) </span>{
+        websocket.send($(<span class="string">"#msg"</span>).val());
+    }
+</span><span class="tag">&lt;/<span class="title">script</span>&gt;</span>
+<span class="tag">&lt;/<span class="title">head</span>&gt;</span>
+<span class="tag">&lt;<span class="title">body</span>&gt;</span>${message}
+<span class="tag">&lt;<span class="title">hr</span>/&gt;</span>
+<span class="tag">&lt;<span class="title">textarea</span> <span class="attribute">rows</span>=<span class="value">"5"</span> <span class="attribute">cols</span>=<span class="value">"20"</span> <span class="attribute">id</span>=<span class="value">"msg"</span>&gt;</span><span class="tag">&lt;/<span class="title">textarea</span>&gt;</span>
+<span class="tag">&lt;<span class="title">br</span>&gt;</span>
+<span class="tag">&lt;<span class="title">button</span> <span class="attribute">onclick</span>=<span class="value">"send()"</span>&gt;</span>发送<span class="tag">&lt;/<span class="title">button</span>&gt;</span>
+<span class="tag">&lt;<span class="title">hr</span> /&gt;</span>
+<span class="tag">&lt;<span class="title">div</span> <span class="attribute">id</span>=<span class="value">"msgcount"</span>&gt;</span><span class="tag">&lt;/<span class="title">div</span>&gt;</span>
+<span class="tag">&lt;/<span class="title">body</span>&gt;</span>
+<span class="tag">&lt;/<span class="title">html</span>&gt;</span></span>
+</code></pre><p>这样发布之后，WebSocket就可以运行了，运行图如下：<br><img src="http://7xljab.com1.z0.glb.clouddn.com/%E4%B8%8D%E5%8D%9C%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%2Fimage%2Fspring%2Bsocket%E8%BF%90%E8%A1%8C%E6%88%AA%E5%9B%BE.png" alt=""></p>
+<p>项目结构图如下：<br><img src="http://7xljab.com1.z0.glb.clouddn.com/%E4%B8%8D%E5%8D%9C%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2%2Fimage%2Fspringsocket%E9%A1%B9%E7%9B%AE%E6%88%AA%E5%9B%BE.png" alt=""></p>
+<h1 id="错误处理">错误处理</h1><p>如果在ie8上面运行的话会出现如下的错误：</p>
+<blockquote>
+<p>java.lang.IllegalStateException: A SockJsMessageCodec is required but not available</p>
+</blockquote>
+<p>此时，需要引入Jackson相关的三个jar包:<strong>jackson-databind-2.6.4.jar</strong>, <strong>jackson-core-2.6.4.jar</strong>, <strong>jackson-annotations-2.6.4.jar</strong>这样就可以重新发布了！</p>
+<h1 id="参考">参考</h1><p><a href="http://my.oschina.net/ldl123292/blog/304360?fromerr=a4H5vhZh" target="_blank" rel="external">Spring+Websocket实现消息的推送</a><br><a href="http://stackoverflow.com/questions/26988193/java-lang-illegalstateexception-a-sockjsmessagecodec-is-required-but-not-availa" target="_blank" rel="external">java.lang.IllegalStateException</a>  </p>
+</span>
+      
+    </div>
+
+    <footer class="post-footer">
+      
+        <div class="post-tags">
+          
+            <a href="/tags/Java/" rel="tag">#Java</a>
+          
+            <a href="/tags/spring/" rel="tag">#spring</a>
+          
+            <a href="/tags/websocket/" rel="tag">#websocket</a>
+          
+        </div>
+      
+
+      
+        <div class="post-nav">
+          <div class="post-nav-prev post-nav-item">
+            
+              <a href="/2016/01/02/python爬虫框架scrapy使用/" rel="prev">python爬虫框架scrapy使用</a>
+            
+          </div>
+
+          <div class="post-nav-next post-nav-item">
+            
+              <a href="/2015/12/22/Java使用WebSocket/" rel="next">Java使用WebSocket</a>
+            
+          </div>
+        </div>
+      
+
+      
+      
+    </footer>
+  </article>
+
+
+
+    <div class="post-spread">
+      
+    </div>
+  </div>
+
+ </div>
+
+        
+
+        
+          <div class="comments" id="comments">
+            
+              <div class="ds-thread" data-thread-key="2015/12/27/spring4配置websocket的简单Demo/"
+                   data-title="spring4配置websocket的简单Demo" data-url="http://kuku940.github.io/2015/12/27/spring4配置websocket的简单Demo/">
+              </div>
+            
+          </div>
+        
+      </div>
+
+      
+  
+  <div class="sidebar-toggle">
+    <div class="sidebar-toggle-line-wrap">
+      <span class="sidebar-toggle-line sidebar-toggle-line-first"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-middle"></span>
+      <span class="sidebar-toggle-line sidebar-toggle-line-last"></span>
+    </div>
+  </div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-inner">
+
+      
+        <ul class="sidebar-nav motion-element">
+          <li class="sidebar-nav-toc sidebar-nav-active" data-target="post-toc-wrap" >
+            文章目录
+          </li>
+          <li class="sidebar-nav-overview" data-target="site-overview">
+            站点简介
+          </li>
+        </ul>
+      
+
+      <section class="site-overview">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+          <img class="site-author-image" src="http://7xljab.com1.z0.glb.clouddn.com/博客|个人博客|不卜个人博客|不卜" alt="不卜" itemprop="image"/>
+          <p class="site-author-name" itemprop="name">不卜</p>
+        </div>
+        <p class="site-description motion-element" itemprop="description">善易者不卜</p>
+        <nav class="site-state motion-element">
+          <div class="site-state-item site-state-posts">
+            <a href="/archives">
+              <span class="site-state-item-count">29</span>
+              <span class="site-state-item-name">日志</span>
+            </a>
+          </div>
+
+          <div class="site-state-item site-state-categories">
+            <a href="/categories">
+              <span class="site-state-item-count">16</span>
+              <span class="site-state-item-name">分类</span>
+              </a>
+          </div>
+
+          <div class="site-state-item site-state-tags">
+            <a href="/tags">
+              <span class="site-state-item-count">52</span>
+              <span class="site-state-item-name">标签</span>
+              </a>
+          </div>
+
+        </nav>
+
+        
+
+        <div class="links-of-author motion-element">
+          
+            
+              <span class="links-of-author-item">
+                <a href="https://github.com/kuku940" target="_blank">GitHub</a>
+              </span>
+            
+              <span class="links-of-author-item">
+                <a href="http://www.zhihu.com/people/roingeek" target="_blank">ZhiHu</a>
+              </span>
+            
+          
+        </div>
+
+        
+        
+
+        <div class="links-of-author motion-element">
+          
+            <p class="site-author-name">友情链接</p>
+            
+              <span class="links-of-author-item">
+              <a href="http://zhumang.top/" target="_blank">竹芒</a>
+              </span>
+            
+          
+        </div>
+
+      </section>
+
+      
+        <section class="post-toc-wrap sidebar-panel-active">
+          <div class="post-toc-indicator-top post-toc-indicator"></div>
+          <div class="post-toc">
+            
+            
+              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#搭建运行环境"><span class="nav-number">1.</span> <span class="nav-text">搭建运行环境</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#测试环境"><span class="nav-number">1.1.</span> <span class="nav-text">测试环境</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Springmvc环境的搭建"><span class="nav-number">1.2.</span> <span class="nav-text">Springmvc环境的搭建</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#springWebsocket工程搭建"><span class="nav-number">2.</span> <span class="nav-text">springWebsocket工程搭建</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#WebSocketConfig类"><span class="nav-number">2.1.</span> <span class="nav-text">WebSocketConfig类</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#SystemWebSocketHandler类"><span class="nav-number">2.2.</span> <span class="nav-text">SystemWebSocketHandler类</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#HandshakeInterceptor类"><span class="nav-number">2.3.</span> <span class="nav-text">HandshakeInterceptor类</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#index-jsp页面"><span class="nav-number">2.4.</span> <span class="nav-text">index.jsp页面</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#错误处理"><span class="nav-number">3.</span> <span class="nav-text">错误处理</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#参考"><span class="nav-number">4.</span> <span class="nav-text">参考</span></a></li></ol></div>
+            
+          </div>
+          <div class="post-toc-indicator-bottom post-toc-indicator"></div>
+        </section>
+      
+
+    </div>
+  </aside>
+
+
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="footer-inner"> <div class="copyright" >
+  
+  &copy; &nbsp;  2015 - 
+  <span itemprop="copyrightYear">2016</span>
+  <span class="with-love">
+    <i class="icon-next-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">不卜</span>
+</div>
+
+<div class="powered-by">
+  由 <a class="theme-link" href="http://hexo.io">Hexo</a> 搭建
+</div>
+
+<div class="theme-info">
+  主题 -
+  <a class="theme-link" href="https://github.com/iissnan/hexo-theme-next">
+    NexT.Mist
+  </a>
+</div>
+
+
+ </div>
+    </footer>
+
+    <div class="back-to-top"></div>
+  </div>
+
+  <script type="text/javascript" src="/vendors/jquery/index.js?v=2.1.3"></script>
+
+  
+  
+  
+    
+
+  
+    
+  
+
+  <script type="text/javascript">
+    var duoshuoQuery = {short_name:"roingeek"};
+    (function() {
+      var ds = document.createElement('script');
+      ds.type = 'text/javascript';ds.async = true;
+      ds.src = (document.location.protocol == 'https:' ? 'https:' : 'http:') + '//static.duoshuo.com/embed.js';
+      ds.charset = 'UTF-8';
+      (document.getElementsByTagName('head')[0]
+      || document.getElementsByTagName('body')[0]).appendChild(ds);
+    })();
+  </script>
+    
+     
+
+    
+  
+  
+  <script type="text/javascript" src="/vendors/fancybox/source/jquery.fancybox.pack.js"></script>
+  <script type="text/javascript" src="/js/fancy-box.js?v=0.4.5.1"></script>
+
+
+  <script type="text/javascript" src="/js/helpers.js?v=0.4.5.1"></script>
+  
+
+  <script type="text/javascript" src="/vendors/velocity/velocity.min.js"></script>
+  <script type="text/javascript" src="/vendors/velocity/velocity.ui.min.js"></script>
+
+  <script type="text/javascript" src="/js/motion_global.js?v=0.4.5.1" id="motion.global"></script>
+
+
+
+
+  <script type="text/javascript" src="/js/nav-toggle.js?v=0.4.5.1"></script>
+  <script type="text/javascript" src="/vendors/fastclick/lib/fastclick.min.js?v=1.0.6"></script>
+
+  
+  
+<script type="text/javascript" src="/js/bootstrap.scrollspy.js?v=0.4.5.1" id="bootstrap.scrollspy.custom"></script>
+
+
+<script type="text/javascript" id="sidebar.toc.highlight">
+  $(document).ready(function () {
+    var tocSelector = '.post-toc';
+    var $tocSelector = $(tocSelector);
+    var activeCurrentSelector = '.active-current';
+
+    $tocSelector
+      .on('activate.bs.scrollspy', function () {
+        var $currentActiveElement = $(tocSelector + ' .active').last();
+
+        removeCurrentActiveClass();
+        $currentActiveElement.addClass('active-current');
+
+        $tocSelector[0].scrollTop = $currentActiveElement.position().top;
+      })
+      .on('clear.bs.scrollspy', function () {
+        removeCurrentActiveClass();
+      });
+
+    function removeCurrentActiveClass () {
+      $(tocSelector + ' ' + activeCurrentSelector)
+        .removeClass(activeCurrentSelector.substring(1));
+    }
+
+    function processTOC () {
+      getTOCMaxHeight();
+      toggleTOCOverflowIndicators();
+    }
+
+    function getTOCMaxHeight () {
+      var height = $('.sidebar').height() -
+                   $tocSelector.position().top -
+                   $('.post-toc-indicator-bottom').height();
+
+      $tocSelector.css('height', height);
+
+      return height;
+    }
+
+    function toggleTOCOverflowIndicators () {
+      tocOverflowIndicator(
+        '.post-toc-indicator-top',
+        $tocSelector.scrollTop() > 0 ? 'show' : 'hide'
+      );
+
+      tocOverflowIndicator(
+        '.post-toc-indicator-bottom',
+        $tocSelector.scrollTop() >= $tocSelector.find('ol').height() - $tocSelector.height() ? 'hide' : 'show'
+      )
+    }
+
+    $(document).on('sidebar.motion.complete', function () {
+      processTOC();
+    });
+
+    $('body').scrollspy({ target: tocSelector });
+    $(window).on('resize', function () {
+      if ( $('.sidebar').hasClass('sidebar-active') ) {
+        processTOC();
+      }
+    });
+
+    onScroll($tocSelector);
+
+    function onScroll (element) {
+      element.on('mousewheel DOMMouseScroll', function (event) {
+          var oe = event.originalEvent;
+          var delta = oe.wheelDelta || -oe.detail;
+
+          this.scrollTop += ( delta < 0 ? 1 : -1 ) * 30;
+          event.preventDefault();
+
+          toggleTOCOverflowIndicators();
+      });
+    }
+
+    function tocOverflowIndicator (indicator, action) {
+      var $indicator = $(indicator);
+      var opacity = action === 'show' ? 0.4 : 0;
+      $indicator.velocity ?
+        $indicator.velocity('stop').velocity({
+          opacity: opacity
+        }, { duration: 100 }) :
+        $indicator.stop().animate({
+          opacity: opacity
+        }, 100);
+    }
+
+  });
+</script>
+
+<script type="text/javascript" id="sidebar.nav">
+  $(document).ready(function () {
+    var html = $('html');
+    var TAB_ANIMATE_DURATION = 200;
+    var hasVelocity = $.isFunction(html.velocity);
+
+    $('.sidebar-nav li').on('click', function () {
+      var item = $(this);
+      var activeTabClassName = 'sidebar-nav-active';
+      var activePanelClassName = 'sidebar-panel-active';
+      if (item.hasClass(activeTabClassName)) {
+        return;
+      }
+
+      var currentTarget = $('.' + activePanelClassName);
+      var target = $('.' + item.data('target'));
+
+      hasVelocity ?
+        currentTarget.velocity('transition.slideUpOut', TAB_ANIMATE_DURATION, function () {
+          target
+            .velocity('stop')
+            .velocity('transition.slideDownIn', TAB_ANIMATE_DURATION)
+            .addClass(activePanelClassName);
+        }) :
+        currentTarget.animate({ opacity: 0 }, TAB_ANIMATE_DURATION, function () {
+          currentTarget.hide();
+          target
+            .stop()
+            .css({'opacity': 0, 'display': 'block'})
+            .animate({ opacity: 1 }, TAB_ANIMATE_DURATION, function () {
+              currentTarget.removeClass(activePanelClassName);
+              target.addClass(activePanelClassName);
+            });
+        });
+
+      item.siblings().removeClass(activeTabClassName);
+      item.addClass(activeTabClassName);
+    });
+
+    $('.post-toc a').on('click', function (e) {
+      e.preventDefault();
+      var targetSelector = escapeSelector(this.getAttribute('href'));
+      var offset = $(targetSelector).offset().top;
+      hasVelocity ?
+        html.velocity('stop').velocity('scroll', {
+          offset: offset  + 'px',
+          mobileHA: false
+        }) :
+        $('html, body').stop().animate({
+          scrollTop: offset
+        }, 500);
+    });
+
+    // Expand sidebar on post detail page by default, when post has a toc.
+    var $tocContent = $('.post-toc-content');
+    if (isDesktop() && CONFIG.sidebar === 'post') {
+      if ($tocContent.length > 0 && $tocContent.html().trim().length > 0) {
+        displaySidebar();
+      }
+    }
+  });
+</script>
+
+
+
+  <script type="text/javascript">
+    $(document).ready(function () {
+      if (CONFIG.sidebar === 'always') {
+        displaySidebar();
+      }
+      if (isMobile()) {
+        FastClick.attach(document.body);
+      }
+    });
+  </script>
+
+  
+
+  
+  
+
+<script>window._bd_share_config={"common":{"bdSnsKey":{},"bdText":"","bdMini":"1","bdMiniList":false,"bdPic":"","bdStyle":"0","bdSize":"16"},"slide":{"type":"slide","bdImg":"3","bdPos":"left","bdTop":"250"}};with(document)0[(getElementsByTagName('head')[0]||body).appendChild(createElement('script')).src='http://bdimg.share.baidu.com/static/api/js/share.js?v=89860593.js?cdnversion='+~(-new Date()/36e5)];</script>
+
+
+
+  
+  <script type="text/javascript" src="/js/lazyload.js"></script>
+  <script type="text/javascript">
+    $(function () {
+      $("#posts").find('img').lazyload({
+        placeholder: "/images/loading.gif",
+        effect: "fadeIn"
+      });
+    });
+  </script>
+</body>
+</html>
