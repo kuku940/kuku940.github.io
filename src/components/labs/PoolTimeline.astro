@@ -1,0 +1,115 @@
+---
+import {Activity,Play,Pause,RotateCcw} from '@lucide/astro';
+import {scenarios} from './pool-simulation.mjs';
+const lines=[['queued','队列积压',10000,'#ffb565'],['throughput','每秒完成',2000,'#62edc9'],['p99','完成 P99 · ms',10000,'#91bcff']];
+---
+<pool-timeline hidden data-pagefind-ignore role="group" aria-label="线程池事故回放">
+  <div class="head"><Activity size={18}/> LAB 03 · 事故回放
+    <select aria-label="配置方案">{scenarios.map((s,i)=><option value={i}>{s.name}</option>)}</select>
+  </div>
+  <div class="config"></div>
+  {lines.map(([key,label,max,color])=>
+    <div class="series" data-line={key} data-max={max} style={'--inkline:'+color}>
+      <span>{label}<b></b></span>
+      <svg viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true">
+        <polyline/><line y1="0" y2="30"/>
+      </svg>
+    </div>)}
+  <div class="clock">
+    <button class="play" title="播放" aria-label="播放"><Play size={16}/><Pause size={16}/></button>
+    <input aria-label="回放秒数" type="range" min="1" max="12" value="5"/>
+    <output></output>
+    <button class="rewind" title="回到第 1 秒" aria-label="回到第 1 秒"><RotateCcw size={16}/></button>
+  </div>
+  <div class="figures">
+    <div>活跃线程<b data-field="active"></b></div>
+    <div>等连接<b data-field="pending"></b></div>
+    <div>累计拒绝<b data-field="rejected"></b></div>
+    <div>累计迟到<b data-field="late"></b></div>
+  </div>
+</pool-timeline>
+<script>
+  import {simulate,scenarios} from './pool-simulation.mjs';
+  class PoolTimeline extends HTMLElement {
+    private timer?:number;
+    disconnectedCallback(){clearInterval(this.timer)}
+    connectedCallback(){
+      const slider=this.querySelector('input')!,select=this.querySelector('select')!;
+      const play=this.querySelector<HTMLButtonElement>('.play')!;
+      const lines=this.querySelectorAll<HTMLElement>('[data-line]');
+      let frames:ReturnType<typeof simulate>;
+      const draw=()=>{
+        const index=slider.valueAsNumber-1;
+        const frame=frames[index];
+        const read=(key:string)=>frame[key as keyof typeof frame].toLocaleString('en-US');
+        this.querySelector('output')!.value=frame.second+' / 12 s';
+        for(const el of this.querySelectorAll<HTMLElement>('[data-field]'))el.textContent=read(el.dataset.field!);
+        for(const el of lines){
+          el.querySelector('b')!.textContent=read(el.dataset.line!);
+          const marker=el.querySelector('line')!;
+          for(const attr of ['x1','x2'])marker.setAttribute(attr,String(index*10+5));
+        }
+      };
+      const stop=()=>{
+        clearInterval(this.timer);
+        this.classList.remove('playing');
+        play.setAttribute('aria-label',play.title='播放');
+      };
+      const change=()=>{
+        stop();
+        const s=scenarios[Number(select.value)];
+        frames=simulate(s);
+        this.querySelector('.config')!.textContent='核心 '+s.core+' / 上限 '+s.max+' · 队列 '+s.queue+' · 持有 '+s.hold+' ms';
+        for(const el of lines){
+          const key=el.dataset.line as keyof typeof frames[number];
+          const points=frames.map((f,i)=>(i*10+5)+','+(29-28*f[key]/Number(el.dataset.max)));
+          el.querySelector('polyline')!.setAttribute('points',points.join(' '));
+        }
+        draw();
+      };
+      slider.oninput=()=>{stop();draw()};
+      select.onchange=change;
+      this.querySelector<HTMLButtonElement>('.rewind')!.onclick=()=>{stop();slider.value='1';draw()};
+      play.onclick=()=>{
+        if(this.classList.contains('playing'))return stop();
+        if(slider.value==='12'){slider.value='1';draw()}
+        this.classList.add('playing');
+        play.setAttribute('aria-label',play.title='暂停');
+        this.timer=window.setInterval(()=>{
+          slider.stepUp();
+          draw();
+          if(slider.value==='12')stop();
+        },1000);
+      };
+      change();
+      this.hidden=false;
+    }
+  }
+  customElements.define('pool-timeline',PoolTimeline);
+</script>
+<style>
+  pool-timeline{display:block;color-scheme:dark;background:#11161f;color:#bdd0e0;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums;padding:18px 22px;border-radius:8px;margin:22px 0}
+  pool-timeline[hidden],.playing button svg:first-child:has(+svg),pool-timeline:not(.playing) button svg+svg{display:none}
+  .head,.clock,.series{display:flex;gap:10px;align-items:center}
+  .head{color:#72f0c5;font-weight:700}
+  select,button{border:1px solid #47596a;background:#202c39;border-radius:5px;color:white;height:36px;cursor:pointer}
+  select{margin-left:auto;font:inherit;padding:0 6px}
+  .config{margin:10px 0 14px;font-size:13px}
+  .series{border-block-start:1px solid #343c4a;padding-block:10px}
+  .series span{width:108px}
+  b{display:block;font-size:20px;color:var(--inkline,white)}
+  .series svg{height:72px;flex:1;min-width:0;background:linear-gradient(90deg,#ffffff0e 1px,transparent 1px) 0 0/8.33333% 100%}
+  polyline,line{fill:none;stroke:var(--inkline);stroke-width:2;vector-effect:non-scaling-stroke}
+  line{stroke:white;stroke-dasharray:3 3;stroke-width:1.5}
+  .clock{margin-block:12px}
+  .clock input{accent-color:#72f0c5;cursor:pointer;padding:0}
+  .clock output{width:68px;text-align:center;color:white}
+  .clock :focus-visible,select:focus-visible{outline:2px solid white!important}
+  .figures{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding-top:14px;border-top:1px solid #343c4a}
+  @media(max-width:620px){
+    pool-timeline{padding:14px 10px;margin-inline:-6px;font-size:12px}
+    .series span{width:82px}
+    b{font-size:16px}
+    .config{font-size:12px}
+  }
+</style>

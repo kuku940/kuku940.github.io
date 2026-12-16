@@ -1,0 +1,587 @@
+import {test, before, after} from 'node:test';
+import assert from 'node:assert/strict';
+import {preview} from 'astro';
+import {chromium} from 'playwright';
+import sharp from 'sharp';
+
+let server,browser,url;
+before(async()=>{
+  server=await preview({server:{host:'127.0.0.1',port:0},logLevel:'silent'});
+  url='http://127.0.0.1:'+server.port+'/';
+  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'});
+});
+after(async()=>{
+  await browser?.close();
+  await server?.stop();
+});
+
+async function open(t,options={}){
+  const page=await browser.newPage(options);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(9000);
+  t.after(async()=>{
+    await page.close();
+    assert.deepEqual(errors,[]);
+  });
+  return page;
+}
+
+test('content filters, original favorites, game progress and recent plays',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844}});
+  await p.goto(url,{waitUntil:'domcontentloaded'});
+  await p.click('[data-filter="article"]');
+  assert.equal(await p.locator('.row[data-kind=game]:visible').count(),0);
+  await p.click('[data-filter="game"]');
+  const row=p.locator('.row[data-kind=game]').first();
+  assert.doesNotMatch(await row.innerText(),/分钟/);
+  await row.locator('.bookmark').click();
+  await p.evaluate(()=>localStorage.setItem('neon-overpass-1-backup',JSON.stringify({record:888,bestCombo:10})));
+  const launch=row.locator('.content-action');
+  assert.ok(await launch.evaluate(el=>{
+    const button=el.getBoundingClientRect(),container=el.closest('.row').getBoundingClientRect();
+    return button.left>=container.left && button.right<=container.right+1 && getComputedStyle(el).transform==='none';
+  }));
+  await launch.click();
+  const canvas=p.frameLocator('#stage iframe').locator('canvas');
+  await canvas.waitFor();
+  await p.waitForFunction(()=>localStorage.getItem('bubu:recent:/articles/neon-overpass.html'));
+  await p.click('#quit');
+  assert.equal(await p.locator('[data-score=record]').textContent(),'888');
+  assert.equal(await p.locator('.earned').count(),1);
+  assert.equal(await p.locator('#discussion').getAttribute('data-post'),'/articles/neon-overpass.html');
+  await p.click('.game .back');
+  for(const key of ['recent','favorite']){
+    await p.click('[data-games='+key+']');
+    assert.equal(await p.locator('#arcade .row:visible').count(),1);
+  }
+  await p.click('.row .bookmark');
+  assert.ok(await p.isVisible('#empty'));
+});
+
+test('editor imports isolated HTML, replaces a repository entry and confirms the original path',async t=>{
+  const p=await open(t);
+  const path='public/articles/sample.html';
+  const old='<head><title>old</title><meta name="date" content="2026-12-12"></head>';
+  let writes=0;
+  await p.route('https://api.github.com/**',route=>{
+    const req=route.request(),pathname=new URL(req.url()).pathname;
+    if(req.method()!=='GET')writes++;
+    const json=pathname==='/user'?{login:'kuku940'}:
+      pathname.endsWith('master')?{object:{sha:'head'}}:
+      pathname.endsWith('/commits/head')?{tree:{sha:'base'}}:
+      pathname.endsWith('/trees/base')?{tree:[{type:'blob',mode:'100644',path,sha:'file',size:old.length}]}:
+      pathname.endsWith('/blobs/file')?{encoding:'base64',size:old.length,content:Buffer.from(old).toString('base64')}:
+      {permissions:{push:true}};
+    return route.fulfill({json});
+  });
+  await p.goto(url+'editor/',{waitUntil:'domcontentloaded'});
+  await p.waitForSelector('.cm-editor');
+  await p.click('#manage');
+  await p.fill('#access','github_pat_fake');
+  await p.click('#login');
+  await p.locator('.remote-row').evaluate(row=>{
+    const dataTransfer=new DataTransfer();
+    dataTransfer.items.add(new File(['<head><title>updated</title></head><p>Hello</p><script>document.querySelector("p").textContent="preview"</script>'],'new.html'));
+    row.dispatchEvent(new DragEvent('drop',{dataTransfer,bubbles:true,cancelable:true}));
+  });
+  await p.waitForSelector('#preferences[open]');
+  assert.equal(await p.inputValue('[name=path]'),'articles/sample.html');
+  assert.equal(await p.inputValue('[name=date]'),'2026-12-12');
+  await p.click('#meta button[type=submit]');
+  await p.frameLocator('#html-preview').getByText('preview').waitFor();
+  assert.equal(await p.locator('#html-preview').getAttribute('sandbox'),'allow-scripts');
+  let message='';
+  p.once('dialog',async d=>{message=d.message();await d.dismiss()});
+  await p.click('#publish');
+  await p.waitForSelector('#workspace[open]:not([aria-busy])');
+  assert.ok(message.includes(path),await p.innerText('#work-status'));
+  assert.equal(writes,0);
+});
+
+test('atlas: deep links, sector history, cross-sector search and filtered jump',async t=>{
+  const p=await open(t,{viewport:{width:360,height:780}});
+  await p.goto(url+'archives/#tools',{waitUntil:'domcontentloaded'});
+  await p.waitForSelector('#atlas[data-sector=tools]');
+  assert.equal(await p.locator('#utilities a:visible').count(),9);
+  await p.click('[data-sector-link=games]');
+  await p.waitForSelector('#atlas[data-sector=games]');
+  assert.ok(await p.isVisible('#atlas .row[data-kind=game]'));
+  assert.equal(await p.locator('#atlas .row:not([data-kind=game]):visible').count(),0);
+  await p.goBack();
+  await p.waitForSelector('#atlas[data-sector=tools]');
+  await p.click('[data-sector-link=timeline]');
+  await p.waitForSelector('#atlas[data-sector=timeline]');
+  await p.fill('#atlas-search','zzzero-match');
+  assert.ok(await p.isVisible('#empty-sector'));
+  assert.ok(await p.isDisabled('#atlas-random'));
+  await p.fill('#atlas-search','JSON 格式化');
+  assert.equal(await p.locator('#utilities a:visible').count(),1);
+  await p.click('#atlas-random');
+  await p.waitForURL(url+'tools/#json',{waitUntil:'domcontentloaded'});
+});
+
+test('atlas: no JavaScript retains the chronological archive and taxonomy links',async t=>{
+  const p=await open(t,{javaScriptEnabled:false});
+  await p.goto(url+'archives/',{waitUntil:'domcontentloaded'});
+  assert.equal(await p.locator('.planet:visible').count(),0);
+  assert.ok(await p.locator('[data-archive-year] .row:visible').count()>0);
+  assert.ok(await p.isVisible('.browse a[href="/tags/"]'));
+});
+
+test('architecture series: every experiment opens, changes and resets on mobile',async t=>{
+  const p=await open(t,{viewport:{width:360,height:780}});
+  await p.goto(url+'2026/12/16/redis-avalanche/');
+  const links=await p.locator('.lab-series a').evaluateAll(els=>els.map(el=>el.href));
+  assert.equal(new Set(links).size,10);
+  for(const link of links.slice(1)){
+    await p.goto(link,{waitUntil:'domcontentloaded'});
+    const lab=p.locator('architecture-lab').first();
+    const reset=lab.locator('[data-action=reset]');
+    await reset.waitFor();
+    const before=await lab.locator('.measures').innerText();
+    const next=lab.locator('[data-action=next]');
+    if(await next.count())await next.click();
+    else if(await lab.getAttribute('data-model')==='rag')await lab.locator('[name=join]').check();
+    else {
+      const range=lab.locator('input[type=range]').first();
+      await range.press(await range.inputValue()===await range.getAttribute('max')?'Home':'End');
+    }
+    assert.notEqual(await lab.locator('.measures').innerText(),before,link);
+    await reset.click();
+    assert.equal(await lab.locator('.measures').innerText(),before);
+    assert.ok(await lab.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  }
+});
+
+test('thread pool: follow individual reports from admission to deadline',async t=>{
+  const p=await open(t,{viewport:{width:360,height:800}});
+  await p.goto(url+'2026/12/16/thread-pool/');
+  const lab=p.locator('architecture-lab[data-model=pool]');
+  const rows=()=>lab.locator('.bar-row b').allTextContents();
+  const adjust=(name,n)=>lab.locator('[name='+name+']').fill(String(n));
+  await lab.locator('[data-action=delivery]').click();
+  assert.deepEqual(await rows(),['#1 · #2 · #7 · #8','#3 · #4 · #5 · #6','空','#9 · #10']);
+  await adjust('queue',8);
+  assert.deepEqual(await rows(),['#1 · #2','#3 · #4','#5 · #6 · #7 · #8 · #9 · #10','空']);
+  await adjust('max',8);
+  assert.deepEqual(await lab.locator('.measures b').allTextContents(),['4','6','0']);
+  await lab.locator('[data-action=admission]').click();
+  assert.equal((await rows())[2],'空');
+  await adjust('max',3);
+  await adjust('core',5);
+  assert.equal(await lab.locator('[name=max]').inputValue(),'5');
+  await adjust('max',2);
+  assert.equal(await lab.locator('[name=core]').inputValue(),'2');
+  await lab.locator('[data-action=reset]').click();
+  assert.equal((await rows())[2],'#7 · #8');
+});
+
+test('thread pool incident: compare the same second across five configurations',async t=>{
+  const p=await open(t,{viewport:{width:360,height:800}});
+  await p.goto(url+'2026/12/16/thread-pool/');
+  const panel=p.locator('pool-timeline');
+  assert.equal(await panel.isVisible(),false);
+  assert.deepEqual(await p.locator('.content > table tbody td:first-child').allTextContents(),
+    ['核心线程数','等待队列','最大线程数','拒绝策略']);
+  await p.locator('.content details:has(pool-timeline) summary').click();
+  await panel.waitFor();
+  const value=field=>panel.locator('[data-field='+field+']').innerText();
+  assert.equal(await value('active'),'16');
+  await panel.locator('input').fill('12');
+  assert.equal(await value('pending'),'90');
+  for(const [index,count] of ['4,830','4,630','8,880','0','0'].entries()){
+    await panel.locator('select').selectOption(String(index));
+    assert.equal(await value('rejected'),count);
+  }
+  assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await panel.locator('.rewind').click();
+  assert.equal(await panel.locator('input').inputValue(),'1');
+  assert.equal(await p.locator('architecture-lab').count(),2);
+});
+
+test('Redis article: overload, shedding, refill and a low-traffic counterexample',async t=>{
+  const p=await open(t,{viewport:{width:375,height:812}});
+  await p.goto(url+'2026/12/16/redis-avalanche/');
+  const lab=p.locator('redis-lab');
+  const metric=key=>lab.locator('[data-v='+key+']').first().innerText();
+  await lab.locator('.pause').click();
+  assert.equal(await metric('admitted'),'200');
+  await lab.locator('.fault').click();
+  assert.equal(await metric('overdue'),'8,000');
+  assert.equal(await metric('success'),'20%');
+  await lab.locator('[name=limited]').check();
+  assert.equal(await metric('overdue'),'0');
+  assert.equal(await metric('rejected'),'8,400');
+  assert.equal(await metric('success'),'16%');
+  await lab.locator('.warm').click();
+  for(let i=0;i<5;i++)await lab.locator('.next').click();
+  assert.equal(await metric('hit'),'84%');
+  assert.equal(await metric('success'),'100%');
+  await lab.locator('.next').click();
+  await lab.locator('[name=limited]').uncheck();
+  assert.equal(await metric('admitted'),'200');
+  assert.equal(await lab.getAttribute('data-status'),'正常');
+  const hit=lab.locator('[name=hit]');
+  await hit.fill('79');
+  assert.equal(await metric('minHit'),'80%');
+  assert.equal(await metric('overdue'),'100');
+  await hit.fill('80');
+  assert.equal(await metric('overdue'),'0');
+  await lab.locator('[name=limited]').check();
+  assert.equal(await metric('minHit'),'84%');
+  assert.equal(await metric('rejected'),'400');
+  await hit.fill('84');
+  assert.equal(await metric('rejected'),'0');
+  await lab.locator('[name=qps]').fill('20000');
+  assert.equal(await metric('minHit'),'92%');
+  assert.equal(await p.locator('.prose table tbody tr').count(),5);
+  await lab.locator('.reset').click();
+  assert.equal(await hit.inputValue(),'98');
+  await lab.locator('[name=qps]').fill('1000');
+  assert.equal(await metric('minHit'),'0%');
+  await lab.locator('.fault').click();
+  assert.equal(await metric('success'),'100%');
+  assert.ok(await lab.evaluate(el=>el.scrollWidth<=el.clientWidth));
+});
+
+test('binary: moving stars, personalized link, orbit, music and PNG card',async t=>{
+  const p=await open(t);
+  await p.goto(url+'archives/');
+  await p.click('a[href="/binary/"].tune');
+  await p.waitForSelector('#number:not(:empty)');
+  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+    await p.setViewportSize(viewport);
+    await p.waitForFunction(()=>document.querySelector('canvas').width===innerWidth);
+    const stars=()=>p.evaluate(()=>{
+      const c=document.querySelector('canvas').getContext('2d');
+      return [...document.querySelectorAll('.star')].map(el=>{
+        const box=el.getBoundingClientRect();
+        const x=box.x+box.width/2,y=box.y+box.height/2;
+        return {x,y,bright:Math.max(...c.getImageData(x,y,1,1).data.slice(0,3))};
+      });
+    });
+    const before=await stars();
+    assert.ok(before.every(s=>s.bright>140));
+    await p.waitForTimeout(450);
+    assert.notEqual((await stars())[0].y,before[0].y);
+  }
+  await p.click('#play');
+  await p.click('.star');
+  await p.click('#create');
+  await p.fill('[name=a]','北辰');
+  await p.fill('[name=b]','南星');
+  await p.click('form .primary');
+  await p.click('#wish');
+  await p.fill('[name=wish]','心愿 & +');
+  await p.click('form .primary');
+  const id=await p.innerText('#number');
+  await p.click('#share');
+  const link=await p.inputValue('#link input');
+  await p.click('#close');
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.goto(link);
+  await p.reload();
+  assert.equal(await p.innerText('#number'),id);
+  assert.equal(await p.textContent('#verse'),'心愿 & +');
+  assert.deepEqual(await p.locator('.star bdi').allTextContents(),['北辰','南星']);
+  assert.equal(await p.getAttribute('#play','aria-pressed'),'false');
+  await p.click('#sound');
+  await p.waitForSelector('#sound[aria-pressed=true]');
+  await p.click('#skip');
+  assert.equal(await p.innerText('#turn'),'2');
+  await p.click('#sound');
+  const pending=p.waitForEvent('download');
+  await p.click('#save');
+  const card=sharp(await (await pending).path());
+  const {width,height}=await card.metadata();
+  assert.deepEqual([width,height],[1440,1920]);
+  assert.ok((await card.stats()).channels[0].stdev>10);
+});
+
+test('radio: audio, pause, undo and a shared score isolated from local edits',async t=>{
+  const p=await open(t);
+  await p.addInitScript(()=>{
+    const connect=AudioNode.prototype.connect;
+    AudioNode.prototype.connect=function(dest,...args){
+      if(!window.meter&&dest===this.context.destination&&this.context instanceof AudioContext){
+        window.meter=this.context.createAnalyser();
+        connect.call(this,window.meter);
+      }
+      return connect.call(this,dest,...args);
+    };
+    window.peak=()=>{
+      const samples=new Float32Array(2048);
+      window.meter?.getFloatTimeDomainData(samples);
+      return Math.max(...samples);
+    };
+  });
+  await p.goto(url+'radio/');
+  assert.equal(await p.locator('.sounding').count(),0);
+  await p.click('#toggle-song');
+  await p.waitForFunction(()=>window.peak()>.001);
+  await p.waitForSelector('[data-step="1"].sounding');
+  await p.click('#toggle-song');
+  await p.waitForFunction(()=>window.peak()===0);
+  await p.click('#erase');
+  const lit='.beat button[aria-pressed=true]';
+  assert.equal(await p.locator(lit).count(),0);
+  await p.click('#rewind');
+  assert.ok(await p.locator(lit).count()>0);
+  const local=()=>p.evaluate(()=>localStorage.getItem('xiaoyu:radio:v1'));
+  const saved=await local();
+  const link=url+'radio/#v1-96-1-00003048848442212142848448300000';
+  await p.goto(link);
+  await p.waitForSelector('#own-score:visible');
+  assert.equal(await p.inputValue('#tempo'),'96');
+  assert.equal(await p.inputValue('#voice'),'1');
+  assert.equal(await p.locator(lit).count(),24);
+  await p.click('#erase');
+  assert.equal(await local(),saved);
+  await p.setViewportSize({width:360,height:740});
+  await p.click('[data-step="15"] button[data-pitch="7"]');
+  assert.equal(await p.locator(lit).count(),1);
+  assert.equal(await p.evaluate(()=>document.body.scrollWidth),360);
+});
+
+test('lab: desktop layout, search, local inputs, validation and persistent pins',async t=>{
+  const p=await open(t);
+  const requests=[];
+  p.on('request',req=>requests.push(req.url()));
+  await p.goto(url+'tools/');
+  await p.waitForSelector('#lab-valid:not([hidden])');
+  assert.equal(await p.locator('[data-tool]').count(),9);
+  assert.ok((await p.locator('#pane-result').boundingBox()).width>380);
+  const file=p.locator('#file-source');
+  const load=text=>file.setInputFiles({name:'test.json',mimeType:'text/plain',buffer:Buffer.from(text)});
+  await load('{bad');
+  await p.waitForSelector('#lab-error:not([hidden])');
+  assert.ok(await p.isDisabled('#lab-copy'));
+  await load('{"text":"private_marker"}');
+  await p.locator('#lab-result').getByText('"private_marker"').waitFor();
+  await p.click('#lab-star');
+  await p.click('#open');
+  await p.fill('[aria-label=关键词]','Base64');
+  await p.click('dialog a[href="/tools/#base64"]');
+  await p.waitForSelector('#lab[data-current=base64]');
+  assert.ok(!await p.isVisible('dialog[data-index]'));
+  await p.click('#lab-swap');
+  await p.locator('#lab-result').getByText('你好，轨道实验室！').waitFor();
+  await p.click('[data-tool=json]');
+  await p.locator('#lab-result').getByText('"private_marker"').waitFor();
+  assert.ok(!requests.some(value=>value.includes('private_marker')));
+  assert.ok(!await p.evaluate(()=>JSON.stringify(localStorage).includes('private_marker')));
+  await p.reload();
+  await p.waitForSelector('#lab-pinned [data-tool=json]');
+  assert.equal(await p.locator('#lab-pinned a').count(),1);
+  await p.click('#lab-star');
+  assert.equal(await p.locator('#lab-pinned a').count(),0);
+  assert.equal(await p.locator('.tool-group > [data-tool]').count(),9);
+  assert.ok(!(await p.locator('#lab-source').innerText()).includes('private_marker'));
+});
+
+test('lab: mobile tool menu, QR bounds and download',async t=>{
+  const p=await open(t,{viewport:{width:360,height:770}});
+  await p.goto(url+'tools/');
+  await p.click('#lab-menu');
+  await p.fill('#lab-query','二维码');
+  await p.click('[data-tool=qr]');
+  await p.click('#lab-modes button:last-child');
+  await p.waitForFunction(()=>document.querySelector('#lab-qr img').naturalWidth===1024);
+  assert.ok(await p.evaluate(()=>{
+    const el=document.querySelector('#lab-qr');
+    return el.scrollHeight===el.clientHeight&&el.scrollWidth===el.clientWidth&&document.body.scrollWidth<=innerWidth;
+  }));
+  const pending=p.waitForEvent('download');
+  await p.click('#lab-save');
+  assert.equal((await pending).suggestedFilename(),'qr.png');
+});
+
+for(const [width,height] of [[1280,820],[390,844]]){
+  test('orbit '+width+': rendered models, movement, immersion and wallpaper',async t=>{
+    const p=await open(t,{viewport:{width,height}});
+    await p.addInitScript(()=>{
+      localStorage.setItem('bubu-art','space');
+      // Retain the last frame for pixel sampling in the test only.
+      const get=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(type,options){
+        return get.call(this,type,type==='webgl2'?{...options,preserveDrawingBuffer:true}:options);
+      };
+    });
+    await p.goto(url,{waitUntil:'domcontentloaded'});
+    const canvas=p.locator('.live canvas');
+    await canvas.waitFor();
+    const sample=()=>canvas.evaluate(el=>{
+      const target=document.createElement('canvas');
+      target.width=180;target.height=100;
+      const ctx=target.getContext('2d');
+      ctx.drawImage(el,0,0,180,100);
+      const data=ctx.getImageData(0,0,180,100).data;
+      let count=0,hash=0;
+      for(let i=0;i<data.length;i+=4){
+        if(data[i+3]<180)continue;
+        hash=(hash*31+data[i]+i)>>>0;
+        count++;
+      }
+      return {hash,count};
+    });
+    const before=await sample();
+    assert.ok(before.count>350,JSON.stringify(before));
+    await p.mouse.move(width*.75,height*.4);
+    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert.notEqual((await sample()).hash,before.hash);
+    await p.click('#expand');
+    await p.waitForFunction(()=>document.querySelector('.flight').clientHeight===innerHeight);
+    await p.click('[data-route="1"]');
+    await p.click('#pause');
+    const pending=p.waitForEvent('download');
+    await p.click('#capture');
+    const file=await pending;
+    assert.equal(file.suggestedFilename(),'xiaoyu-mars.png');
+    const img=sharp(await file.path());
+    const meta=await img.metadata();
+    assert.equal(meta.width,width);
+    assert.equal(meta.height,height);
+    assert.ok((await img.stats()).channels[0].stdev>20);
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.immersive').count(),0);
+    assert.ok(await p.locator('#open').isEnabled());
+    assert.equal(await p.evaluate(()=>document.body.scrollWidth),width);
+  });
+}
+
+test('homepage view choice persists and keyboard search navigates to games',async t=>{
+  const p=await open(t);
+  await p.goto(url,{waitUntil:'domcontentloaded'});
+  await p.click('[data-layout=list]');
+  await p.reload({waitUntil:'domcontentloaded'});
+  assert.equal(await p.locator('[data-layout=list]').getAttribute('aria-pressed'),'true');
+  await p.keyboard.press('Control+k');
+  await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('Enter');
+  await p.waitForURL(url+'games/',{waitUntil:'domcontentloaded'});
+});
+
+test('short screens keep flight controls and the following section in view',async t=>{
+  const p=await open(t);
+  await p.goto(url,{waitUntil:'domcontentloaded'});
+  for(const [width,height] of [[844,390],[320,568]]){
+    await p.setViewportSize({width,height});
+    const rect=await p.locator('.cockpit').boundingBox();
+    assert.ok(rect.y+rect.height<height);
+    assert.ok((await p.locator('#latest').boundingBox()).y<height);
+  }
+});
+
+test('mobile: late 3D does not move the latest article',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},deviceScaleFactor:3});
+  let release;
+  const wait=new Promise(r=>release=r);
+  await p.route('**/scene*.js',async route=>{await wait;await route.continue()});
+  await p.addInitScript(()=>Object.defineProperty(navigator,'hardwareConcurrency',{value:8}));
+  const scene=p.waitForRequest('**/scene*.js');
+  await p.goto(url,{waitUntil:'domcontentloaded'});
+  await scene;
+  const top=async()=>(await p.locator('#latest').boundingBox()).y;
+  const before=await top();
+  release();
+  await p.waitForSelector('.flight.live');
+  assert.equal(await top(),before);
+  assert.ok(before<844);
+  assert.ok(await p.locator('canvas').evaluate(c=>c.width<=390*1.6&&c.height>0));
+});
+
+test('WebGL failure and context loss both allow an explicit retry',async t=>{
+  const p=await open(t);
+  await p.addInitScript(()=>{
+    localStorage.setItem('bubu-art','space');
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      if(type==='webgl2'&&!window.allowGL)return null;
+      return original.call(this,type,...args);
+    };
+  });
+  await p.goto(url);
+  await p.waitForSelector('html[data-art=classic]');
+  await p.click('#theme');
+  assert.equal(await p.isChecked('#art'),false);
+  await p.evaluate(()=>window.allowGL=true);
+  await p.check('#art');
+  await p.waitForSelector('.live canvas');
+  await p.locator('canvas').evaluate(c=>c.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
+  await p.waitForSelector('html[data-art=classic]');
+  await p.check('#art');
+  await p.waitForSelector('.live canvas');
+});
+
+test('classic releases GL, and no longer draws on theme changes or resize',async t=>{
+  const p=await open(t);
+  await p.addInitScript(()=>{
+    localStorage.setItem('bubu-art','space');
+    window.draws=0;
+    const gl=WebGL2RenderingContext.prototype;
+    const draw=gl.drawElements;
+    gl.drawElements=function(...args){window.draws++;return draw.apply(this,args)};
+  });
+  await p.goto(url);
+  await p.waitForSelector('.live canvas');
+  await p.evaluate(()=>{window.oldGL=document.querySelector('canvas').getContext('webgl2')});
+  await p.click('#theme');
+  await p.uncheck('#art');
+  await p.waitForFunction(()=>window.oldGL.isContextLost());
+  const previous=await p.evaluate(()=>window.draws);
+  assert.ok(previous>0);
+  await p.click('[data-value=night]');
+  await p.setViewportSize({width:780,height:600});
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.equal(await p.evaluate(()=>window.draws),previous);
+  await p.click('#theme');
+  await p.check('#art');
+  await p.waitForFunction(n=>window.draws>n,previous);
+});
+
+test('no JavaScript: no inert controls and a usable article link',async t=>{
+  const p=await open(t,{javaScriptEnabled:false});
+  await p.goto(url);
+  assert.equal(await p.locator('.flight button:visible').count(),0);
+  assert.equal(await p.locator('.cta').getAttribute('href'),'#latest');
+});
+
+test('low-end hardware skips the scene bundle until explicit opt-in',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844}});
+  let requests=0;
+  p.on('request',req=>{if(req.url().includes('/scene.'))requests++});
+  await p.addInitScript(()=>Object.defineProperty(navigator,'hardwareConcurrency',{value:2}));
+  await p.goto(url);
+  await p.click('#theme');
+  assert.equal(await p.isChecked('#art'),false);
+  assert.equal(requests,0);
+  await p.check('#art');
+  await p.waitForSelector('.live canvas');
+  assert.equal(requests,1);
+  await p.reload();
+  await p.waitForSelector('.live canvas');
+});
+
+test('sustained slow rendering falls back but a manual override wins',async t=>{
+  const p=await open(t);
+  await p.addInitScript(()=>{
+    Object.defineProperty(navigator,'hardwareConcurrency',{value:8});
+    const raf=window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame=callback=>raf(time=>callback(time*10));
+  });
+  await p.goto(url);
+  await p.waitForSelector('.flight.live');
+  await p.waitForSelector('html[data-art=classic]');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu-art')),null);
+  await p.click('#theme');
+  await p.check('#art');
+  await p.waitForSelector('.flight.live');
+  await p.evaluate(()=>new Promise(done=>{
+    let count=0;
+    function frame(){if(++count>32)done();else requestAnimationFrame(frame)}
+    requestAnimationFrame(frame);
+  }));
+  assert.equal(await p.locator('.flight.live').count(),1);
+});

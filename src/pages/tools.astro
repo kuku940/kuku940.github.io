@@ -1,0 +1,85 @@
+---
+import Layout from '../Layout.astro';
+import {catalog} from '../lab/catalog.mjs';
+import {posts} from '../posts';
+import {Braces, Link2, FlaskConical, Star, Search, ClipboardPaste, Trash2, Download, Copy, RefreshCw, ArrowLeftRight,
+  FileUp, WandSparkles, LockKeyhole, ArrowUpRight, ChevronDown, CircleCheck, CircleAlert} from '@lucide/astro';
+import '../lab/lab.css';
+import {icons} from '../lab/icons';
+const groups=[...new Set(Object.values(catalog).map(item=>item.group))];
+const extra=posts.filter(p=>p.kind==='tool');
+---
+<Layout title="轨道实验室" active="tools/" description="在线开发工具：JSON、YAML、文本对比、编码、时间戳、UUID 与二维码。">
+ <div id="lab">
+  <div class="lab-sidebar" role="complementary" aria-label="工具目录">
+    <div class="lab-name"><FlaskConical size={25}/>轨道实验室
+      <button id="lab-menu" aria-label="工具目录" aria-expanded="false" aria-controls="lab-directory">全部工具 <ChevronDown size={15}/></button>
+    </div>
+    <div id="lab-directory">
+      <label class="find-tool"><Search size={17}/><input type="search" id="lab-query" placeholder="搜索工具" aria-label="搜索工具" autocomplete="off"/></label>
+      <div id="lab-pinned" class="tool-group" hidden><h3>已置顶</h3></div>
+      {groups.map(group=><div class="tool-group">
+        <h3>{group}</h3>
+        {Object.entries(catalog).filter(([,t])=>t.group===group).map(([key,t])=>{
+          const Icon=icons[key];
+          return <a href={'#'+key} data-tool={key}><Icon size={18}/>{t.name}</a>
+        })}
+      </div>)}
+      {extra.length>0&&<div class="tool-group"><h3>独立工具</h3>
+        {extra.map(p=><a href={p.href}><ArrowUpRight size={17}/>{p.title}</a>)}
+      </div>}
+      <p hidden id="no-tool">没有匹配的工具</p>
+    </div>
+  </div>
+  <section class="bench" aria-labelledby="lab-title">
+    <div class="lab-heading">
+      <div id="lab-icon"><Braces size={23}/></div>
+      <h1 id="lab-title">JSON 格式化</h1>
+      <button id="lab-star" title="置顶工具" aria-label="置顶工具" aria-pressed="false"><Star size={19}/></button>
+      <button id="lab-link" title="复制工具链接" aria-label="复制工具链接"><Link2 size={20}/></button>
+      <span class="local"><LockKeyhole size={14}/>本地处理</span>
+    </div>
+    <div class="lab-options">
+      <div id="lab-modes" role="group" aria-label="处理模式"></div>
+      <label id="lab-spacing">缩进<select id="lab-indent"><option value="2">2 空格</option><option value="4">4 空格</option></select></label>
+      <label id="lab-variant" hidden><input type="checkbox" id="lab-check"/><span></span></label>
+      <label id="lab-amount" hidden>数量<input type="number" min="1" max="500" value="5" id="lab-count"/></label>
+      <button id="lab-swap" hidden title="交换输入与输出" aria-label="交换输入与输出"><ArrowLeftRight size={17}/></button>
+      <button id="lab-reset"><WandSparkles size={16}/><span>载入示例</span></button>
+      <button id="lab-generate" hidden><RefreshCw size={16}/>重新生成</button>
+    </div>
+    <div class="lab-grid">
+      {['source','second','result'].map((id,i)=>
+        <section class="lab-pane" id={'pane-'+id} hidden={i===1}>
+          <div class="pane-bar">
+            <h2 id={'title-'+id}>{['输入','新文本','输出'][i]}</h2>
+            {i===2?<Fragment>
+              <button id="lab-save" title="下载结果" aria-label="下载结果"><Download size={17}/></button>
+              <button id="lab-copy" title="复制结果" aria-label="复制结果"><Copy size={16}/>复制</button>
+            </Fragment>:<Fragment>
+              <input type="file" id={'file-'+id} hidden/>
+              <button data-open={id} title="打开文本文件" aria-label="打开文本文件"><FileUp size={17}/></button>
+              <button data-paste={id} title="粘贴" aria-label="粘贴"><ClipboardPaste size={17}/></button>
+              <button data-clear={id} title="清空" aria-label="清空"><Trash2 size={17}/></button>
+            </Fragment>}
+          </div>
+          <div id={'lab-'+id} class="lab-edit"></div>
+          {i===2&&<Fragment>
+            <pre id="lab-diff" hidden></pre>
+            <div id="lab-qr" hidden><img alt="生成的二维码"/></div>
+            <div role="alert" id="lab-error" hidden><CircleAlert size={18}/><span></span></div>
+          </Fragment>}
+          <div class="pane-foot">
+            {i===2&&<span id="lab-valid" role="status"><CircleCheck size={15}/><span></span></span>}
+            <span id={'size-'+id}></span>
+          </div>
+        </section>)}
+    </div>
+    <div id="lab-toast" role="status" hidden></div>
+    <noscript>请启用 JavaScript 运行本地工具。</noscript>
+  </section>
+ </div>
+</Layout>
+<script>
+  import '../lab/workbench.mjs';
+</script>

@@ -1,0 +1,213 @@
+---
+import { Search, Rss, X, Palette, Check, ArrowUpRight, Menu, Bookmark, Gamepad2, FlaskConical, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
+import { link } from './posts';
+import Views from './Views.astro';
+import { Radio, Stars } from '@lucide/astro';
+import './style.css';
+const {title,active='',description='不卜博客 · 善易者不卜'} = Astro.props;
+const nav = [['','首页'],['archives/','探索'],['games/','像素星港'],['tools/','轨道实验室'],['about/','关于'],['editor/','创作中心']];
+const selected=['tags/','categories/'].includes(active)?'archives/':active;
+const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空巡航']];
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="sky">
+<head>
+  <meta charset="utf-8"/>
+  <style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <script is:inline>
+    try {
+      const choice = localStorage.getItem('bubu-theme');
+      if (['sky','mars','night'].includes(choice)) document.documentElement.dataset.theme = choice;
+      for(const key of ['motion','art','density','reading','stream']){
+        const value=localStorage.getItem('bubu-'+key);
+        if(value)document.documentElement.dataset[key]=value;
+      }
+    } catch {}
+    const device=navigator;
+    if(!document.documentElement.dataset.art && (
+      device.connection?.saveData || ['slow-2g','2g'].includes(device.connection?.effectiveType) ||
+      device.deviceMemory<=2 || device.hardwareConcurrency<=2 || matchMedia('(prefers-reduced-motion: reduce)').matches
+    )) document.documentElement.dataset.art='classic';
+  </script>
+  <meta name="description" content={description}/>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{title ? title+' | 不卜博客' : '不卜博客 · 善易者不卜'}</title>
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  <link rel="alternate" type="application/rss+xml" title="不卜博客" href={link('rss.xml')}/>
+  <noscript><style>
+    .tools, #latest .browse, .port .browse { display:none }
+    .bar { height:auto;flex-wrap:wrap;padding:10px 0 }
+    #nav { display:flex;gap:16px }
+  </style></noscript>
+</head>
+<body>
+<header class="top">
+ <div class="wrap bar">
+  <a class="brand" href={link()} aria-label="xiaoyu 不卜博客"><img src="/favicon.svg" alt="" width="40" height="40"/><b>xiaoyu</b></a>
+  <nav id="nav" aria-label="主导航">
+    {nav.map(([path,name])=><a href={link(path)} aria-current={path===selected?'page':undefined}>{name}</a>)}
+  </nav>
+  <div class="tools">
+    <a class="shelf" href="/favorites/" title="我的收藏" aria-label="我的收藏" aria-current={active==='favorites/'?'page':undefined}><Bookmark size={19}/></a>
+    <button id="open" title="搜索" aria-label="搜索"><Search size={20}/></button>
+    <a class="feed" title="RSS 订阅" aria-label="RSS 订阅" href={link('rss.xml')}><Rss size={19}/></a>
+    <button id="theme" aria-label="切换主题" title="切换主题" aria-expanded="false" aria-controls="choices"><Palette size={21}/></button>
+    <div id="choices" hidden role="group" aria-label="主题选择">
+      {themes.map(([id,name])=><button data-value={id} aria-pressed="false"><span></span>{name}<Check size={16}/></button>)}
+      <label>立体场景<input type="checkbox" id="art" role="switch"/></label>
+      <label>动态效果<input type="checkbox" id="motion" role="switch"/></label>
+      <label>星点密度<input type="range" id="density" min="0" max="160" step="5"/></label>
+      <label>阅读字号<input type="range" id="reading" min="16" max="20" step="1"/></label>
+    </div>
+    <button id="mobile" title="导航" aria-label="导航" aria-controls="nav" aria-expanded="false"><Menu/><X/></button>
+  </div>
+ </div>
+</header>
+<main><slot /></main>
+<footer class="wrap"><span>© {new Date().getFullYear()} 不卜博客</span><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
+{!['editor/','tools/'].includes(active) && <span hidden id="track-page"><Views global/></span>}
+<dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
+  <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索文章、游戏与工具" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
+  <div class="jump">
+    <h2>快速导航</h2>
+    {([['archives','探索',BookOpen],['games','像素星港',Gamepad2],['tools','轨道实验室',FlaskConical],['radio','星际电台',Radio],['binary','引力之间 · 双星系统',Stars],['favorites','我的收藏',Bookmark],['editor','创作中心',PenLine],['stats','访问统计',ChartColumn]] as const).map(([path,name,Icon])=>
+      <a href={link(path+'/')}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
+  </div>
+  <section aria-live="polite"></section>
+</dialog>
+<script>
+  const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+  const choices = document.querySelector<HTMLElement>('#choices')!;
+  const mobile = document.querySelector<HTMLButtonElement>('#mobile')!;
+  const nav = document.querySelector('#nav')!;
+  function toggle(panel: Element, control: HTMLButtonElement, open: boolean) {
+    panel.classList.toggle('expanded', open);
+    control.setAttribute('aria-expanded', String(open));
+    if (panel === choices) choices.hidden = !open;
+  }
+  const prefs=document.documentElement.dataset;
+  const art=document.querySelector<HTMLInputElement>('#art')!;
+  const motion=document.querySelector<HTMLInputElement>('#motion')!;
+  const density=document.querySelector<HTMLInputElement>('#density')!;
+  const reading=document.querySelector<HTMLInputElement>('#reading')!;
+  function setting(key:string,value:string){
+    prefs[key]=value;
+    try{localStorage.setItem('bubu-'+key,value)}catch{}
+    sync();
+  }
+  function sync(){
+    choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(prefs.theme===b.dataset.value)));
+    art.checked=prefs.art!=='classic';
+    motion.checked=prefs.motion!=='off';
+    density.value=prefs.density??'85';
+    density.disabled=!art.checked;
+    reading.value=prefs.reading??'17';
+    reading.title=reading.value+' px';
+  }
+  sync();
+  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-art']});
+  art.onchange=()=>setting('art',art.checked?'space':'classic');
+  motion.onchange=()=>setting('motion',motion.checked?'on':'off');
+  density.onchange=()=>setting('density',density.value);
+  reading.oninput=()=>setting('reading',reading.value);
+  theme.onclick = () => {
+    sync();
+    toggle(choices, theme, choices.hidden);
+  };
+  mobile.onclick = () => toggle(nav, mobile, !nav.classList.contains('expanded'));
+  choices.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const value = b.dataset.value!;
+    setting('theme',value);
+    toggle(choices, theme, false);
+    theme.focus();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-route]').forEach(button=>button.onclick=()=>{
+    const routes=Array.from(choices.querySelectorAll<HTMLButtonElement>('[data-value]'),b=>b.dataset.value!);
+    setting('theme',routes[(routes.indexOf(prefs.theme!)+Number(button.dataset.route)+routes.length)%routes.length]);
+  });
+  document.querySelector('#pause')?.addEventListener('click',()=>setting('motion',prefs.motion==='off'?'on':'off'));
+  document.addEventListener('click', e => {
+    const target = e.target as Element;
+    if (!target.closest('#theme, #choices')) toggle(choices, theme, false);
+    if (!target.closest('#mobile')) toggle(nav, mobile, false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!choices.hidden) theme.focus();
+    if (nav.classList.contains('expanded')) mobile.focus();
+    toggle(choices, theme, false);
+    toggle(nav, mobile, false);
+  });
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[data-index]')!;
+  const input = dialog.querySelector('input')!;
+  const results = dialog.querySelector('section')!;
+  const jump=dialog.querySelector<HTMLElement>('.jump')!;
+  let cursor=-1;
+  function openSearch(){
+    toggle(nav,mobile,false);
+    toggle(choices,theme,false);
+    dialog.showModal();
+    input.focus();
+  }
+  document.querySelector('#open')!.addEventListener('click',openSearch);
+  document.addEventListener('keydown',e=>{
+    if(!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='k'||e.isComposing)return;
+    if(document.querySelector('dialog[open],.immersive,#stage.running')||
+      (e.target as Element)?.closest?.('input,textarea,select,[contenteditable=true],#studio'))return;
+    e.preventDefault();
+    openSearch();
+  });
+  dialog.addEventListener('close',()=>{
+    ++id;
+    cursor=-1;
+    results.replaceChildren();
+    jump.hidden=false;
+    jump.querySelector('.selected')?.classList.remove('selected');
+    input.value='';
+  });
+  input.addEventListener('keydown', e=>{
+    if(e.isComposing)return;
+    const items=(jump.hidden?results:jump).querySelectorAll('a');
+    if(e.key==='Escape'){e.preventDefault();dialog.close()}
+    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&items.length){
+      e.preventDefault();
+      const step=e.key==='ArrowDown'?1:-1;
+      cursor=cursor<0?(step===1?0:items.length-1):(cursor+step+items.length)%items.length;
+      items.forEach((el,i)=>el.classList.toggle('selected',i===cursor));
+      items[cursor].scrollIntoView({block:'nearest'});
+    }
+    if(e.key==='Enter') {
+      e.preventDefault();
+      if(cursor>=0||jump.hidden)items[Math.max(0,cursor)]?.click();
+    }
+  });
+  let id = 0;
+  input.addEventListener('input', async ()=>{
+    const current = ++id;
+    const query = input.value.trim();
+    jump.hidden=!!query;
+    cursor=-1;
+    jump.querySelector('.selected')?.classList.remove('selected');
+    results.textContent = query ? '搜索中…' : '';
+    if(!query) return;
+    try {
+      const pf = await import(/* @vite-ignore */ dialog.dataset.index!);
+      const data = await pf.search(query);
+      const hits = await Promise.all(data.results.map((item:any)=>item.data()));
+      if(current !== id) return;
+      results.textContent = hits.length ? '' : '没有找到相关内容';
+      for(const hit of hits){
+        const a = document.createElement('a');
+        a.href = hit.url;
+        a.textContent = hit.meta.title;
+        a.onclick = ()=>dialog.close();
+        results.append(a);
+      }
+    } catch {
+      if(current === id) results.textContent = '搜索索引加载失败，请稍后重试。';
+    }
+  });
+</script>
+</body>
+</html>

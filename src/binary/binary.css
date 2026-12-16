@@ -1,0 +1,79 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffe2a9;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+body{margin:0;background:#040613;color:#fff;font:15px system-ui,sans-serif}
+main{height:100svh;min-height:620px;position:relative;isolation:isolate;display:grid;grid-template-rows:auto auto 1fr auto auto;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header,footer,button,a,footer label,.title div,.dedication div,form div{display:flex;align-items:center;gap:10px}
+button,a{font:inherit;color:inherit;justify-content:center;text-decoration:none;cursor:pointer;border:1px solid transparent;background:transparent;min-width:42px;height:42px;padding:0;border-radius:50%}
+button svg,footer svg{width:18px;height:18px}
+button:hover,a:hover{color:var(--gold)}
+button:hover{background:#ffffff13}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden],[aria-pressed=true]>svg:first-child,[aria-pressed=false]>svg:last-child{display:none}
+header{padding:21px 4%;gap:6px}
+header a{margin-right:auto;gap:6px;font-size:14px}
+#share,.dedication button,form .primary{border:1px solid #d9e1ff54;background:#13172ca6;border-radius:32px;padding-inline:22px}
+#share{padding-inline:18px;margin-left:8px;font-size:14px;height:39px}
+#share:hover,#wish:hover{background:#343856}
+.title,.dedication{text-align:center;text-shadow:0 2px 12px #010420}
+.title div,.dedication div{justify-content:center}
+.title div{color:var(--gold);font:14px Georgia,serif}
+.title div::before,.title div::after{content:"";width:44px;border-top:1px solid #ffdf9b80}
+h1{font:500 56px/1.16 var(--serif);margin:10px 0}
+.title p{margin:0;font:13px ui-monospace,monospace;color:#c2cce4}
+.title span{margin:0 6px}
+#sky{position:relative}
+.star{position:absolute;top:0;left:0;transform:translate(-50%,-50%);min-height:42px;touch-action:manipulation}
+.star:hover,.star:focus-visible{background:none;box-shadow:0 0 16px #fff9}
+.star bdi{position:absolute;font:italic 21px Georgia,var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(32vw,268px);padding:2px 4px;text-shadow:0 1px 5px #000,0 0 10px #000}
+.star:first-child bdi{color:#c6f4ff}
+.star:last-child bdi{color:#ffdbc7}
+.star:hover bdi{color:white}
+.dedication p{display:grid;align-items:center;min-height:60px;margin:0 auto 16px;font:18px/1.6 var(--serif);text-wrap:balance;overflow-wrap:anywhere;width:92%}
+.dedication div{gap:14px}
+.dedication button,form .primary{font-weight:600;height:46px;padding-inline:26px}
+.dedication .primary,form .primary{background:var(--gold);color:#281e17;border:none}
+.primary:hover{background:#fff2d8}
+footer{margin:28px auto 18px;width:min(92%,820px);padding-top:14px;border-top:1px solid #ffffff26;gap:16px;color:#e3e8fa;font:13px ui-monospace,monospace}
+footer label{white-space:nowrap}
+footer label svg{color:var(--gold)}
+#phase{min-width:0;flex:1;height:4px;accent-color:var(--gold);cursor:pointer}
+#play{border-color:#ffffff50}
+#clock{min-width:7ch;text-align:center}
+#rate{font-size:15px}
+#status,noscript{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#10152a;color:var(--gold);padding:10px 18px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 20px #0007}
+#status:empty{display:none}
+dialog{background:#0e1327;color:white;border:1px solid #fff3;border-radius:8px;padding:24px;width:min(400px,92%)}
+dialog::backdrop{background:#030519b5;backdrop-filter:blur(6px)}
+form div{justify-content:space-between;margin-bottom:12px}
+h2{margin:0;font:600 24px var(--serif)}
+form label,form p{display:block;color:#c6cde3;font-size:14px;line-height:1.7}
+form input{display:block;width:100%;min-width:0;height:46px;background:#05091c;color:white;font-size:16px;border:1px solid #ffffff38;border-radius:6px;padding:10px 12px;margin:5px 0 16px}
+form .primary{width:100%;margin-top:8px}
+@media(max-width:680px),(max-height:740px){
+  main{min-height:560px}
+  header{padding:10px 3%;gap:0}
+  header a{gap:3px;font-size:13px}
+  header img{width:26px;height:26px}
+  #share{margin-left:2px;padding-inline:11px;gap:6px}
+  .title{margin-top:12px}
+  h1{font-size:40px}
+  .title div,.title p{font-size:12px}
+  .star bdi{font-size:17px}
+  .dedication p{font-size:16px;min-height:54px;margin-bottom:12px}
+  .dedication button{padding-inline:19px;height:43px}
+  footer{margin:20px auto 10px;padding-top:8px;gap:7px;font-size:12px}
+  footer label svg{display:none}
+  #rate,#skip{min-width:34px}
+}
+@media(max-width:374px){footer label{display:none}}
+@media(max-height:500px) and (min-width:600px){
+  main{min-height:360px}
+  .title{position:absolute;top:10px;left:50%;transform:translateX(-50%)}
+  h1{font-size:26px;margin:2px}
+  .title div{display:none}
+  #sky{grid-row:3}
+  .dedication{display:flex;justify-content:space-between;padding:0 4%}
+  .dedication p{font-size:14px;width:50%;margin:0}
+  footer{margin:2px auto;padding-top:2px}
+}

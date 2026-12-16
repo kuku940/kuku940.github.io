@@ -1,0 +1,51 @@
+---
+import { Bookmark } from '@lucide/astro';
+const {href}=Astro.props;
+---
+<button class="bookmark" data-bookmark={href} aria-pressed="false" title="收藏到本机" aria-label="收藏到本机" data-pagefind-ignore>
+  <Bookmark size={17}/><span>收藏</span>
+</button>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-bookmark]');
+  const shelf = document.querySelector<HTMLElement>('[data-favorites]');
+  const prefix = 'bubu:favorite:';
+  function sync(){
+    let total = 0;
+    for(const button of buttons){
+      const saved = Number(localStorage.getItem(prefix+button.dataset.bookmark))>0;
+      button.setAttribute('aria-pressed',String(!!saved));
+      button.title = saved?'取消收藏':'收藏到本机';
+      button.setAttribute('aria-label',button.title);
+      button.querySelector('span')!.textContent = saved?'已收藏':'收藏';
+      if(shelf){
+        const row = button.closest<HTMLElement>('.row')!;
+        row.hidden = !saved;
+        row.style.order = String(-Math.floor(Number(localStorage.getItem(prefix+button.dataset.bookmark))/1000));
+        if(saved) total++;
+      }
+    }
+    if(shelf) shelf.querySelector<HTMLElement>('[data-empty]')!.hidden = total>0;
+  }
+  function refresh(){
+    try { sync() } catch {
+      buttons.forEach(button=>{button.disabled=true;button.title='浏览器未开启本地存储'});
+      if(shelf) shelf.textContent='浏览器未开启本地存储';
+    }
+  }
+  buttons.forEach(button=>button.onclick=()=>{
+    const key = prefix+button.dataset.bookmark;
+    try {
+      if(Number(localStorage.getItem(key))>0) localStorage.setItem(key,String(-Date.now()));
+      else localStorage.setItem(key,String(Date.now()));
+      sync();
+    } catch { window.alert('无法保存收藏，请检查浏览器存储设置。') }
+  });
+  refresh();
+  addEventListener('storage',refresh);
+  addEventListener('pageshow',refresh);
+</script>
+<style>
+  .bookmark { display:inline-flex;align-items:center;gap:5px;width:auto;white-space:nowrap;min-height:34px;color:var(--muted);font-size:14px }
+  .bookmark:hover,.bookmark[aria-pressed=true] { color:var(--accent) }
+  .bookmark[aria-pressed=true] svg { fill:var(--pop) }
+</style>

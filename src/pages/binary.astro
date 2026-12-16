@@ -1,0 +1,73 @@
+---
+import {ChevronLeft, Music2, VolumeX, Download, Share2, Sparkles, WandSparkles, Pause, Play, X, Orbit, Stars, ChevronsRight} from '@lucide/astro';
+import '../binary/binary.css';
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>引力之间 · 双星系统 | 不卜博客</title>
+  <meta name="description" content="两颗恒星，一个共同的引力中心。用名字和纪念日生成一片可以听见的星空。"/>
+  <link rel="icon" href="/favicon.svg"/>
+  <link rel="canonical" href={new URL('/binary/', Astro.site)}/>
+  <link rel="preload" href="/orbits/binary.webp" as="image"/>
+</head>
+<body>
+<main>
+  <canvas id="space" aria-hidden="true"></canvas>
+  <header>
+    <a href="/archives/"><ChevronLeft size={17}/><img width="31" height="31" src="/favicon.svg" alt=""/>探索星图</a>
+    <button id="sound" title="开启音乐" aria-label="开启音乐" aria-pressed="false"><VolumeX/><Music2/></button>
+    <button id="save" title="下载纪念卡" aria-label="下载纪念卡"><Download/></button>
+    <button id="share"><Share2/>分享</button>
+  </header>
+  <section class="title">
+    <div><Stars size={16}/> BINARY STARS</div>
+    <h1>引力之间</h1>
+    <p><time></time> <span>·</span> NO. <output id="number"></output></p>
+  </section>
+  <div id="sky">
+    <button class="star"><bdi></bdi></button>
+    <button class="star"><bdi></bdi></button>
+  </div>
+  <section class="dedication">
+    <p id="verse" aria-live="polite"></p>
+    <div>
+      <button id="create" class="primary"><WandSparkles/>定制双星</button>
+      <button id="wish"><Sparkles/>许愿</button>
+    </div>
+  </section>
+  <footer>
+    <button id="play" title="暂停" aria-label="暂停" aria-pressed="true"><Play fill="currentColor"/><Pause fill="currentColor"/></button>
+    <label for="phase"><Orbit/> <span>第 <output id="turn">1</output> 圈</span></label>
+    <input type="range" min="0" max="1000" value="0" id="phase" aria-label="公转进度"/>
+    <output id="clock" for="phase"></output>
+    <button id="rate" title="切换公转速度">1×</button>
+    <button id="skip" title="完成这一圈" aria-label="完成这一圈"><ChevronsRight/></button>
+  </footer>
+  <div id="status" role="status"></div>
+  <noscript>请启用 JavaScript 观看双星。</noscript>
+</main>
+<dialog>
+  <form autocomplete="off">
+    <div><h2></h2><button type="button" id="close" title="关闭" aria-label="关闭"><X/></button></div>
+    <section id="pair">
+      <label>第一颗星<input name="a" maxlength="12" required/></label>
+      <label>第二颗星<input name="b" maxlength="12" required/></label>
+      <label>纪念日<input type="date" name="date" min="1000-01-01" max="9999-12-31" required/></label>
+    </section>
+    <label id="message">星愿<input name="wish" maxlength="36" placeholder="愿我们始终在彼此的轨道上"/></label>
+    <section id="link">
+      <p>链接包含两颗星的名字、纪念日和星愿，收到链接的人都可以看到。</p>
+      <input readonly aria-label="双星链接"/>
+    </section>
+    <button class="primary" type="submit"></button>
+  </form>
+</dialog>
+<script>
+  import '../binary/app.mjs';
+</script>
+</body>
+</html>

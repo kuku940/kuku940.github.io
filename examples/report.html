@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>站点构建报告</title>
+  <meta name="description" content="查看一周的构建记录。">
+  <meta name="date" content="2026-12-14">
+  <meta name="category" content="工程实践">
+  <meta name="draft" content="false">
+  <meta name="pinned" content="false">
+  <meta name="cover" content="/favicon.svg">
+  <meta name="keywords" content="构建, HTML">
+  <style>
+    body { margin: 8vh auto; max-width: 42rem; padding: 1rem; font: 17px/1.7 system-ui; color: #0c315a; }
+    button { font: inherit; padding: .4rem 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <a href="/">返回首页</a>
+  <main>
+    <h1>站点构建报告</h1>
+    <p>本周增量编译共完成 12 次。</p>
+    <button type="button">查看耗时</button>
+    <p id="duration" hidden>平均耗时 18 秒。</p>
+  </main>
+  <script>
+    document.querySelector('button').onclick = () => {
+      document.querySelector('#duration').hidden = false;
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+---
+const { megabytes } = Astro.props;
+---
+<transfer-estimate data-bits={megabytes * 8}>
+  <label>带宽（Mbps）<input type="range" min="1" max="100" value="10"/></label>
+  <output>10 Mbps · {megabytes * 8 / 10} 秒</output>
+  <meter min="0" max={megabytes * 8} value={megabytes * 8 / 10} aria-label="传输时间（秒）"></meter>
+</transfer-estimate>
+<style>
+  transfer-estimate { display: grid; gap: 10px; margin-block: 1.5rem }
+  label { display: flex; align-items: center; gap: 1rem }
+  input { flex: 1; min-width: 0; accent-color: var(--accent) }
+  meter { width: 100%; height: 1.2rem }
+</style>
+<script>
+  class TransferEstimate extends HTMLElement {
+    connectedCallback() {
+      const slider = this.querySelector('input')!;
+      const output = this.querySelector('output')!;
+      const meter = this.querySelector('meter')!;
+      slider.oninput = () => {
+        const seconds = Number(this.dataset.bits) / slider.valueAsNumber;
+        output.value = slider.value + ' Mbps · ' + seconds.toFixed(2) + ' 秒';
+        meter.value = seconds;
+      };
+    }
+  }
+  customElements.define('transfer-estimate', TransferEstimate);
+</script>

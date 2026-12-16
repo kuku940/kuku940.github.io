@@ -1,0 +1,28 @@
+---
+title: 带宽与传输时间
+description: 调整带宽，观察传输同一张图片需要多久。
+date: "2026-12-13T12:00:00+08:00"
+path: notes/bandwidth
+category: 工程实践
+tags: [MDX, 网络]
+draft: false
+pinned: false
+---
+
+import Transfer from '../components/Transfer.astro';
+
+## 传输时间估算
+
+假设文件为 10 MB，忽略协议开销，理想传输时间为文件大小（兆比特）除以带宽。
+
+<Transfer megabytes={10} />
+
+$$
+t = \frac{8S}{B}
+$$
+
+```mermaid
+sequenceDiagram
+  浏览器->>静态站点: 请求文件
+  静态站点-->>浏览器: 传输数据
+```

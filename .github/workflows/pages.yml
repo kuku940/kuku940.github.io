@@ -1,0 +1,70 @@
+name: Publish blog
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.schedule.outputs.publish }}
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - id: schedule
+        env:
+          EVENT: ${{ github.event_name }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          publish=true
+          if [ "$EVENT" = schedule ]; then
+            next=$(curl --retry 2 --max-time 15 -fsSL "https://kuku940.github.io/next-release.json?run=$GITHUB_RUN_ID")
+            if [ "$next" = null ] || [ "$next" -gt "$(date +%s%3N)" ]; then
+              node scripts/threads.mjs --check
+              exit 0
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+        if: steps.schedule.outputs.publish == 'true'
+      - run: npm run build
+        if: steps.schedule.outputs.publish == 'true'
+      - name: Sync published article discussions
+        if: steps.schedule.outputs.publish == 'true' && github.ref == 'refs/heads/master' && github.repository == 'kuku940/kuku940.github.io'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/threads.mjs
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.schedule.outputs.publish == 'true'
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/master' && needs.build.outputs.publish == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

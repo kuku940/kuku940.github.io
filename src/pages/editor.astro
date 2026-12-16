@@ -1,0 +1,147 @@
+---
+import Layout from '../Layout.astro';
+import Sync from '../Sync.astro';
+import { kinds } from '../kinds.mjs';
+import {
+  Undo2, Redo2, Bold, Italic, Strikethrough, Heading2, Heading3, Quote, List, ListOrdered,
+  ListChecks, Code, SquareCode, Link, Image, Table2, Sigma, Workflow, Minus, FolderOpen,
+  Download, FileUp, FilePlus2, PenLine, Columns2, Eye, X, Settings2, Copy, Trash2, FileText,
+  Maximize2, Save, FileCode2, BookOpen, Library, Send, Images, Cloud, RefreshCw, LogOut,
+  History, Trash, CalendarClock, EyeOff, ArchiveRestore, ImagePlus, Tags, GitCompare
+} from '@lucide/astro';
+import 'katex/dist/katex.min.css';
+import '../editor/editor.css';
+
+const groups = [
+  [['undo','撤销',Undo2],['redo','重做',Redo2]],
+  [['h2','二级标题',Heading2],['h3','三级标题',Heading3],['bold','粗体',Bold],['italic','斜体',Italic],['strike','删除线',Strikethrough]],
+  [['quote','引用',Quote],['list','无序列表',List],['ordered','有序列表',ListOrdered],['task','任务清单',ListChecks]],
+  [['code','行内代码',Code],['block','代码块',SquareCode],['link','链接',Link],['image','插入图片',Image],['table','表格',Table2],['math','公式',Sigma],['diagram','流程图',Workflow],['line','分隔线',Minus]]
+] as const;
+const modes = [['source','编辑',PenLine],['split','分栏',Columns2],['render','预览',Eye]] as const;
+---
+<Layout title="创作中心" active="editor/">
+  <div id="studio" data-view="split">
+    <div class="actions">
+      <button id="drafts" title="本机草稿" aria-label="本机草稿"><FolderOpen size={19}/><span>草稿箱</span></button>
+      <button id="new" title="新建文章" aria-label="新建文章"><FilePlus2 size={19}/></button>
+      <button id="import" title="导入 MD、MDX、HTML 或 ZIP" aria-label="导入文件"><FileUp size={19}/><span>导入</span></button>
+      <button id="manage" title="创作中心" aria-label="创作中心"><Library size={19}/><span>创作中心</span></button>
+      <input id="file" type="file" accept=".md,.markdown,.mdx,.html,.zip" hidden/>
+      <div class="modes" role="group" aria-label="编辑视图">
+        {modes.map(([mode,name,Icon])=><button data-mode={mode} aria-label={name} title={name}><Icon size={16}/><span>{name}</span></button>)}
+      </div>
+      <button id="settings" title="文章设置" aria-label="文章设置"><Settings2 size={19}/><span>文章设置</span></button>
+      <button id="download" title="导出文件" aria-label="导出文件"><Download size={17}/><span>导出</span></button>
+      <button id="publish" title="发布到 GitHub" aria-label="发布到 GitHub"><Send size={17}/><span>发布</span></button>
+    </div>
+    <div class="paper">
+      <div class="head">
+        <input id="title" placeholder="文章标题" aria-label="文章标题" autocomplete="off"/>
+        <button id="copy-md" title="复制源码" aria-label="复制源码"><Copy size={17}/></button>
+        <button id="focus" title="专注模式" aria-label="专注模式" aria-pressed="false"><Maximize2 size={17}/></button>
+      </div>
+      <div class="format" role="group" aria-label="格式工具栏">
+        <div><button id="images" title="图片库" aria-label="图片库"><Images size={18}/></button></div>
+        {groups.map(group=><div>{group.map(([command,name,Icon])=>
+          <button title={name} aria-label={name} data-command={command}><Icon size={18}/></button>
+        )}</div>)}
+      </div>
+      <div class="panes">
+        <div class="source pane">
+          <div class="labelbar"><FileCode2 size={16}/> Markdown</div>
+          <div id="code"></div>
+        </div>
+        <div class="render pane">
+          <div class="labelbar"><BookOpen size={16}/> <span id="preview-label">实时预览</span></div>
+          <iframe id="html-preview" hidden sandbox="allow-scripts" referrerpolicy="no-referrer" title="HTML 隔离预览"></iframe>
+          <div id="result" class="prose"><h1></h1><div id="output"></div></div>
+        </div>
+      </div>
+      <div class="foot"><span id="saved" role="status"></span><a id="deployment" target="_blank" rel="noopener noreferrer" hidden></a><span id="stats"></span></div>
+    </div>
+    <div id="message" role="status" hidden></div>
+    <dialog id="preferences">
+      <div class="caption"><h2>文章设置</h2><button data-close aria-label="关闭设置"><X size={20}/></button></div>
+      <form id="meta">
+        <label class="wide">内容类型<select name="kind">{Object.entries(kinds).map(([value,[name]])=><option value={value}>{name}</option>)}</select></label>
+        <label class="wide">文章路径<input name="path" required placeholder="notes/my-post"/></label>
+        <label>文章日期<input name="date" type="date" required/></label>
+        <label>定时发布（北京时间）<input name="publishAt" type="datetime-local" step="1"/></label>
+        <label>分类<input name="category"/></label>
+        <label>标签<input name="tags" placeholder="Astro, 技术"/></label>
+        <label class="wide">封面<input name="cover" placeholder="/images/cover.webp"/></label>
+        <label class="wide">摘要<textarea name="description" rows="3"></textarea></label>
+        <label class="flag"><input type="checkbox" name="draft"/>仅草稿</label>
+        <label class="flag"><input type="checkbox" name="pinned"/>首页置顶</label>
+        <div class="wide submit"><button type="submit"><Save size={16}/>保存设置</button></div>
+      </form>
+    </dialog>
+    <dialog id="library">
+      <div class="caption"><h2>本机草稿</h2><button data-close aria-label="关闭草稿箱"><X size={20}/></button></div>
+      <div id="documents"></div>
+      <button id="sample"><FileText size={17}/>新建示例稿</button>
+      <button id="backup" title="加密云同步"><Cloud size={17}/>云同步</button>
+    </dialog>
+    <dialog id="workspace" aria-labelledby="work-title">
+      <div class="caption"><h2 id="work-title">创作中心</h2>
+        <button data-close aria-label="关闭创作中心"><X size={19}/></button>
+      </div>
+      <div id="connect">
+        <strong>kuku940 / kuku940.github.io</strong>
+        <p>仅站主 · 单仓库权限：Contents 读写，Actions 只读。令牌仅本页有效。</p>
+        <input type="password" aria-label="GitHub 细粒度令牌" placeholder="github_pat_…" autocomplete="off" id="access"/>
+        <div class="remote-actions">
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">创建细粒度令牌</a>
+          <button id="login">连接 GitHub</button>
+        </div>
+      </div>
+      <div id="connected" hidden>
+        <div class="remote-actions" id="tabs">
+          <button data-tab="all"><Library size={16}/>文章</button>
+          <button data-tab="queue"><CalendarClock size={16}/>定时</button>
+          <button data-tab="labels"><Tags size={16}/>分类与标签</button>
+          <button data-tab="media"><Images size={16}/>图片库</button>
+          <button data-tab="trash"><Trash size={16}/>回收站</button>
+          <button id="reload" title="刷新仓库" aria-label="刷新仓库"><RefreshCw size={17}/></button>
+          <button id="logout" title="断开连接" aria-label="断开连接"><LogOut size={17}/></button>
+        </div>
+        <div class="remote-actions">
+          <input id="filter" type="search" placeholder="搜索标题、分类、标签" aria-label="搜索仓库"/>
+          <button id="upload" hidden><ImagePlus size={18}/>上传图片</button>
+        </div>
+        <div id="catalog"></div>
+      </div>
+      <p role="status" id="work-status"></p>
+    </dialog>
+    <input type="file" id="pictures" hidden multiple accept="image/jpeg,image/webp,image/png"/>
+    <template id="asset-actions">
+      <button data-task="replace" title="导入更新版本" aria-label="导入更新版本"><FileUp size={17}/></button>
+      <button data-task="compare" title="对比当前版本" aria-label="对比当前版本"><GitCompare size={17}/></button>
+      <button data-task="edit" title="编辑" aria-label="编辑"><PenLine size={17}/></button>
+      <button data-task="history" title="历史版本" aria-label="历史版本"><History size={17}/></button>
+      <button data-task="hide" title="下架" aria-label="下架"><EyeOff size={17}/></button>
+      <button data-task="restore" title="恢复" aria-label="恢复"><ArchiveRestore size={17}/></button>
+      <button data-task="delete" title="删除" aria-label="删除"><Trash size={17}/></button>
+    </template>
+    <dialog id="comparison">
+      <div class="caption"><h2>历史版本 → 当前版本</h2><button data-close aria-label="关闭对比"><X size={20}/></button></div>
+      <pre></pre>
+    </dialog>
+    <dialog id="insert">
+      <div class="caption"><h2>插入链接</h2><button data-close aria-label="关闭"><X size={20}/></button></div>
+      <form id="address">
+        <label>文字<input name="caption" required/></label>
+        <label>地址<input name="url" required placeholder="https://"/></label>
+        <div class="submit"><button type="submit">插入</button></div>
+      </form>
+    </dialog>
+    <template id="entry">
+      <div class="entry"><button class="switch"></button><button class="remove" title="删除本机草稿" aria-label="删除本机草稿"><Trash2 size={17}/></button></div>
+    </template>
+  </div>
+  <Sync kind="drafts"/>
+</Layout>
+<script>
+  import '../editor/studio';
+</script>

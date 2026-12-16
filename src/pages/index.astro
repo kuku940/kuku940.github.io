@@ -1,0 +1,55 @@
+---
+import Layout from '../Layout.astro';
+import Banner from '../Banner.astro';
+import List from '../List.astro';
+import { posts } from '../posts';
+import { kinds } from '../kinds.mjs';
+import { ArrowRight, Zap, LayoutGrid, Rows3, Orbit } from '@lucide/astro';
+const featured = [...posts].sort((a,b) => Number(!!b.pinned) - Number(!!a.pinned));
+---
+<Layout>
+  <Banner title="不卜博客" label="FLIGHT LOG" home/>
+  <section class="wrap latest" id="latest">
+    <div class="section">
+      <h2><Zap size={26} fill="var(--pop)" stroke-width={2.3}/> 最新动态</h2>
+      <a href="/archives/"><Orbit size={18}/>探索星图 <ArrowRight size={17}/></a>
+    </div>
+    <div class="browse" role="group" aria-label="内容类型">
+      <button data-filter="" aria-pressed="true">全部</button>
+      {Object.entries(kinds).filter(([key])=>posts.some(p=>p.kind===key)).map(([key,[name]])=>
+        <button data-filter={key} aria-pressed="false">{name} <small>{posts.filter(p=>p.kind===key).length}</small></button>)}
+      <div class="display-mode" role="group" aria-label="布局">
+        <button data-layout="grid" aria-pressed="true" aria-label="网格视图" title="网格视图"><LayoutGrid size={18}/></button>
+        <button data-layout="list" aria-pressed="false" aria-label="列表视图" title="列表视图"><Rows3 size={18}/></button>
+      </div>
+    </div>
+    <div id="stream"><List items={featured}/></div>
+    <button hidden id="more">加载更多</button>
+  </section>
+</Layout>
+<script>
+  const buttons=document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const more=document.querySelector<HTMLButtonElement>('#more')!;
+  const layouts=document.querySelectorAll<HTMLButtonElement>('[data-layout]');
+  function setLayout(view:string){
+    document.documentElement.dataset.stream=view;
+    layouts.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===view)));
+  }
+  setLayout(document.documentElement.dataset.stream==='list'?'list':'grid');
+  layouts.forEach(b=>b.onclick=()=>{
+    setLayout(b.dataset.layout!);
+    try{localStorage.setItem('bubu-stream',b.dataset.layout!)}catch{}
+  });
+  let filter='',limit=10;
+  function render(){
+    let total=0;
+    for(const b of buttons)b.setAttribute('aria-pressed',String(filter===b.dataset.filter));
+    for(const row of document.querySelectorAll<HTMLElement>('#latest .row')){
+      row.hidden=!!filter&&row.dataset.kind!==filter || ++total>limit;
+    }
+    more.hidden=total<=limit;
+  }
+  buttons.forEach(b=>b.onclick=()=>{filter=b.dataset.filter!;limit=10;render()});
+  more.onclick=()=>{limit+=10;render()};
+  render();
+</script>

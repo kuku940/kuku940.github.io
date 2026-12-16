@@ -1,0 +1,23 @@
+---
+import Layout from '../Layout.astro';
+import List from '../List.astro';
+import Sync from '../Sync.astro';
+import {Cloud} from '@lucide/astro';
+import Banner from '../Banner.astro';
+import { posts } from '../posts';
+---
+<Layout title="我的收藏" active="favorites/">
+  <Banner title="我的收藏" label="BOOKMARKS"/>
+  <section class="wrap listing" data-favorites>
+    <button id="backup"><Cloud size={18}/>云同步</button>
+    <p data-empty>这台设备上还没有收藏。<a href="/archives/">浏览文章</a></p>
+    <List items={posts}/>
+  </section>
+  <Sync kind="favorites"/>
+</Layout>
+<style>
+  [data-favorites] { display:flex;flex-direction:column }
+  #backup { width:auto;display:flex;gap:6px;align-self:flex-end;color:var(--accent);order:-2147483648 }
+  [data-empty] a { color:var(--accent) }
+  [data-favorites] :global(.row[hidden]), [data-favorites] :global(.row:not(:has([aria-pressed=true]))) {display:none}
+</style>

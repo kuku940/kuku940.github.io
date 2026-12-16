@@ -1,0 +1,50 @@
+---
+import Layout from '../Layout.astro';
+import Banner from '../Banner.astro';
+import {readerPosts,posts} from '../posts';
+import {Eye,BookOpen,TrendingUp} from '@lucide/astro';
+---
+<Layout title="访问统计" active="stats/">
+  <Banner title="访问统计" label="STATISTICS"/>
+  <div class="wrap listing">
+    <section class="totals">
+      <div><Eye size={20}/>全站浏览量<strong data-visits>...</strong></div>
+      <div><BookOpen size={20}/>已发布文章<strong>{posts.length}</strong></div>
+    </section>
+    <h2><TrendingUp size={25}/> 热门文章</h2>
+    <ol>{readerPosts.map(p=><li><a href={p.href}>{p.title}</a><span>...</span></li>)}</ol>
+    <small>不蒜子 · 按文章累计阅读次数排序，不含独立 HTML</small>
+  </div>
+</Layout>
+<style>
+  .totals { display:flex;gap:36px;flex-wrap:wrap;margin-bottom:36px }
+  .totals div { display:grid;grid-template-columns:24px auto;gap:7px;align-items:center;color:var(--muted) }
+  strong { grid-column:1/-1;font-size:28px;color:var(--ink) }
+  h2 { display:flex;gap:10px;align-items:center }
+  ol { padding:0;counter-reset:rank }
+  li { display:flex;align-items:center;gap:14px;padding:20px 0;border-bottom:1px solid var(--line) }
+  li::before { counter-increment:rank;content:counter(rank,decimal-leading-zero);font-weight:750;color:var(--accent) }
+  a { flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650 }
+  span,small { color:var(--muted);font-size:14px }
+</style>
+<script>
+  import {counters} from '../metrics.mjs';
+  const list=document.querySelector('main ol')!;
+  const rows=Array.from(list.querySelectorAll('li'));
+  const queue=rows.slice();
+  async function next(){
+    while(queue.length){
+      const row=queue.shift()!;
+      try{
+        if(location.hostname!=='kuku940.github.io'||navigator.doNotTrack==='1')throw new Error();
+        const {page_pv}=await counters(row.querySelector('a')!.pathname);
+        row.dataset.views=String(page_pv);
+        row.querySelector('span')!.textContent=page_pv.toLocaleString('zh-CN')+' 次';
+      }catch{row.querySelector('span')!.textContent='暂无数据'}
+    }
+  }
+  Promise.all([next(),next(),next()]).then(()=>{
+    rows.sort((a,b)=>Number(b.dataset.views??-1)-Number(a.dataset.views??-1));
+    list.append(...rows);
+  });
+</script>

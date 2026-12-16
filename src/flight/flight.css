@@ -1,0 +1,147 @@
+#choices label {
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:14px;padding:8px 12px;color:var(--body);cursor:pointer;
+}
+#choices label:first-of-type { border-top:1px solid var(--line);margin-top:6px;padding-top:14px }
+#choices label input { flex:none;accent-color:var(--accent);padding:0;cursor:pointer;width:80px }
+#choices label input[type=checkbox] { width:34px;height:19px;border-radius:12px;appearance:none;background:var(--muted);display:flex;align-items:center;padding:3px }
+#choices label input:checked { background:var(--accent) }
+#choices label input[type=checkbox]::before { content:"";width:13px;height:13px;border-radius:50%;background:var(--paper);transition:transform .2s }
+#choices label input:checked::before { transform:translateX(15px) }
+#choices input:focus-visible { outline:2px solid var(--accent)!important }
+[data-reading="16"] { --reader-size:16px }
+[data-reading="17"] { --reader-size:17px }
+[data-reading="18"] { --reader-size:18px }
+[data-reading="19"] { --reader-size:19px }
+[data-reading="20"] { --reader-size:20px }
+.reader .prose { font-size:var(--reader-size,17px) }
+.reader .content p { text-wrap:pretty }
+.reader .content { line-height:2 }
+.reader .article-title h1 { text-wrap:balance }
+.banner.home { position:relative;isolation:isolate;overflow:hidden }
+.banner.home .wrap { pointer-events:none;position:relative }
+.home .intro { pointer-events:auto }
+.flight { position:absolute;inset:0;container-type:size }
+.flight:not(.live)::before,.flight:not(.live)::after {
+  content:'';position:absolute;pointer-events:none;background:center / contain no-repeat;
+  --unit:min(.20202cqh,.0813cqw);
+}
+.flight:not(.live)::before {
+  width:calc(262 * var(--unit));aspect-ratio:280/220;
+  left:calc(50% + min(36%,min(10.5%,175px) + 341 * var(--unit)));top:28%;
+  transform:translate(-50%,-50%);background-image:url('/orbits/sky-planet.webp')
+}
+.flight:not(.live)::after {
+  width:calc(832 * var(--unit));aspect-ratio:730/480;
+  left:calc(50% + min(10.5%,175px));top:51.7%;transform:translate(-76.0274%,-35.4167%);
+  background-image:url('/orbits/sky-ship.webp')
+}
+[data-theme=mars] .flight:not(.live)::after {background-image:url('/orbits/mars-ship.webp')}
+[data-theme=mars] .flight:not(.live)::before {background-image:url('/orbits/mars-planet.webp')}
+[data-theme=night] .flight:not(.live)::after {background-image:url('/orbits/night-ship.webp')}
+[data-theme=night] .flight:not(.live)::before {background-image:url('/orbits/night-planet.webp')}
+.cockpit {z-index:1}
+.flight canvas { display:block;width:100%;height:100% }
+.launch { position:absolute;transform:translate(-50%,-50%) rotate(48deg);border-radius:50%;cursor:pointer }
+.flight:not(.live) :is(canvas,.launch,#pause),[data-art=classic] .flight :is(canvas,.launch,#pause),
+[data-motion=off] .launch,[data-motion=off] #pause svg:first-child,:root:not([data-motion=off]) #pause svg:last-child {display:none}
+.cockpit { position:absolute;display:flex;align-items:center;bottom:22px;right:max(7%,(100% - 1120px)/2);border-radius:7px;padding:4px;background:#071531dc;backdrop-filter:blur(10px);border:1px solid #b9e4ff80;color:#fff }
+.cockpit button { width:36px;height:34px;border-radius:4px }
+.cockpit[hidden] {display:none}
+.cockpit button:hover { background:#ffffff24;color:var(--pop) }
+.call-sign { width:78px;text-align:center;font-weight:650;font-size:14px }
+#pause { border-left:1px solid #fff4;border-radius:0 }
+.flight:not(.immersive) #capture,.flight:not(.live) :is(#boost,#expand),[data-motion=off] #boost,
+#expand[aria-pressed=false] svg:last-child,#expand[aria-pressed=true] svg:first-child {display:none}
+.station {position:absolute;bottom:36px;left:max(calc(7% + 22px),(100% - 1076px)/2);display:flex;gap:10px;align-items:center;font:600 12px/1 ui-monospace,monospace;color:#d4faff;text-shadow:0 1px 3px #071531}
+.station span {opacity:.55}
+.station:hover {color:var(--pop)}
+.station svg {color:var(--pop)}
+.station time:empty,.station:has(time:empty) {display:none}
+body:has(.flight.immersive) {overflow:hidden}
+.banner.home:has(.immersive) {position:fixed;inset:0;z-index:10;touch-action:none;border:none}
+.home:has(.immersive) .wrap {visibility:hidden}
+.immersive .cockpit {bottom:max(20px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}
+.immersive .station {top:30px;left:24px;bottom:auto;display:flex}
+.home-links,.home-links a+a { display:flex;align-items:center;gap:24px }
+.home-links a+a { gap:6px;font-weight:750;margin-top:30px }
+.home-links a+a:hover { color:inherit;text-decoration:underline }
+@media(max-width:900px) and (min-width:621px){
+  .home .home-links a+a { margin-top:20px }
+  .home .home-links { gap:15px }
+  .home .home-links .cta { padding:8px 14px;margin-top:20px;gap:8px }
+}
+.home .intro p { width:fit-content;position:relative }
+.home .intro p::after { content:'';position:absolute;inset:76% -3px 5% -3px;background:var(--pop);transform:rotate(-2deg);z-index:-1 }
+.home .intro { isolation:isolate }
+html .latest .section h2 { font-size:28px }
+.latest .section::after { content:'';height:1px;background:var(--line);flex:1;margin-inline:18px }
+.latest .section a { order:2 }
+.latest .row { column-gap:4% }
+.latest .row .go { border:1.5px solid var(--ink);box-shadow:2px 2px var(--ink) }
+.latest .summary h3 { font-weight:800 }
+@media(min-width:861px){
+  html .banner.home .wrap { min-height:clamp(398px,56svh,590px) }
+  html .home .intro { padding-left:22px }
+  .latest .row:not(.no-cover) { grid-template-columns:34% minmax(0,1fr) }
+}
+@media(max-width:900px){
+  .cockpit { right:4%;bottom:14px }
+  .station {display:none}
+}
+@media(max-width:700px){
+  .home-links { gap:15px }
+  .home-links a+a { margin-top:20px;font-size:14px }
+  html .latest .section h2 { font-size:21px }
+  .latest .section::after {margin:0 4px}
+}
+@media(max-width:620px){
+  .flight:not(.live)::before,.flight:not(.live)::after {--unit:min(.190476cqw,.130548cqh)}
+  .flight:not(.live)::before {width:calc(194 * var(--unit));left:76.5%;top:30.5%}
+  .flight:not(.live)::after {width:calc(664 * var(--unit));left:48.5%;top:63.5%}
+  html[data-theme] .banner.home .wrap { align-items:flex-start;min-height:0;height:clamp(445px,65svh,585px) }
+  .banner.home .intro { padding-top:28px }
+  .cockpit { right:18px;bottom:14px }
+  .cockpit button { width:35px;height:34px }
+  .immersive .cockpit button { width:33px }
+  .call-sign { width:65px;font-size:13px }
+  .home-links a+a { margin-top:16px }
+  .home .home-links a+a { display:none }
+}
+@media(prefers-reduced-motion:no-preference){
+  ::view-transition-old(root) { animation:depart .16s ease-in both }
+  ::view-transition-new(root) { animation:arrive .26s ease-out both }
+  @keyframes depart { to { opacity:0;transform:translateY(-5px) } }
+  @keyframes arrive { from { opacity:0;transform:translateY(8px) } }
+  .home-links a:hover svg,.section a:hover svg { transform:translate(2px,-2px) }
+  .home-links .cta:hover svg { transform:translateY(3px) }
+  .row:hover .cover span,.row:hover .cover img { transform:scale(1.04) }
+  .label:hover { padding-left:12px }
+  .label,.cover img,.home-links svg,.section a svg { transition:transform .25s ease,padding .25s ease }
+  .bookmark[aria-pressed=true] svg { animation:mark .32s ease-out }
+  @keyframes mark { 50%{transform:scale(1.3) rotate(-10deg)} }
+}
+@media(min-width:621px) and (max-height:525px){
+  html[data-theme] .banner.home .wrap {min-height:clamp(214px,calc(100svh - 140px),330px)}
+  .banner.home .intro {padding-block:10px}
+  .banner.home .intro h1 {font-size:44px;margin-block:6px}
+  .banner.home .intro p {font-size:16px}
+  .banner.home .home-links a {margin-top:14px}
+  .banner.home .home-links .cta {padding:6px 12px;font-size:14px}
+  .station:not(.immersive .station) {display:none}
+  .flight:not(.immersive) .cockpit {right:2%;bottom:8px;padding:2px}
+  .flight:not(.immersive) .cockpit button {width:30px;height:30px}
+  .flight:not(.immersive) .call-sign {width:62px;font-size:13px}
+}
+@media(max-width:620px) and (max-height:635px){
+  html[data-theme] .banner.home .wrap {height:clamp(372px,calc(100svh - 146px),445px)}
+  .banner.home .intro {padding-top:18px}
+  .banner.home .intro h1 {font-size:36px;margin:5px 0}
+}
+:root[data-motion=off] * { animation:none!important;transition:none!important }
+:root[data-motion=off]::view-transition-group(*), :root[data-motion=off]::view-transition-old(*), :root[data-motion=off]::view-transition-new(*) { animation:none!important;transition:none!important }
+html[data-motion=off] { scroll-behavior:auto }
+@media(prefers-reduced-motion:reduce){
+  #pause,#boost,.launch,#choices label:has(#motion) {display:none}
+  * { animation:none!important }
+}

@@ -1,0 +1,105 @@
+.radio-sky {background:#080e27 url('/orbits/night.webp') center top/cover no-repeat;color:white;min-height:calc(100svh - 72px);padding:34px 0}
+body:has(#radio) footer {margin-top:0}
+#radio {max-width:1060px;--note:#ffe363;--ice:#78f8ff;color-scheme:dark}
+#radio #score-state:not(:empty),#own-score {background:#061332cf;padding:4px 8px;border-radius:4px}
+#radio [hidden] {display:none}
+.radio-header,.radio-bar,.frequency,.transport,.radio-actions,.presets,.gain,#radio label,#radio #broadcast,.radio-info {display:flex;align-items:center;gap:10px}
+.radio-header,.radio-bar,.radio-info {justify-content:space-between}
+.frequency {font:700 14px ui-monospace,monospace;color:var(--ice)}
+#radio h1 {font-size:38px;font-weight:900;font-style:italic;margin-top:5px}
+#radio button {color:white;border-radius:6px}
+#radio button:hover:not(:disabled) {background:#b9faff24;color:var(--ice)}
+#radio button:disabled {opacity:.4;cursor:default}
+#radio :focus-visible {outline:2px solid var(--ice)!important;outline-offset:0}
+#radio #broadcast {width:auto;font-weight:650;padding:0 14px;border:1px solid #b8faff85;font-size:14px}
+.radio-bar {margin:20px 0 14px;flex-wrap:wrap}
+.presets {gap:2px;padding:3px;border-radius:7px;background:#030b27a6;border:1px solid #b2eaff38}
+#radio .presets button {width:auto;font-weight:600;font-size:14px;padding-inline:16px;height:33px}
+#radio .presets [aria-pressed=true] {background:#22718d80;color:var(--ice)}
+.radio-actions {gap:3px}
+#sequence {display:flex;position:relative;padding:14px 12px 10px;border-block:1px solid #94e2ff57;background:#030b2480}
+#sequence canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.phrase {display:flex;flex:1;min-width:0;--cell:clamp(36px,5.6svh,56px)}
+@media(min-width:681px){.phrase:nth-child(2) {flex-basis:32px}}
+.pitches,.beat {display:grid;grid-template-rows:repeat(8,var(--cell)) 28px;position:relative}
+.pitches {width:32px}
+.phrase:last-child .pitches {display:none}
+.beat {flex:1}
+.beat:nth-child(4n+2) {border-left:1px dashed #8adfff45}
+.pitches span,.beat span {display:grid;place-items:center;font:500 12px ui-monospace,monospace;color:#adcae3}
+.beat span {align-self:end}
+#radio .beat button {width:100%;height:100%;border-radius:0;touch-action:manipulation;color:var(--ice);position:relative}
+#radio .beat button:nth-child(-n+3) {color:#ffbfea}
+#radio .beat button:nth-child(n+6) {color:var(--note)}
+.beat button[aria-pressed=false] svg {display:none}
+.beat button[aria-pressed=false]::after {content:'';width:5px;height:5px;background:#cbebff94;border-radius:100%}
+.beat button[aria-pressed=true] svg {filter:drop-shadow(0 0 7px currentColor);transition:transform .14s}
+.beat.sounding {background:#96ffff20;box-shadow:inset 0 2px var(--ice)}
+.beat.sounding span {color:var(--ice)}
+.beat.sounding button svg {transform:scale(1.5)}
+.transport {padding:14px 18px;background:#040d26c9;gap:16px;flex-wrap:wrap}
+#radio #toggle-song {width:54px;height:54px;border-radius:50%;background:var(--note);color:#141635}
+#radio #toggle-song:hover {background:#fff2a4;color:#141635}
+#radio :is(#toggle-song,#mute)[aria-pressed=false] svg:last-child,#radio :is(#toggle-song,#mute)[aria-pressed=true] svg:first-child {display:none}
+.voice select {font:inherit;font-size:15px;color:white;background:#102249;border:1px solid #98c3dd60;border-radius:5px;padding:6px}
+#radio input[type=range] {width:118px;accent-color:var(--ice);padding:0;margin:0;cursor:pointer}
+.tempo {margin-left:auto}
+.tempo span {font:600 14px ui-monospace,monospace;width:64px}
+.gain {gap:2px;margin-left:auto}
+.radio-info {min-height:38px;font-size:13px;color:#efffff;text-shadow:0 1px 4px #000}
+#own-score {text-decoration:underline}
+#share-url {width:100%;padding:10px;background:#040d26c9}
+@media(max-width:900px){
+  .transport {gap:6px;padding:10px}
+  #radio input[type=range] {width:85px}
+}
+@media(max-width:680px){
+  .radio-sky {padding:18px 0;background-image:url('/orbits/night-sm.webp')}
+  #radio {width:94%}
+  #radio h1 {font-size:26px}
+  .radio-bar {margin:12px 0 6px;gap:4px}
+  #radio .presets button {font-size:13px;padding:0 8px}
+  .radio-actions {margin-left:auto;gap:0}
+  .radio-actions button {width:34px}
+  #sequence {display:block;padding:6px 4px}
+  .phrase {--cell:clamp(29px,3.9svh,39px)}
+  .phrase:last-child .pitches {display:grid}
+  .pitches {width:26px}
+  .pitches span,.beat span {font-size:10px}
+  .beat,.pitches {grid-template-rows:repeat(8,var(--cell)) 21px}
+  .phrase+.phrase {margin-top:6px}
+  .transport {position:sticky;bottom:0;background:#070f2efa;z-index:1;gap:6px;justify-content:space-between}
+  #radio #toggle-song {width:42px;height:42px}
+  .voice svg {display:none}
+  .tempo {margin-left:0}
+  .gain {margin-left:0}
+  #radio input[type=range] {width:72px}
+}
+@media(max-width:510px){
+  #radio #broadcast {font-size:13px;padding:0 10px}
+  .transport {padding:6px}
+  #radio .gain input {display:none}
+  #radio #restart,#radio #mute {width:29px}
+  #radio .tempo {gap:5px}
+  .tempo span {font-size:12px;width:52px}
+}
+@media(max-width:380px){
+  #radio input[type=range] {width:56px}
+  .voice select {font-size:13px;padding:4px}
+  .transport {gap:3px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .radio-sky {padding:10px 0}
+  #radio {width:95%}
+  #radio h1 {font-size:20px}
+  .frequency {display:none}
+  .radio-bar {margin:4px 0 8px}
+  #sequence {display:flex;padding:6px 0}
+  .phrase {--cell:25px}
+  .phrase:nth-child(2) {flex-basis:32px}
+  .phrase:last-child .pitches {display:none}
+  .phrase+.phrase {margin:0}
+  .beat,.pitches {grid-template-rows:repeat(8,var(--cell)) 20px}
+  .transport {padding:5px}
+  #radio #toggle-song {width:40px;height:40px}
+}

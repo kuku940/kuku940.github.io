@@ -1,0 +1,108 @@
+---
+import { Check, Copy, ArrowUp, ArrowLeft, ArrowRight, Clock3 } from '@lucide/astro';
+import { link, posts, readerPosts } from './posts';
+import Media from './Media.astro';
+import Discussion from './Discussion.astro';
+import Views from './Views.astro';
+import Bookmark from './Bookmark.astro';
+import { MessageCircle } from '@lucide/astro';
+import 'katex/dist/katex.min.css';
+interface Props { post: typeof readerPosts[number] }
+const {post} = Astro.props;
+const { Content } = post;
+const headings = post.getHeadings().filter(h=>h.depth === 2);
+const index = posts.findIndex(p=>p.href === post.href);
+const older = posts[index + 1];
+const newer = posts[index - 1];
+const series = post.category==='看得见的架构'
+  ? posts.filter(p=>p.category===post.category).reverse() : [];
+const related = posts.filter(p=>p.href !== post.href)
+  .map(p=>({ p, score: Number(p.category === post.category) + 2 * p.tags.filter(tag=>post.tags.includes(tag)).length }))
+  .filter(item=>item.score > 0)
+  .sort((a,b)=>b.score - a.score).slice(0,3);
+---
+<article class="wrap reader" data-pagefind-body id="start">
+  <div class="progress" aria-hidden="true"></div>
+  <div class="article-title">
+    <a class="back" href="/archives/" data-pagefind-ignore><ArrowLeft size={16}/> 归档</a>
+    <h1 data-pagefind-meta="title">{post.title}</h1>
+    <div class="meta">
+      <a class="category" href={link('categories/'+post.category+'/')}>{post.category}</a>
+      <time datetime={post.date}>{post.date.slice(0,10)}</time>
+      <span><Clock3 size={16}/> {post.minutes} 分钟</span>
+      <Views/>
+      <a href="#discussion" data-pagefind-ignore><MessageCircle size={16}/> 评论</a>
+      <Bookmark href={post.href}/>
+    </div>
+  </div>
+  <aside data-pagefind-ignore>
+    <details open>
+      <summary>文章目录</summary>
+      {headings.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+    </details>
+    {series.length>1 && <details class="lab-series">
+      <summary>看得见的架构 · {series.findIndex(p=>p.href===post.href)+1} / {series.length}</summary>
+      {series.map((item,i)=>
+        <a href={item.href} aria-current={item.href===post.href?'page':undefined}>
+          {String(i+1).padStart(2,'0')} · {item.title}
+        </a>)}
+    </details>}
+    <a class="back" href="#start"><ArrowUp size={16}/> 返回顶部</a>
+  </aside>
+  <div class="prose">
+    <div class="content"><Content/></div>
+    <div class="tags">{post.tags.map(tag=><a href={link('tags/'+tag+'/')}>#{tag}</a>)}</div>
+    <Discussion href={post.href}/>
+    <div class="reading-links" data-pagefind-ignore>
+      {(older || newer) && <div class="siblings">
+        {older && <a href={older.href} rel="prev"><span><ArrowLeft size={15}/> 上一篇</span>{older.title}</a>}
+        {newer && <a href={newer.href} rel="next"><span>下一篇 <ArrowRight size={15}/></span>{newer.title}</a>}
+      </div>}
+      {related.length > 0 && <section><h3>相关文章</h3>
+        {related.map(({p})=><a href={p.href}>{p.title}</a>)}
+      </section>}
+    </div>
+  </div>
+</article>
+<Media/>
+<template id="copy"><button aria-label="复制代码" title="复制代码"><Copy size={16}/><Check size={16}/></button></template>
+<script>
+  const progress = document.querySelector<HTMLElement>('.progress')!;
+  const toc = document.querySelector('aside details')!;
+  const anchors = [...toc.querySelectorAll('a')];
+  const sections = [...document.querySelectorAll('.prose h2')];
+  if (matchMedia('(max-width: 860px)').matches) toc.removeAttribute('open');
+  function update() {
+    const total = Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    const ratio = Math.min(1,scrollY/total);
+    progress.style.transform = 'scaleX('+ratio+')';
+    let active = 0;
+    sections.forEach((h,i)=>{ if (h.getBoundingClientRect().top < 120 || ratio >= .999) active = i; });
+    anchors.forEach((a,i)=>a.classList.toggle('current',i===active));
+  }
+  update();
+  addEventListener('scroll',update,{ passive:true });
+  addEventListener('resize',update);
+  const template = document.querySelector<HTMLTemplateElement>('#copy')!;
+  if (navigator.clipboard) document.querySelectorAll('.prose pre:not(:has(code.language-mermaid))').forEach(pre=>{
+    const box = document.createElement('div');
+    box.className = 'code';
+    const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
+    pre.replaceWith(box);
+    box.append(pre,button);
+    button.onclick = async ()=>{
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        button.classList.add('done');
+        button.title = '已复制';
+        setTimeout(()=>{button.classList.remove('done');button.title='复制代码'},1800);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        getSelection()?.removeAllRanges();
+        getSelection()?.addRange(range);
+        button.title='已选中代码';
+      }
+    };
+  });
+</script>

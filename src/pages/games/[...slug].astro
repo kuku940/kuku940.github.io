@@ -1,0 +1,95 @@
+---
+import Layout from '../../Layout.astro';
+import Bookmark from '../../Bookmark.astro';
+import Discussion from '../../Discussion.astro';
+import { posts } from '../../posts';
+import { execFileSync } from 'node:child_process';
+import {ArrowLeft, Play, Maximize, X, Download, Share2, Trophy, History, Medal, CalendarDays, ExternalLink} from '@lucide/astro';
+
+export function getStaticPaths(){
+  return posts.filter(p=>p.kind==='game').map(game=>({
+    params:{slug:decodeURIComponent(game.href.slice(10,-5))},props:{game}
+  }));
+}
+const {game}=Astro.props;
+const neon=game.href==='/articles/neon-overpass.html';
+const art=game.cover && game.cover!=='stack'?game.cover:'/favicon.svg';
+const versions=[];
+try {
+  const log=execFileSync('git',['log','-10','--format=%H %aI %s','--','public'+decodeURIComponent(game.href)],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
+  for(const line of log.trim().split('\n').filter(Boolean)){
+    const [sha,date,...message]=line.split(' ');
+    versions.push({sha,date:new Date(date).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'}),message:message.join(' ')});
+  }
+}catch{}
+---
+<Layout title={game.title} active="games/" description={game.description}>
+  <article class="wrap game" data-game={game.href}>
+    <a href="/games/" class="back"><ArrowLeft size={16}/>像素星港</a>
+    <h1>{game.title}</h1>
+    <div id="stage">
+      <img src={art} alt={game.title}/>
+      <a class="cta" href={game.href} id="play"><Play size={20} fill="currentColor"/>立即游玩</a>
+      <div id="controls" hidden>
+        <strong>{game.title}</strong>
+        <button id="full" aria-label="切换全屏" title="切换全屏"><Maximize size={18}/></button>
+        <button id="quit" aria-label="退出游戏" title="退出游戏"><X size={21}/></button>
+      </div>
+    </div>
+    <div class="game-tools">
+      <Bookmark href={game.href}/>
+      {neon&&<a href={game.href+'#daily'} id="daily"><CalendarDays size={17}/>每日挑战</a>}
+      {neon&&<a href={game.href} download="霓虹超车.html"><Download size={17}/>离线版</a>}
+      <button id="poster"><Share2 size={17}/>分享海报</button>
+      <a href={game.href} target="_blank" rel="noopener" title="独立打开" aria-label="独立打开"><ExternalLink size={18}/></a>
+    </div>
+    <p>{game.description}</p>
+    {neon&&<section id="records">
+      <h2><Trophy size={20}/>本机战绩</h2>
+      <div class="scores">{Object.entries({record:'最高分',coins:'金币',bestCombo:'最高连击',runs:'完赛',bosses:'击败首领'}).map(([key,title])=>
+        <div>{title}<strong data-score={key}>0</strong></div>)}</div>
+      <div class="badges">{[['runs',1,'首场完赛'],['coins',100,'百金车手'],['bestCombo',10,'十连高手'],['bosses',1,'首领克星']].map(([key,target,name])=>
+        <span data-badge={key} data-target={target}><Medal size={18}/>{name}<small></small></span>)}</div>
+    </section>}
+    {versions.length>0&&<details>
+      <summary><History size={18}/>更新记录 · {versions.length}</summary>
+      {versions.map(v=><a href={'https://github.com/kuku940/kuku940.github.io/commit/'+v.sha}>{v.date} · {v.message}</a>)}
+    </details>}
+    <Discussion href={game.href}/>
+  </article>
+</Layout>
+<script>
+  import '../../game-room';
+</script>
+<style>
+.game { max-width:960px;padding-top:26px }
+.back { color:var(--accent);width:fit-content }
+h1 { font-size:32px;margin:14px 0 20px }
+#stage { position:relative;display:grid;place-items:center;background:#100c24;aspect-ratio:16/9;overflow:hidden }
+#stage img { width:100%;height:100%;position:absolute;object-fit:cover }
+#play { position:relative;margin-top:0;box-shadow:3px 4px var(--edge),0 0 0 6px #ffffff90 }
+#controls:not([hidden]) { display:flex;align-items:center;width:100%;padding-inline:14px 2px;color:white }
+#controls strong { flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+#controls button:hover { color:#ffdc36 }
+#stage.running { position:fixed;inset:0;width:100%;height:100dvh;z-index:20;aspect-ratio:auto;grid-template-rows:40px 1fr }
+#stage.running :is(img,#play) { display:none }
+#stage :global(iframe) { width:100%;height:100%;border:0 }
+:global(body:has(#stage.running)) { overflow:hidden }
+.game-tools,.game-tools :is(a,button),h2,.badges,.badges span,summary { display:flex;align-items:center;gap:7px }
+.game-tools,.badges { flex-wrap:wrap;gap:4px 22px;margin:14px 0;font-size:14px;color:var(--muted) }
+.game-tools :is(a,button) { width:auto;min-height:40px }
+p { line-height:1.9;color:var(--body) }
+h2,details { border-top:1px solid var(--line);padding-top:22px;margin-top:26px;font-size:20px }
+.scores { display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:16px;margin:20px 0;color:var(--muted);font-size:14px }
+.scores strong { display:block;color:var(--ink);font:italic 900 26px/1.5 Arial;overflow-wrap:anywhere }
+.badges span { min-height:36px }
+.badges .earned { color:var(--accent);font-weight:700 }
+.earned svg { fill:var(--pop);stroke:var(--edge) }
+summary { cursor:pointer;font-size:16px;font-weight:700 }
+details a { display:block;margin-top:12px;font-size:14px;color:var(--accent) }
+@media(max-width:600px){
+  h1 { font-size:22px }
+  .game-tools { gap:4px 10px;font-size:13px;justify-content:space-between }
+  .scores { grid-template-columns:repeat(3,1fr) }
+}
+</style>

@@ -1,0 +1,153 @@
+---
+import {Activity, RotateCcw, StepBack, StepForward} from '@lucide/astro';
+import {experiments,defaults,evaluate} from './experiments.mjs';
+interface Props {model:keyof typeof experiments}
+const {model}=Astro.props;
+const lab=experiments[model],initial=evaluate(lab,defaults(lab));
+---
+<architecture-lab data-model={model} role="group" aria-label={lab.title} data-pagefind-ignore>
+  <div class="lab-title"><Activity size={18}/> LAB {String(lab.id).padStart(2,'0')} <strong>{lab.title}</strong>
+    <button hidden data-action="reset" title="重置实验" aria-label="重置实验"><RotateCcw size={17}/></button>
+  </div>
+  {model==='pool' && <div class="pool-view" role="group" aria-label="报表分组" hidden>
+    <button data-action="admission" aria-pressed="true">提交去向</button>
+    <button data-action="delivery" aria-pressed="false">交付结果</button>
+  </div>}
+  <div class="measures" aria-live="polite">
+    {initial.stats.map(({label,value})=><div><span>{label}</span><b>{value}</b></div>)}
+  </div>
+  <div class="bars">
+    {initial.rows.map(({label,text,level,tone,offset=0})=>
+      <div class="bar-row" data-tone={tone}>
+        <span>{label}</span><b>{text}</b>
+        <div class="track"><i style={{width:level+'%',marginLeft:offset+'%'}}></i></div>
+      </div>)}
+  </div>
+  <div class="note">{initial.note}</div>
+  <div class="settings" hidden>
+    {lab.controls.map(c=><label>
+      <span>{c.label}</span>
+      {'options' in c?<select name={c.name} aria-label={c.label}>{c.options.map((x,i)=><option value={i}>{x}</option>)}</select>:
+        'min' in c?<><output>{c.value}</output><input name={c.name} type="range" aria-label={c.label} min={c.min} max={c.max} step={c.step} value={c.value}/></>:
+        <input type="checkbox" name={c.name} checked={c.value} role="switch"/>}
+    </label>)}
+  </div>
+  {initial.last && <div class="steps" hidden>
+    <button data-action="back" title="上一步" aria-label="上一步"><StepBack size={17}/></button>
+    <button data-action="next">下一步 <StepForward size={17}/></button>
+  </div>}
+</architecture-lab>
+<script>
+  import {experiments,defaults,evaluate} from './experiments.mjs';
+  class ArchitectureLab extends HTMLElement {
+    connectedCallback(){
+      const model=experiments[this.dataset.model as keyof typeof experiments];
+      let values=defaults(model),step=0;
+      const inputs=this.querySelectorAll<HTMLInputElement|HTMLSelectElement>('input,select');
+      const bars=this.querySelector<HTMLElement>('.bars')!;
+      const template=bars.firstElementChild!;
+      const views=this.querySelectorAll<HTMLButtonElement>('.pool-view button');
+      const show=()=>{
+        const {stats,rows,note,last}=evaluate(model,values,step);
+        for(const view of views){
+          const active=view.dataset.action===(values.delivery?'delivery':'admission');
+          view.setAttribute('aria-pressed',String(active));
+        }
+        this.querySelectorAll('.measures div').forEach((node,i)=>{
+          node.querySelector('span')!.textContent=stats[i].label;
+          node.querySelector('b')!.textContent=stats[i].value;
+        });
+        bars.replaceChildren(...rows.map(({label,text,level,tone,offset=0})=>{
+          const el=template.cloneNode(true) as HTMLElement;
+          el.dataset.tone=tone;
+          el.querySelector('span')!.textContent=label;
+          el.querySelector('b')!.textContent=text;
+          Object.assign(el.querySelector('i')!.style,{width:level+'%',marginLeft:offset+'%'});
+          return el;
+        }));
+        this.querySelector('.note')!.textContent=note;
+        for(const input of inputs){
+          const value=values[input.name];
+          if(input instanceof HTMLInputElement && input.type==='checkbox')input.checked=value;
+          else input.value=String(value);
+          const output=input.parentElement!.querySelector('output');
+          if(output)output.value=String(value);
+        }
+        if(last!==undefined){
+          this.querySelector<HTMLButtonElement>('[data-action=back]')!.disabled=step===0;
+          this.querySelector<HTMLButtonElement>('[data-action=next]')!.disabled=step===last;
+        }
+      };
+      for(const input of inputs)input.oninput=()=>{
+        values[input.name]=input instanceof HTMLInputElement&&input.type==='checkbox'?input.checked:Number(input.value);
+        if(this.dataset.model==='pool' && values.core>values.max){
+          if(input.name==='core')values.max=values.core;
+          else values.core=values.max;
+        }
+        step=0;
+        show();
+      };
+      for(const button of this.querySelectorAll('button'))button.onclick=()=>{
+        const action=button.dataset.action;
+        if(action==='reset'){values=defaults(model);step=0}
+        else if(action==='delivery'||action==='admission')values.delivery=action==='delivery';
+        else step+=action==='next'?1:-1;
+        show();
+      };
+      show();
+      this.querySelectorAll<HTMLElement>('[hidden]').forEach(el=>el.hidden=false);
+    }
+  }
+  customElements.define('architecture-lab',ArchitectureLab);
+</script>
+<style>
+  architecture-lab{display:block;container-type:inline-size;background:#11161f;color:#f3f8ff;--mint:#72f0c5;--muted:#bed0df;--line:#343c4a;--bar:var(--mint);color-scheme:dark;border-radius:8px;margin:24px 0;padding:18px 22px;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums}
+  [hidden]{display:none!important}
+  .lab-title,.steps,button,.measures{display:flex;align-items:center;gap:8px}
+  .lab-title{font:700 14px monospace;color:var(--mint);padding-bottom:12px;min-height:46px;border-bottom:1px solid var(--line)}
+  strong{font:600 15px/1.4 system-ui;color:white;border-left:1px solid var(--line);padding-left:10px;flex:1}
+  button,select{width:auto;border:1px solid #495563;border-radius:5px;background:#1b2532;color:white;justify-content:center;height:36px;padding:0 9px;cursor:pointer}
+  button:enabled:hover{background:#394857;color:white}
+  button:disabled{cursor:default;opacity:.52}
+  .measures{padding:18px 0;text-align:center;color:var(--muted)}
+  .measures div{flex:1}
+  .measures div+div{border-left:1px solid var(--line)}
+  .measures b{display:block;font-size:21px;color:#fff;line-height:1.45}
+  .measures div:last-child b{color:var(--mint)}
+  .pool-view{display:flex;margin-top:14px;background:#1b2532;border-radius:5px;padding:3px}
+  .pool-view button{flex:1;border:none;color:var(--muted);font-weight:600}
+  .pool-view button[aria-pressed=true]{background:var(--mint);color:#101c1a}
+  [data-model=pool] .measures div:last-child b{color:#ff8990}
+  [data-model=pool] .bar-row b{max-width:none;max-inline-size:calc(100cqi - 92px);text-wrap:balance}
+  .bars{display:grid;gap:11px;padding:16px 0;border-block:1px solid var(--line)}
+  .bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}
+  .bar-row b{font-weight:550;color:var(--bar);max-width:32ch;text-align:right}
+  .track{grid-column:1/-1;background:#283441;border-radius:3px;height:7px}
+  i{display:block;background:var(--bar);border-radius:3px;height:100%}
+  [data-tone=blue]{--bar:#86c9ff}
+  [data-tone=gold]{--bar:#ffce75}
+  [data-tone=red]{--bar:#ff8990}
+  .note{margin-top:12px;color:var(--muted);font-size:13px}
+  .settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin-top:15px}
+  label{display:grid;grid-template-columns:1fr auto;align-items:center;cursor:pointer}
+  select{min-width:0;font:inherit}
+  output{color:var(--mint);font-weight:600}
+  input{margin:0;padding:0;accent-color:var(--mint);cursor:pointer}
+  input[type=range]{grid-column:1/-1;width:100%;height:29px}
+  input[type=checkbox]{width:18px;height:18px}
+  .steps{margin-top:15px;justify-content:flex-end}
+  [data-action=next]{background:var(--mint);color:#101c1a;font-weight:600}
+  :focus-visible{outline:2px solid #ffce75!important;outline-offset:3px}
+  @container(max-width:510px){
+    .lab-title{font-size:12px;gap:6px}
+    strong{font-size:14px}
+    .measures{font-size:12px}
+    .measures b{font-size:16px}
+    .bar-row{font-size:13px}
+    .bar-row b{max-width:18ch}
+    .settings{gap:9px 18px}
+    .settings:has(select){grid-template-columns:1fr}
+    label{font-size:13px;min-height:36px}
+  }
+  @media(max-width:600px){architecture-lab{margin-inline:-6px;padding:14px}}
+</style>

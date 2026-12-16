@@ -1,0 +1,26 @@
+---
+import { Eye } from '@lucide/astro';
+---
+{!Astro.props.global && <span id="reading-count" title="文章浏览量 · 不蒜子" data-pagefind-ignore><Eye size={16}/><span>阅读量加载中</span></span>}
+<script>
+  import {counters} from './metrics.mjs';
+  const target=document.querySelector<HTMLElement>('#reading-count span');
+  const total=document.querySelector<HTMLElement>('[data-visits]');
+  async function count(){
+    if(!document.getElementById('track-page')||location.origin!=='https://kuku940.github.io' || navigator.doNotTrack==='1'){
+      target?.parentElement!.remove();
+      if(total)total.textContent='未启用';
+      return;
+    }
+    try {
+      const data=await counters(location.pathname,true);
+      if(target)target.textContent=data.page_pv.toLocaleString('zh-CN')+' 次阅读';
+      if(total)total.textContent=data.site_pv.toLocaleString('zh-CN');
+    } catch {
+      if(target)target.textContent='阅读量暂不可用';
+      if(total)total.textContent='暂无数据';
+    }
+  }
+  if(document.visibilityState==='visible') count();
+  else document.addEventListener('visibilitychange',count,{once:true});
+</script>

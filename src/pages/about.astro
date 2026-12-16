@@ -1,0 +1,14 @@
+---
+import Layout from '../Layout.astro';
+import Banner from '../Banner.astro';
+import { ArrowUpRight, Rss } from '@lucide/astro';
+---
+<Layout title="关于我" active="about/">
+  <Banner title="关于我" label="ABOUT"/>
+  <div class="wrap intro-page">
+    <h2 id="关于我">你好，我是不卜。</h2>
+    <p>这里是我的个人技术博客。我把写代码时遇到的问题、试过的办法和最后的选择记在这里。</p>
+    <p>这座小站从 2015 年出发，2026 年用 Astro 重新搭建。写在 Markdown 里，发布在 GitHub Pages 上。</p>
+    <div class="links"><a href="https://github.com/kuku940">GitHub · @kuku940 <ArrowUpRight size={16}/></a><a href="/rss.xml"><Rss size={16}/> RSS 订阅</a></div>
+  </div>
+</Layout>

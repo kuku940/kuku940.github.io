@@ -1,0 +1,143 @@
+---
+import { MessageCircle, ThumbsUp, ArrowUpRight, RefreshCw } from '@lucide/astro';
+import Bookmark from './Bookmark.astro';
+const {href}=Astro.props;
+---
+<section id="discussion" data-post={href} data-pagefind-ignore>
+  <div class="discussion-bar">
+    <h3><MessageCircle size={21}/> 评论 <span id="replies"></span></h3>
+    <Bookmark href={href}/>
+    <a id="like" hidden title="在 GitHub 给原帖添加 +1 反应" target="_blank" rel="noopener noreferrer"><ThumbsUp size={17}/>点赞 <span></span></a>
+    <a id="reply" hidden target="_blank" rel="noopener noreferrer">去 GitHub 留言<ArrowUpRight size={16}/></a>
+  </div>
+  <div id="comments"></div>
+  <div class="giscus"></div>
+  <div class="thread-info">
+    <span role="status">正在加载讨论…</span>
+    <button title="刷新评论" aria-label="刷新评论"><RefreshCw size={16}/></button>
+  </div>
+</section>
+<script>
+  import { recentReplies } from './replies.mjs';
+  const root=document.querySelector<HTMLElement>('#discussion')!;
+  const like=root.querySelector<HTMLAnchorElement>('#like')!;
+  const reply=root.querySelector<HTMLAnchorElement>('#reply')!;
+  const comments=root.querySelector('#comments')!;
+  const state=root.querySelector('[role=status]')!;
+  const refresh=root.querySelector('button[aria-label="刷新评论"]') as HTMLButtonElement;
+  const repo='kuku940/kuku940.github.io/issues/';
+  async function get(url:string){
+    const response=await fetch(url,{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(7500)});
+    if(!response.ok) throw new Error();
+    return response.json();
+  }
+  function stats(count:number,likes:number){
+    root.querySelector('#replies')!.textContent=String(count);
+    like.querySelector('span')!.textContent=String(likes);
+  }
+  let displayed=false;
+  function mountCommunity(config:{id:string,name:string,category:string}){
+    const target=root.querySelector<HTMLElement>('.giscus')!;
+    if(target.childNodes.length)return;
+    const script=document.createElement('script');
+    script.src='https://giscus.app/client.js';
+    script.async=true;
+    script.crossOrigin='anonymous';
+    Object.assign(script.dataset,{
+      repo:'kuku940/kuku940.github.io',repoId:config.id,category:config.name,categoryId:config.category,
+      mapping:'specific',term:root.dataset.post,strict:'1',reactionsEnabled:'1',inputPosition:'top',
+      theme:document.documentElement.dataset.theme==='night'?'dark':'light',lang:'zh-CN'
+    });
+    script.onerror=()=>{target.textContent='站内讨论暂时不可用，可访问 GitHub 原帖。'};
+    target.append(script);
+    new MutationObserver(()=>{
+      const frame=target.querySelector('iframe');
+      frame?.contentWindow?.postMessage({giscus:{setConfig:{theme:document.documentElement.dataset.theme==='night'?'dark':'light'}}},'https://giscus.app');
+    }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  }
+  async function update(live=false){
+    if(refresh.disabled) return;
+    refresh.disabled=true;
+    state.textContent='正在加载讨论…';
+    try {
+      const posts=await get('/threads.json');
+      const post=posts.find((p:{href:string})=>p.href===root.dataset.post);
+      if(!Number.isSafeInteger(post?.number)){
+        state.textContent='文章讨论尚未开通';
+        return;
+      }
+      const api='https://api.github.com/repos/'+repo+post.number;
+      const page='https://github.com/'+repo+post.number;
+      like.href=page;
+      reply.href=page+'#new_comment_field';
+      like.hidden=reply.hidden=false;
+      if(post.giscus){
+        reply.textContent='GitHub 原帖';
+        reply.href=page;
+        if(!displayed)root.querySelector('h3')!.firstChild?.after('历史');
+        mountCommunity(post.giscus);
+      }
+      let {recent,comments:count,likes,syncedAt}=post;
+      if(live || !Array.isArray(recent)){
+        if(!displayed) stats(count,likes);
+        const issue=await get(api);
+        recent=await recentReplies(issue.comments,(page:number)=>get(api+'/comments?per_page=10&page='+page));
+        count=issue.comments;
+        likes=issue.reactions['+1'];
+        syncedAt=new Date().toISOString();
+      }
+      const list=document.createDocumentFragment();
+      for(const comment of recent){
+        const item=document.createElement('div');
+        const link=document.createElement('a');
+        link.href=page+'#issuecomment-'+comment.id;
+        link.textContent='@'+comment.author+' · '+comment.date;
+        const message=document.createElement('p');
+        message.textContent=comment.text;
+        item.append(link,message);
+        list.append(item);
+      }
+      comments.replaceChildren(list);
+      stats(count,likes);
+      displayed=true;
+      const stamp=new Date(syncedAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      const note=count>recent.length?'最近 10 条 · ':count?'':'暂无评论 · ';
+      state.textContent=note+'同步于 '+stamp;
+    } catch {
+      state.textContent=displayed?'刷新失败，已保留上次同步的内容。':reply.hidden?'评论暂时无法加载':'暂时无法同步，请前往 GitHub 查看。';
+    } finally {
+      refresh.disabled=false;
+    }
+  }
+  refresh.onclick=()=>update(true);
+  if(new URL(location.href).searchParams.has('giscus'))update();
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){
+      observer.disconnect();
+      update();
+    }
+  },{rootMargin:'400px'});
+  observer.observe(root);
+</script>
+<style>
+  .giscus:not(:empty) {margin-top:20px}
+  #discussion { margin-top:36px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;color:var(--muted) }
+  .discussion-bar,.discussion-bar h3,.discussion-bar a:not([hidden]),.thread-info,.thread-info button { display:flex;align-items:center;gap:6px }
+  .discussion-bar { gap:16px;flex-wrap:wrap }
+  .discussion-bar h3 { font-size:20px;color:var(--ink);margin-right:auto }
+  .discussion-bar h3 span { color:var(--accent);font-size:16px }
+  #discussion a { text-decoration:none;color:var(--accent) }
+  #discussion #reply { padding:6px 12px;border-radius:6px;background:var(--pop);color:var(--edge);font-weight:650;border:1px solid var(--edge);box-shadow:1px 2px var(--edge) }
+  #discussion a:hover,#comments :global(a:hover) { text-decoration:underline }
+  #comments :global(div) { padding:20px 0;border-bottom:1px solid var(--line) }
+  #comments :global(a) { color:var(--accent);text-decoration:none }
+  #comments :global(p) { white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;color:var(--body);margin-top:8px }
+  .thread-info { margin-top:15px;justify-content:space-between }
+  .thread-info button { padding:10px }
+  .thread-info button:hover { color:var(--accent) }
+  @media(max-width:560px){
+    .discussion-bar { gap:10px }
+    .discussion-bar h3 { width:100% }
+    #discussion #reply { margin-left:auto;padding-inline:8px }
+  }
+</style>

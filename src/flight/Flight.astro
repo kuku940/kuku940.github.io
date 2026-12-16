@@ -1,0 +1,108 @@
+---
+import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,Camera} from '@lucide/astro';
+---
+<div class="flight">
+  <canvas aria-hidden="true"></canvas>
+  <button class="launch" title="加速飞越" aria-label="加速飞越"></button>
+  <a class="station" href="/radio/" title="星际电台" aria-label="星际电台"><Radio size={16}/> 星际电台 <span>/</span> <time></time></a>
+  <div class="cockpit" hidden role="group" aria-label="飞行控制">
+    <button data-route="-1" title="上一条航线" aria-label="上一条航线"><ChevronLeft size={18}/></button>
+    <span aria-live="polite" class="call-sign"></span>
+    <button data-route="1" title="下一条航线" aria-label="下一条航线"><ChevronRight size={18}/></button>
+    <button id="pause"><Pause size={15} fill="currentColor"/><Play size={15} fill="currentColor"/></button>
+    <button id="boost" aria-label="加速飞越" title="加速飞越"><FastForward size={17}/></button>
+    <button id="capture" aria-label="保存航线壁纸" title="保存航线壁纸"><Camera size={17}/></button>
+    <button id="expand" aria-label="沉浸飞行" title="沉浸飞行" aria-pressed="false"><Maximize size={16}/><Minimize size={16}/></button>
+  </div>
+</div>
+<script>
+  const host=document.querySelector<HTMLElement>('.flight');
+  if(host){
+    const root=document.documentElement;
+    const cockpit=host.querySelector<HTMLElement>('.cockpit')!;
+    const pause=host.querySelector<HTMLButtonElement>('#pause')!;
+    const sign=host.querySelector<HTMLElement>('.call-sign')!;
+    const expand=host.querySelector<HTMLButtonElement>('#expand')!;
+    const clock=host.querySelector('time')!;
+    let clockTimer=0;
+    function updateClock(){
+      clearTimeout(clockTimer);
+      if(!onPage||!visible||document.hidden)return;
+      clock.textContent=new Date().toISOString().slice(11,19)+' UTC';
+      clockTimer=window.setTimeout(updateClock,1000-Date.now()%1000);
+    }
+    function immerse(active:boolean){
+      if(host!.classList.contains('immersive')===active)return;
+      host!.classList.toggle('immersive',active);
+      expand.setAttribute('aria-pressed',String(active));
+      expand.ariaLabel=expand.title=active?'退出沉浸飞行':'沉浸飞行';
+      document.querySelectorAll<HTMLElement>('.top, .latest, body > footer, .home > .wrap').forEach(el=>el.inert=active);
+      expand.focus({preventScroll:true});
+    }
+    expand.onclick=()=>immerse(!host.classList.contains('immersive'));
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape')immerse(false);
+    });
+    let visible=false, onPage=true, loaded=document.readyState==='complete';
+    let session:AbortController|undefined;
+    let cancelIdle:(()=>void)|undefined;
+
+    function stop(){
+      cancelIdle?.();
+      cancelIdle=undefined;
+      if(!session)return;
+      session.abort();
+      session=undefined;
+      host!.classList.remove('live');
+      // A context released by WEBGL_lose_context cannot be reused immediately.
+      const canvas=host!.querySelector('canvas')!;
+      canvas.replaceWith(canvas.cloneNode(false));
+    }
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    function wanted(){
+      return onPage&&loaded&&visible&&!document.hidden&&root.dataset.art!=='classic'&&(!reduce.matches||root.dataset.art==='space');
+    }
+    async function start(){
+      cancelIdle=undefined;
+      if(!wanted()||session)return;
+      session=new AbortController();
+      const {signal}=session;
+      const fallback=()=>{
+        if(signal.aborted)return;
+        root.dataset.art='classic';
+        stop();
+      };
+      try{
+        const {mount}=await import('./scene.mjs');
+        if(signal.aborted)return;
+        if(!wanted()){stop();return}
+        const canvas=host!.querySelector('canvas')!;
+        canvas.addEventListener('webglcontextlost',fallback,{signal});
+        mount(canvas,signal,fallback);
+      }catch{fallback()}
+    }
+    function sync(){
+      updateClock();
+      pause.ariaLabel=pause.title=root.dataset.motion==='off'?'继续飞行':'暂停飞行';
+      sign.textContent=document.querySelector('#choices [data-value="'+root.dataset.theme+'"]')?.textContent??'';
+      cockpit.hidden=false;
+      if(!onPage||root.dataset.art==='classic'||(reduce.matches&&root.dataset.art!=='space')){immerse(false);stop();return}
+      if(!wanted()||session||cancelIdle)return;
+      if(typeof window.requestIdleCallback==='function'){
+        const id=requestIdleCallback(start,{timeout:700});
+        cancelIdle=()=>cancelIdleCallback(id);
+      }else{
+        const id=setTimeout(start,50);
+        cancelIdle=()=>clearTimeout(id);
+      }
+    }
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(host);
+    new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme','data-motion','data-art']});
+    document.addEventListener('visibilitychange',sync);
+    reduce.addEventListener('change',sync);
+    window.addEventListener('pagehide',()=>{onPage=false;stop()});
+    window.addEventListener('pageshow',()=>{onPage=true;sync()});
+    window.addEventListener('load',()=>{loaded=true;sync()},{once:true});
+    sync();
+  }
+</script>

@@ -1,0 +1,59 @@
+---
+import Layout from '../Layout.astro';
+import Banner from '../Banner.astro';
+import List from '../List.astro';
+import Reader from '../Reader.astro';
+import Discussion from '../Discussion.astro';
+import Atlas from '../Atlas.astro';
+import { posts, readerPosts, categories, tags, link } from '../posts';
+import { ArrowRight } from '@lucide/astro';
+
+export function getStaticPaths(){
+  const page = (path:string,props:object)=>({params:{path},props});
+  const dates = new Set(posts.flatMap(p => [p.date.slice(0,4), p.date.slice(0,7)]));
+  return [
+    ...readerPosts.map(post=>page(post.path,{post,title:post.title})),
+    ...posts.filter(p=>p.href.startsWith('/articles/')).map(p=>page('discussion'+decodeURI(p.href),{discussion:p,title:p.title})),
+    page('archives',{title:'探索星图',active:'archives/',atlas:true}),
+    ...[...dates].map(date => page('archives/'+date.replace('-', '/'), {
+      title: date, active: 'archives/', items: posts.filter(p => p.date.startsWith(date))
+    })),
+    page('categories',{title:'分类',active:'categories/',labels:categories}),
+    page('tags',{title:'标签',active:'tags/',labels:tags}),
+    ...categories.map(c=>page('categories/'+c,{active:'categories/',title:c,items:posts.filter(p=>p.category===c)})),
+    ...tags.map(t=>page('tags/'+t,{active:'tags/',title:t,items:posts.filter(p=>p.tags.includes(t))}))
+  ];
+}
+const { post, title, active, labels, items, discussion, atlas } = Astro.props;
+const label = active==='tags/'?'TAGS':active==='categories/'?'CATEGORIES':'ARCHIVE';
+const years = [...new Set(posts.map(p=>p.date.slice(0,4)))];
+---
+<Layout title={title} active={active??'archives/'} description={post?.description}>
+{post ? <Reader post={post}/> : discussion ?
+  <section class="wrap intro-page">
+    <h1>{title}</h1>
+    <div class="links"><a href={discussion.href}>阅读原文 <ArrowRight size={16}/></a></div>
+    <Discussion href={discussion.href}/>
+  </section> : atlas ?
+  <Atlas>
+    {years.map(year=><section data-archive-year={year}><h2><a href={link('archives/'+year+'/')}>{year}</a></h2>
+      <List items={posts.filter(p=>p.date.startsWith(year))}/></section>)}
+  </Atlas> :
+  <>
+    <Banner title={title} label={label}/>
+    <div class="wrap listing">
+    <div class="browse">
+      {Object.entries({'archives/':'时间归档','categories/':'分类','tags/':'标签'}).map(([path,name])=>
+        <a href={link(path)+(path==='archives/'?'#timeline':'')} aria-current={active===path?'page':undefined}>{name}</a>)}
+    </div>
+    {labels ? labels.map((name:string)=>
+      <a class="label" href={link(active+name+'/')}>
+        {active==='tags/'?'#':''}{name}
+        <span>{posts.filter(p=>active==='tags/'?p.tags.includes(name):p.category===name).length} 篇</span>
+        <ArrowRight size={19}/>
+      </a>
+    ) : <List items={items}/>}
+    </div>
+  </>
+}
+</Layout>

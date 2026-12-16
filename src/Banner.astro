@@ -1,0 +1,26 @@
+---
+import { getImage } from 'astro:assets';
+import sky from './assets/sky.png';
+import mars from './assets/eva.png';
+import night from './assets/shuttle.png';
+import { ArrowDown, Sparkle, ArrowUpRight } from '@lucide/astro';
+import Flight from './flight/Flight.astro';
+const { title, home=false, label } = Astro.props;
+const [day,red,dark] = home?[]:await Promise.all([sky,mars,night].map(src=>getImage({
+  src, format:'webp', width:1440, quality:86
+})));
+---
+<section class:list={['banner',{home}]} style={home?undefined:`--sky:url("${day.src}");--mars:url("${red.src}");--night:url("${dark.src}")`}>
+  {home && <Flight/>}
+  <div class="wrap">
+    <div class="intro">
+      <div class="kicker"><Sparkle size={18} fill="currentColor"/>{label}</div>
+      <h1>{title}</h1>
+      {home && <p>善易者不卜</p>}
+      {home && <div class="home-links">
+        <a class="cta" href="#latest">探索内容 <ArrowDown size={18}/></a>
+        <a href="https://github.com/kuku940" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={18}/></a>
+      </div>}
+    </div>
+  </div>
+</section>

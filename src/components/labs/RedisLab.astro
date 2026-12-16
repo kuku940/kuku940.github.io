@@ -1,0 +1,227 @@
+---
+import {Activity, Database, Layers, Server, Zap, RefreshCw, RotateCcw, Pause, Play, StepForward} from '@lucide/astro';
+import {baseline} from './cache.mjs';
+---
+<redis-lab hidden data-pagefind-ignore aria-label="缓存雪崩模拟器" role="group">
+  <div class="barline">
+    <strong><Activity size={19}/> LAB 01 <span>商品详情 API</span></strong>
+    <span class="health" role="status"></span>
+  </div>
+  <div class="network">
+    <div><Server/>入口 QPS<b data-v="qps"></b></div>
+    <i></i>
+    <div><Layers/>Redis 命中率<b data-v="hit"></b></div>
+    <i></i>
+    <div><Database/>MySQL 入站 QPS<b data-v="admitted"></b></div>
+  </div>
+  <div class="plot">
+    <div class="legend">
+      <span>回源需求</span><span>实际放行</span><span>容量上限</span>
+    </div>
+    <div class="graph">
+      <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="area"/>
+        <path class="demand"/>
+        <path class="actual"/>
+        <path class="cap"/>
+      </svg>
+      <small class="topline">20k</small><small class="midline">10k</small>
+    </div>
+    <div class="ticks"><span>−30 s</span><span>−15 s</span><span>现在</span></div>
+  </div>
+  <div class="totals">
+    <div>需求 / 容量<b data-v="pressure"></b></div>
+    <div>拒绝 / 秒<b data-v="rejected"></b></div>
+    <div>超时 / 秒<b data-v="overdue"></b></div>
+    <div>成功率<b data-v="success"></b></div>
+  </div>
+  <div class="tune">
+    <label>入口 QPS <b data-v="qps"></b><input type="range" name="qps" min="1000" max="20000" step="500" value={baseline.qps}/></label>
+    <label>命中率 <b data-v="hit"></b><input type="range" name="hit" min="0" max="100" step="1" value={baseline.hit} aria-label="缓存命中率"/></label>
+    <label>数据库容量 <b data-v="capacity"></b><input type="range" name="capacity" min="500" max="10000" step="500" value={baseline.capacity}/></label>
+  </div>
+  <div class="budget">
+    <span>每秒回源需求 <b data-v="misses"></b></span>
+    <span>零失败最低命中率 <b data-v="minHit"></b></span>
+  </div>
+  <div class="commands">
+    <button class="fault"><Zap size={16}/>批量失效</button>
+    <label><input type="checkbox" role="switch" name="limited"/>回源限流</label>
+    <button class="warm" disabled><RefreshCw size={16}/>恢复回填</button>
+    <div class="clock">
+      <button class="pause" title="暂停时钟" aria-label="暂停时钟" aria-pressed="false"><Pause size={17}/><Play size={17}/></button>
+      <button class="next" aria-label="单步推进一秒" title="单步推进一秒"><StepForward size={18}/></button>
+      <button class="reset" title="重置实验" aria-label="重置实验"><RotateCcw size={17}/></button>
+    </div>
+  </div>
+</redis-lab>
+<noscript>交互实验需要 JavaScript，下面的复盘也列出了各阶段的数值。</noscript>
+
+<script>
+  import {baseline, refill, sample} from './cache.mjs';
+
+  class RedisLab extends HTMLElement {
+    private timer?: number;
+    disconnectedCallback() { clearInterval(this.timer); }
+    connectedCallback() {
+      const get = (q:string) => this.querySelector<HTMLElement>(q)!;
+      const warm = get('.warm') as HTMLButtonElement;
+      const fault = get('.fault') as HTMLButtonElement;
+      const pause = get('.pause');
+      const limiter = get('[name=limited]') as HTMLInputElement;
+      const hitSlider = get('[name=hit]') as HTMLInputElement;
+      let state = {...baseline};
+      let warming = false, paused = false;
+      const point = () => ({...sample(state),capacity:state.capacity});
+      const history: ReturnType<typeof point>[] = Array(31).fill(point());
+      const lab=this;
+      const fmt = new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+      function render() {
+        const now = point();
+        history[30] = now;
+        const values = {...state,...now,pressure:100*now.misses/state.capacity};
+        for(const el of lab.querySelectorAll<HTMLElement>('[data-v]')){
+          const key = el.dataset.v!;
+          const value = values[key as keyof typeof values] as number;
+          const text = fmt.format(value)+(['hit','minHit','pressure','success'].includes(key)?'%':'');
+          if(el.textContent!==text) el.textContent=text;
+        }
+        const status = now.status==='冷缓存' && warming ? '回填中' : now.status;
+        if(lab.dataset.status!==status) lab.dataset.status = status;
+        const health = get('.health');
+        if(health.textContent!==status) health.textContent=status;
+        fault.disabled = !state.hit && !warming;
+        hitSlider.value=String(state.hit);
+        hitSlider.setAttribute('aria-valuetext',state.hit+'%');
+        warm.disabled = warming || state.hit>=baseline.hit;
+        lab.classList.toggle('paused',paused);
+        pause.setAttribute('aria-pressed',String(paused));
+        pause.title=paused?'继续时钟':'暂停时钟';
+        pause.setAttribute('aria-label',pause.title);
+        // A step trace keeps abrupt traffic changes visible at the exact sample.
+        function trace(field:'misses'|'admitted'|'capacity'){
+          return history.map((p,i)=>(i?'H'+i*20+'V':'M0 ')+(100-p[field]/200)).join('');
+        }
+        const demand=trace('misses');
+        get('.demand').setAttribute('d',demand);
+        get('.area').setAttribute('d',demand+'V100H0Z');
+        get('.actual').setAttribute('d',trace('admitted'));
+        get('.cap').setAttribute('d',trace('capacity'));
+      }
+      function tick(){
+        history.shift();
+        if(warming){
+          state.hit=refill(state.hit);
+          warming=state.hit<baseline.hit;
+        }
+        render();
+      }
+      const sliders=this.querySelectorAll<HTMLInputElement>('input[type=range]');
+      for(const input of sliders){
+        input.oninput=()=>{
+          if(input===hitSlider) warming=false;
+          state[input.name as 'qps'|'capacity'|'hit']=input.valueAsNumber;
+          render();
+        };
+      }
+      limiter.onchange=()=>{state.limited=limiter.checked;render()};
+      fault.onclick=()=>{state.hit=0;warming=false;render()};
+      warm.onclick=()=>{warming=true;tick()};
+      pause.onclick=()=>{paused=!paused;render()};
+      get('.next').onclick=()=>{paused=true;tick()};
+      get('.reset').onclick=()=>{
+        state={...baseline};
+        paused=warming=limiter.checked=false;
+        for(const input of sliders)input.value=input.defaultValue;
+        history.fill(point());
+        render();
+      };
+      this.timer=window.setInterval(()=>{if(!paused&&!document.hidden)tick()},1000);
+      render();
+      this.hidden=false;
+    }
+  }
+  customElements.define('redis-lab',RedisLab);
+</script>
+<style>
+  redis-lab{--green:#72f0c5;--yellow:#ffcd63;--red:#ff8189;--line:#343c4a;--muted:#b2c1d7;--health:var(--green);
+    display:block;container-type:inline-size;margin:22px 0;padding:20px 24px;background:#11161f;border-radius:8px;
+    color:#f5f8ff;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}
+  redis-lab[hidden],.paused .pause svg:first-child,redis-lab:not(.paused) .pause svg:last-child{display:none}
+  [data-status="过载"]{--health:var(--red)}
+  [data-status="限流中"],[data-status="冷缓存"]{--health:var(--yellow)}
+  .barline,strong,.health,.legend,.legend span,.ticks,.commands,.clock,button,.commands label{display:flex;align-items:center;gap:8px}
+  .barline,.ticks{justify-content:space-between}
+  .barline{padding-bottom:13px;border-bottom:1px solid var(--line)}
+  strong{font:700 14px ui-monospace,monospace;color:var(--green)}
+  strong span{font:600 15px system-ui;color:white;border-left:1px solid var(--line);padding-left:12px}
+  .health{color:var(--health);font-weight:600}
+  .health::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+  .network,.totals,.tune{display:grid;text-align:center;color:var(--muted);font-size:13px}
+  .network{align-items:center;grid-template-columns:1fr .45fr 1fr .45fr 1fr;margin:18px 0}
+  .network svg{display:block;margin:0 auto 5px;width:25px;height:25px;color:#87c6ff}
+  .network div:nth-child(3) svg{color:var(--red)}
+  .network div:last-child svg,.network div:last-child b{color:var(--health)}
+  b{display:block;font:600 21px/1.4 ui-monospace,monospace;color:white}
+  i{position:relative;border-top:1px dashed #70849b}
+  i::after{content:'';position:absolute;top:-2px;left:50%;width:10px;height:3px;background:var(--green);border-radius:3px}
+  i:last-of-type::after{background:var(--health)}
+  @media(prefers-reduced-motion:no-preference){
+    :global(html:not([data-motion=off])) redis-lab:not(.paused) i::after{animation:flow 1.4s linear infinite}
+    :global(html:not([data-motion=off])) [data-status="过载"]:not(.paused) i:last-of-type::after{animation-duration:.45s}
+  }
+  @keyframes flow{from{left:0}to{left:90%}}
+  .plot{padding:14px 0 12px;border-block:1px solid var(--line)}
+  .legend,.ticks,.graph{font-size:12px;color:var(--muted)}
+  .legend{justify-content:center;gap:20px;margin-bottom:12px}
+  .legend span::before{content:'';width:15px;border-top:2px solid var(--red)}
+  .legend span:nth-child(2)::before{border-color:var(--green)}
+  .legend span:last-child::before{border-top:2px dashed var(--yellow)}
+  .graph{position:relative;height:106px;margin-left:32px;background-size:10% 50%;background-image:linear-gradient(#ffffff15 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);border-bottom:1px solid var(--line)}
+  .graph svg{display:block;width:100%;height:100%;overflow:visible}
+  .graph small{position:absolute;right:calc(100% + 7px);transform:translateY(-50%);font:11px monospace;white-space:nowrap}
+  .topline{top:0}.midline{top:50%}
+  path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+  .area{fill:#ff81891a}.demand{stroke:var(--red);stroke-width:4}.actual{stroke:var(--green)}
+  .cap{stroke:var(--yellow);stroke-dasharray:6 5;stroke-width:1.5}
+  .ticks{margin:6px 0 0 32px}
+  .totals{grid-template-columns:repeat(4,1fr);padding:15px 0}
+  .totals div+div{border-left:1px solid var(--line)}
+  .totals b{font-size:18px}
+  .tune{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;text-align:left;border-top:1px solid var(--line);padding-top:14px}
+  .tune b{float:right;font-size:14px}
+  .budget{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:2px 0 14px}
+  .budget b{display:inline-block;color:var(--yellow);font-size:14px}
+  input{cursor:pointer;accent-color:var(--green);margin:0;padding:0;flex:none}
+  input[type=range]{display:block;width:100%;height:32px;min-width:0}
+  input[type=checkbox]{width:17px;height:17px}
+  .commands{margin-top:9px;gap:16px}
+  .commands label{cursor:pointer;min-height:40px}
+  button{justify-content:center;border-radius:5px;background:#273340;color:white;font-weight:600}
+  button:enabled:hover{background:#415465;color:white}
+  button:disabled{cursor:default;opacity:.55}
+  button:focus-visible,input:focus-visible{outline:2px solid white!important;outline-offset:2px}
+  .fault,.warm{width:auto;padding-inline:14px}
+  .fault{background:var(--red);color:#28151b}
+  .fault:enabled:hover{background:#ffacac;color:#28151b}
+  .warm{color:var(--green)}
+  .clock{margin-left:auto;gap:4px}
+  @container(max-width:530px){
+    .commands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .commands label{grid-row:2}
+    .clock{gap:2px}
+    .clock button{width:38px}
+    .tune{gap:14px}
+    .tune b{float:none}
+    .budget{font-size:12px;flex-wrap:wrap}
+    .budget b{font-size:13px}
+    .network{grid-template-columns:1fr .18fr 1.1fr .18fr 1.25fr}
+    .network,.totals,.tune{font-size:12px}
+    .network b,.totals b{font-size:15px}
+    .legend{gap:10px}
+    .legend span,.commands label,button{gap:4px}
+    .fault,.warm{padding:0}
+    strong span{font-size:13px;padding-left:6px}
+  }
+  @media(max-width:650px){redis-lab{padding:14px 10px;margin-inline:-5px}}
+</style>

@@ -1,0 +1,67 @@
+---
+import {Cloud,X} from '@lucide/astro';
+const {kind}=Astro.props;
+---
+<dialog id="vault" data-kind={kind}>
+  <header><h2>{kind==='favorites'?'收藏':'草稿'}云同步</h2><button aria-label="关闭同步"><X size={18}/></button></header>
+  <p>GitHub Secret Gist · 本机加密 · 口令无法找回</p>
+  <form method="dialog">
+    <label>GitHub 细粒度令牌（仅 Gists 读写）<input type="password" autocomplete="off" required pattern="github_pat_.+" name="access"/></label>
+    <label>同步口令<input type="password" name="key" required minlength="12" placeholder="至少 12 个字符" autocomplete="new-password"/></label>
+    <button type="submit"><Cloud size={17}/>合并并同步</button>
+  </form>
+  <p role="status"></p>
+</dialog>
+<script>
+  import {github} from './github.mjs';
+  import {exchange} from './vault.mjs';
+  const vault=document.querySelector<HTMLDialogElement>('#vault')!;
+  const form=vault.querySelector('form')!;
+  const status=vault.querySelector('[role=status]')!;
+  const drafts=vault.dataset.kind==='drafts';
+  const prefix=drafts?'bubu:doc:':'bubu:favorite:';
+  const submit=form.querySelector('button')!;
+  vault.querySelector('header button')!.addEventListener('click',()=>vault.close());
+  vault.onclose=()=>{form.reset();status.textContent=''};
+  document.querySelector('#backup')!.addEventListener('click',()=>{
+    document.querySelector<HTMLDialogElement>('#library')?.close();
+    vault.showModal();
+  });
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const fields=new FormData(form);
+    submit.disabled=true;
+    status.textContent='正在加密同步…';
+    form.reset();
+    try{
+      const local=Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith(prefix))
+        .map(k=>[k.slice(prefix.length),JSON.parse(localStorage.getItem(k)!)]));
+      const result=await exchange(github(String(fields.get('access'))),vault.dataset.kind,String(fields.get('key')),local);
+      let pending=false;
+      for(const [id,value] of Object.entries(result)){
+        const key=prefix+id;
+        if(drafts&&localStorage.getItem(key)!==(local[id]?JSON.stringify(local[id]):null)){
+          pending=true;
+          continue;
+        }
+        if(!drafts&&Math.abs(Number(localStorage.getItem(key)))>Math.abs(Number(value)))continue;
+        localStorage.setItem(key,JSON.stringify(value));
+      }
+      if(drafts)dispatchEvent(new Event('bubu:synced'));
+      dispatchEvent(new Event('storage'));
+      status.textContent=pending?'本机有新修改，请再次同步':'同步完成';
+    }catch(error){status.textContent=error instanceof Error?error.message:'同步失败'}
+    finally{submit.disabled=false}
+  };
+</script>
+<style>
+  #vault { padding:22px;width:min(92%,460px);margin:auto;max-height:90dvh }
+  header,button { display:flex;align-items:center;justify-content:space-between;gap:8px }
+  h2 { font-size:20px }
+  p { color:var(--muted);font-size:14px;margin-block:12px;overflow-wrap:anywhere }
+  form,label { display:grid;gap:8px;font-size:14px }
+  form { gap:16px }
+  input { border:1px solid var(--line);border-radius:5px;padding:9px;font-size:16px }
+  input:focus { border-color:var(--accent) }
+  button[type=submit] { justify-self:end;padding:0 13px;width:auto;background:var(--pop);color:var(--edge);border-radius:5px }
+</style>
