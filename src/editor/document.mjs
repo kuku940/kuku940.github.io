@@ -26,8 +26,12 @@ function checkMeta(meta) {
   }
 }
 
-export function openFile(source, filename) {
+export function openFile(source, filename, previousMeta) {
   const doc = fresh();
+  if(previousMeta){
+    doc.meta.category=previousMeta.category;
+    doc.meta.tags=[...previousMeta.tags];
+  }
   const text = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   doc.meta.title = filename.replace(/\.(mdx?|markdown)$/i, '');
   doc.body = text;

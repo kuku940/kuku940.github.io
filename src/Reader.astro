@@ -1,6 +1,7 @@
 ---
 import { Check, Copy, ArrowUp, ArrowLeft, ArrowRight, Clock3 } from '@lucide/astro';
 import { link, posts, readerPosts } from './posts';
+import { destination } from './kinds.mjs';
 import Media from './Media.astro';
 import Discussion from './Discussion.astro';
 import Views from './Views.astro';
@@ -43,7 +44,7 @@ const related = posts.filter(p=>p.href !== post.href)
     {series.length>1 && <details class="lab-series">
       <summary>看得见的架构 · {series.findIndex(p=>p.href===post.href)+1} / {series.length}</summary>
       {series.map((item,i)=>
-        <a href={item.href} aria-current={item.href===post.href?'page':undefined}>
+        <a href={destination(item)} aria-current={item.href===post.href?'page':undefined}>
           {String(i+1).padStart(2,'0')} · {item.title}
         </a>)}
     </details>}
@@ -55,11 +56,11 @@ const related = posts.filter(p=>p.href !== post.href)
     <Discussion href={post.href}/>
     <div class="reading-links" data-pagefind-ignore>
       {(older || newer) && <div class="siblings">
-        {older && <a href={older.href} rel="prev"><span><ArrowLeft size={15}/> 上一篇</span>{older.title}</a>}
-        {newer && <a href={newer.href} rel="next"><span>下一篇 <ArrowRight size={15}/></span>{newer.title}</a>}
+        {older && <a href={destination(older)} rel="prev"><span><ArrowLeft size={15}/> 上一篇</span>{older.title}</a>}
+        {newer && <a href={destination(newer)} rel="next"><span>下一篇 <ArrowRight size={15}/></span>{newer.title}</a>}
       </div>}
       {related.length > 0 && <section><h3>相关文章</h3>
-        {related.map(({p})=><a href={p.href}>{p.title}</a>)}
+        {related.map(({p})=><a href={destination(p)}>{p.title}</a>)}
       </section>}
     </div>
   </div>

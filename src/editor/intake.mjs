@@ -64,7 +64,7 @@ export async function intake(file, previous){
       source=source.slice(0,head.endOffset)+'<base href="'+base+'">'+source.slice(head.endOffset);
     }
   }
-  const doc=html?readHTML(source,path):openFile(source,name);
+  const doc=html?readHTML(source,path):openFile(source,name,previous?.meta);
   const m=doc.meta;
   doc.format=format;
   if(assets.length)doc.assets=assets;
@@ -86,8 +86,8 @@ export async function intake(file, previous){
     m.publishAt=previous.meta.publishAt;
     m.cover||=previous.meta.cover;
     m.kind||=kindOf(previous.meta,html);
-    if(m.category==='未分类')m.category=previous.meta.category;
-    if(!m.tags.length)m.tags=previous.meta.tags;
+    if(html && m.category==='未分类')m.category=previous.meta.category;
+    if(html && !m.tags.length)m.tags=previous.meta.tags;
   }
   if(!m.kind&&html&&/<canvas\b/i.test(source)&&/游戏|gamepad|score/i.test(source))m.kind='game';
   m.kind=kindOf(m,html);

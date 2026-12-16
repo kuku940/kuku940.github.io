@@ -3,7 +3,7 @@ import Layout from '../../Layout.astro';
 import Bookmark from '../../Bookmark.astro';
 import Discussion from '../../Discussion.astro';
 import { posts } from '../../posts';
-import { execFileSync } from 'node:child_process';
+import releases from '../../game-releases.json';
 import {ArrowLeft, Play, Maximize, X, Download, Share2, Trophy, History, Medal, CalendarDays, ExternalLink} from '@lucide/astro';
 
 export function getStaticPaths(){
@@ -14,14 +14,7 @@ export function getStaticPaths(){
 const {game}=Astro.props;
 const neon=game.href==='/articles/neon-overpass.html';
 const art=game.cover && game.cover!=='stack'?game.cover:'/favicon.svg';
-const versions=[];
-try {
-  const log=execFileSync('git',['log','-10','--format=%H %aI %s','--','public'+decodeURIComponent(game.href)],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
-  for(const line of log.trim().split('\n').filter(Boolean)){
-    const [sha,date,...message]=line.split(' ');
-    versions.push({sha,date:new Date(date).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'}),message:message.join(' ')});
-  }
-}catch{}
+const versions=releases[game.href as keyof typeof releases] ?? [];
 ---
 <Layout title={game.title} active="games/" description={game.description}>
   <article class="wrap game" data-game={game.href}>
@@ -53,7 +46,13 @@ try {
     </section>}
     {versions.length>0&&<details>
       <summary><History size={18}/>更新记录 · {versions.length}</summary>
-      {versions.map(v=><a href={'https://github.com/kuku940/kuku940.github.io/commit/'+v.sha}>{v.date} · {v.message}</a>)}
+      <ol>
+        {versions.map(v=><li>
+          <time datetime={v.date}>{v.date}</time>
+          <strong>{v.title}</strong>
+          <p>{v.description}</p>
+        </li>)}
+      </ol>
     </details>}
     <Discussion href={game.href}/>
   </article>
@@ -86,8 +85,14 @@ h2,details { border-top:1px solid var(--line);padding-top:22px;margin-top:26px;f
 .badges .earned { color:var(--accent);font-weight:700 }
 .earned svg { fill:var(--pop);stroke:var(--edge) }
 summary { cursor:pointer;font-size:16px;font-weight:700 }
-details a { display:block;margin-top:12px;font-size:14px;color:var(--accent) }
+details ol { list-style:none;margin:16px 0 0;padding:0 }
+details li { display:grid;grid-template-columns:108px 1fr;gap:3px 12px;padding:12px 0;font-size:16px }
+details li+li { border-top:1px solid var(--line) }
+details time { font-size:14px;color:var(--accent);font-variant-numeric:tabular-nums }
+details p { grid-column:2;margin:0;font-size:15px;line-height:1.6 }
 @media(max-width:600px){
+  details li { grid-template-columns:1fr;gap:6px }
+  details p { grid-column:1 }
   h1 { font-size:22px }
   .game-tools { gap:4px 10px;font-size:13px;justify-content:space-between }
   .scores { grid-template-columns:repeat(3,1fr) }

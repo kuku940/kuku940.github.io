@@ -27,6 +27,38 @@ async function open(t,options={}){
   return page;
 }
 
+test('deleting consecutive drafts never resurrects a removed document',async t=>{
+  const p=await open(t);
+  await p.goto(url+'editor/');
+  p.on('dialog',dialog=>dialog.accept());
+  for(const title of ['draft A','draft B']){
+    await p.click('#new');
+    await p.fill('#title',title);
+  }
+  await p.click('#drafts');
+  for(const title of ['draft A','draft B']){
+    await p.locator('#documents .switch').filter({hasText:title}).locator('..').locator('.remove').click();
+  }
+  await p.reload();
+  await p.click('#drafts');
+  assert.equal(await p.locator('#documents .switch').count(),0);
+});
+
+test('article navigation goes through the game room, with independent releases and a non-indexable 404',async t=>{
+  const p=await open(t,{viewport:{width:360,height:800}});
+  await p.goto(url+'2026/12/16/redis-avalanche/');
+  assert.equal(await p.locator('a[rel=prev]').getAttribute('href'),'/games/neon-overpass/');
+  await p.locator('a[rel=prev]').click();
+  await p.locator('.game details summary').click();
+  const dates=await p.locator('.game details time').evaluateAll(els=>els.map(el=>el.dateTime));
+  assert.deepEqual(dates.slice(-3),['2026-12-16','2026-12-15','2026-12-14']);
+  assert.equal(await p.locator('.game details a[href*="/commit/"]').count(),0);
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  await p.goto(url+'404.html');
+  assert.equal(await p.locator('link[rel=canonical]').count(),0);
+  assert.match(await p.locator('meta[name=robots]').getAttribute('content'),/noindex/);
+});
+
 test('content filters, original favorites, game progress and recent plays',async t=>{
   const p=await open(t,{viewport:{width:390,height:844}});
   await p.goto(url,{waitUntil:'domcontentloaded'});

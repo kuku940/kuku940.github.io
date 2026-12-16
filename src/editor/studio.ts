@@ -163,7 +163,7 @@ document.addEventListener('keydown',event=>{
   }
 });
 
-function switchTo(next:Draft) {
+function switchTo(next:Draft, persist=true) {
   if(!save()){ notify('请先导出当前文章');return }
   doc=next;
   editor.setState(state());
@@ -172,20 +172,28 @@ function switchTo(next:Draft) {
   refresh(doc.body);
   if(studio.dataset.view==='render') mode('split');
   library.close();
-  changed();
-  save();
+  if(persist){
+    changed();
+    save();
+  }else{
+    el('saved').textContent='空白稿';
+  }
 }
 el('new').onclick=()=>{switchTo(fresh());title.focus()};
 el('sample').onclick=()=>switchTo(sample());
 studio.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog')!.close());
 
+function localDrafts(){
+  return Object.keys(localStorage).filter(k=>k.startsWith(prefix))
+    .map(k=>load(k.slice(prefix.length))).filter((d):d is Draft=>!!d)
+    .sort((a,b)=>(b.updated??0)-(a.updated??0));
+}
 function showLibrary() {
   if (!save()) return;
   const list=el('documents');
   list.replaceChildren();
   try {
-    const drafts=Object.keys(localStorage).filter(k=>k.startsWith(prefix))
-      .map(k=>load(k.slice(prefix.length))!).sort((a,b)=>b.updated!-a.updated!);
+    const drafts=localDrafts();
     if(!drafts.length)list.textContent='暂无草稿';
     for (const item of drafts) {
       const entry=el<HTMLTemplateElement>('entry').content.firstElementChild!.cloneNode(true) as HTMLElement;
@@ -196,15 +204,27 @@ function showLibrary() {
       details.textContent=new Date(item.updated!).toLocaleString('zh-CN');
       button.append(details);
       if (doc.id===item.id) button.setAttribute('aria-current','true');
-      button.onclick=()=>switchTo(item);
+      button.onclick=()=>{
+        const latest=load(item.id);
+        if(latest)switchTo(latest);
+        else entry.remove();
+      };
       entry.querySelector<HTMLButtonElement>('.remove')!.onclick=()=>{
         if(!confirm('删除本机草稿「'+name+'」？')) return;
+        if(load(item.id)?.updated!==item.updated){
+          notify('草稿已在另一窗口更改，请重新打开草稿箱');
+          library.close();
+          return;
+        }
         localStorage.removeItem(prefix+item.id);
         if(doc.id===item.id) {
           localStorage.removeItem(last);
-          const next=drafts.find(d=>d.id!==item.id);
-          switchTo(next || fresh());
-        } else entry.remove();
+          const next=localDrafts()[0];
+          switchTo(next ?? fresh(),!!next);
+        } else {
+          entry.remove();
+          if(!list.children.length)list.textContent='暂无草稿';
+        }
       };
       list.append(entry);
     }

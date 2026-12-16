@@ -5,9 +5,37 @@ import {backupBundle,intake,prepare,serialize} from '../src/editor/intake.mjs';
 import {readHTML,repository} from '../src/editor/repository.mjs';
 import {htmlPreview} from '../src/editor/sandbox.mjs';
 import {destination,kindOf} from '../src/kinds.mjs';
+import {validPath} from '../src/path.mjs';
 
 const zip=entries=>new File([zipSync(Object.fromEntries(Object.entries(entries).map(([key,value])=>[key,strToU8(value)])))],'pack.zip');
 const html='<head><title>Demo</title></head><body><canvas></canvas><p>游戏</p><svg><title>图示</title></svg></body>';
+
+test('editor and static routes reserve generated files and asset paths',async()=>{
+  const doc=await intake(new File(['# Title\ntext'],'entry.md'));
+  for(const path of ['rss.xml','rss.xml/post','404','404.html','index.html','posts/index.html',
+    'next-release.json','threads.json','sitemap-index.xml','sitemap-0.xml','favicon.svg',
+    '_astro/mod','uploads/image','orbits/image','%72ss.xml',' rss.xml','tools/json']){
+    doc.meta.path=path;
+    assert.equal(validPath(path),false,path);
+    assert.throws(()=>prepare(doc,{posts:[]}),/路径/,path);
+  }
+  assert.ok(validPath('notes/rss.xml-explained'));
+  assert.ok(validPath('2026/12/16/redis-avalanche'));
+});
+
+test('replacing Markdown preserves omitted classification and respects explicit changes',async()=>{
+  for(const ext of ['md','mdx']){
+    const name='post.'+ext;
+    const previous=await intake(new File(['---\ncategory: 看得见的架构\ntags: [Java]\n---\n# 原稿'],name));
+    previous.remote={path:'src/posts/'+name,sha:'original'};
+    const updated=await intake(new File(['# 新正文'],name),previous);
+    assert.equal(updated.meta.category,'看得见的架构');
+    assert.deepEqual(updated.meta.tags,['Java']);
+    const changed=await intake(new File(['---\ncategory: 随笔\ntags: []\n---\n# 新正文'],name),previous);
+    assert.equal(changed.meta.category,'随笔');
+    assert.deepEqual(changed.meta.tags,[]);
+  }
+});
 
 test('game metadata and URL are stable across replacement; stale revisions fail',async()=>{
   const path='public/articles/old.html',sha='123';

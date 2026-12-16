@@ -27,7 +27,6 @@ export function checkArticle(doc,posts,skipped=[]){
   const source=exportFile(doc);
   checkSize(new TextEncoder().encode(source).length);
   const slug=doc.meta.path.trim();
-  if(/[%\u0000-\u001f]/.test(slug)||slug.split('/').some(p=>p.trim()!==p)) throw new Error('请使用未经编码的文章路径');
   if(!doc.body.trim()) throw new Error('正文不能为空');
   if(posts.some(p=>p.path!==doc.remote?.path && p.doc.meta.path.normalize()===slug.normalize())) throw new Error('已有文章使用这个路径');
   if(doc.remote && !posts.some(p=>p.path===doc.remote.path&&p.sha===doc.remote.sha)) throw new Error('远程版本已改变，请重新打开文章并合并本机草稿');

@@ -33,7 +33,9 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>{title ? title+' | 不卜博客' : '不卜博客 · 善易者不卜'}</title>
-  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  {active==='404'
+    ? <meta name="robots" content="noindex" />
+    : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
   <link rel="alternate" type="application/rss+xml" title="不卜博客" href={link('rss.xml')}/>
   <noscript><style>
     .tools, #latest .browse, .port .browse { display:none }
