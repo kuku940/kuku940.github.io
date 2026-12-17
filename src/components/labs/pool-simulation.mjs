@@ -10,6 +10,7 @@ export const scenarios = [
 
 export function simulate({core,max,queue,hold},seconds=12){
   const ticks=2000, connections=50, frames=[];
+  const onTimeByArrival=[];
   const waiting=[],db=[],releases=new Map(),finishes=new Map();
   let head=0,active=0,workers=0,rejected=0,done=0,late=0;
   let latencies=[];
@@ -35,6 +36,10 @@ export function simulate({core,max,queue,hold},seconds=12){
       const latency=(t-job)/2;
       latencies.push(latency);
       if(latency>1000)late++;
+      else {
+        const cohort=Math.floor(job/ticks);
+        onTimeByArrival[cohort]=(onTimeByArrival[cohort]??0)+1;
+      }
       if(head<waiting.length)start(t,waiting[head++]);
     }
     finishes.delete(t);
@@ -44,9 +49,12 @@ export function simulate({core,max,queue,hold},seconds=12){
     else if(workers<max){workers++; start(t,t)}
     else rejected++;
     if((t+1)%ticks===0){
+      // The previous second's last arrival has now had the full 1 s deadline.
+      const second=(t+1)/ticks;
       latencies.sort((a,b)=>a-b);
       frames.push({
-        second:(t+1)/ticks,active,queued:waiting.length-head,
+        second,active,queued:waiting.length-head,
+        cohort:second===1?null:{second:second-1,onTime:onTimeByArrival[second-2]??0,total:ticks},
         borrowed:Math.min(db.length,connections),pending:Math.max(0,db.length-connections),
         throughput:latencies.length,p99:latencies[Math.ceil(latencies.length*.99)-1]??0,
         late,rejected,done

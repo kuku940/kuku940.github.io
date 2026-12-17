@@ -79,6 +79,15 @@ test('pool replay conserves requests, separates rejection from lateness and satu
   assert.deepEqual(frames.map(s=>s.at(-1).rejected),[4830,4630,8880,0,0]);
   assert.equal(frames[2].at(-1).p99,240);
 });
+test('pool deadlines group by arrival, including rejected and unfinished requests',()=>{
+  const series=scenarios.map(s=>simulate(s));
+  assert.equal(series[0][0].cohort,null);
+  assert.deepEqual(series[0][1].cohort,{second:1,onTime:160,total:2000});
+  assert.deepEqual(series.map(s=>s.at(-1).cohort.onTime),[0,0,1250,2000,2000]);
+  // Workers created by a failed offer immediately serve the triggering requests.
+  assert.equal(series[0][6].cohort.onTime,200-16);
+  assert.equal(series[1][6].cohort.onTime,400-16);
+});
 test('resource budgets expose additional constraints',()=>{
   assert.equal(stats('burst',{replicas:20})[2],40);
   assert.equal(stats('headroom')[2],-192);

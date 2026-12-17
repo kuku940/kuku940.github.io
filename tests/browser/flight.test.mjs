@@ -244,8 +244,11 @@ test('thread pool incident: compare the same second across five configurations',
   await p.goto(url+'2026/12/16/thread-pool/');
   const panel=p.locator('pool-timeline');
   assert.equal(await panel.isVisible(),false);
-  assert.deepEqual(await p.locator('.content > table tbody td:first-child').allTextContents(),
+  const tables=p.locator('.content > table');
+  assert.deepEqual(await tables.first().locator('tbody td:first-child').allTextContents(),
     ['核心线程数','等待队列','最大线程数','拒绝策略']);
+  assert.deepEqual(await tables.nth(1).locator('tbody td:last-child').allTextContents(),['8','8','6']);
+  assert.ok(await tables.evaluateAll(els=>els.every(el=>el.getBoundingClientRect().right<=window.innerWidth)));
   await p.locator('.content details:has(pool-timeline) summary').click();
   await panel.waitFor();
   const value=field=>panel.locator('[data-field='+field+']').innerText();
@@ -255,10 +258,13 @@ test('thread pool incident: compare the same second across five configurations',
   for(const [index,count] of ['4,830','4,630','8,880','0','0'].entries()){
     await panel.locator('select').selectOption(String(index));
     assert.equal(await value('rejected'),count);
+    assert.equal(await panel.locator('.cohort b').innerText(),['0 / 2,000 (0.0%)','0 / 2,000 (0.0%)',
+      '1,250 / 2,000 (62.5%)','2,000 / 2,000 (100.0%)','2,000 / 2,000 (100.0%)'][index]);
   }
   assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth));
   await panel.locator('.rewind').click();
   assert.equal(await panel.locator('input').inputValue(),'1');
+  assert.equal(await panel.locator('.cohort b').innerText(),'等待满 1 秒');
   assert.equal(await p.locator('architecture-lab').count(),2);
 });
 

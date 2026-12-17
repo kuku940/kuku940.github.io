@@ -8,6 +8,7 @@ const lines=[['queued','队列积压',10000,'#ffb565'],['throughput','每秒完�
     <select aria-label="配置方案">{scenarios.map((s,i)=><option value={i}>{s.name}</option>)}</select>
   </div>
   <div class="config"></div>
+  <div class="cohort"><span></span><b></b></div>
   {lines.map(([key,label,max,color])=>
     <div class="series" data-line={key} data-max={max} style={'--inkline:'+color}>
       <span>{label}<b></b></span>
@@ -41,7 +42,14 @@ const lines=[['queued','队列积压',10000,'#ffb565'],['throughput','每秒完�
       const draw=()=>{
         const index=slider.valueAsNumber-1;
         const frame=frames[index];
-        const read=(key:string)=>frame[key as keyof typeof frame].toLocaleString('en-US');
+        const read=(key:string)=>frame[key as Exclude<keyof typeof frame,'cohort'>].toLocaleString('en-US');
+        const batch=frame.cohort;
+        this.querySelector('.cohort span')!.textContent=batch
+          ? '第 '+batch.second+' 秒到达，1 秒内完成'
+          : '首批请求仍在观察期内';
+        this.querySelector('.cohort b')!.textContent=batch
+          ? batch.onTime.toLocaleString('en-US')+' / '+batch.total.toLocaleString('en-US')+' ('+(100*batch.onTime/batch.total).toFixed(1)+'%)'
+          : '等待满 1 秒';
         this.querySelector('output')!.value=frame.second+' / 12 s';
         for(const el of this.querySelectorAll<HTMLElement>('[data-field]'))el.textContent=read(el.dataset.field!);
         for(const el of lines){
@@ -61,7 +69,7 @@ const lines=[['queued','队列积压',10000,'#ffb565'],['throughput','每秒完�
         frames=simulate(s);
         this.querySelector('.config')!.textContent='核心 '+s.core+' / 上限 '+s.max+' · 队列 '+s.queue+' · 持有 '+s.hold+' ms';
         for(const el of lines){
-          const key=el.dataset.line as keyof typeof frames[number];
+          const key=el.dataset.line as Exclude<keyof typeof frames[number],'cohort'>;
           const points=frames.map((f,i)=>(i*10+5)+','+(29-28*f[key]/Number(el.dataset.max)));
           el.querySelector('polyline')!.setAttribute('points',points.join(' '));
         }
@@ -95,6 +103,8 @@ const lines=[['queued','队列积压',10000,'#ffb565'],['throughput','每秒完�
   select,button{border:1px solid #47596a;background:#202c39;border-radius:5px;color:white;height:36px;cursor:pointer}
   select{margin-left:auto;font:inherit;padding:0 6px}
   .config{margin:10px 0 14px;font-size:13px}
+  .cohort{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;padding:10px 0;border-top:1px solid #343c4a}
+  .cohort b{color:#72f0c5;font-size:16px}
   .series{border-block-start:1px solid #343c4a;padding-block:10px}
   .series span{width:108px}
   b{display:block;font-size:20px;color:var(--inkline,white)}
