@@ -195,7 +195,7 @@ export function mount(canvas,signal,fallback){
       if(signal.aborted)return;
       const link=document.createElement('a');
       link.href=URL.createObjectURL(blob);
-      link.download='xiaoyu-'+theme+'.png';
+      link.download='不卜-'+theme+'.png';
       link.click();
       setTimeout(()=>URL.revokeObjectURL(link.href),30000);
     }catch{

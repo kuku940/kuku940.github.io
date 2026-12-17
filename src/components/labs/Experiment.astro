@@ -49,6 +49,7 @@ const lab=experiments[model],initial=evaluate(lab,defaults(lab));
       const views=this.querySelectorAll<HTMLButtonElement>('.pool-view button');
       const show=()=>{
         const {stats,rows,note,last}=evaluate(model,values,step);
+        if(last!==undefined)this.dataset.step=String(step);
         for(const view of views){
           const active=view.dataset.action===(values.delivery?'delivery':'admission');
           view.setAttribute('aria-pressed',String(active));

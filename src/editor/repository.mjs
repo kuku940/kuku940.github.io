@@ -8,6 +8,7 @@ export const htmlPath=/^public\/articles\/(?:[^/\\]+\/)*[^/\\]+\.html$/;
 export const imagePath=/^public\/uploads\/[a-zA-Z0-9_-]+\.webp$/;
 export const bundlePath=/^public\/bundles\/[a-f0-9-]{36}\/(?:[\p{L}\p{N}_-][\p{L}\p{N}_. -]*\/)*[\p{L}\p{N}_-][\p{L}\p{N}_. -]*\.(?:png|jpe?g|gif|webp|avif|ico|mp3|wav|ogg|mp4|webm|woff2?|ttf|css|js|mjs|json|wasm)$/iu;
 const archivePath='src/archived-images.json';
+export const releasesPath='src/game-releases.json';
 const maxBytes=2*1024*1024;
 function checkSize(bytes){
   if(bytes>maxBytes) throw new Error('文件超过 2 MB，请在本地编辑');
@@ -56,6 +57,8 @@ export function repository(api) {
     if(truncated) throw new Error('仓库目录未完整加载，已停止写入');
     const files=tree.filter(f=>f.type==='blob'&&f.mode==='100644'&&allowed(f.path));
     const archive=tree.find(f=>f.path===archivePath);
+    const log=tree.find(f=>f.path===releasesPath);
+    const releases=log?JSON.parse(await text(log.sha)):{};
     const archived=new Set(archive?JSON.parse(await text(archive.sha)):[]);
     const posts=[],skipped=[];
     for(const file of files.filter(f=>!imagePath.test(f.path))){
@@ -72,7 +75,7 @@ export function repository(api) {
       }
     }
     const bundles=new Set(tree.filter(f=>f.path.startsWith('public/bundles/')).map(f=>f.path));
-    return {head,base,posts,skipped,archived,bundles,images:files.filter(f=>imagePath.test(f.path))};
+    return {head,base,posts,skipped,archived,bundles,releases,images:files.filter(f=>imagePath.test(f.path))};
   }
   async function history(head,path,page){
     const query=new URLSearchParams({sha:head,path,per_page:'100',page:String(page)});
@@ -86,7 +89,9 @@ export function repository(api) {
         checkSize(un64(item.base64).length);
         continue;
       }
-      if(!allowed(item.path)&&item.path!==archivePath)throw new Error('提交范围无效');
+      const gameLog=item.path===releasesPath && !item.remove &&
+        changes.some(change=>htmlPath.test(change.path)&&change.content);
+      if(!allowed(item.path)&&item.path!==archivePath&&!gameLog)throw new Error('提交范围无效');
       if(state.skipped?.some(f=>f.path===item.path))throw new Error('不可覆盖未读取的文件');
       if(imagePath.test(item.path)){
         if(!item.base64||item.remove||state.images.some(f=>f.path===item.path))throw new Error('仅可新增图片或移入回收站');
@@ -144,7 +149,20 @@ export function elements(source){
   visit(parse(source,{sourceCodeLocationInfo:true}));
   return nodes;
 }
+// Preserve the original scripts and styles, including inline game bundles.
+export function explicitHead(source){
+  const tree=parse(source,{sourceCodeLocationInfo:true});
+  const html=tree.childNodes.find(n=>n.tagName==='html');
+  const head=html.childNodes.find(n=>n.tagName==='head');
+  if(!head)throw new Error('无法识别 HTML 文档头');
+  if(head.sourceCodeLocation?.startTag)return source;
+  const start=html.sourceCodeLocation?.startTag?.endOffset ??
+    tree.childNodes.find(n=>n.nodeName==='#documentType')?.sourceCodeLocation.endOffset ?? 0;
+  const end=head.childNodes.at(-1)?.sourceCodeLocation?.endOffset ?? start;
+  return source.slice(0,start)+'<head>'+source.slice(start,end)+'</head>'+source.slice(end);
+}
 export function updateHTML(source,changes){
+  source=explicitHead(source);
   const nodes=elements(source);
   const head=nodes.find(n=>n.tagName==='head')?.sourceCodeLocation?.startTag;
   if(!head) throw new Error('HTML 需要明确的 head 标签');

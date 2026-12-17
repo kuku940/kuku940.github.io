@@ -49,7 +49,7 @@ svg { flex:none }
 .top { position:relative; z-index:4; background:var(--paper); border-bottom:1px solid var(--line) }
 footer.wrap { flex-wrap:wrap }
 .bar { height:72px; justify-content:space-between }
-.brand { font:italic 900 26px/1 "Arial Rounded MT Bold",Arial,sans-serif; gap:7px }
+.brand { font:900 26px/1 system-ui,sans-serif; gap:7px }
 .brand b { -webkit-text-stroke:.65px }
 .brand:hover img { transform:rotate(-15deg) }
 .brand img { transition:transform .2s }

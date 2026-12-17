@@ -3,6 +3,7 @@ import { Check, Copy, ArrowUp, ArrowLeft, ArrowRight, Clock3 } from '@lucide/ast
 import { link, posts, readerPosts } from './posts';
 import { destination } from './kinds.mjs';
 import Media from './Media.astro';
+import LabState from './components/labs/LabState.astro';
 import Discussion from './Discussion.astro';
 import Views from './Views.astro';
 import Bookmark from './Bookmark.astro';
@@ -66,6 +67,7 @@ const related = posts.filter(p=>p.href !== post.href)
   </div>
 </article>
 <Media/>
+<LabState/>
 <template id="copy"><button aria-label="复制代码" title="复制代码"><Copy size={16}/><Check size={16}/></button></template>
 <script>
   const progress = document.querySelector<HTMLElement>('.progress')!;

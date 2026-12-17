@@ -134,7 +134,7 @@ function activate(){
   const tool=catalog[key];
   $('lab').dataset.current=key;
   $('lab-title').textContent=tool.name;
-  document.title=tool.name+' · 轨道实验室 | 不卜博客';
+  document.title=tool.name+' · 轨道实验室 | 不卜';
   const icon=links.find(a=>a.dataset.tool===key).querySelector('svg').cloneNode(true);
   $('lab-icon').replaceChildren(icon);
   $('lab-modes').replaceChildren(...tool.modes.map((label,index)=>{

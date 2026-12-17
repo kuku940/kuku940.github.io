@@ -1,0 +1,93 @@
+---
+import {Link2, Check} from '@lucide/astro';
+---
+<template id="lab-link">
+  <button type="button" class="share-lab" title="复制实验链接" aria-label="复制实验链接">
+    <Link2 size={17}/><Check size={17}/>
+  </button>
+</template>
+<script>
+  const template=document.querySelector<HTMLTemplateElement>('#lab-link')!;
+  async function setup(panel:HTMLElement){
+    await customElements.whenDefined(panel.localName);
+    const name=panel.dataset.model??panel.localName;
+    const key='bubu:lab:v1:'+location.pathname+':'+name;
+    const controls=[...panel.querySelectorAll<HTMLInputElement|HTMLSelectElement>('input,select')];
+    const field=(el:HTMLInputElement|HTMLSelectElement)=>el.name||(el.type==='range'?'second':'scenario');
+    const delivery=panel.querySelector<HTMLButtonElement>('[data-action=delivery]');
+    const next=panel.querySelector<HTMLButtonElement>('[data-action=next]');
+    function snapshot(){
+      const params=new URLSearchParams({lab:name});
+      for(const el of controls){
+        const value=el instanceof HTMLInputElement&&el.type==='checkbox'?String(+el.checked):el.value;
+        params.set(field(el),value);
+      }
+      if(delivery?.getAttribute('aria-pressed')==='true')params.set('delivery','1');
+      if(panel.dataset.step)params.set('step',panel.dataset.step);
+      return params.toString();
+    }
+    function save(){
+      try{sessionStorage.setItem(key,snapshot())}catch{}
+    }
+    function restore(params:URLSearchParams){
+      for(const el of controls){
+        const value=params.get(field(el));
+        if(value===null||! /^-?\d+$/.test(value))continue;
+        if(el instanceof HTMLSelectElement){
+          if(![...el.options].some(o=>o.value===value))continue;
+          el.value=value;
+        }else if(el.type==='checkbox'){
+          el.checked=value==='1';
+        }else{
+          if(+value<+el.min||+value>+el.max)continue;
+          el.value=value;
+        }
+        el.dispatchEvent(new Event('input'));
+        el.dispatchEvent(new Event('change'));
+      }
+      if(params.get('delivery')==='1')delivery?.click();
+      const step=Number(params.get('step'));
+      if(next && Number.isInteger(step) && step<=32){
+        for(let i=0;i<step&&!next.disabled;i++)next.click();
+      }
+    }
+    const shared=new URLSearchParams(location.hash.slice(1));
+    if(shared.get('lab')===name){
+      restore(shared);
+      save();
+      const section=panel.closest('details');
+      if(section)section.open=true;
+      requestAnimationFrame(()=>panel.scrollIntoView({block:'center'}));
+    }else{
+      try{restore(new URLSearchParams(sessionStorage.getItem(key)??''))}catch{}
+    }
+    const button=template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
+    panel.querySelector('.lab-title,.barline,.head')!.append(button);
+    let timer=0;
+    button.onclick=async()=>{
+      const url=new URL(location.pathname,location.origin);
+      url.hash=snapshot();
+      try{
+        await navigator.clipboard.writeText(url.href);
+        button.classList.add('copied');
+        button.title='已复制';
+        clearTimeout(timer);
+        timer=window.setTimeout(()=>{button.classList.remove('copied');button.title='复制实验链接'},1800);
+      }catch{prompt('实验链接',url.href)}
+    };
+    const changed=(event:Event)=>{
+      if(button.contains(event.target as Node))return;
+      save();
+      if(new URLSearchParams(location.hash.slice(1)).get('lab')===name)
+        history.replaceState(history.state,'',location.pathname+location.search);
+    };
+    for(const event of ['change','input','click'])panel.addEventListener(event,changed);
+    window.addEventListener('pagehide',save);
+  }
+  document.querySelectorAll<HTMLElement>('.content architecture-lab,.content redis-lab,.content pool-timeline').forEach(setup);
+</script>
+<style>
+  .share-lab{display:grid;place-items:center;flex:0 0 34px;height:34px;padding:0;border:1px solid #495563;border-radius:5px;background:#1b2532;color:#bed0df;cursor:pointer}
+  .share-lab:hover,.share-lab.copied{color:#72f0c5;border-color:currentColor}
+  .share-lab:not(.copied) svg+svg,.share-lab.copied svg:first-child{display:none}
+</style>

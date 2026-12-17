@@ -43,8 +43,11 @@ jobs:
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
       - run: npm ci
         if: steps.schedule.outputs.publish == 'true'
-      - run: npm run build
+      - run: npm test
         if: steps.schedule.outputs.publish == 'true'
+      - name: Build and verify the site in Chrome
+        if: steps.schedule.outputs.publish == 'true'
+        run: npm run test:browser
       - name: Sync published article discussions
         if: steps.schedule.outputs.publish == 'true' && github.ref == 'refs/heads/master' && github.repository == 'kuku940/kuku940.github.io'
         continue-on-error: true

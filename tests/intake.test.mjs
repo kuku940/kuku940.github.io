@@ -56,6 +56,27 @@ test('game metadata and URL are stable across replacement; stale revisions fail'
   await assert.rejects(intake(new File(['abc'],'new.md'),old),/原格式/);
 });
 
+test('game import accepts an implicit head, preserves scripts and appends release notes atomically',async()=>{
+  const path='public/articles/game.html',sha='123';
+  const old=readHTML(html,path);
+  old.meta.kind='game';
+  old.remote={path,sha};
+  const body='<canvas></canvas><script>const keep = "</head>";</script>';
+  const source='<!doctype html><html lang="zh"><meta charset="utf-8"><title>Game</title><meta name="release-note" content="新增赛道">'+body+'</html>';
+  const doc=await intake(new File([source],'new.html'),old);
+  const state={posts:[{path,sha,source:html}],releases:{'/articles/game.html':[{title:'初版'}]}};
+  assert.equal(prepare(doc,state).length,1);
+  doc.meta.draft=false;
+  const [game,log]=prepare(doc,state);
+  assert.ok(game.content.includes('</head>'+body));
+  assert.equal(game.path,path);
+  assert.equal(log.path,'src/game-releases.json');
+  const records=JSON.parse(log.content)['/articles/game.html'];
+  assert.equal(records[0].description,'新增赛道');
+  assert.equal(records[1].title,'初版');
+  assert.equal(state.releases['/articles/game.html'].length,1);
+});
+
 test('MDX stays MDX and imported metadata is editable',async()=>{
   const doc=await intake(new File(['# 新实验\n\n正文\n<Demo/>'],'test.mdx'));
   assert.equal(doc.meta.title,'新实验');

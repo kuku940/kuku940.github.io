@@ -1,4 +1,4 @@
-export const demo={a:'xiaoyu',b:'xiaoxi',date:'2026-12-15',wish:''};
+export const demo={a:'不卜',b:'xiaoxi',date:'2026-12-15',wish:''};
 export const line='宇宙没有为我们安排相遇，但我们可以选择彼此的轨道。';
 
 export function parseSystem(hash){

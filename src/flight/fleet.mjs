@@ -76,7 +76,7 @@ export function spacecraft(){
   const stamp=texture(256,256,c=>{
     c.fillStyle='#162c56';c.font='italic 900 82px Arial';c.textAlign='center';c.fillText('X-01',128,101);
     c.fillRect(34,119,188,7);
-    c.font='bold 32px monospace';c.fillText('XIAOYU',128,166);
+    c.font='bold 39px sans-serif';c.fillText('不卜',128,166);
     for(let i=0;i<6;i++)c.fillRect(33+i*33,192,23,13);
   });
   const decal=new T.MeshBasicMaterial({map:stamp,transparent:true});

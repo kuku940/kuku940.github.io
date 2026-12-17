@@ -4,7 +4,7 @@ import { link } from './posts';
 import Views from './Views.astro';
 import { Radio, Stars } from '@lucide/astro';
 import './style.css';
-const {title,active='',description='不卜博客 · 善易者不卜'} = Astro.props;
+const {title,active='',description='不卜 · 善易者不卜'} = Astro.props;
 const nav = [['','首页'],['archives/','探索'],['games/','像素星港'],['tools/','轨道实验室'],['about/','关于'],['editor/','创作中心']];
 const selected=['tags/','categories/'].includes(active)?'archives/':active;
 const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空巡航']];
@@ -32,11 +32,11 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   <meta name="description" content={description}/>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>{title ? title+' | 不卜博客' : '不卜博客 · 善易者不卜'}</title>
+  <title>{title ? title+' | 不卜' : '不卜 · 善易者不卜'}</title>
   {active==='404'
     ? <meta name="robots" content="noindex" />
     : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
-  <link rel="alternate" type="application/rss+xml" title="不卜博客" href={link('rss.xml')}/>
+  <link rel="alternate" type="application/rss+xml" title="不卜" href={link('rss.xml')}/>
   <noscript><style>
     .tools, #latest .browse, .port .browse { display:none }
     .bar { height:auto;flex-wrap:wrap;padding:10px 0 }
@@ -46,7 +46,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
 <body>
 <header class="top">
  <div class="wrap bar">
-  <a class="brand" href={link()} aria-label="xiaoyu 不卜博客"><img src="/favicon.svg" alt="" width="40" height="40"/><b>xiaoyu</b></a>
+  <a class="brand" href={link()} aria-label="不卜"><img src="/favicon.svg" alt="" width="40" height="40"/><b>不卜</b></a>
   <nav id="nav" aria-label="主导航">
     {nav.map(([path,name])=><a href={link(path)} aria-current={path===selected?'page':undefined}>{name}</a>)}
   </nav>
@@ -67,7 +67,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
  </div>
 </header>
 <main><slot /></main>
-<footer class="wrap"><span>© {new Date().getFullYear()} 不卜博客</span><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
+<footer class="wrap"><span>© {new Date().getFullYear()} 不卜</span><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
 {!['editor/','tools/'].includes(active) && <span hidden id="track-page"><Views global/></span>}
 <dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
   <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索文章、游戏与工具" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>

@@ -1,5 +1,6 @@
 import { openFile, exportFile } from './document.mjs';
-import { elements, readHTML, updateHTML, bundlePath, checkArticle, htmlPath } from './repository.mjs';
+import { elements, explicitHead, readHTML, updateHTML, bundlePath, checkArticle, htmlPath, releasesPath } from './repository.mjs';
+import {releaseTime} from '../publication.mjs';
 import { bytes64, un64 } from '../github.mjs';
 import { kindOf } from '../kinds.mjs';
 
@@ -52,6 +53,7 @@ export async function intake(file, previous){
     return parsed.pathname+parsed.search+parsed.hash;
   }
   if(html){
+    source=explicitHead(source);
     const nodes=elements(source);
     const head=nodes.find(n=>n.tagName==='head')?.sourceCodeLocation?.startTag;
     if(!head)throw new Error('HTML 需要明确的 head 标签');
@@ -85,6 +87,7 @@ export async function intake(file, previous){
     m.pinned=previous.meta.pinned;
     m.publishAt=previous.meta.publishAt;
     m.cover||=previous.meta.cover;
+    if(html&&!m.description)m.description=previous.meta.description;
     m.kind||=kindOf(previous.meta,html);
     if(html && m.category==='未分类')m.category=previous.meta.category;
     if(html && !m.tags.length)m.tags=previous.meta.tags;
@@ -120,7 +123,20 @@ export function prepare(doc,state){
     if(!bundlePath.test(path))throw new Error('资源路径无效');
     return {path,base64};
   });
-  return [{path,content},...assets];
+  const changes=[{path,content},...assets];
+  if(html && kindOf(m,true)==='game' && !m.draft){
+    const old=state.posts.find(p=>p.path===path);
+    if(old?.source!==content){
+      const key='/'+m.path.split('/').map(encodeURIComponent).join('/');
+      const releases=state.releases??{};
+      const date=new Date(Math.max(Date.now(),releaseTime(m))+8*3600000).toISOString().slice(0,10);
+      const note=elements(content).find(n=>n.tagName==='meta' && n.props.name==='release-note')?.props.content;
+      const entry={date,title:old?'游戏更新':'首次发布',description:note?.trim()||m.description||m.title};
+      const next={...releases,[key]:[entry,...(releases[key]??[])]};
+      changes.push({path:releasesPath,content:JSON.stringify(next,null,2)+'\n'});
+    }
+  }
+  return changes;
 }
 
 export async function backupBundle(doc,name){

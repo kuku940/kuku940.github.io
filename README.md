@@ -1,4 +1,4 @@
-# 不卜博客
+# 不卜
 
 主站：https://kuku940.github.io/ 。`master` 保存 Astro 工程，`v0.1` 保留旧版 Hexo 静态站及其历史。
 

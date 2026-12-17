@@ -175,6 +175,20 @@ test('legacy vault migration, one-sided edits, conflicts and repeat sync',async(
   assert.equal(Object.keys(rows[0].files).length,1);
 });
 
+test('deleted drafts stay deleted after stale sync and concurrent edits survive as a copy',async()=>{
+  const {api}=gistStore();
+  const doc=openFile(example,'sample.md'),id=doc.id;
+  const sync=local=>exchange(api,'drafts','test passphrase',local);
+  const start=await sync({[id]:doc});
+  const removed=await sync({[id]:{id,deleted:true,updated:100,syncHash:start[id].syncHash}});
+  assert.equal(removed[id].deleted,true);
+  assert.equal(Object.values(await sync(start)).filter(x=>!x.deleted).length,0);
+  const edited=await sync({[id]:{...start[id],body:'offline edits'}});
+  assert.equal(edited[id].deleted,true);
+  assert.deepEqual(Object.values(edited).filter(x=>x.conflict).map(x=>x.body),['offline edits']);
+  assert.equal(Object.keys(await sync(edited)).length,2);
+});
+
 test('an edit between read and PATCH survives and is merged on retry',async()=>{
   const {api,rows}=gistStore();
   const sync=(service,data)=>exchange(service,'favorites','test password',data);

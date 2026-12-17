@@ -8,7 +8,7 @@ import { ArrowRight, Zap, LayoutGrid, Rows3, Orbit } from '@lucide/astro';
 const featured = [...posts].sort((a,b) => Number(!!b.pinned) - Number(!!a.pinned));
 ---
 <Layout>
-  <Banner title="不卜博客" label="FLIGHT LOG" home/>
+  <Banner title="不卜" label="FLIGHT LOG" home/>
   <section class="wrap latest" id="latest">
     <div class="section">
       <h2><Zap size={26} fill="var(--pop)" stroke-width={2.3}/> 最新动态</h2>

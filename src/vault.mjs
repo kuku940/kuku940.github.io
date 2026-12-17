@@ -21,6 +21,7 @@ export async function unlock(content,password){
   }catch{throw new Error('同步口令错误或数据已损坏')}
 }
 function draftText(doc){
+  if(doc.deleted)return 'deleted';
   return JSON.stringify([doc.body,doc.meta,doc.remote,doc.format,doc.assets]);
 }
 async function digest(doc){
@@ -36,7 +37,17 @@ export function merge(primary,incoming,kind){
       if(!same||Math.abs(value)>Math.abs(same)) result[key]=value;
       continue;
     }
-    if(!/^[a-f0-9-]{36}$/.test(key)||value.id!==key||typeof value.body!=='string'||!value.meta)throw new Error('草稿格式无效');
+    if(!/^[a-f0-9-]{36}$/.test(key)||value.id!==key||
+       (value.deleted!==true && (typeof value.body!=='string'||!value.meta)))throw new Error('草稿格式无效');
+    if(same && (same.deleted||value.deleted)){
+      result[key]=same.deleted?same:value;
+      const live=same.deleted?value:same;
+      if(!live.deleted && !Object.values(result).some(d=>d.conflictOf===key&&draftText(d)===draftText(live))){
+        const id=crypto.randomUUID();
+        result[id]={...live,id,conflict:true,conflictOf:key};
+      }
+      continue;
+    }
     if(!same)result[key]=value;
     else if(draftText(same)!==draftText(value)){
       const origin=value.conflictOf||key;
@@ -62,7 +73,7 @@ async function mergeDevice(cloud,local,kind){
     const {syncHash,...value}=doc;
     if(cloud[key]&&syncHash){
       // Only a two-sided edit since this device's last sync needs a copy.
-      if(syncHash===await digest(value))continue;
+      if(!value.deleted && syncHash===await digest(value))continue;
       if(syncHash===await digest(cloud[key]))delete cloud[key];
     }
     incoming[key]=value;
@@ -118,7 +129,7 @@ export async function exchange(api,kind,password,local){
   const files={[name]:{content}};
   for(const old of versions)if(old.id===root)files[old.name]=null;
   const gist=root?await api('/gists/'+root,'PATCH',{files})
-    :await api('/gists','POST',{public:false,description:'Bubu encrypted '+kind,files});
+    :await api('/gists','POST',{public:false,description:'不卜 · 加密同步 '+kind,files});
   const latest=await snapshots(api,kind);
   if(!latest.some(v=>v.id===gist.id&&v.name===name&&v.content===content) ||
     latest.some(v=>v.name!==name&&!absorbed.includes(v.id+'/'+v.name))){

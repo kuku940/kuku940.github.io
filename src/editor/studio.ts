@@ -30,7 +30,7 @@ function notify(message:string) {
 
 const prefix='bubu:doc:';
 const last='bubu:last';
-type Draft=ReturnType<typeof fresh> & {updated?:number,conflict?:boolean,assets?:{path:string,base64:string}[]};
+type Draft=ReturnType<typeof fresh> & {updated?:number,syncHash?:string,conflict?:boolean,assets?:{path:string,base64:string}[]};
 function sample() {
   const doc=fresh();
   doc.body=openFile(example,'article.md').body;
@@ -40,7 +40,8 @@ function sample() {
 }
 function load(id:string):Draft|null {
   const data=localStorage.getItem(prefix+id);
-  return data?JSON.parse(data):null;
+  const value=data?JSON.parse(data):null;
+  return value?.deleted?null:value;
 }
 function initial():Draft {
   try {return load(localStorage.getItem(last)||'') || sample()}
@@ -56,8 +57,9 @@ function save() {
   try {
     // Avoid overwriting a revision saved by another tab.
     const disk=load(doc.id);
-    if (disk?.updated && disk.updated!==doc.updated) {
+    if (doc.updated && disk?.updated!==doc.updated) {
       doc.id=crypto.randomUUID();
+      delete doc.syncHash;
       notify('另一窗口有更新，当前内容已另存为新稿');
     }
     doc.updated=Date.now();
@@ -112,7 +114,14 @@ refresh(doc.body);
 window.addEventListener('bubu:synced',()=>{
   if(dirty)return;
   const synced=load(doc.id);
-  if(!synced)return;
+  if(!synced){
+    if(doc.updated){
+      localStorage.removeItem(last);
+      const next=localDrafts()[0];
+      switchTo(next??fresh(),!!next);
+    }
+    return;
+  }
   const replaced=synced.body!==doc.body||JSON.stringify(synced.meta)!==JSON.stringify(doc.meta);
   doc=synced;
   if(replaced){
@@ -210,13 +219,18 @@ function showLibrary() {
         else entry.remove();
       };
       entry.querySelector<HTMLButtonElement>('.remove')!.onclick=()=>{
-        if(!confirm('删除本机草稿「'+name+'」？')) return;
+        if(!confirm('删除草稿「'+name+'」？下次云同步时将同步删除。')) return;
         if(load(item.id)?.updated!==item.updated){
           notify('草稿已在另一窗口更改，请重新打开草稿箱');
           library.close();
           return;
         }
-        localStorage.removeItem(prefix+item.id);
+        const current=load(item.id)!;
+        if(current.syncHash){
+          localStorage.setItem(prefix+item.id,JSON.stringify({
+            id:item.id,deleted:true,updated:Date.now(),syncHash:current.syncHash
+          }));
+        }else localStorage.removeItem(prefix+item.id);
         if(doc.id===item.id) {
           localStorage.removeItem(last);
           const next=localDrafts()[0];

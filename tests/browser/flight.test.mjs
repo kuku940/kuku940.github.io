@@ -27,6 +27,36 @@ async function open(t,options={}){
   return page;
 }
 
+test('不卜 branding and lab settings survive reload and a shared link',async t=>{
+  const p=await open(t,{viewport:{width:360,height:800}});
+  await p.goto(url);
+  assert.equal(await p.locator('.brand b').innerText(),'不卜');
+  assert.equal(await p.locator('h1').first().innerText(),'不卜');
+  await p.goto(url+'2026/12/16/thread-pool/');
+  const lab=p.locator('[data-model=pool]');
+  await lab.locator('[name=queue]').fill('8');
+  await lab.locator('[data-action=delivery]').click();
+  await p.reload();
+  await lab.locator('.share-lab').waitFor();
+  assert.equal(await lab.locator('[name=queue]').inputValue(),'8');
+  assert.deepEqual(await lab.locator('.measures b').allTextContents(),['4','6','0']);
+  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.testLink=text}}}));
+  await lab.locator('.share-lab').click();
+  const shared=await p.evaluate(()=>window.testLink);
+  const other=await open(t);
+  await other.goto(shared);
+  await other.locator('[data-model=pool] .share-lab').waitFor();
+  assert.deepEqual(await other.locator('[data-model=pool] .measures b').allTextContents(),['4','6','0']);
+  await other.locator('[data-model=pool] [data-action=reset]').click();
+  await other.reload();
+  await other.locator('[data-model=pool] .share-lab').waitFor();
+  assert.equal(await other.locator('[name=queue]').first().inputValue(),'4');
+  await p.goto(url+'2026/12/16/redis-avalanche/#lab=redis-lab&qps=20000&hit=80&limited=1');
+  await p.locator('redis-lab .share-lab').waitFor();
+  assert.equal(await p.locator('redis-lab [data-v=rejected]').innerText(),'2,400');
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+});
+
 test('deleting consecutive drafts never resurrects a removed document',async t=>{
   const p=await open(t);
   await p.goto(url+'editor/');
@@ -469,7 +499,7 @@ for(const [width,height] of [[1280,820],[390,844]]){
     const pending=p.waitForEvent('download');
     await p.click('#capture');
     const file=await pending;
-    assert.equal(file.suggestedFilename(),'xiaoyu-mars.png');
+    assert.equal(file.suggestedFilename(),'不卜-mars.png');
     const img=sharp(await file.path());
     const meta=await img.metadata();
     assert.equal(meta.width,width);
