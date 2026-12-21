@@ -11,13 +11,14 @@ function checked(result) {
 
 try {
   const { index } = checked(await pagefind.createIndex());
-  let count = 0;
+  let count = 0, pages = 0;
   for (const path of globSync('**/index.html', { cwd: 'dist' })) {
     if (path.startsWith('articles/')) continue;
     const content = readFileSync('dist/' + path, 'utf8');
     if (!content.includes('data-pagefind-body')) continue;
     checked(await index.addHTMLFile({ sourcePath: path, content }));
-    count++;
+    if(path.startsWith('labs/') || path.startsWith('log/'))pages++;
+    else count++;
   }
   // Standalone documents need neither Pagefind attributes nor a matching html lang.
   for (const file of htmlFiles) {
@@ -39,7 +40,7 @@ try {
   checked(await index.addCustomRecord({language:'zh-cn',url:'/radio/',meta:{title:'星际电台 · Orbit FM'},content:'星际电台 音乐 旋律 音序器 作曲 Orbit FM radio'}));
   checked(await index.addCustomRecord({language:'zh-cn',url:'/binary/',meta:{title:'引力之间 · 双星系统'},content:'引力之间 双星系统 双星 纪念日 星愿 许愿 星空 纪念卡 Binary Stars'}));
   checked(await index.writeFiles({ outputPath: 'dist/pagefind' }));
-  console.log('Pagefind indexed ' + count + ' articles');
+  console.log('Pagefind indexed ' + count + ' articles and ' + pages + ' additional pages');
 } finally {
   await pagefind.close();
 }

@@ -117,7 +117,19 @@ export function prepare(doc,state){
     if(m.cover&&!/^(?:\/(?!\/)|https:\/\/)/.test(m.cover))throw new Error('封面路径无效');
     if([m.category,...m.tags].some(v=>!v.trim()||/[/?#\\]/.test(v)||['.','..'].includes(v)))throw new Error('分类或标签无效');
   }
-  const content=html?serialize(doc):checkArticle(doc,state.posts,state.skipped);
+  let entryDoc=doc;
+  if(!html && doc.remote){
+    const old=state.posts.find(p=>p.path===path)?.doc;
+    const revisions=old?.meta.revisions??m.revisions??[];
+    if(old && !m.draft && releaseTime(old.meta)<=Date.now() && old.body.trim()!==doc.body.trim()){
+      const date=new Date(Math.max(Date.now(),releaseTime(m))+8*3600000).toISOString().slice(0,10);
+      const note={date,description:m.description||m.title};
+      entryDoc={...doc,meta:{...m,revisions:[note,...revisions.filter(r=>r.date!==date)]}};
+    }else if(revisions.length){
+      entryDoc={...doc,meta:{...m,revisions}};
+    }
+  }
+  const content=html?serialize(doc):checkArticle(entryDoc,state.posts,state.skipped);
   if(new TextEncoder().encode(content).length>limit)throw new Error('文件超过 2 MB');
   const assets=(doc.assets||[]).map(({path,base64})=>{
     if(!bundlePath.test(path))throw new Error('资源路径无效');

@@ -1,18 +1,24 @@
 ---
+import Resume from '../Resume.astro';
 import Layout from '../Layout.astro';
 import Banner from '../Banner.astro';
 import List from '../List.astro';
-import { posts } from '../posts';
+import { posts, latest } from '../posts';
 import { kinds } from '../kinds.mjs';
-import { ArrowRight, Zap, LayoutGrid, Rows3, Orbit } from '@lucide/astro';
-const featured = [...posts].sort((a,b) => Number(!!b.pinned) - Number(!!a.pinned));
+import { History, Network, Wrench, Zap, LayoutGrid, Rows3, Orbit } from '@lucide/astro';
+
 ---
 <Layout>
   <Banner title="不卜" label="FLIGHT LOG" home/>
   <section class="wrap latest" id="latest">
     <div class="section">
       <h2><Zap size={26} fill="var(--pop)" stroke-width={2.3}/> 最新动态</h2>
-      <a href="/archives/"><Orbit size={18}/>探索星图 <ArrowRight size={17}/></a>
+      <div class="shortcuts">
+        <a href="/labs/"><Network size={17}/>架构实验室</a>
+        <a href="/tools/"><Wrench size={17}/>开发工具</a>
+        <a href="/log/"><History size={17}/>航行日志</a>
+        <a href="/archives/"><Orbit size={17}/>探索星图</a>
+      </div>
     </div>
     <div class="browse" role="group" aria-label="内容类型">
       <button data-filter="" aria-pressed="true">全部</button>
@@ -23,7 +29,8 @@ const featured = [...posts].sort((a,b) => Number(!!b.pinned) - Number(!!a.pinned
         <button data-layout="list" aria-pressed="false" aria-label="列表视图" title="列表视图"><Rows3 size={18}/></button>
       </div>
     </div>
-    <div id="stream"><List items={featured}/></div>
+    <Resume/>
+    <div id="stream"><List items={latest}/></div>
     <button hidden id="more">加载更多</button>
   </section>
 </Layout>
@@ -53,3 +60,14 @@ const featured = [...posts].sort((a,b) => Number(!!b.pinned) - Number(!!a.pinned
   more.onclick=()=>{limit+=10;render()};
   render();
 </script>
+<style>
+  .section{flex-wrap:wrap;gap:12px}
+  .shortcuts{order:2;display:flex;flex-wrap:wrap;gap:10px 24px}
+  @media(max-width:740px){
+    .shortcuts{width:100%;gap:10px 16px}
+    .shortcuts a{font-size:14px;gap:5px}
+  }
+  @media(max-width:460px){
+    .shortcuts{display:grid;grid-template-columns:repeat(2,1fr)}
+  }
+</style>

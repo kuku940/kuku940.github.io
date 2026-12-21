@@ -1,0 +1,33 @@
+---
+import {BookOpen,ArrowRight,X} from '@lucide/astro';
+---
+<div id="resume-reading" hidden>
+  <a><BookOpen size={18}/><b>继续阅读</b><span></span><small></small><ArrowRight size={17}/></a>
+  <button title="清除阅读记录" aria-label="清除阅读记录"><X size={17}/></button>
+</div>
+<script>
+  import {lastRead,forget} from './reading';
+  const block=document.querySelector<HTMLElement>('#resume-reading')!;
+  const link=block.querySelector('a')!;
+  function render(){
+    const record=lastRead();
+    const source=record && [...document.querySelectorAll<HTMLAnchorElement>('#stream h3 a')].find(a=>a.pathname===record.path);
+    block.hidden=!source;
+    if(!source)return;
+    link.href=source.href+'#resume';
+    link.querySelector('span')!.textContent=source.textContent;
+    link.querySelector('small')!.textContent=Math.round(record.ratio*100)+'%';
+  }
+  block.querySelector('button')!.onclick=()=>{forget();render()};
+  render();
+  addEventListener('pageshow',render);
+  addEventListener('storage',render);
+</script>
+<style>
+  #resume-reading:not([hidden]){display:flex;align-items:center;background:var(--wash);margin-top:18px;padding:6px 8px 6px 16px;border-radius:8px;color:var(--accent);font-size:14px}
+  a{display:flex;align-items:center;gap:10px;min-width:0;flex:1;white-space:nowrap}
+  span{overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  small{font:700 14px monospace;margin-left:auto}
+  a:hover span{text-decoration:underline}
+  @media(max-width:480px){a{gap:6px}a svg{display:none}}
+</style>

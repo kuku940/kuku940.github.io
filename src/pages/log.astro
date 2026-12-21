@@ -1,0 +1,50 @@
+---
+import Layout from '../Layout.astro';
+import Banner from '../Banner.astro';
+import {events} from '../posts';
+import {ArrowUpRight} from '@lucide/astro';
+const days=[...new Set(events.map(e=>e.date.slice(0,10)))];
+---
+<Layout title="航行日志" active="log/" description="按时间回看文章发布与修订、游戏升级和网站更新。">
+  <Banner title="航行日志" label="FLIGHT LOG"/>
+  <section class="wrap log" data-pagefind-body>
+    <h2 data-pagefind-meta="title">航行日志</h2>
+    <div class="browse" role="group" aria-label="日志类型">
+      {['全部',...new Set(events.map(e=>e.kind))].map((kind,i)=>
+        <button data-event={kind} aria-pressed={i===0?'true':'false'}>{kind}</button>)}
+    </div>
+    <div data-pagefind-ignore>
+      {days.map(day=><section class="day">
+        <time datetime={day}>{day}</time>
+        <div>{events.filter(e=>e.date.startsWith(day)).map(e=>
+          <article data-kind={e.kind}>
+            <small>{e.kind}</small>
+            <h3><a href={e.href}>{e.title} {e.summary && ' · '+e.summary} <ArrowUpRight size={16}/></a></h3>
+            <p>{e.description}</p>
+          </article>)}</div>
+      </section>)}
+    </div>
+  </section>
+</Layout>
+<script>
+  const buttons=document.querySelectorAll<HTMLButtonElement>('.log [data-event]');
+  for(const button of buttons)button.onclick=()=>{
+    for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
+    for(const row of document.querySelectorAll<HTMLElement>('.day article'))
+      row.hidden=button.dataset.event!=='全部' && row.dataset.kind!==button.dataset.event;
+  };
+</script>
+<style>
+  .log{max-width:900px;margin-top:36px}
+  h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .browse{margin-bottom:30px;gap:0 20px}
+  .day{display:grid;grid-template-columns:140px 1fr}
+  .day:not(:has(article:not([hidden]))){display:none}
+  time{font:700 16px/1.6 ui-monospace,monospace}
+  article{border-left:2px solid var(--line);padding:0 0 32px 32px;position:relative}
+  article:before{content:'';position:absolute;left:-7px;top:6px;width:10px;height:10px;background:var(--pop);border:1px solid var(--ink);border-radius:50%}
+  small{color:var(--accent);font-weight:700}
+  h3{margin:5px 0;font-size:20px}
+  p{color:var(--body);font-size:15px}
+  @media(max-width:650px){.day{display:block}time{display:block;margin-bottom:12px}article{padding:0 0 24px 18px;margin-left:6px}h3{font-size:18px}}
+</style>

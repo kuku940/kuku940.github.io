@@ -2,12 +2,15 @@ import type { MDXInstance } from 'astro';
 import { htmlFiles, readHtmlPost } from './html-posts.mjs';
 import { buildTime, releaseTime } from './publication.mjs';
 import { validPath } from './path.mjs';
+import {activity} from './activity.mjs';
+import games from './game-releases.json';
+import site from './site-releases.json';
 import { kindOf } from './kinds.mjs';
 
 type Post = {
   path: string; title: string; date: string; category: string; tags: string[];
   description: string; cover?: string;
-  draft?: boolean; pinned?: boolean; publishAt?: string;
+  revisions?: {date:string,description:string}[]; draft?: boolean; pinned?: boolean; publishAt?: string;
 };
 export const link = (path = '') => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path;
 const minutes = (text: string) => Math.max(1, Math.ceil(text.replace(/\s/g, '').length / 400));
@@ -46,5 +49,6 @@ for (const post of posts) {
   }
 }
 posts.sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
+export const {latest,events}=activity(posts,games,site,buildTime);
 export const categories = [...new Set(posts.map(p=>p.category))];
 export const tags = [...new Set(posts.flatMap(p=>p.tags))];

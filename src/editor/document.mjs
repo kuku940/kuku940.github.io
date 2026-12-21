@@ -19,6 +19,9 @@ function checkMeta(meta) {
     if (typeof meta[key] !== 'boolean') throw new Error(key+' 必须为 true 或 false');
   }
   if (meta.tags.some(tag=>typeof tag!=='string')) throw new Error('标签必须是文本');
+  if (meta.revisions!==undefined && (!Array.isArray(meta.revisions) ||
+      meta.revisions.some(r=>typeof r?.date!=='string' || !/^\d{4}-\d\d-\d\d$/.test(r.date) ||
+        !Number.isFinite(Date.parse(r.date)) || typeof r.description!=='string')))throw new Error('请检查修订日期和说明');
   if (!meta.date) throw new Error('请填写文章日期');
   for (const value of [meta.date, meta.publishAt].filter(v=>v!==undefined && v!=='')) {
     if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\d(?:T.*(?:Z|[+-]\d\d:\d\d))?$/.test(value)

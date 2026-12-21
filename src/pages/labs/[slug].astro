@@ -1,0 +1,44 @@
+---
+import Layout from '../../Layout.astro';
+import {labs} from '../../components/labs/topics';
+import {ArrowLeft,ArrowRight,BookOpen} from '@lucide/astro';
+import Experiment from '../../components/labs/Experiment.astro';
+import PoolTimeline from '../../components/labs/PoolTimeline.astro';
+import RedisLab from '../../components/labs/RedisLab.astro';
+import LabState from '../../components/labs/LabState.astro';
+
+export function getStaticPaths(){
+  return labs.map((lab,i)=>({params:{slug:lab.slug},props:{lab,next:labs[(i+1)%labs.length]}}));
+}
+const {lab,next}=Astro.props;
+---
+<Layout title={lab.title+' · 架构实验室'} active="labs/" description={lab.first} cover={lab.post.cover}>
+  <article class="wrap bench" data-pagefind-body>
+    <a href="/labs/" class="back"><ArrowLeft size={16}/>架构实验室</a>
+    <header><small>LAB {lab.number}</small><h1 data-pagefind-meta="title">{lab.title}实验</h1></header>
+    <noscript>请启用 JavaScript 操作实验，或阅读下方原文。</noscript>
+    <div class="content">
+      <p>{lab.first}</p>
+      {lab.primary==='redis-lab'?<RedisLab/>:<Experiment model={lab.primary}/>}
+      {lab.primary==='pool' && <>
+        <p>切换回放方案，观察队列、P99 与累计迟到数的变化。</p>
+        <PoolTimeline/>
+      </>}
+      <p>{lab.second}</p>
+      <Experiment model={lab.secondary}/>
+    </div>
+    <div class="links" data-pagefind-ignore>
+      <a href={lab.post.href}><BookOpen size={17}/>{lab.post.title}</a>
+      <a href={next.href}>下一组 · {next.title}<ArrowRight size={17}/></a>
+    </div>
+  </article>
+  <LabState/>
+</Layout>
+<style>
+  .bench{max-width:800px;padding-top:36px}
+  header{display:flex;align-items:center;gap:16px;margin:24px 0 14px}
+  small{font:700 14px monospace;white-space:nowrap;padding:6px 10px;background:var(--wash);color:var(--accent);border-radius:5px}
+  h1{font-size:clamp(23px,4vw,36px)}
+  p{color:var(--body);margin-top:22px}
+  .links{justify-content:space-between;border-top:1px solid var(--line);padding-top:24px;margin-top:32px}
+</style>

@@ -28,7 +28,7 @@ const { post, title, active, labels, items, discussion, atlas } = Astro.props;
 const label = active==='tags/'?'TAGS':active==='categories/'?'CATEGORIES':'ARCHIVE';
 const years = [...new Set(posts.map(p=>p.date.slice(0,4)))];
 ---
-<Layout title={title} active={active??'archives/'} description={post?.description}>
+<Layout title={title} active={active??'archives/'} description={post?.description} cover={post?.cover} article={!!post}>
 {post ? <Reader post={post}/> : discussion ?
   <section class="wrap intro-page">
     <h1>{title}</h1>

@@ -653,3 +653,59 @@ test('sustained slow rendering falls back but a manual override wins',async t=>{
   }));
   assert.equal(await p.locator('.flight.live').count(),1);
 });
+
+test('updates, RSS destinations, social covers and log filters',async t=>{
+  const p=await open(t,{viewport:{width:360,height:760}});
+  await p.goto(url,{waitUntil:'domcontentloaded'});
+  const row=p.locator('#stream .row[data-kind=game]').filter({hasText:'霓虹超车'});
+  await p.click('[data-filter=game]');
+  await row.waitFor({state:'visible'});
+  assert.match(await row.locator('time').innerText(),/更新于/);
+  const rss=await (await p.request.get(url+'rss.xml')).text();
+  assert.ok(rss.includes('<link>https://kuku940.github.io/games/neon-overpass/</link>'));
+  await p.click('.shortcuts a[href="/log/"]');
+  await p.click('[data-event="游戏更新"]');
+  assert.equal(await p.locator('.day article:not([data-kind="游戏更新"]):visible').count(),0);
+  await p.locator('.day article:visible a').filter({hasText:'暂存续玩'}).click();
+  assert.equal(await p.locator('meta[property="og:image"]').getAttribute('content'),'https://kuku940.github.io/articles/neon-overpass.png');
+});
+
+test('independent lab panels, mobile layout, shared parameters and original article',async t=>{
+  const p=await open(t,{viewport:{width:360,height:800}});
+  await p.goto(url+'labs/');
+  const topics=await p.locator('.directory .grid a').evaluateAll(links=>links.map(a=>a.href));
+  assert.equal(topics.length,10);
+  let panels=0;
+  for(const href of topics){
+    await p.goto(href,{waitUntil:'domcontentloaded'});
+    await p.locator('architecture-lab .share-lab').first().waitFor();
+    panels+=await p.locator('.content .share-lab:visible').count();
+    assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),href);
+  }
+  assert.equal(panels,21);
+  await p.goto(url+'labs/thread-pool/#lab=pool&queue=8&delivery=1');
+  await p.locator('[data-model=pool] .share-lab').waitFor();
+  assert.equal(await p.locator('[name=queue]').inputValue(),'8');
+  assert.deepEqual(await p.locator('[data-model=pool] .measures b').allTextContents(),['4','6','0']);
+  await p.click('.bench .links a:first-child');
+  await p.waitForURL(url+'2026/12/16/thread-pool/');
+  assert.equal(await p.locator('meta[property="og:type"]').getAttribute('content'),'article');
+});
+
+test('continue reading restores progress, respects ordinary links and clears on completion',async t=>{
+  const p=await open(t);
+  const article=url+'2026/12/16/thread-pool/';
+  await p.goto(article);
+  const halfway=await p.evaluate(()=>Math.round((document.querySelector('.prose .content').getBoundingClientRect().bottom-innerHeight)/2));
+  await p.evaluate(y=>scrollTo(0,y),halfway);
+  await p.waitForFunction(()=>localStorage.getItem('bubu:reading:v1'));
+  await p.goto(article);
+  assert.equal(await p.evaluate(()=>scrollY),0);
+  await p.goto(url,{waitUntil:'domcontentloaded'});
+  await p.click('#resume-reading a');
+  await p.waitForFunction(y=>Math.abs(scrollY-y)<15,halfway);
+  await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+  await p.waitForFunction(()=>!localStorage.getItem('bubu:reading:v1'));
+  await p.goto(url,{waitUntil:'domcontentloaded'});
+  assert.ok(await p.isHidden('#resume-reading'));
+});

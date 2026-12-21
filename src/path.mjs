@@ -1,5 +1,5 @@
 const reserved = new Set([
-  'binary','radio','tools','games','articles','tags','categories','archives','about',
+  'log','labs','binary','radio','tools','games','articles','tags','categories','archives','about',
   'editor','favorites','stats','discussion','404','404.html','threads.json',
   'rss.xml','next-release.json','sitemap-index.xml','favicon.svg',
   'bundles','uploads','pagefind','orbits','_astro'

@@ -166,3 +166,10 @@ GitHub Pages 的 Source 使用 GitHub Actions。推送到 `master` 或在该分�
 工作流每小时第 17 分钟检查 `/next-release.json`。该文件仅包含下一次发布时间戳或 null。到期后重新构建并发布，不保证准点；也可以手动触发。上线前可用 `npm run build` 和 `npm run preview` 检查正式版。
 
 执行 `npm test` 在临时副本里构建并检查三种格式，不会将示例发布到正式站。
+
+### 航行日志与架构实验室
+
+- 首页按最近更新排序，置顶优先。归档、上下篇和 RSS 保留首发日期。游戏记录来自 `src/game-releases.json`，每款游戏的新记录放在最前。
+- Markdown 和 MDX 可在文件头添加 `revisions` 列表，每条包含 `date`（字符串 YYYY-MM-DD）和 `description`。创作中心发布已上线文章的正文改动时，自动按北京时间合并当天的修订记录。直接提交文章时请在文件头补充说明。
+- 网站版本说明维护在 `src/site-releases.json`。日志在构建时汇总，入口为 `/log/`。实验目录在 `src/components/labs/topics.ts`，按文章路径末段关联到「看得见的架构」系列。
+- 「继续阅读」仅在本机浏览器存储最近一篇文章的路径和阅读比例。读完、点击清除或清空站点数据后移除。

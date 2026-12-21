@@ -1,0 +1,33 @@
+---
+import Layout from '../../Layout.astro';
+import Banner from '../../Banner.astro';
+import {labs} from '../../components/labs/topics';
+import {ArrowUpRight, Wrench} from '@lucide/astro';
+---
+<Layout title="架构实验室" active="labs/" description="用交互实验观察系统瓶颈、分布式故障与大模型行为。">
+  <Banner title="架构实验室" label="SYSTEMS LAB"/>
+  <section class="wrap directory" data-pagefind-body>
+    <div class="section">
+      <h2 data-pagefind-meta="title:架构实验室">{labs.length} 个主题 · {labs.length*2+labs.filter(lab=>lab.primary==='pool').length} 个实验</h2>
+      <a href="/tools/"><Wrench size={16}/>开发工具</a>
+    </div>
+    <div class="grid">
+      {labs.map(lab=><a href={lab.href}>
+        <img src={lab.post.cover} alt="" loading="lazy"/>
+        <div><small>LAB {lab.number}</small><h3>{lab.title}<ArrowUpRight size={18}/></h3>
+        <p>{lab.first}</p></div>
+      </a>)}
+    </div>
+  </section>
+</Layout>
+<style>
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:24px;margin-top:22px}
+  .grid a{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:block}
+  .grid a:hover{transform:translateY(-3px);border-color:var(--accent)}
+  img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+  .grid div{padding:18px 20px 22px}
+  small{font:700 13px monospace;letter-spacing:.1em;color:var(--accent)}
+  h3{display:flex;align-items:center;justify-content:space-between;font-size:21px;margin:5px 0 9px}
+  p{font-size:15px;color:var(--body)}
+  @media(max-width:460px){.section{flex-wrap:wrap}.section h2{font-size:18px}.section a{font-size:13px}}
+</style>

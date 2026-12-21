@@ -4,7 +4,11 @@ import { link } from './posts';
 import Views from './Views.astro';
 import { Radio, Stars } from '@lucide/astro';
 import './style.css';
-const {title,active='',description='不卜 · 善易者不卜'} = Astro.props;
+import orbit from '../orbit.png';
+const {title,cover,article=false,active='',description='不卜 · 善易者不卜'} = Astro.props;
+const pageTitle=title ? title+' | 不卜' : '不卜 · 善易者不卜';
+const canonical=new URL(Astro.url.pathname,Astro.site);
+const image=new URL(cover && cover!=='stack'?cover:orbit.src,Astro.site);
 const nav = [['','首页'],['archives/','探索'],['games/','像素星港'],['tools/','轨道实验室'],['about/','关于'],['editor/','创作中心']];
 const selected=['tags/','categories/'].includes(active)?'archives/':active;
 const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空巡航']];
@@ -32,10 +36,19 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   <meta name="description" content={description}/>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>{title ? title+' | 不卜' : '不卜 · 善易者不卜'}</title>
+  <title>{pageTitle}</title>
+  {active!=='404' && <>
+    <meta property="og:title" content={pageTitle}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:site_name" content="不卜"/>
+    <meta property="og:type" content={article?'article':'website'}/>
+    <meta property="og:url" content={canonical.href}/>
+    <meta property="og:image" content={image.href}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+  </>}
   {active==='404'
     ? <meta name="robots" content="noindex" />
-    : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    : <link rel="canonical" href={canonical} />}
   <link rel="alternate" type="application/rss+xml" title="不卜" href={link('rss.xml')}/>
   <noscript><style>
     .tools, #latest .browse, .port .browse { display:none }
@@ -67,13 +80,13 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
  </div>
 </header>
 <main><slot /></main>
-<footer class="wrap"><span>© {new Date().getFullYear()} 不卜</span><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
+<footer class="wrap"><span>© {new Date().getFullYear()} 不卜</span><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
 {!['editor/','tools/'].includes(active) && <span hidden id="track-page"><Views global/></span>}
 <dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
   <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索文章、游戏与工具" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
   <div class="jump">
     <h2>快速导航</h2>
-    {([['archives','探索',BookOpen],['games','像素星港',Gamepad2],['tools','轨道实验室',FlaskConical],['radio','星际电台',Radio],['binary','引力之间 · 双星系统',Stars],['favorites','我的收藏',Bookmark],['editor','创作中心',PenLine],['stats','访问统计',ChartColumn]] as const).map(([path,name,Icon])=>
+    {([['archives','探索',BookOpen],['games','像素星港',Gamepad2],['tools','轨道实验室',FlaskConical],['labs','架构实验室',BookOpen],['log','航行日志',PenLine],['radio','星际电台',Radio],['binary','引力之间 · 双星系统',Stars],['favorites','我的收藏',Bookmark],['editor','创作中心',PenLine],['stats','访问统计',ChartColumn]] as const).map(([path,name,Icon])=>
       <a href={link(path+'/')}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
   </div>
   <section aria-live="polite"></section>

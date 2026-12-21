@@ -8,7 +8,7 @@ import sky from './assets/laptop.png';
 import stack from './assets/stack.png';
 import orbit from '../orbit.png';
 import Bookmark from './Bookmark.astro';
-interface Props { items: typeof posts }
+interface Props { items: (typeof posts[number] & {update?:{date:string,description:string}})[] }
 const {items}=Astro.props;
 const [day,mars,night] = await Promise.all([sky,stack,orbit].map(src=>getImage({src,width:900,format:'webp',quality:85})));
 ---
@@ -25,13 +25,13 @@ const [day,mars,night] = await Promise.all([sky,stack,orbit].map(src=>getImage({
         {p.pinned && <span class="pin"><Pin size={14}/>置顶</span>}
         {import.meta.env.DEV && p.draft && <span>草稿</span>}
         <a class="category" href={link('categories/'+p.category+'/')}><Icon size={16}/>{p.category==='未分类'?kinds[p.kind][0]:p.category}</a>
-        <time datetime={p.date}><CalendarDays size={15}/>{p.date.slice(0,10)}</time>
+        <time datetime={p.update?.date??p.date} title={p.update?'首发于 '+p.date.slice(0,10):undefined}><CalendarDays size={15}/>{p.update?'更新于 ':''}{(p.update?.date??p.date).slice(0,10)}</time>
         {['article','note','report'].includes(p.kind)&&<span><Clock3 size={15}/>{p.minutes} 分钟</span>}
         <Bookmark href={p.href}/>
         {p.href.startsWith('/articles/') && <a href={p.kind==='game'?url+'#discussion':'/discussion'+p.href+'/'}>评论与点赞</a>}
       </div>
       <h3><a href={url}>{p.title}</a></h3>
-      <p>{p.description}</p>
+      <p>{p.update?.description||p.description}</p>
       <div class="tags">{p.tags.map(tag=><a href={link('tags/'+tag+'/')}>#{tag}</a>)}
         <a class="content-action" href={p.kind==='game'?url+'?play':url}>{kinds[p.kind][1]} <ArrowUpRight size={17}/></a>
       </div>

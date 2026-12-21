@@ -16,7 +16,7 @@ const neon=game.href==='/articles/neon-overpass.html';
 const art=game.cover && game.cover!=='stack'?game.cover:'/favicon.svg';
 const versions=releases[game.href as keyof typeof releases] ?? [];
 ---
-<Layout title={game.title} active="games/" description={game.description}>
+<Layout title={game.title} active="games/" description={game.description} cover={game.cover}>
   <article class="wrap game" data-game={game.href}>
     <a href="/games/" class="back"><ArrowLeft size={16}/>像素星港</a>
     <h1>{game.title}</h1>

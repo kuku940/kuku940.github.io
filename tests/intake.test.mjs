@@ -111,3 +111,21 @@ test('reject ambiguous, missing, oversized and out-of-scope assets',async()=>{
     {'a.html':html,'code.exe':'x'}, {'file.md':'a'.repeat(2100000)}
   ])await assert.rejects(intake(zip(entries)));
 });
+
+test('publishing a changed Markdown article keeps prior revisions and skips unchanged bodies',async()=>{
+  const path='src/posts/demo.md',sha='original';
+  const old=await intake(new File(['# 原稿'],'demo.md'));
+  old.meta.date='2020-01-01';
+  old.meta.draft=false;
+  old.meta.revisions=[{date:'2020-01-02',description:'旧记录'}];
+  old.remote={path,sha};
+  const state={posts:[{path,sha,doc:old}]};
+  const updated=await intake(new File(['# 新正文'],'demo.md'),old);
+  updated.meta.draft=false;
+  const result=await intake(new File([prepare(updated,state)[0].content],'demo.md'));
+  assert.equal(result.meta.revisions.length,2);
+  assert.equal(result.meta.revisions[1].description,'旧记录');
+  assert.equal(old.meta.revisions.length,1);
+  const unchanged=await intake(new File([prepare(old,state)[0].content],'demo.md'));
+  assert.deepEqual(unchanged.meta.revisions,old.meta.revisions);
+});

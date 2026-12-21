@@ -2,6 +2,7 @@
 import { Check, Copy, ArrowUp, ArrowLeft, ArrowRight, Clock3 } from '@lucide/astro';
 import { link, posts, readerPosts } from './posts';
 import { destination } from './kinds.mjs';
+import {labs} from './components/labs/topics';
 import Media from './Media.astro';
 import LabState from './components/labs/LabState.astro';
 import Discussion from './Discussion.astro';
@@ -11,6 +12,7 @@ import { MessageCircle } from '@lucide/astro';
 import 'katex/dist/katex.min.css';
 interface Props { post: typeof readerPosts[number] }
 const {post} = Astro.props;
+const lab=labs.find(item=>item.post.href===post.href);
 const { Content } = post;
 const headings = post.getHeadings().filter(h=>h.depth === 2);
 const index = posts.findIndex(p=>p.href === post.href);
@@ -34,6 +36,7 @@ const related = posts.filter(p=>p.href !== post.href)
       <span><Clock3 size={16}/> {post.minutes} 分钟</span>
       <Views/>
       <a href="#discussion" data-pagefind-ignore><MessageCircle size={16}/> 评论</a>
+      {lab && <a href={lab.href} data-pagefind-ignore>进入{lab.title}实验 →</a>}
       <Bookmark href={post.href}/>
     </div>
   </div>
@@ -70,7 +73,9 @@ const related = posts.filter(p=>p.href !== post.href)
 <LabState/>
 <template id="copy"><button aria-label="复制代码" title="复制代码"><Copy size={16}/><Check size={16}/></button></template>
 <script>
+  import {trackReading} from './reading';
   const progress = document.querySelector<HTMLElement>('.progress')!;
+  trackReading(document.querySelector<HTMLElement>('.prose .content')!,progress);
   const toc = document.querySelector('aside details')!;
   const anchors = [...toc.querySelectorAll('a')];
   const sections = [...document.querySelectorAll('.prose h2')];
@@ -78,7 +83,6 @@ const related = posts.filter(p=>p.href !== post.href)
   function update() {
     const total = Math.max(1,document.documentElement.scrollHeight-innerHeight);
     const ratio = Math.min(1,scrollY/total);
-    progress.style.transform = 'scaleX('+ratio+')';
     let active = 0;
     sections.forEach((h,i)=>{ if (h.getBoundingClientRect().top < 120 || ratio >= .999) active = i; });
     anchors.forEach((a,i)=>a.classList.toggle('current',i===active));
