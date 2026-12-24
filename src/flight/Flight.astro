@@ -62,6 +62,23 @@ import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,
       canvas.replaceWith(canvas.cloneNode(false));
     }
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    const cat=document.querySelector<HTMLVideoElement>('.scene-art video')!;
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}).connection;
+    cat.muted=true;
+    cat.addEventListener('playing',()=>cat.classList.toggle('playing',!cat.paused));
+    cat.addEventListener('error',()=>cat.classList.remove('playing'));
+    function syncCat(){
+      const still=root.dataset.scene!=='cat'||root.dataset.motion==='off'||reduce.matches||
+        connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType??'');
+      if(still||!loaded||!visible||!onPage||document.hidden){
+        cat.pause();
+        if(still)cat.classList.remove('playing');
+        return;
+      }
+      // Leave the still visible until a frame plays, including on autoplay failure.
+      if(!cat.src)cat.src='/orbits/typing.mp4';
+      if(cat.paused&&!cat.error)cat.play().catch(()=>cat.classList.remove('playing'));
+    }
     function wanted(){
       return root.dataset.scene==='flight'&&onPage&&loaded&&visible&&!document.hidden&&root.dataset.art!=='classic'&&(!reduce.matches||root.dataset.art==='space');
     }
@@ -85,6 +102,7 @@ import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,
       }catch{fallback()}
     }
     function sync(){
+      syncCat();
       updateClock();
       pause.ariaLabel=pause.title=root.dataset.motion==='off'?'继续飞行':'暂停飞行';
       sign.textContent=document.querySelector('#choices [data-value="'+root.dataset.theme+'"]')?.textContent??'';
@@ -103,7 +121,7 @@ import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,
     new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme','data-motion','data-art','data-scene']});
     document.addEventListener('visibilitychange',sync);
     reduce.addEventListener('change',sync);
-    window.addEventListener('pagehide',()=>{onPage=false;stop()});
+    window.addEventListener('pagehide',()=>{onPage=false;syncCat();stop()});
     window.addEventListener('pageshow',()=>{onPage=true;sync()});
     window.addEventListener('load',()=>{loaded=true;sync()},{once:true});
     sync();

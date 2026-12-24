@@ -6,7 +6,7 @@ import {Cloud, Bookmark, ArrowRight} from '@lucide/astro';
 import Banner from '../Banner.astro';
 import { posts } from '../posts';
 ---
-<Layout title="我的收藏" active="favorites/">
+<Layout title="我的收藏" active="favorites/" description="查看保存在这台设备上的文章与游戏，继续阅读或管理收藏。">
   <Banner title="我的收藏" label="BOOKMARKS"/>
   <section class="wrap listing" data-favorites>
     <button id="backup"><Cloud size={18}/>云同步</button>

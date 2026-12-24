@@ -531,29 +531,129 @@ test('homepage view choice persists and keyboard search navigates to games',asyn
   await p.waitForURL(url+'games/',{waitUntil:'domcontentloaded'});
 });
 
+test('mobile homepage reaches articles directly and restores the expanded list on return',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url);
+  const articles=p.locator('#stream .row[data-kind=article]:visible h3 a');
+  assert.equal(await articles.count(),10);
+  const title=await articles.first().boundingBox();
+  assert.ok(title.y+title.height<=844);
+  await p.click('[data-filter=game]');
+  await p.click('.home .cta');
+  await p.waitForURL(url+'#articles');
+  assert.equal(await p.getAttribute('[data-filter=article]','aria-pressed'),'true');
+  assert.ok((await articles.first().boundingBox()).y<300);
+  await p.click('#more');
+  assert.ok(await articles.count()>10);
+  const href=await articles.last().getAttribute('href');
+  await articles.last().click();
+  await p.waitForURL(new URL(href,url).href);
+  await p.goBack();
+  assert.equal(await p.getAttribute('[data-filter=article]','aria-pressed'),'true');
+  assert.equal(await articles.last().getAttribute('href'),href);
+  await p.waitForFunction(href=>{
+    const title=document.querySelector('#stream h3 a[href="'+href+'"]');
+    const box=title.getBoundingClientRect();
+    return box.top>=0 && box.bottom<=innerHeight;
+  },href);
+});
+
+test('search finds named pages, aliases and content without duplicate destinations',async t=>{
+  const p=await open(t);
+  await p.goto(url);
+  await p.click('#open');
+  const entries=p.locator('[data-index] section a');
+  for(const [term,path] of [['像素星港','/games/'],['游戏','/games/'],['关于我','/about/'],['我的收藏','/favorites/'],
+    ['访问统计','/stats/'],['标签','/tags/'],['分类','/categories/'],['架构实验室','/labs/'],['星际电台','/radio/']]){
+    await p.fill('[data-index] input',term);
+    await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
+    const urls=await entries.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+    assert.equal(urls[0],path,term);
+    assert.equal(new Set(urls).size,urls.length);
+  }
+  await p.fill('[data-index] input','线程池');
+  await p.waitForSelector('[data-index] section a[href="/2026/12/16/thread-pool/"]');
+  await p.fill('[data-index] input','探索星图');
+  await p.keyboard.press('Enter');
+  await p.waitForURL(url+'archives/');
+});
+
+test('mobile navigation and article outline support keyboard and section jumps',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url+'2026/12/16/thread-pool/');
+  await p.focus('#mobile');
+  await p.keyboard.press('Enter');
+  assert.ok(await p.locator('#nav a:first-child:focus').count());
+  await p.keyboard.press('Escape');
+  assert.ok(await p.locator('#mobile:focus').count());
+  const toc=p.locator('aside details').first();
+  assert.ok((await toc.boundingBox()).y<(await p.locator('.prose').boundingBox()).y);
+  await toc.locator('summary').click();
+  await toc.locator('a').nth(2).click();
+  await p.waitForFunction(()=>Math.abs(document.querySelectorAll('.prose h2')[2].getBoundingClientRect().top)<60);
+  assert.equal(await toc.evaluate(d=>d.open),false);
+  await p.setViewportSize({width:1200,height:800});
+  await p.waitForSelector('aside details[open]');
+});
+
 test('cat banner follows motion preferences and retains the original still',async t=>{
   const p=await open(t,{reducedMotion:'reduce'});
   const loops=[];
-  p.on('request',r=>{if(r.url().endsWith('/orbits/typing.webp'))loops.push(r.url())});
-  const waitForImage=name=>p.waitForFunction(file=>{
+  p.on('request',r=>{if(r.url().includes('/orbits/typing.'))loops.push(r.url())});
+  const still=()=>p.waitForFunction(()=>{
     const img=document.querySelector('.scene-art img');
-    return img?.complete && img.naturalWidth>0 && img.currentSrc.endsWith('/orbits/'+file);
-  },name);
+    const video=document.querySelector('.scene-art video');
+    return img?.complete && img.naturalWidth>0 && img.currentSrc.endsWith('/orbits/takeoff.webp')
+      && video.paused && !video.classList.contains('playing');
+  });
+  const playing=()=>p.waitForFunction(()=>{
+    const v=document.querySelector('.scene-art video');
+    return v.muted && v.loop && v.playsInline && !v.paused && v.currentTime>0 && v.classList.contains('playing');
+  });
   await p.goto(url);
-  await waitForImage('takeoff.webp');
+  await still();
   assert.deepEqual(loops,[]);
   await p.emulateMedia({reducedMotion:'no-preference'});
-  await waitForImage('typing.webp');
+  await playing();
+  assert.ok(loops.some(path=>path.endsWith('/typing.mp4')));
+  await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+  await p.waitForFunction(()=>document.querySelector('.scene-art video').paused);
+  await p.evaluate(()=>window.scrollTo(0,0));
+  await playing();
   await p.click('#theme');
   await p.uncheck('#motion');
-  await waitForImage('takeoff.webp');
+  await still();
   loops.length=0;
   await p.reload();
-  await waitForImage('takeoff.webp');
+  await still();
   assert.deepEqual(loops,[]);
   await p.click('#theme');
   await p.check('#motion');
-  await waitForImage('typing.webp');
+  await playing();
+  loops.length=0;
+  for(const path of ['about/','404.html']){
+    await p.goto(url+path);
+    assert.equal(await p.getAttribute('.chapter-art','src'),'/orbits/takeoff.webp');
+  }
+  assert.deepEqual(loops,[]);
+});
+
+test('data saving skips animation and media errors leave the original cover usable',async t=>{
+  const p=await open(t,{reducedMotion:'no-preference'});
+  const requests=[];
+  p.on('request',r=>{if(r.url().includes('/orbits/typing.'))requests.push(r.url())});
+  await p.addInitScript(()=>{
+    if(location.search==='?save')Object.defineProperty(navigator,'connection',{value:{saveData:true}});
+  });
+  await p.goto(url+'?save');
+  await p.waitForSelector('.cockpit');
+  assert.deepEqual(requests,[]);
+  await p.route('**/typing.mp4',r=>r.abort());
+  await p.goto(url);
+  await p.waitForFunction(()=>!!document.querySelector('.scene-art video').error);
+  assert.equal(await p.locator('.scene-art video').evaluate(v=>getComputedStyle(v).opacity),'0');
+  assert.ok(await p.locator('.scene-art img').evaluate(i=>i.naturalWidth>1000));
+  assert.ok(await p.locator('.home-links .cta').isVisible());
 });
 
 test('cat cover, favicon, project links and flight switch',async t=>{
@@ -692,7 +792,9 @@ test('no JavaScript: no inert controls and a usable article link',async t=>{
   const p=await open(t,{javaScriptEnabled:false});
   await p.goto(url);
   assert.equal(await p.locator('.flight button:visible').count(),0);
-  assert.equal(await p.locator('.cta').getAttribute('href'),'#latest');
+  assert.equal(await p.locator('.cta').getAttribute('href'),'#articles');
+  assert.ok(await p.locator('#articles h3 a').first().isVisible());
+  assert.ok(await p.locator('.shortcuts a').first().isVisible());
 });
 
 test('low-end hardware skips the scene bundle until explicit opt-in',async t=>{
@@ -743,6 +845,7 @@ test('updates, RSS destinations, social covers and log filters',async t=>{
   assert.match(await row.locator('time').innerText(),/更新于/);
   const rss=await (await p.request.get(url+'rss.xml')).text();
   assert.ok(rss.includes('<link>https://kuku940.github.io/games/neon-overpass/</link>'));
+  await p.click('#more-links');
   await p.click('.shortcuts a[href="/log/"]');
   await p.click('[data-event="游戏更新"]');
   assert.equal(await p.locator('.day article:not([data-kind="游戏更新"]):visible').count(),0);

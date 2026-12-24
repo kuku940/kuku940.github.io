@@ -76,10 +76,22 @@ const related = posts.filter(p=>p.href !== post.href)
   import {trackReading} from './reading';
   const progress = document.querySelector<HTMLElement>('.progress')!;
   trackReading(document.querySelector<HTMLElement>('.prose .content')!,progress);
-  const toc = document.querySelector('aside details')!;
+  const toc = document.querySelector<HTMLDetailsElement>('aside details')!;
   const anchors = [...toc.querySelectorAll('a')];
   const sections = [...document.querySelectorAll('.prose h2')];
-  if (matchMedia('(max-width: 860px)').matches) toc.removeAttribute('open');
+  const compact=matchMedia('(max-width: 860px)');
+  const panels=document.querySelectorAll<HTMLDetailsElement>('.reader aside details');
+  function arrange(){
+    for(const panel of panels)panel.open=!compact.matches && panel===toc;
+  }
+  arrange();
+  compact.addEventListener('change',arrange);
+  for(const panel of panels)panel.addEventListener('toggle',()=>{
+    if(compact.matches && panel.open)for(const other of panels)if(other!==panel)other.open=false;
+  });
+  for(const a of anchors)a.addEventListener('click',e=>{
+    if(compact.matches && !e.metaKey && !e.ctrlKey && !e.shiftKey)toc.open=false;
+  });
   function update() {
     const total = Math.max(1,document.documentElement.scrollHeight-innerHeight);
     const ratio = Math.min(1,scrollY/total);

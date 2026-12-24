@@ -2,7 +2,7 @@
 import { Search, Rss, X, Palette, Check, ArrowUpRight, Menu, Bookmark, Gamepad2, FlaskConical, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
 import { link } from './posts';
 import Views from './Views.astro';
-import { Radio, Stars } from '@lucide/astro';
+import { Radio, Stars, Tags, Folder, UserRound, Home } from '@lucide/astro';
 import './style.css';
 import './illustration.css';
 const {title,cover,article=false,active='',description='不卜 · 善易者不卜'} = Astro.props;
@@ -55,7 +55,8 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     : <link rel="canonical" href={canonical} />}
   <link rel="alternate" type="application/rss+xml" title="不卜" href={link('rss.xml')}/>
   <noscript><style>
-    .tools, #latest .browse, .port .browse { display:none }
+    .tools, #latest .browse, .port .browse, #latest #more-links { display:none }
+    #latest #shortcuts { display:flex;position:static;padding:0;border:0;box-shadow:none;background:none }
     .bar { height:auto;flex-wrap:wrap;padding:10px 0 }
     #nav { display:flex;gap:16px }
   </style></noscript>
@@ -87,11 +88,26 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
 <footer class="wrap"><span><img src="/orbits/cat.png" width="28" height="28" alt=""/>© {new Date().getFullYear()} 不卜</span><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
 {!['editor/','tools/'].includes(active) && <span hidden id="track-page"><Views global/></span>}
 <dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
-  <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索文章、游戏与工具" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
+  <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索栏目、文章、游戏与工具" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
   <div class="jump">
     <h2>快速导航</h2>
-    {([['archives','探索',BookOpen],['games','像素星港',Gamepad2],['tools','轨道实验室',FlaskConical],['labs','架构实验室',BookOpen],['log','航行日志',PenLine],['radio','星际电台',Radio],['binary','引力之间 · 双星系统',Stars],['favorites','我的收藏',Bookmark],['editor','创作中心',PenLine],['stats','访问统计',ChartColumn]] as const).map(([path,name,Icon])=>
-      <a href={link(path+'/')}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
+    {([
+      ['archives','探索星图',BookOpen,'归档 时间归档 文章列表'],
+      ['games','像素星港',Gamepad2,'游戏 小游戏'],
+      ['tools','轨道实验室',FlaskConical,'开发工具 工具箱'],
+      ['labs','架构实验室',BookOpen,'看得见的架构 交互实验'],
+      ['log','航行日志',PenLine,'更新记录 版本'],
+      ['radio','星际电台',Radio,'Orbit FM 音乐'],
+      ['binary','引力之间 · 双星系统',Stars,'双星'],
+      ['favorites','我的收藏',Bookmark,'书签'],
+      ['editor','创作中心',PenLine,'写文章 编辑器'],
+      ['stats','访问统计',ChartColumn,'浏览量 阅读量'],
+      ['categories','分类',Folder,'文章分类'],
+      ['tags','标签',Tags,'文章标签'],
+      ['about','关于我',UserRound,'作者 GitHub'],
+      ['','首页',Home,'不卜 太空猫']
+    ] as const).map(([path,name,Icon,aliases])=>
+      <a href={link(path?path+'/':'')} data-aliases={aliases}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
   </div>
   <section aria-live="polite"></section>
 </dialog>
@@ -142,7 +158,15 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     sync();
     toggle(choices, theme, choices.hidden);
   };
-  mobile.onclick = () => toggle(nav, mobile, !nav.classList.contains('expanded'));
+  mobile.onclick = () => {
+    const open=!nav.classList.contains('expanded');
+    toggle(nav,mobile,open);
+    if(open)nav.querySelector('a')?.focus({preventScroll:true});
+  };
+  nav.addEventListener('focusout',e=>{
+    const next=(e as FocusEvent).relatedTarget;
+    if(next instanceof Node && !nav.contains(next) && next!==mobile)toggle(nav,mobile,false);
+  });
   choices.querySelectorAll('button').forEach(b => b.onclick = () => {
     const value = b.dataset.value!;
     setting('theme',value);
@@ -210,30 +234,51 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     }
   });
   let id = 0;
+  const destinations=Array.from(jump.querySelectorAll('a'));
+  const normalize=(text:string)=>text.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   input.addEventListener('input', async ()=>{
     const current = ++id;
     const query = input.value.trim();
     jump.hidden=!!query;
     cursor=-1;
     jump.querySelector('.selected')?.classList.remove('selected');
-    results.textContent = query ? '搜索中…' : '';
+    results.replaceChildren();
     if(!query) return;
+    // Keep navigation usable even if the full-text index is still loading or offline.
+    const needle=normalize(query);
+    const seen=new Set<string>();
+    for(const entry of destinations){
+      const names=[entry.textContent??'',...(entry.dataset.aliases??'').split(' ')];
+      if(!names.some(name=>normalize(name).includes(needle)))continue;
+      seen.add(entry.href);
+      results.append(entry.cloneNode(true));
+    }
+    const status=document.createElement('span');
+    status.textContent='搜索中…';
+    results.append(status);
     try {
       const pf = await import(/* @vite-ignore */ dialog.dataset.index!);
+      if(current!==id)return;
       const data = await pf.search(query);
+      if(current!==id)return;
       const hits = await Promise.all(data.results.map((item:any)=>item.data()));
       if(current !== id) return;
-      results.textContent = hits.length ? '' : '没有找到相关内容';
+      status.remove();
       for(const hit of hits){
         const a = document.createElement('a');
         a.href = hit.url;
+        if(seen.has(a.href))continue;
+        seen.add(a.href);
         a.textContent = hit.meta.title;
-        a.onclick = ()=>dialog.close();
         results.append(a);
       }
+      if(!seen.size)results.textContent='没有找到相关内容';
     } catch {
-      if(current === id) results.textContent = '搜索索引加载失败，请稍后重试。';
+      if(current===id)status.textContent='全文搜索暂不可用，请稍后重试。';
     }
+  });
+  dialog.addEventListener('click',e=>{
+    if((e.target as Element).closest('a'))dialog.close();
   });
 </script>
 </body>

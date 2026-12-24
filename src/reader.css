@@ -20,8 +20,14 @@ aside .back { margin-top:22px }
 .reader:has(.lab-series) .content > details summary { font-weight:650;font-size:16px;color:var(--accent);padding:12px 0 0;cursor:pointer }
 .reader:has(.lab-series) .content > details[open] summary { margin-bottom:12px }
 @media(max-width:860px){
-  .reader:has(.lab-series) { display:flex;flex-direction:column }
-  .reader:has(.lab-series) aside { order:1;align-self:stretch;margin-top:28px }
+  .reader .article-title {border-bottom:none;padding-bottom:0;margin-bottom:12px}
+  .reader aside {display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:24px}
+  .reader aside details {min-width:0;max-width:100%;font-size:14px;color:var(--accent);background:var(--wash);border-radius:12px}
+  .reader aside .lab-series {margin:0;padding:0;border:0}
+  .reader aside details[open] {flex-basis:100%;padding-bottom:8px}
+  .reader aside summary {padding:9px 13px;margin:0}
+  .reader aside details a {border-left-color:transparent;overflow-wrap:anywhere}
+  .reader aside details a:is(.current,[aria-current]) {border-color:var(--accent);background:var(--panel)}
 }
 @media(max-width:600px){
   .reader:has(.lab-series) .content > table { font-size:14px }

@@ -20,7 +20,7 @@ const groups = [
 ] as const;
 const modes = [['source','编辑',PenLine],['split','分栏',Columns2],['render','预览',Eye]] as const;
 ---
-<Layout title="创作中心" active="editor/">
+<Layout title="创作中心" active="editor/" description="在线写 Markdown，预览代码、图表和公式，管理草稿与博客发布。">
   <div id="studio" data-view="split">
     <div class="actions">
       <button id="drafts" title="本机草稿" aria-label="本机草稿"><FolderOpen size={19}/><span>草稿箱</span></button>
@@ -55,7 +55,7 @@ const modes = [['source','编辑',PenLine],['split','分栏',Columns2],['render'
         <div class="render pane">
           <div class="labelbar"><BookOpen size={16}/> <span id="preview-label">实时预览</span></div>
           <iframe id="html-preview" hidden sandbox="allow-scripts" referrerpolicy="no-referrer" title="HTML 隔离预览"></iframe>
-          <div id="result" class="prose"><h1></h1><div id="output"></div></div>
+          <div id="result" class="prose" role="region" aria-labelledby="preview-label" tabindex="0"><h1></h1><div id="output"></div></div>
         </div>
       </div>
       <div class="foot"><span id="saved" role="status"></span><a id="deployment" target="_blank" rel="noopener noreferrer" hidden></a><span id="stats"></span></div>

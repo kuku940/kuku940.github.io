@@ -15,7 +15,7 @@ const colors = HighlightStyle.define([
 export function editorState(doc:string, change:(text:string)=>void) {
   return EditorState.create({doc,extensions:[
     history(), markdown(), syntaxHighlighting(colors), EditorView.lineWrapping,
-    placeholder('开始写作…'), EditorView.contentAttributes.of({'aria-label':'Markdown 正文'}),
+    placeholder('开始写作…'), EditorView.contentAttributes.of({'aria-label':'Markdown 正文',tabindex:'0'}),
     keymap.of([
       {key:'Mod-b',run:view=>format(view,'bold')},
       {key:'Mod-i',run:view=>format(view,'italic')},

@@ -28,7 +28,9 @@
   container-type:inline-size;
 }
 [data-scene=cat] .scene-art {position:absolute;inset:0;pointer-events:none}
-.scene-art img {position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.scene-art :is(img,video) {position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.scene-art video {opacity:0}
+.scene-art video.playing {opacity:1}
 html[data-scene=cat] .banner.home .wrap {
   width:auto;min-height:0;height:auto;aspect-ratio:960/362;padding:0 5%;align-items:center;
 }
@@ -43,8 +45,8 @@ html[data-scene=cat] .banner.home .wrap {
 [data-scene=cat] .flight .cockpit > :not(#change-scene),[data-scene=cat] .flight .station {display:none}
 [data-scene=cat] .flight .cockpit {bottom:14px;right:15px;padding:1px;border-radius:99px}
 [data-scene=cat] #change-scene {border-radius:99px}
-[data-theme=mars] :is(.scene-art img,.takeoff,.art-portrait img) {filter:sepia(.21) hue-rotate(-13deg)}
-[data-theme=night] :is(.scene-art img,.takeoff,.art-portrait img) {filter:brightness(.86) saturate(.92)}
+[data-theme=mars] :is(.scene-art :is(img,video),.takeoff,.art-portrait img) {filter:sepia(.21) hue-rotate(-13deg)}
+[data-theme=night] :is(.scene-art :is(img,video),.takeoff,.art-portrait img) {filter:brightness(.86) saturate(.92)}
 .launchpad {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
 .launchpad a {
   display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:8px;
@@ -63,7 +65,7 @@ html[data-scene=cat] .banner.home .wrap {
 .chapter h1 {font-size:clamp(28px,5cqw,52px);line-height:1.2;margin-top:10px;max-width:57%;--swash:#fff9e5;transform:rotate(-2deg) skew(-5deg)}
 .chapter .chapter-art {width:min(58%,450px);left:auto;right:0;top:50%;transform:translateY(-50%)}
 .chapter.art-systems .chapter-art {width:min(46%,380px)}
-#latest {scroll-margin-top:24px}
+#articles {scroll-margin-top:24px}
 .latest .section h2 {margin-bottom:6px}
 .latest .section h2::after {height:8px;width:52%;left:46%;bottom:-2px}
 .latest .section::after {background:none;border-bottom:2px dashed var(--line)}
@@ -106,6 +108,40 @@ footer.wrap {border-top:2px dashed var(--line)}
   .chapter.art-systems .chapter-art {width:46%}
   .latest .section::after {display:none}
 }
+/* Apply the mobile default before scripts load to keep the first article in place. */
+@media(max-width:760px) and (scripting:enabled){
+  #stream:not([data-ready]):has([data-kind=article]) .row:not([data-kind=article]){display:none}
+}
+@media(max-width:760px){
+  #stream .row:not([hidden]){
+    display:grid;grid-template-columns:minmax(0,1fr) clamp(78px,23vw,140px);
+    gap:6px 12px;align-items:start;background:var(--panel);
+    border:1px solid var(--line);border-radius:16px;padding:12px 14px 10px;margin:0 0 14px;
+  }
+  #stream .summary{display:contents}
+  #stream .meta{grid-area:1/1/2/-1;gap:5px 9px;font-size:12px}
+  #stream .meta .category{padding:2px 8px;font-size:12px}
+  #stream .meta .bookmark{margin-left:auto;min-width:30px;justify-content:center}
+  #stream .bookmark span{display:none}
+  #stream .summary h3{grid-area:2/1;margin:0;line-height:1.45;font-size:clamp(17px,4vw,20px)}
+  #stream .no-cover h3{grid-column:1/-1}
+  #stream .row .cover{grid-area:2/2;aspect-ratio:1.58;width:100%;height:auto;border-radius:10px;margin:1px 0 0}
+  #stream .summary p{grid-column:1/-1;margin:2px 0 0;font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #stream .tags{grid-column:1/-1;margin:0;gap:2px 10px;font-size:13px}
+  #stream .content-action{white-space:nowrap}
+}
+@media(max-width:460px){
+  #stream .meta .this-year,#stream .meta time svg{display:none}
+}
+@media(max-width:390px){
+  #stream .meta .category svg{display:none}
+  #stream .meta{column-gap:7px}
+}
+@media(max-width:355px){
+  #stream .meta>span svg{display:none}
+  #stream .meta .category{padding-inline:5px}
+  #stream .meta{column-gap:5px}
+}
 @media(max-width:700px){
   [data-scene=cat] .home {width:calc(100% - 40px);margin-top:16px;border-radius:19px}
   .chapter {margin-top:16px;padding:25px 5%;border-radius:16px}
@@ -145,7 +181,7 @@ footer.wrap {border-top:2px dashed var(--line)}
   html[data-scene=cat] .banner.home .wrap {height:auto;aspect-ratio:1.36;padding:0 6%;align-items:flex-start}
   [data-scene=cat] .home .intro {padding:7% 0 0;max-width:100%}
   [data-scene=cat] .scene-art {top:auto;bottom:0;height:75%;width:100%;overflow:hidden;mask-image:linear-gradient(transparent,#000 16%)}
-  [data-scene=cat] .scene-art img {width:auto;height:100%;left:auto;right:-13%}
+  [data-scene=cat] .scene-art :is(img,video) {width:auto;height:100%;left:auto;right:-13%}
   [data-scene=cat] .hello {width:24cqw}
   [data-scene=cat] .home .intro h1 {font-size:14cqw;margin:0 0 4cqw}
   [data-scene=cat] .home .intro p {font-size:clamp(14px,4cqw,19px)}

@@ -64,7 +64,7 @@
 .lab-edit .cm-scroller,#lab-diff { font:14px/1.8 ui-monospace,Menlo,Consolas,monospace }
 .lab-edit .cm-content { padding:14px 0;caret-color:var(--accent) }
 .lab-edit .cm-line { padding-inline:12px }
-.lab-edit .cm-gutters { background:var(--panel);border:none;color:color-mix(in srgb,var(--muted) 78%,var(--paper)) }
+.lab-edit .cm-gutters { background:var(--panel);border:none;color:var(--muted) }
 .lab-edit .cm-lineNumbers .cm-gutterElement { padding-left:14px }
 #lab-diff { margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 20px }
 #lab-diff ins { background:#21bc8338;text-decoration:none }
