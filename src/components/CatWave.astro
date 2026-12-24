@@ -1,0 +1,103 @@
+<button type="button" id="cat-wave" hidden aria-label="和太空猫打个招呼" title="和太空猫打个招呼"></button>
+<svg viewBox="0 0 2041 770" class="wave-art" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <!-- The far arm stays behind the tilted laptop lid throughout its swing. -->
+    <clipPath id="behind-lid">
+      <path d="M850 106H1322V487L1298 513V542H1242L1176 378Q1166 357 1149 359L951 370H850Z"/>
+    </clipPath>
+  </defs>
+  <g class="float" stroke="#101835" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#behind-lid)">
+    <path fill="#293046" d="M1185 471L1220 422L1287 413Q1310 423 1312 461L1311 507L1228 526Z"/>
+    <path fill="#495574" d="M1221 517L1288 502L1317 510L1244 531Z"/>
+    <path d="M1228 520L1289 508L1311 512L1244 528M1251 515L1267 524M1270 512L1285 520" fill="none"/>
+    <path fill="#ffdfb5" d="M1308 465Q1308 422 1262 416Q1228 412 1167 385L1129 462Q1180 498 1248 507Q1300 516 1308 465Z"/>
+    <path fill="#8b93a1" stroke="none" d="M1158 451Q1285 512 1303 449Q1310 499 1264 504Q1203 505 1150 471Z"/>
+    <path d="M1259 417Q1208 436 1220 498M1220 406Q1187 421 1186 480" fill="none" stroke-width="2.5"/>
+    <g class="elbow">
+      <path fill="#ffe0b5" d="M-46 6Q-58-37-42-98H42Q56-53 46 11Q43 46 2 47Q-42 49-46 6Z"/>
+      <path fill="#8b93a1" stroke="none" d="M28-87Q42 36-25 37Q41 66 46 0Q51-46 41-85Z"/>
+      <path d="M-48-46Q-7-64 49-44M-49-29Q-5-48 49-28" fill="none" stroke-width="2.5"/>
+      <path fill="#203556" d="M-48-66Q-57-75-45-103Q-5-120 46-101L50-70Q11-85-48-66Z"/>
+      <g class="paw" fill="#ffe2be">
+        <path d="M-41 6Q-58-13-54-43Q-54-67-34-66Q-25-95 1-80Q20-91 33-65Q58-63 53-34Q62-19 43 3Q11-12-41 6Z"/>
+        <path stroke-width="2.6" d="M-35-66L-33-55M1-80L0-68M33-65L32-56" fill="none"/>
+        <g fill="#f49a84" stroke="#c86655" stroke-width="1.6">
+          <ellipse cx="-34" cy="-39" rx="9" ry="12" transform="rotate(-22 -34 -39)"/>
+          <ellipse cx="-13" cy="-58" rx="9" ry="12"/>
+          <ellipse cx="13" cy="-58" rx="9" ry="12"/>
+          <ellipse cx="34" cy="-39" rx="9" ry="12" transform="rotate(22 34 -39)"/>
+          <path d="M-22-24Q-14-43 0-42Q15-42 23-23C32-5 10-15 0-15C-11-15-33-5-22-24Z"/>
+        </g>
+      </g>
+    </g>
+    <g class="hello-rays" stroke="#ffda50" stroke-width="6" fill="none">
+      <path d="M1006 257L978 247M1023 234L1004 210M1049 222L1046 200"/>
+      <path fill="#fff2aa" stroke="none" d="M998 284Q999 300 1014 301Q999 303 998 318Q996 303 982 301Q996 299 998 284Z"/>
+    </g>
+  </g>
+</svg>
+<style>
+  .wave-art{visibility:hidden;pointer-events:none}
+  .wave-art.active{visibility:visible}
+  #cat-wave{position:absolute;left:58%;top:10%;width:21%;height:42%;border-radius:50%;pointer-events:auto;cursor:pointer}
+  #cat-wave[hidden]{display:none}
+  #cat-wave:focus-visible{outline-color:#ffda50}
+</style>
+<script>
+  const video=document.querySelector<HTMLVideoElement>('.cat-frame video')!;
+  const button=document.querySelector<HTMLButtonElement>('#cat-wave')!;
+  const art=document.querySelector<SVGSVGElement>('.wave-art')!;
+  const body=art.querySelector('.float')!, arm=art.querySelector('.elbow')!;
+  const paw=art.querySelector('.paw')!, rays=art.querySelector('.hello-rays')!;
+  const ease=(t:number)=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,t)));
+  let timer=0,frame=0;
+  function schedule(delay:number){
+    clearTimeout(timer);
+    timer=window.setTimeout(greet,delay);
+  }
+  function stop(){
+    clearTimeout(timer);
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;
+    button.hidden=true;
+    art.classList.remove('active');
+  }
+  function greet(){
+    if(frame||video.paused||button.hidden)return;
+    clearTimeout(timer);
+    const start=performance.now();
+    function draw(now:number){
+      const t=(now-start)/1000;
+      if(t>=2.15){
+        frame=0;
+        art.classList.remove('active');
+        schedule(26000);
+        return;
+      }
+      // Match the torso's translation and roll in the original six-second typing loop.
+      const q=Math.PI*video.currentTime/3;
+      const roll=(.017*Math.sin(2*q-1.65)+.01*Math.cos(q))*180/Math.PI;
+      body.setAttribute('transform',`translate(${1430+12*Math.cos(q+.6)} ${390+16*Math.sin(2*q-.5)}) rotate(${roll}) scale(.953) translate(-1430 -390)`);
+      const lift=ease(t/.46)*ease((2.15-t)/.46);
+      const swing=Math.sin((t-.45)*Math.PI*3.1)*ease((t-.25)/.25)*ease((1.92-t)/.25);
+      body.setAttribute('opacity',String(ease(t/.12)*ease((2.15-t)/.12)));
+      arm.setAttribute('transform',`translate(1169 ${440-lift*37}) rotate(${-114+lift*88+swing*11})`);
+      paw.setAttribute('transform',`translate(0 -81) rotate(${swing*16+lift*9})`);
+      rays.setAttribute('opacity',String(lift*(.7+.3*swing)));
+      art.classList.add('active');
+      frame=requestAnimationFrame(draw);
+    }
+    frame=requestAnimationFrame(draw);
+  }
+  button.onclick=greet;
+  function ready(){
+    if(video.paused||!button.hidden)return;
+    button.hidden=false;
+    schedule(3400);
+  }
+  video.addEventListener('playing',ready);
+  video.addEventListener('pause',stop);
+  video.addEventListener('error',stop);
+  addEventListener('pagehide',stop);
+  if(video.readyState>=3)ready();
+</script>

@@ -1,0 +1,100 @@
+---
+interface Props { name:string; compact?:boolean; banner?:boolean }
+const {name,compact=false,banner=false}=Astro.props;
+// Topic names determine the orbit, so changing the order of posts never changes a planet.
+const seed=Array.from(name).reduce((n,c)=>(Math.imul(n,31)+c.codePointAt(0)!)>>>0,17);
+const palettes=[
+  ['#59dfff','#3961d8','#94fae6'],['#ff9949','#ed5241','#ffde52'],
+  ['#7ee9c3','#169a9b','#ffe470'],['#c2a3ff','#7555cb','#ffafc0'],
+  ['#ffdb59','#fb8738','#82e4fd'],['#ff9fb0','#dd508a','#ffe685'],
+  ['#adbbff','#6868d9','#82f3e3'],['#c5ed7f','#55b58a','#ffc48f']
+];
+const categories:Record<string,number>={'看得见的架构':0,'小游戏':1,'工程实践':2};
+const type=Object.hasOwn(categories,name)?categories[name]:-1;
+// Use a recognizable palette for the illustrated topics. New tags get a stable fallback.
+const topics=new Map<string,[number,number,boolean]>([
+  ['大模型',[3,-22,false]],['Token',[4,15,true]],['Agent',[0,12,false]],
+  ['Redis',[1,-15,false]],['MySQL',[6,22,false]],['Java',[4,-22,false]],
+  ['JVM',[2,17,false]],['RAG',[7,-12,false]],['微服务',[5,18,false]],
+  ['像素风',[5,36,true]],['GitHub Pages',[6,-36,true]]
+]);
+const [color,tilt,ring]=topics.get(name)??[
+  type<0?seed%palettes.length:type,
+  type>=0?[-21,18,-32][type]:(seed%2?-1:1)*(11+Math.floor(seed/11)%29),
+  type!==1 && (type>=0 || seed%3!==1)
+];
+const [lit,shadow,accent]=palettes[color];
+const ink='#101e42';
+---
+<svg class:list={['planet',{compact,'chapter-art':banner}]} viewBox="0 0 180 120" fill="none" aria-hidden="true" stroke={ink} stroke-width={compact?5:2.8} stroke-linecap="round" stroke-linejoin="round">
+  {!compact && <g stroke="none">
+    {[[19,47,1],[147,22,.8],[161,76,1.15],[50,102,.7],[43,14,.5]].map(([x,y,s],i)=>
+      <path transform={`translate(${x} ${y}) scale(${s})`} fill={i%2?ink:'#fffbea'} d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11Z"/>)}
+    <ellipse cx="90" cy="60" rx="84" ry="32" transform={`rotate(${-tilt} 90 60)`} stroke="#fffbea" stroke-width="1.8" stroke-dasharray="5 6"/>
+  </g>}
+  <g transform={`rotate(${tilt} 90 60)`}>
+    {ring && <ellipse cx="90" cy="60" rx="71" ry="16" fill={accent}/>}
+    <circle cx="90" cy="60" r="43" fill={lit}/>
+    <path stroke="none" fill={shadow} d="M118 29C132 72 78 100 50 74A42 42 0 0 0 118 29Z"/>
+    <path d="M62 45Q70 29 92 27" stroke="#fff9e5" stroke-width="5"/>
+    {!compact && type===0 && <g stroke-width="2.4">
+      <path d="M49 60H82L104 39H125M73 97V85L87 71H127M66 62V49H78"/>
+      {[[78,49],[104,39],[87,71],[64,60],[102,71]].map(([x,y])=><rect x={x-4} y={y-4} width="8" height="8" rx="1" fill="#ffda50"/>)}
+    </g>}
+    {!compact && type===1 && <g transform="rotate(-26 90 60)">
+      <path d="M58 53H72V39H86V53H100V39H114V53H100V67H86V53H72V67H58Z" fill="#fff9e5" stroke-width="2"/>
+      <path d="M58 39H72V53H58ZM72 53H86V67H72ZM86 39H100V53H86ZM100 53H114V67H100Z" fill={ink} stroke="none"/>
+      <path d="M22 74H72M12 83H58M41 92H70" stroke="#fff9e5" stroke-width="5"/>
+      <rect x="132" y="43" width="10" height="10" fill={accent}/><rect x="144" y="61" width="6" height="6" fill="#fff9e5"/>
+    </g>}
+    {!compact && type===2 && <g>
+      <path d="M59 63L72 49L84 53L86 40L104 37L111 48L124 44L130 59L117 67L120 81L104 89L94 79L82 86L71 73Z" fill="#fff9e5"/>
+      <circle cx="96" cy="63" r="12" fill={shadow}/>
+    </g>}
+    {!compact && name==='Java' && <g fill="#fff9e5" transform="rotate(12 90 60)">
+      <path d="M106 53H115C127 53 124 70 107 70M66 51H110Q110 81 88 81Q66 81 66 51Z"/>
+      <path d="M70 85H108M82 44C88 39 75 37 84 31M94 44C101 38 89 37 98 29" fill="none"/>
+    </g>}
+    {!compact && name==='大模型' && <g>
+      <path d="M66 51L94 37L115 62L85 82L66 51L115 62M85 82L94 37"/>
+      {[[66,51],[94,37],[115,62],[85,82]].map(([x,y])=><circle cx={x} cy={y} r="6" fill="#fff9e5"/>)}
+    </g>}
+    {!compact && name==='Agent' && <g fill="#fff9e5">
+      <path d="M90 44V34"/><circle cx="90" cy="32" r="4" fill="#ffda50"/>
+      <rect x="62" y="44" width="56" height="36" rx="13"/>
+      <rect x="69" y="50" width="42" height="22" rx="10" fill={ink}/>
+      <path d="M82 58V63M98 58V63" stroke={accent} stroke-width="4"/>
+    </g>}
+    {!compact && name==='Redis' && [68,56,44].map(y=>
+      <path transform={`translate(90 ${y})`} d="M0-11L27 1V6L0 18L-27 6V1ZM-27 1L0 13L27 1" fill="#fff2db"/>)}
+    {!compact && name==='MySQL' && <g fill="#fff9e5">
+      <path d="M68 46V77C68 89 112 89 112 77V46Z"/>
+      <ellipse cx="90" cy="46" rx="22" ry="9" fill={accent}/>
+      <path d="M68 56C68 68 112 68 112 56M68 66C68 78 112 78 112 66" fill="none"/>
+    </g>}
+    {!compact && name==='JVM' && <path d="M57 65H74L83 42L94 79L104 56L110 65H122" stroke-width="5"/>}
+    {!compact && name==='RAG' && <g>
+      <circle cx="85" cy="54" r="18" fill="#fff9e5"/>
+      <path d="M98 67L111 83" stroke-width="7"/><path d="M76 54H94M85 45V63"/>
+    </g>}
+    {!compact && name==='微服务' && <g fill="#fff9e5">
+      <path d="M70 73L90 44L110 73Z"/>
+      {[[90,44],[70,73],[110,73]].map(([x,y])=><rect x={x-8} y={y-8} width="16" height="16" rx="3"/>)}
+    </g>}
+    {!compact && type===-1 && (!topics.has(name)||ring) && <g stroke="none" fill={shadow}>
+      {seed%2 ? <path d="M49 54Q65 45 89 51T131 48L132 55Q111 64 84 57T48 61ZM55 82Q61 73 91 78T127 74Q117 92 93 86T62 89Z"/> :
+        [[76,60,10],[103,40,5],[64,76,4],[97,79,7]].map(([x,y,r])=><circle cx={x} cy={y} r={r} opacity=".82"/>)}
+    </g>}
+    {compact && !ring && <path d="M53 72Q82 53 130 56" stroke={shadow} stroke-width="9"/>}
+    {ring && <path fill={accent} d="M48 47Q17 58 60 62Q90 65 120 62Q163 58 132 47Q161 51 161 59C161 86 19 86 19 59Q19 51 48 47Z"/>}
+    {!compact && <g>
+      <circle cx={ring?148:40} cy={ring?37:30} r={5+seed%4} fill={accent}/>
+      <circle cx={ring?148:40} cy={ring?37:30} r="2" stroke="none" fill="#fff"/>
+    </g>}
+  </g>
+</svg>
+<style>
+  .planet.compact{display:block;width:27px;height:21px;flex:none}
+  .planet.chapter-art{width:min(42%,310px);right:3%;height:96%}
+  @media(max-width:700px){.planet.chapter-art{width:43%;right:0}}
+</style>

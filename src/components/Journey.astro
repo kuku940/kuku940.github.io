@@ -1,0 +1,36 @@
+---
+import Planet from './Planet.astro';
+const {destination='不卜',chapters=0,compact=false}=Astro.props;
+---
+<div class:list={['journey',{compact}]} role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-pagefind-ignore>
+  <div class="trail">
+    <div class="flown"></div>
+    {Array.from({length:chapters},()=><i hidden></i>)}
+    <svg viewBox="0 0 44 28" fill="#fffcf0" stroke="#111e43" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 9L1 14L12 19Z" fill="#ffb432"/>
+      <path d="M15 11L11 2Q23 1 28 9V19Q23 27 11 26L15 17Z" fill="#ff7846"/>
+      <path d="M12 9Q29 3 42 14Q29 25 12 19Z"/>
+      <path d="M32 8Q39 11 42 14Q39 17 32 20Z" fill="#ff7846"/>
+      <circle cx="24" cy="14" r="4" fill="#80e7ff"/>
+    </svg>
+  </div>
+  <Planet name={destination} compact/>
+  <small>0%</small>
+</div>
+<style>
+  .journey{display:flex;gap:5px;align-items:center;pointer-events:none;--distance:0%}
+  .journey:not(.compact){
+    position:fixed;inset:0 0 auto;z-index:8;padding:2px max(12px,env(safe-area-inset-right)) 2px max(12px,env(safe-area-inset-left));
+    box-sizing:border-box;background:var(--paper);border-bottom:1px solid var(--line);
+  }
+  .journey:not(.compact):not([data-visible]){display:none}
+  .trail{position:relative;flex:1;height:3px;margin:0 10px;background:repeating-linear-gradient(to right,var(--line) 0 5px,transparent 5px 9px)}
+  .flown{height:100%;width:var(--distance);background:linear-gradient(90deg,var(--pop),var(--coral));border-radius:5px}
+  .trail i{position:absolute;top:50%;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);background:var(--paper);border:1.5px solid var(--muted)}
+  .trail i.reached{border-color:var(--ink);background:var(--pop)}
+  .trail svg{position:absolute;width:25px;height:17px;left:var(--distance);top:50%;transform:translate(-50%,-50%)}
+  small{min-width:4ch;font:700 12px/1.4 ui-monospace,monospace;text-align:right;color:var(--body)}
+  .journey.compact{flex:0 1 190px;min-width:120px;margin-left:auto}
+  @media(max-width:600px){.journey.compact{min-width:0;width:100%;margin:0}}
+  @media print{.journey{display:none}}
+</style>

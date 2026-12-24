@@ -1,9 +1,7 @@
 ---
 import Layout from '../Layout.astro';
 import Banner from '../Banner.astro';
-import Race from '../assets/arcade.svg';
-import Systems from '../assets/systems.svg';
-import Stars from '../assets/orbits.svg';
+import Planet from '../components/Planet.astro';
 import List from '../List.astro';
 import Reader from '../Reader.astro';
 import Discussion from '../Discussion.astro';
@@ -29,9 +27,7 @@ export function getStaticPaths(){
 }
 const { post, title, active, labels, items, discussion, atlas } = Astro.props;
 const label = active==='tags/'?'TAGS':active==='categories/'?'CATEGORIES':'ARCHIVE';
-const categoryArt:Record<string,[string,typeof Stars]>={
-  '小游戏':['race',Race],'看得见的架构':['systems',Systems]
-};
+const categoryArt=new Map([['小游戏','race'],['看得见的架构','systems']]);
 const years = [...new Set(posts.map(p=>p.date.slice(0,4)))];
 function pageDescription(){
   if(post)return post.description;
@@ -54,7 +50,7 @@ function pageDescription(){
       <List items={posts.filter(p=>p.date.startsWith(year))}/></section>)}
   </Atlas> :
   <>
-    <Banner title={title} label={label}/>
+    <Banner title={title} label={label} planet={!labels && label!=='ARCHIVE'?title:undefined}/>
     <div class="wrap listing">
     <div class="browse">
       {Object.entries({'archives/':'时间归档','categories/':'分类','tags/':'标签'}).map(([path,name])=>
@@ -63,13 +59,13 @@ function pageDescription(){
     {labels ? active==='tags/' ?
       <div class="tag-cloud">
         {labels.map((name:string)=>
-          <a href={link('tags/'+name+'/')}>#{name}<span>{posts.filter(p=>p.tags.includes(name)).length} 篇</span></a>)}
+          <a href={link('tags/'+name+'/')}><Planet name={name} compact/>{name}<span>{posts.filter(p=>p.tags.includes(name)).length} 篇</span></a>)}
       </div> :
       <div class="launchpad categories">
         {labels.map((name:string)=>{
-          const [color,Art]=categoryArt[name]??['stars',Stars];
+          const color=categoryArt.get(name)??'stars';
           return <a href={link('categories/'+name+'/')} class={color}>
-            <Art aria-hidden="true"/>
+            <Planet name={name}/>
             <strong>{name}</strong>
             <span>{posts.filter(p=>p.category===name).length} 篇 <ArrowRight size={17}/></span>
           </a>
@@ -86,6 +82,8 @@ function pageDescription(){
   .tag-cloud a:nth-child(3n+2) span {background:var(--lilac)}
   .tag-cloud a:nth-child(3n) span {background:var(--gold)}
   .tag-cloud a:hover {transform:translateY(-2px);border-color:currentColor}
+  .tag-cloud a:has(:global(.compact)){padding-left:9px;gap:8px}
+  .categories a> :global(.planet){inset:50% 0 auto auto;transform:translateY(-50%);width:53%;height:100%}
   .categories strong {font-size:7.6cqw;max-width:47%}
   @media(max-width:700px){
     .tag-cloud {gap:8px}

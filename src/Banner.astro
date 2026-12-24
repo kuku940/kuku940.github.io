@@ -3,10 +3,12 @@ import { ArrowDown, Sparkle, ArrowUpRight } from '@lucide/astro';
 import Flight from './flight/Flight.astro';
 import ChapterArt from './components/ChapterArt.astro';
 import Greeting from './assets/greeting.svg';
+import CatWave from './components/CatWave.astro';
+import Planet from './components/Planet.astro';
 import Race from './assets/arcade.svg';
 import Systems from './assets/systems.svg';
 import Stars from './assets/orbits.svg';
-const { title, home=false, label } = Astro.props;
+const { title, home=false, label, planet } = Astro.props;
 const designs:Record<string,string>={
   'PIXEL PORT':'race','SYSTEMS LAB':'systems','ABOUT':'portrait','LOST IN SPACE':'portrait',
   'FLIGHT LOG':'log','TAGS':'tags','CATEGORIES':'folders','BOOKMARKS':'saved','STATISTICS':'stats'
@@ -18,9 +20,12 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
 ---
 {home ?
   <section class="banner home">
-    <div class="scene-art" aria-hidden="true">
-      <img {...cat} fetchpriority="high"/>
-      <video muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" width="1272" height="480"></video>
+    <div class="scene-art">
+      <div class="cat-frame">
+        <img {...cat} fetchpriority="high"/>
+        <video muted loop playsinline preload="none" aria-hidden="true" disablepictureinpicture tabindex="-1" width="1272" height="480"></video>
+        <CatWave/>
+      </div>
     </div>
     <Flight/>
     <div class="wrap">
@@ -36,7 +41,8 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
     </div>
   </section> :
   <section class:list={['wrap','chapter','art-'+section]}>
-    {Illustration ? <Illustration class="chapter-art" aria-hidden="true"/> :
+    {planet ? <Planet name={planet} banner/> :
+      Illustration ? <Illustration class="chapter-art" aria-hidden="true"/> :
       section==='portrait' ? <img class="chapter-art" {...cat}/> :
       <ChapterArt design={section}/>}
     <div class="kicker"><Sparkle size={18} fill="currentColor"/>{label}</div>

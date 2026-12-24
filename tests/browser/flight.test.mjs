@@ -470,6 +470,7 @@ for(const [width,height] of [[1280,820],[390,844]]){
     const p=await open(t,{viewport:{width,height}});
     await p.addInitScript(()=>{
       localStorage.setItem('bubu-art','space');
+      localStorage.setItem('bubu-theme','sky');
       // Retain the last frame for pixel sampling in the test only.
       const get=HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext=function(type,options){
@@ -596,8 +597,76 @@ test('mobile navigation and article outline support keyboard and section jumps',
   await p.waitForSelector('aside details[open]');
 });
 
+test('automatic local daylight changes at 07 and 19, explicit palettes survive time and reload',async t=>{
+  const p=await open(t,{timezoneId:'Asia/Shanghai',reducedMotion:'reduce'});
+  await p.clock.install({time:new Date('2026-12-23T22:59:30Z')});
+  await p.goto(url+'tags/');
+  const check=async (mode,palette)=>{
+    assert.equal(await p.getAttribute('html','data-theme'),palette);
+    assert.equal(await p.getAttribute('#choices [aria-pressed=true]','data-value'),mode);
+  };
+  await check('auto','night');
+  await p.clock.fastForward(31000);
+  await check('auto','sky');
+  await p.clock.fastForward(12*60*60*1000);
+  await check('auto','night');
+  await p.click('#theme');
+  await p.click('[data-value=mars]');
+  await p.clock.fastForward(12*60*60*1000);
+  await p.reload();
+  await check('mars','mars');
+  await p.click('#theme');
+  await p.click('[data-value=auto]');
+  await check('auto','sky');
+});
+
+test('tablet hero and headline stay aligned across former breakpoints',async t=>{
+  const p=await open(t,{reducedMotion:'reduce',viewport:{width:620,height:950}});
+  await p.goto(url);
+  const sizes=new Map();
+  for(const width of [620,621,760,761,1024,1049,1050,1280]){
+    await p.setViewportSize({width,height:950});
+    const hero=await p.locator('.home').boundingBox();
+    const article=p.locator('#stream .row[data-kind=article]:visible').first();
+    const title=await article.locator('h3').boundingBox();
+    const cover=await article.locator('.cover').boundingBox();
+    if(width<1050)assert.ok(title.x+title.width<=cover.x);
+    else assert.ok(title.y+title.height<=cover.y);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    sizes.set(width,{hero:hero.height,title:title.y});
+  }
+  assert.ok(Math.abs(sizes.get(620).hero-sizes.get(621).hero)<2);
+  assert.ok(Math.abs(sizes.get(760).title-sizes.get(761).title)<12);
+  await p.setViewportSize({width:390,height:844});
+  await p.goto(url+'labs/');
+  const lab=p.locator('.directory .grid a').first();
+  assert.ok((await lab.boundingBox()).height<210);
+  assert.ok((await lab.locator('img').boundingBox()).x<(await lab.locator('h3').boundingBox()).x);
+  await lab.focus();
+  await p.keyboard.press('Enter');
+  await p.waitForURL(url+'labs/redis-avalanche/');
+});
+
+test('category and tag planets match the selected destination',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url+'categories/');
+  const planets=await p.locator('.categories .planet').evaluateAll(els=>els.map(e=>e.innerHTML));
+  assert.ok(planets.length>=3);
+  assert.equal(new Set(planets).size,planets.length);
+  await p.locator('.categories a').first().click();
+  assert.equal(await p.locator('.chapter-art.planet').innerHTML(),planets[0]);
+  await p.goto(url+'tags/');
+  const icons=await p.locator('.tag-cloud a').evaluateAll(links=>links.map(a=>a.querySelector('.planet').innerHTML));
+  assert.equal(new Set(icons).size,icons.length);
+  const java=p.locator('.tag-cloud a[href="/tags/Java/"]');
+  const tilt=await java.locator('.planet>g').first().getAttribute('transform');
+  await java.click();
+  assert.equal(await p.locator('.chapter-art.planet>g[transform]').first().getAttribute('transform'),tilt);
+});
+
 test('night mode follows the site palette across launch cards, banners and embedded posters',async t=>{
   const p=await open(t,{colorScheme:'light',reducedMotion:'reduce'});
+  await p.addInitScript(()=>localStorage.getItem('bubu-theme') || localStorage.setItem('bubu-theme','sky'));
   const choose=async value=>{
     await p.click('#theme');
     await p.click('#choices [data-value='+value+']');
@@ -673,12 +742,17 @@ test('cat banner follows motion preferences and retains the original still',asyn
   });
   await p.goto(url);
   await still();
+  assert.ok(await p.isHidden('#cat-wave'));
   assert.deepEqual(loops,[]);
   await p.emulateMedia({reducedMotion:'no-preference'});
   await playing();
+  await p.click('#cat-wave');
+  await p.waitForSelector('.wave-art.active');
   assert.ok(loops.some(path=>path.endsWith('/typing.mp4')));
   await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
   await p.waitForFunction(()=>document.querySelector('.scene-art video').paused);
+  await p.waitForSelector('#cat-wave',{state:'hidden'});
+  assert.equal(await p.locator('.wave-art.active').count(),0);
   await p.evaluate(()=>window.scrollTo(0,0));
   await playing();
   await p.click('#theme');
@@ -943,13 +1017,22 @@ test('continue reading restores progress, respects ordinary links and clears on 
   const halfway=await p.evaluate(()=>Math.round((document.querySelector('.prose .content').getBoundingClientRect().bottom-innerHeight)/2));
   await p.evaluate(y=>scrollTo(0,y),halfway);
   await p.waitForFunction(()=>localStorage.getItem('bubu:reading:v1'));
+  const progress=p.locator('.reader .journey');
+  const percent=Number(await progress.getAttribute('aria-valuenow'));
+  assert.ok(Math.abs(percent-50)<=1);
+  assert.ok(await progress.locator('i.reached:visible').count()>0);
+  const planet=await progress.locator('.planet').innerHTML();
   await p.goto(article);
   assert.equal(await p.evaluate(()=>scrollY),0);
   await p.goto(url,{waitUntil:'domcontentloaded'});
+  await p.waitForSelector('#resume-reading .planet');
+  assert.equal(await p.locator('#resume-reading .planet').innerHTML(),planet);
+  assert.equal(Number(await p.getAttribute('#resume-reading .journey','aria-valuenow')),percent);
   await p.click('#resume-reading a');
   await p.waitForFunction(y=>Math.abs(scrollY-y)<15,halfway);
   await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));
   await p.waitForFunction(()=>!localStorage.getItem('bubu:reading:v1'));
+  assert.equal(await progress.getAttribute('aria-valuenow'),'100');
   await p.goto(url,{waitUntil:'domcontentloaded'});
   assert.ok(await p.isHidden('#resume-reading'));
 });

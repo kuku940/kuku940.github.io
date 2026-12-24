@@ -63,11 +63,15 @@ nav a[aria-current]::after {
 #theme { margin-left:5px;background:var(--pop);color:var(--edge);border:1.8px solid var(--edge);box-shadow:1px 2px var(--edge) }
 #theme:hover { transform:translateY(-2px) rotate(-10deg) }
 #choices,nav.expanded { background:var(--paper);box-shadow:0 14px 40px #0a153531;border:1px solid var(--line);border-radius:16px }
-#choices { position:absolute;top:52px;right:0;padding:7px;z-index:5 }
+#choices { position:absolute;top:52px;right:0;padding:7px;z-index:5;max-height:calc(100dvh - 90px);overflow:auto }
 #choices button { width:182px;display:flex;gap:10px;padding:0 12px;border-radius:5px;height:46px;font-size:15px }
 #choices span { width:20px;height:20px;border:1px solid #89898961;border-radius:50%;background:#51d8ff;border-bottom:8px solid #ffdf36;transform:rotate(-28deg) }
 #choices [data-value=mars] span { background:#fc6240;border-bottom-color:#3b1914 }
 #choices [data-value=night] span { background:#272838;border-bottom-color:#7ce9dc }
+#choices [data-value=auto] {height:54px}
+#choices [data-value=auto] span {background:linear-gradient(90deg,#ffda50 50%,#263565 50%);border-bottom-width:1px}
+#choices [data-value=auto] b {text-align:left;font-weight:650}
+#choices [data-value=auto] small {display:block;font-size:11px;color:var(--muted);margin-top:3px}
 #choices svg { margin-left:auto }
 #choices [aria-pressed=false] svg,#mobile { display:none }
 #choices [aria-pressed=true] { background:var(--wash) }
@@ -112,16 +116,7 @@ nav a[aria-current]::after {
 .latest .browse {margin-top:8px}
 .latest .browse>button {font-size:15px}
 .latest .browse small {font:600 12px ui-monospace,monospace}
-@media(min-width:761px){
-  :root:not([data-stream=list]) #stream {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
-  :root:not([data-stream=list]) #stream .row:not([hidden]) {display:flex;flex-direction:column;align-items:stretch;gap:16px;border:0;padding-top:22px}
-  :root:not([data-stream=list]) #stream .summary {display:flex;flex-direction:column;flex:1}
-  :root:not([data-stream=list]) #stream .tags {margin-top:auto;padding-top:16px}
-  :root:not([data-stream=list]) #stream .meta {gap:13px}
-  :root:not([data-stream=list]) #stream .summary h3 {margin-top:6px}
-  :root:not([data-stream=list]) #stream .no-cover {border-top:1px solid var(--line)}
-}
-@media(max-width:760px){
+@media(width < 1050px){
   .display-mode {display:none}
 }
 .cover { display:block;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:var(--wash) }

@@ -19,9 +19,33 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   <meta charset="utf-8"/>
   <style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <script is:inline>
+    // Resolve the palette before the first paint. The flight scene always needs a concrete route.
+    (()=>{
+      const prefs=document.documentElement.dataset;
+      let timer;
+      function apply(mode){
+        const now=new Date();
+        prefs.themeMode=['sky','mars','night'].includes(mode)?mode:'auto';
+        const day=now.getHours()>=7 && now.getHours()<19;
+        const palette=prefs.themeMode==='auto'?(day?'sky':'night'):prefs.themeMode;
+        if(prefs.theme!==palette)prefs.theme=palette;
+        clearTimeout(timer);
+        if(prefs.themeMode==='auto' && !document.hidden){
+          const next=new Date(now);
+          next.setHours(day?19:now.getHours()<7?7:31,0,0,0);
+          timer=setTimeout(()=>apply('auto'),next-now);
+        }
+      }
+      function restore(){
+        try{apply(localStorage.getItem('bubu-theme'))}catch{apply(prefs.themeMode)}
+      }
+      restore();
+      document.addEventListener('bubu:theme',event=>apply(event.detail));
+      document.addEventListener('visibilitychange',()=>apply(prefs.themeMode));
+      addEventListener('pageshow',event=>{if(event.persisted)restore()});
+      addEventListener('storage',event=>{if(!event.key || event.key==='bubu-theme')restore()});
+    })();
     try {
-      const choice = localStorage.getItem('bubu-theme');
-      if (['sky','mars','night'].includes(choice)) document.documentElement.dataset.theme = choice;
       for(const key of ['motion','art','density','reading','stream']){
         const value=localStorage.getItem('bubu-'+key);
         if(value)document.documentElement.dataset[key]=value;
@@ -74,6 +98,9 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     <a class="feed" title="RSS 订阅" aria-label="RSS 订阅" href={link('rss.xml')}><Rss size={19}/></a>
     <button id="theme" aria-label="切换主题" title="切换主题" aria-expanded="false" aria-controls="choices"><Palette size={21}/></button>
     <div id="choices" hidden role="group" aria-label="主题选择">
+      <button data-value="auto" aria-pressed="false" title="按设备当地时间切换"><span></span>
+        <b>自动昼夜<small>07:00 晴空 · 19:00 深空</small></b><Check size={16}/>
+      </button>
       {themes.map(([id,name])=><button data-value={id} aria-pressed="false"><span></span>{name}<Check size={16}/></button>)}
       <label>飞行时启用 3D<input type="checkbox" id="art" role="switch"/></label>
       <label>动态效果<input type="checkbox" id="motion" role="switch"/></label>
@@ -128,12 +155,13 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   const density=document.querySelector<HTMLInputElement>('#density')!;
   const reading=document.querySelector<HTMLInputElement>('#reading')!;
   function setting(key:string,value:string){
-    prefs[key]=value;
+    if(key==='theme')document.dispatchEvent(new CustomEvent('bubu:theme',{detail:value}));
+    else prefs[key]=value;
     try{localStorage.setItem('bubu-'+key,value)}catch{}
     sync();
   }
   function sync(){
-    choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(prefs.theme===b.dataset.value)));
+    choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(prefs.themeMode===b.dataset.value)));
     if(sceneButton)sceneButton.title=prefs.scene==='cat'?'飞行模式':'返回太空猫';
     art.checked=prefs.art!=='classic';
     motion.checked=prefs.motion!=='off';
@@ -143,7 +171,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     reading.title=reading.value+' px';
   }
   sync();
-  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-art']});
+  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-art','data-theme-mode']});
   art.onchange=()=>{
     setting('art',art.checked?'space':'classic');
     if(art.checked)setting('scene','flight');
@@ -174,7 +202,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     theme.focus();
   });
   document.querySelectorAll<HTMLButtonElement>('[data-route]').forEach(button=>button.onclick=()=>{
-    const routes=Array.from(choices.querySelectorAll<HTMLButtonElement>('[data-value]'),b=>b.dataset.value!);
+    const routes=Array.from(choices.querySelectorAll<HTMLButtonElement>('[data-value]:not([data-value=auto])'),b=>b.dataset.value!);
     setting('theme',routes[(routes.indexOf(prefs.theme!)+Number(button.dataset.route)+routes.length)%routes.length]);
   });
   document.querySelector('#pause')?.addEventListener('click',()=>setting('motion',prefs.motion==='off'?'on':'off'));

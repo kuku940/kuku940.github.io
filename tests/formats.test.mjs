@@ -60,7 +60,7 @@ test('a mixed build preserves standalone HTML and lists all formats', t => {
   const home=load(read('index.html'));
   assert.equal(home('.home .flight canvas').length,1);
   assert.equal(home('.flight [data-route]').length,2);
-  assert.equal(home('#choices [data-value]').length,3);
+  assert.deepEqual(home('#choices [data-value]').toArray().map(n=>home(n).attr('data-value')),['auto','sky','mars','night']);
   assert.equal(home('#choices input').length,4);
   for(const route of ['editor','archives','notes/publishing']){
     assert.equal(load(read(route+'/index.html'))('.flight').length,0);

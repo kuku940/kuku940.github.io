@@ -28,7 +28,10 @@
   container-type:inline-size;
 }
 [data-scene=cat] .scene-art {position:absolute;inset:0;pointer-events:none}
-.scene-art :is(img,video) {position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+[data-scene=cat] .flight {pointer-events:none}
+[data-scene=cat] .flight .cockpit {pointer-events:auto}
+.cat-frame {position:absolute;inset:0 0 0 auto;aspect-ratio:2041/770;height:100%;min-width:100%}
+.scene-art :is(img,video,.wave-art) {position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
 .scene-art video {opacity:0}
 .scene-art video.playing {opacity:1}
 html[data-scene=cat] .banner.home .wrap {
@@ -45,8 +48,8 @@ html[data-scene=cat] .banner.home .wrap {
 [data-scene=cat] .flight .cockpit > :not(#change-scene),[data-scene=cat] .flight .station {display:none}
 [data-scene=cat] .flight .cockpit {bottom:14px;right:15px;padding:1px;border-radius:99px}
 [data-scene=cat] #change-scene {border-radius:99px}
-[data-theme=mars] :is(.scene-art :is(img,video),.takeoff,.art-portrait img) {filter:sepia(.21) hue-rotate(-13deg)}
-[data-theme=night] :is(.scene-art :is(img,video),.takeoff,.art-portrait img) {filter:brightness(.86) saturate(.92)}
+[data-theme=mars] :is(.cat-frame,.takeoff,.art-portrait img) {filter:sepia(.21) hue-rotate(-13deg)}
+[data-theme=night] :is(.cat-frame,.takeoff,.art-portrait img) {filter:brightness(.86) saturate(.92)}
 .launchpad {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
 .launchpad a {
   display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:8px;
@@ -96,21 +99,29 @@ html[data-scene=cat] .banner.home .wrap {
 .row .tags {gap:6px 12px}
 .row .tags a:not(.content-action) {color:var(--muted)}
 .row .tags a:not(.content-action):hover {color:var(--accent)}
-@media(min-width:761px){
-  :root:not([data-stream=list]) #stream {gap:24px}
-  :root:not([data-stream=list]) #stream .row:not([hidden]) {padding:0;border-radius:20px;gap:0;border:1px solid var(--line);background:var(--panel)}
-  :root:not([data-stream=list]) #stream .cover {border-radius:19px 19px 0 0}
-  :root:not([data-stream=list]) #stream .summary {padding:18px 22px}
+@media(min-width:1050px){
+  :root:not([data-stream=list]) #stream {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  :root:not([data-stream=list]) #stream .row:not([hidden]) {
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 5;align-items:start;
+    padding:16px 20px;margin-bottom:24px;border-radius:20px;gap:0;border:1px solid var(--line);background:var(--panel)
+  }
+  :root:not([data-stream=list]) #stream .summary {display:contents}
+  :root:not([data-stream=list]) #stream .meta {grid-row:1;gap:6px 12px;font-size:13px}
+  :root:not([data-stream=list]) #stream .meta .bookmark {margin-left:auto}
+  :root:not([data-stream=list]) #stream h3 {grid-row:2;font-size:clamp(21px,1.85vw,25px);margin:5px 0 14px}
+  :root:not([data-stream=list]) #stream .cover {grid-row:3;border-radius:13px;width:100%}
+  :root:not([data-stream=list]) #stream p {grid-row:4;margin-top:13px}
+  :root:not([data-stream=list]) #stream .no-cover p {grid-row:3/5;margin:0}
+  :root:not([data-stream=list]) #stream .tags {grid-row:5;align-self:end;margin-top:10px}
 }
 :is(.article-title,.game,.bench header,:where(#result)) h1::after {width:min(150px,45%);height:10px;bottom:-7px}
-.reader .progress {background:linear-gradient(90deg,var(--coral),var(--pop))}
 .reader aside details a {border-radius:0 10px 10px 0}
 .reader aside details .current {font-weight:700}
 .reader .prose h2::before {border-radius:60% 20%;width:8px}
 footer.wrap {border-top:2px dashed var(--line)}
 #choices {border-radius:18px}
 #choices label {white-space:nowrap}
-#choices button {width:100%;border-radius:10px}
+#choices button {width:100%;min-width:216px;border-radius:10px}
 @media(max-width:1120px){
   [data-scene=cat] .home {width:89%}
   .launchpad {gap:14px;margin-top:14px}
@@ -126,7 +137,7 @@ footer.wrap {border-top:2px dashed var(--line)}
 @media(max-width:760px) and (scripting:enabled){
   #stream:not([data-ready]):has([data-kind=article]) .row:not([data-kind=article]){display:none}
 }
-@media(max-width:760px){
+@media(width < 1050px){
   #stream .row:not([hidden]){
     display:grid;grid-template-columns:minmax(0,1fr) clamp(78px,23vw,140px);
     gap:6px 12px;align-items:start;background:var(--panel);
@@ -143,6 +154,21 @@ footer.wrap {border-top:2px dashed var(--line)}
   #stream .summary p{grid-column:1/-1;margin:2px 0 0;font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #stream .tags{grid-column:1/-1;margin:0;gap:2px 10px;font-size:13px}
   #stream .content-action{white-space:nowrap}
+}
+@media(550px <= width < 1050px){
+  #stream{margin-top:16px}
+  #stream .row:not([hidden]){grid-template-columns:minmax(0,1fr) 28%;gap:6px 16px;padding:16px 18px;margin-bottom:16px;border-radius:18px}
+  #stream .row.no-cover:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  #stream .row .meta{grid-area:1/1;gap:5px 10px}
+  #stream .meta time svg,#stream .meta .this-year{display:none}
+  #stream .summary h3{font-size:clamp(18px,2.65vw,21px);line-height:1.42}
+  #stream .row .cover{grid-area:1/2/5/3;aspect-ratio:1.68;align-self:center;margin:0;border-radius:12px}
+  #stream .summary p{grid-area:3/1;margin:0;line-height:1.65}
+  #stream .tags{grid-area:4/1}
+  .latest .section{margin-top:26px}
+}
+@media(min-width:550px) and (max-width:620px){
+  #stream .meta .category svg{display:none}
 }
 @media(max-width:460px){
   #stream .meta .this-year,#stream .meta time svg{display:none}
@@ -192,19 +218,29 @@ footer.wrap {border-top:2px dashed var(--line)}
   #change-scene {font-size:12px;padding:0 6px}
   .flight:not(.immersive) #change-scene span:last-child {font-size:0;gap:0}
 }
-@media(min-width:621px) and (max-width:740px){
-  [data-scene=cat] .home .intro h1 {margin-bottom:12px}
-  [data-scene=cat] .home .home-links a {margin-top:12px}
+/* Interpolate from the stacked phone crop to the complete 2041 × 770 scene. */
+@media(min-width:391px) and (max-width:960px){
+  html[data-scene=cat] .banner.home .wrap {height:max(37.72cqw,calc(206px + 14.6cqw));aspect-ratio:auto}
+  [data-scene=cat] .scene-art {top:auto;overflow:hidden;height:max(37.72cqw,calc(107px + 24.5cqw));mask-image:linear-gradient(transparent,#000 clamp(0px,calc(56px - 6.8cqw),32px))}
+  [data-scene=cat] .cat-frame {right:calc(min(0px,9.78cqw - 79px) + clamp(-32px,20cqw - 102px,0px))}
+  [data-scene=cat] .home .intro {transform:translateY(min(0px,calc(3.6cqw - 28px)))}
+  [data-scene=cat] .home .intro h1 {font-size:max(8.4cqw,49px);margin:2px 0 14px}
+  [data-scene=cat] .home .intro p {font-size:clamp(14px,3cqw,17px)}
+  [data-scene=cat] .hello {width:max(13cqw,74px)}
+  [data-scene=cat] .home-links a {margin-top:16px}
+  [data-scene=cat] .home-links .cta {padding:7px 13px;gap:6px}
 }
-@media(max-width:620px){
+@media(max-width:390px){
   html[data-scene=cat] .banner.home .wrap {height:auto;aspect-ratio:1.36;padding:0 6%;align-items:flex-start}
   [data-scene=cat] .home .intro {padding:7% 0 0;max-width:100%}
   [data-scene=cat] .scene-art {top:auto;bottom:0;height:75%;width:100%;overflow:hidden;mask-image:linear-gradient(transparent,#000 16%)}
-  [data-scene=cat] .scene-art :is(img,video) {width:auto;height:100%;left:auto;right:-13%}
+  [data-scene=cat] .cat-frame {right:-22%}
   [data-scene=cat] .hello {width:24cqw}
   [data-scene=cat] .home .intro h1 {font-size:14cqw;margin:0 0 4cqw}
   [data-scene=cat] .home .intro p {font-size:clamp(14px,4cqw,19px)}
   [data-scene=cat] .home-links .cta {margin-top:5cqw;padding:7px 11px;gap:6px;font-size:13px}
+}
+@media(max-width:620px){
   [data-scene=cat] .home-links a+a {display:none}
   [data-scene=cat] .flight .cockpit {bottom:7px;right:7px}
   [data-scene=cat] #change-scene {height:27px;padding:0 8px}
