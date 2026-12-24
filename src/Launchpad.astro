@@ -1,0 +1,20 @@
+---
+import {ArrowUpRight} from '@lucide/astro';
+import Arcade from './assets/arcade.svg';
+import Stars from './assets/orbits.svg';
+import Lab from './assets/systems.svg';
+const features = [
+  {name:'霓虹超车',label:'Arcade',route:'/games/neon-overpass/',action:'开始游戏',art:Arcade,style:'race'},
+  {name:'引力之间',label:'Binary Stars',route:'/binary/',action:'定制双星',art:Stars,style:'stars'},
+  {name:'架构实验室',label:'Systems Lab',route:'/labs/',action:'动手实验',art:Lab,style:'systems'}
+];
+---
+<section class="launchpad" aria-label="精选作品">
+  {features.map(({name,label,route,action,art:Art,style})=>
+    <a class={style} href={route}>
+      <Art aria-hidden="true"/>
+      <small>{label}</small>
+      <strong>{name}</strong>
+      <span>{action} <ArrowUpRight size={17} stroke-width={2.6}/></span>
+    </a>)}
+</section>

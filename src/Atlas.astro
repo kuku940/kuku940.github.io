@@ -18,7 +18,7 @@ const sectors=[
       </div>
       <div class="constellation" role="group" aria-label="选择星区">
         <div class="trajectory" aria-hidden="true"></div>
-        <div class="traveller" aria-hidden="true"><img src="/orbits/sky-ship.webp" alt=""/></div>
+        <div class="traveller" aria-hidden="true"><img src="/orbits/cat.png" alt=""/></div>
         {sectors.map(({name,id,art,count})=>
           <a class="planet" data-sector-link={id} data-name={name} href={'#'+id} aria-controls="atlas-results">
             <img src={'/orbits/'+art+'-planet.webp'} alt="" width="140" height="110"/>
@@ -116,9 +116,9 @@ const sectors=[
 </script>
 <style>
 #atlas [hidden] {display:none}
-.chart {--space:url('/orbits/night.webp');--compact:url('/orbits/night-sm.webp');background:#0b1246 var(--space) center / 100% 100% no-repeat;color:white;overflow:hidden}
-:global([data-theme=mars]) .chart {--space:url('/orbits/mars.webp');--compact:url('/orbits/mars-sm.webp')}
-:global([data-theme=sky]) .chart {--space:url('/orbits/sky.webp');--compact:url('/orbits/sky-sm.webp')}
+.chart {background:#07183e url('/orbits/stardust.svg') center / 680px auto;color:#fff9e5;overflow:hidden}
+:global([data-theme=mars]) .chart {background-color:#351932}
+:global([data-theme=night]) .chart {background-color:#040d27}
 .chart .wrap {position:relative;height:396px}
 .heading {position:absolute;top:36px;left:0}
 .heading span,.chart button,.planet span,.lookup,.summary-line,.summary-line h2,.summary-line a,#utilities a {display:flex;align-items:center;gap:8px}
@@ -133,12 +133,12 @@ const sectors=[
 .planet[data-sector-link=games] {left:51%;top:34%}
 .planet[data-sector-link=tools] {left:83%;top:42%}
 .planet img {width:100%;height:auto;transition:transform .35s ease}
-.planet span {padding:3px 9px;white-space:nowrap;border-radius:4px;font-size:16px;font-weight:700;background:#061638aa;border:1px solid #a1d7ff66}
+.planet span {padding:3px 9px;white-space:nowrap;border-radius:18px;font-size:16px;font-weight:700;background:#061638aa;border:1px solid #a1d7ff66}
 .planet small {color:#c4f4ff;font:600 13px ui-monospace,monospace}
 .planet:is(:hover,[aria-current]) img {transform:translateY(-5px) scale(1.1)}
 .planet:is(:hover,[aria-current]) span,.planet:is(:hover,[aria-current]) small {background:var(--pop);color:var(--edge)}
-.traveller {position:absolute;top:74%;left:46%;width:140px;pointer-events:none;transition:left .74s ease,top .74s ease}
-.traveller img {display:block;width:100%;transform:translate(-76%,-35%)}
+.traveller {position:absolute;top:74%;left:46%;width:clamp(36px,5vw,58px);pointer-events:none;transition:left .74s ease,top .74s ease}
+.traveller img {display:block;width:100%;border-radius:50%;border:2px solid #ffda50;transform:translate(-50%,-50%)}
 [data-sector=logs] .traveller {top:58%;left:7%}
 [data-sector=games] .traveller {top:34%;left:38%}
 [data-sector=tools] .traveller {top:42%;left:70%}
@@ -165,9 +165,7 @@ const sectors=[
 #utilities small {display:block;font-size:13px;color:var(--muted)}
 #empty-sector {padding:38px 0;color:var(--muted)}
 @media(max-width:920px){
-  .chart {background-image:var(--compact)}
   .planet {width:126px}
-  .traveller {width:102px}
   .chart .wrap {height:354px}
   .heading h1 {font-size:32px}
   #utilities {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -184,7 +182,7 @@ const sectors=[
   .planet[data-sector-link=games] {left:52%;top:38%}
   .planet[data-sector-link=tools] {left:84%;top:66%}
   .trajectory {width:120%;height:86%;top:38%;left:-10%;transform:none}
-  .traveller {width:88px;top:82%;left:53%}
+  .traveller {top:82%;left:53%}
   [data-sector=logs] .traveller {top:41%;left:13%}
   [data-sector=games] .traveller {top:40%;left:26%}
   [data-sector=tools] .traveller {top:43%;left:85%}
@@ -218,6 +216,5 @@ const sectors=[
   .planet[data-sector-link=games] {top:36%}
   .planet[data-sector-link=tools] {top:52%}
   #atlas-random {top:4px}
-  .traveller {width:84px}
 }
 </style>

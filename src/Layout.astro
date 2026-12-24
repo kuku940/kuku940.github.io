@@ -4,17 +4,17 @@ import { link } from './posts';
 import Views from './Views.astro';
 import { Radio, Stars } from '@lucide/astro';
 import './style.css';
-import orbit from '../orbit.png';
+import './illustration.css';
 const {title,cover,article=false,active='',description='不卜 · 善易者不卜'} = Astro.props;
 const pageTitle=title ? title+' | 不卜' : '不卜 · 善易者不卜';
 const canonical=new URL(Astro.url.pathname,Astro.site);
-const image=new URL(cover && cover!=='stack'?cover:orbit.src,Astro.site);
+const image=new URL(cover && cover!=='stack'?cover:'/orbits/takeoff.webp',Astro.site);
 const nav = [['','首页'],['archives/','探索'],['games/','像素星港'],['tools/','轨道实验室'],['about/','关于'],['editor/','创作中心']];
 const selected=['tags/','categories/'].includes(active)?'archives/':active;
 const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空巡航']];
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme="sky">
+<html lang="zh-CN" data-theme="sky" data-scene="cat">
 <head>
   <meta charset="utf-8"/>
   <style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
@@ -26,6 +26,9 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
         const value=localStorage.getItem('bubu-'+key);
         if(value)document.documentElement.dataset[key]=value;
       }
+      const scene=localStorage.getItem('bubu-scene');
+      if(scene==='flight'||(!scene&&document.documentElement.dataset.art==='space'))
+        document.documentElement.dataset.scene='flight';
     } catch {}
     const device=navigator;
     if(!document.documentElement.dataset.art && (
@@ -34,7 +37,8 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     )) document.documentElement.dataset.art='classic';
   </script>
   <meta name="description" content={description}/>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
+  <link rel="apple-touch-icon" href="/orbits/cat.png"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>{pageTitle}</title>
   {active!=='404' && <>
@@ -59,7 +63,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
 <body>
 <header class="top">
  <div class="wrap bar">
-  <a class="brand" href={link()} aria-label="不卜"><img src="/favicon.svg" alt="" width="40" height="40"/><b>不卜</b></a>
+  <a class="brand" href={link()} aria-label="不卜"><img src="/orbits/cat.png" alt="" width="40" height="40"/><b>不卜</b></a>
   <nav id="nav" aria-label="主导航">
     {nav.map(([path,name])=><a href={link(path)} aria-current={path===selected?'page':undefined}>{name}</a>)}
   </nav>
@@ -70,7 +74,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     <button id="theme" aria-label="切换主题" title="切换主题" aria-expanded="false" aria-controls="choices"><Palette size={21}/></button>
     <div id="choices" hidden role="group" aria-label="主题选择">
       {themes.map(([id,name])=><button data-value={id} aria-pressed="false"><span></span>{name}<Check size={16}/></button>)}
-      <label>立体场景<input type="checkbox" id="art" role="switch"/></label>
+      <label>飞行时启用 3D<input type="checkbox" id="art" role="switch"/></label>
       <label>动态效果<input type="checkbox" id="motion" role="switch"/></label>
       <label>星点密度<input type="range" id="density" min="0" max="160" step="5"/></label>
       <label>阅读字号<input type="range" id="reading" min="16" max="20" step="1"/></label>
@@ -80,7 +84,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
  </div>
 </header>
 <main><slot /></main>
-<footer class="wrap"><span>© {new Date().getFullYear()} 不卜</span><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
+<footer class="wrap"><span><img src="/orbits/cat.png" width="28" height="28" alt=""/>© {new Date().getFullYear()} 不卜</span><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
 {!['editor/','tools/'].includes(active) && <span hidden id="track-page"><Views global/></span>}
 <dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
   <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索文章、游戏与工具" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
@@ -102,6 +106,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     if (panel === choices) choices.hidden = !open;
   }
   const prefs=document.documentElement.dataset;
+  const sceneButton=document.querySelector<HTMLButtonElement>('#change-scene');
   const art=document.querySelector<HTMLInputElement>('#art')!;
   const motion=document.querySelector<HTMLInputElement>('#motion')!;
   const density=document.querySelector<HTMLInputElement>('#density')!;
@@ -113,6 +118,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   }
   function sync(){
     choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(prefs.theme===b.dataset.value)));
+    if(sceneButton)sceneButton.title=prefs.scene==='cat'?'飞行模式':'返回太空猫';
     art.checked=prefs.art!=='classic';
     motion.checked=prefs.motion!=='off';
     density.value=prefs.density??'85';
@@ -122,7 +128,13 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   }
   sync();
   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-art']});
-  art.onchange=()=>setting('art',art.checked?'space':'classic');
+  art.onchange=()=>{
+    setting('art',art.checked?'space':'classic');
+    if(art.checked)setting('scene','flight');
+  };
+  sceneButton?.addEventListener('click',()=>{
+    setting('scene',prefs.scene==='cat'?'flight':'cat');
+  });
   motion.onchange=()=>setting('motion',motion.checked?'on':'off');
   density.onchange=()=>setting('density',density.value);
   reading.oninput=()=>setting('reading',reading.value);

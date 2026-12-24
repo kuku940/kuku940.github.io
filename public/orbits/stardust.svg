@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="328" viewBox="0 0 540 328">
+  <defs>
+    <path id="star" d="M0-11Q0-1 9 0Q0 0 0 11Q0 0-9 0Q0-1 0-11Z" fill="#ffda50"/>
+    <path id="trail" d="M0 0Q36-29 94-42Q34-26 0 3Z" fill="#ffdb76"/>
+    <path id="dots" d="M4 6h.1M74 21h.1M121 84h.1M46 101h.1M212 70h.1M175 132h.1M93 142h.1M189 12h.1M257 56h.1" fill="none" stroke="#ffefbc" stroke-linecap="round" stroke-width="1.8"/>
+  </defs>
+  <use href="#dots" x="10" y="11" opacity=".7"/>
+  <use href="#dots" x="269" y="4" opacity=".85"/>
+  <use href="#dots" transform="translate(280 319) rotate(180)" opacity=".6"/>
+  <use href="#dots" x="273" y="159" opacity=".75"/>
+  <use href="#star" transform="translate(179 68) scale(.7)"/>
+  <use href="#star" transform="translate(449 107)"/>
+  <use href="#star" transform="translate(77 298) scale(.53)"/>
+  <use href="#star" transform="translate(291 230) scale(.8)"/>
+  <use href="#trail" transform="translate(362 68) scale(.8)"/>
+  <use href="#trail" transform="translate(346 93) scale(.5)" opacity=".7"/>
+</svg>

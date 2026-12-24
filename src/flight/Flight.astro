@@ -1,11 +1,14 @@
 ---
-import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,Camera} from '@lucide/astro';
+import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,Camera,Rocket,Cat} from '@lucide/astro';
 ---
 <div class="flight">
   <canvas aria-hidden="true"></canvas>
   <button class="launch" title="加速飞越" aria-label="加速飞越"></button>
   <a class="station" href="/radio/" title="星际电台" aria-label="星际电台"><Radio size={16}/> 星际电台 <span>/</span> <time></time></a>
   <div class="cockpit" hidden role="group" aria-label="飞行控制">
+    <button id="change-scene" type="button">
+      <span><Rocket size={16}/>飞行模式</span><span><Cat size={16}/>太空猫</span>
+    </button>
     <button data-route="-1" title="上一条航线" aria-label="上一条航线"><ChevronLeft size={18}/></button>
     <span aria-live="polite" class="call-sign"></span>
     <button data-route="1" title="下一条航线" aria-label="下一条航线"><ChevronRight size={18}/></button>
@@ -60,7 +63,7 @@ import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,
     }
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     function wanted(){
-      return onPage&&loaded&&visible&&!document.hidden&&root.dataset.art!=='classic'&&(!reduce.matches||root.dataset.art==='space');
+      return root.dataset.scene==='flight'&&onPage&&loaded&&visible&&!document.hidden&&root.dataset.art!=='classic'&&(!reduce.matches||root.dataset.art==='space');
     }
     async function start(){
       cancelIdle=undefined;
@@ -86,7 +89,7 @@ import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,
       pause.ariaLabel=pause.title=root.dataset.motion==='off'?'继续飞行':'暂停飞行';
       sign.textContent=document.querySelector('#choices [data-value="'+root.dataset.theme+'"]')?.textContent??'';
       cockpit.hidden=false;
-      if(!onPage||root.dataset.art==='classic'||(reduce.matches&&root.dataset.art!=='space')){immerse(false);stop();return}
+      if(!onPage||root.dataset.scene!=='flight'||root.dataset.art==='classic'||(reduce.matches&&root.dataset.art!=='space')){immerse(false);stop();return}
       if(!wanted()||session||cancelIdle)return;
       if(typeof window.requestIdleCallback==='function'){
         const id=requestIdleCallback(start,{timeout:700});
@@ -97,7 +100,7 @@ import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,
       }
     }
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(host);
-    new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme','data-motion','data-art']});
+    new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme','data-motion','data-art','data-scene']});
     document.addEventListener('visibilitychange',sync);
     reduce.addEventListener('change',sync);
     window.addEventListener('pagehide',()=>{onPage=false;stop()});

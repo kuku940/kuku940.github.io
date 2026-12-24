@@ -531,6 +531,35 @@ test('homepage view choice persists and keyboard search navigates to games',asyn
   await p.waitForURL(url+'games/',{waitUntil:'domcontentloaded'});
 });
 
+test('cat cover, favicon, project links and flight switch',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844}});
+  const requests=[];
+  p.on('request',r=>{if(r.url().includes('/scene.'))requests.push(r.url())});
+  await p.goto(url);
+  await p.waitForSelector('.scene-art img');
+  assert.equal(await p.locator('html').getAttribute('data-scene'),'cat');
+  assert.equal(await p.locator('.brand img').getAttribute('src'),'/orbits/cat.png');
+  assert.equal(await p.locator('link[rel=icon]').getAttribute('href'),'/favicon.svg?cat');
+  assert.ok(await p.locator('.scene-art img').evaluate(img=>img.naturalWidth>1000));
+  assert.deepEqual(await p.locator('.launchpad a').evaluateAll(links=>links.map(a=>a.pathname)),
+    ['/games/neon-overpass/','/binary/','/labs/']);
+  for(const width of [320,390,620,701,820,1280]){
+    await p.setViewportSize({width,height:800});
+    assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),String(width));
+    const hero=await p.locator('.banner').boundingBox();
+    const card=await p.locator('.launchpad a').nth(1).boundingBox();
+    assert.ok(card.x+card.width<=hero.x+hero.width+1);
+    assert.ok(hero.height<=hero.width);
+  }
+  assert.deepEqual(requests,[]);
+  await p.click('#change-scene');
+  await p.waitForSelector('[data-scene=flight] .cockpit');
+  await p.click('#change-scene');
+  await p.reload();
+  await p.waitForSelector('[data-scene=cat] .scene-art');
+  assert.equal(await p.locator('.live canvas').count(),0);
+});
+
 test('short screens keep flight controls and the following section in view',async t=>{
   const p=await open(t);
   await p.goto(url,{waitUntil:'domcontentloaded'});
@@ -548,6 +577,7 @@ test('mobile: late 3D does not move the latest article',async t=>{
   const wait=new Promise(r=>release=r);
   await p.route('**/scene*.js',async route=>{await wait;await route.continue()});
   await p.addInitScript(()=>Object.defineProperty(navigator,'hardwareConcurrency',{value:8}));
+  await p.addInitScript(()=>localStorage.setItem('bubu-scene','flight'));
   const scene=p.waitForRequest('**/scene*.js');
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await scene;
@@ -636,6 +666,7 @@ test('sustained slow rendering falls back but a manual override wins',async t=>{
   const p=await open(t);
   await p.addInitScript(()=>{
     Object.defineProperty(navigator,'hardwareConcurrency',{value:8});
+    localStorage.setItem('bubu-scene','flight');
     const raf=window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame=callback=>raf(time=>callback(time*10));
   });

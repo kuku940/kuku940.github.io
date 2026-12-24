@@ -14,9 +14,9 @@
 #lab button:not(:disabled):hover { color:var(--accent);background:var(--wash) }
 .lab-name { font-weight:850;font-size:21px;height:42px;gap:10px }
 @media(min-width:901px){
-  .lab-name {height:78px;padding-left:13px;color:white;background:#081633 url('/orbits/sky-sm.webp') center / cover;border-radius:6px}
-  [data-theme=mars] .lab-name {background-image:url('/orbits/mars-sm.webp')}
-  [data-theme=night] .lab-name {background-image:url('/orbits/night-sm.webp')}
+  .lab-name {height:78px;padding-left:13px;color:white;background:#081633 url('/orbits/stardust.svg') right top;border-radius:13px}
+  [data-theme=mars] .lab-name {background-color:#351932}
+  [data-theme=night] .lab-name {background-color:#040d27}
   .lab-sidebar {background:var(--paper)}
 }
 .lab-name>svg { fill:var(--pop);stroke:var(--edge);transform:rotate(-12deg) }

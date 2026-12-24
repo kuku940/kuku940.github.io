@@ -1,4 +1,4 @@
-.radio-sky {background:#080e27 url('/orbits/night.webp') center top/cover no-repeat;color:white;min-height:calc(100svh - 72px);padding:34px 0}
+.radio-sky {background:#080e27 url('/orbits/stardust.svg');color:white;min-height:calc(100svh - 72px);padding:34px 0}
 body:has(#radio) footer {margin-top:0}
 #radio {max-width:1060px;--note:#ffe363;--ice:#78f8ff;color-scheme:dark}
 #radio #score-state:not(:empty),#own-score {background:#061332cf;padding:4px 8px;border-radius:4px}
@@ -17,7 +17,7 @@ body:has(#radio) footer {margin-top:0}
 #radio .presets button {width:auto;font-weight:600;font-size:14px;padding-inline:16px;height:33px}
 #radio .presets [aria-pressed=true] {background:#22718d80;color:var(--ice)}
 .radio-actions {gap:3px}
-#sequence {display:flex;position:relative;padding:14px 12px 10px;border-block:1px solid #94e2ff57;background:#030b2480}
+#sequence {display:flex;position:relative;padding:14px 12px 10px;border-block:1px solid #94e2ff57;background:#060d26}
 #sequence canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .phrase {display:flex;flex:1;min-width:0;--cell:clamp(36px,5.6svh,56px)}
 @media(min-width:681px){.phrase:nth-child(2) {flex-basis:32px}}
@@ -54,7 +54,7 @@ body:has(#radio) footer {margin-top:0}
   #radio input[type=range] {width:85px}
 }
 @media(max-width:680px){
-  .radio-sky {padding:18px 0;background-image:url('/orbits/night-sm.webp')}
+  .radio-sky {padding:18px 0}
   #radio {width:94%}
   #radio h1 {font-size:26px}
   .radio-bar {margin:12px 0 6px;gap:4px}

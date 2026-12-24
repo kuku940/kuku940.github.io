@@ -10,7 +10,8 @@ import '../binary/binary.css';
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>引力之间 · 双星系统 | 不卜</title>
   <meta name="description" content="两颗恒星，一个共同的引力中心。用名字和纪念日生成一片可以听见的星空。"/>
-  <link rel="icon" href="/favicon.svg"/>
+  <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
+  <link rel="apple-touch-icon" href="/orbits/cat.png"/>
   <link rel="canonical" href={new URL('/binary/', Astro.site)}/>
   <link rel="preload" href="/orbits/binary.webp" as="image"/>
 </head>
@@ -18,7 +19,7 @@ import '../binary/binary.css';
 <main>
   <canvas id="space" aria-hidden="true"></canvas>
   <header>
-    <a href="/archives/"><ChevronLeft size={17}/><img width="31" height="31" src="/favicon.svg" alt=""/>探索星图</a>
+    <a href="/archives/"><ChevronLeft size={17}/><img width="31" height="31" src="/favicon.svg?cat" alt=""/>探索星图</a>
     <button id="sound" title="开启音乐" aria-label="开启音乐" aria-pressed="false"><VolumeX/><Music2/></button>
     <button id="save" title="下载纪念卡" aria-label="下载纪念卡"><Download/></button>
     <button id="share"><Share2/>分享</button>

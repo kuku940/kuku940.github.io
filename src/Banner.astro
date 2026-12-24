@@ -1,26 +1,37 @@
 ---
-import { getImage } from 'astro:assets';
-import sky from './assets/sky.png';
-import mars from './assets/eva.png';
-import night from './assets/shuttle.png';
 import { ArrowDown, Sparkle, ArrowUpRight } from '@lucide/astro';
 import Flight from './flight/Flight.astro';
+import Greeting from './assets/greeting.svg';
+import Sky from './assets/takeoff.svg';
+import Race from './assets/arcade.svg';
+import Systems from './assets/systems.svg';
+import Stars from './assets/orbits.svg';
 const { title, home=false, label } = Astro.props;
-const [day,red,dark] = home?[]:await Promise.all([sky,mars,night].map(src=>getImage({
-  src, format:'webp', width:1440, quality:86
-})));
+const section=label==='PIXEL PORT'?'race':label==='SYSTEMS LAB'?'systems':'stars';
+const Illustration={race:Race,systems:Systems,stars:Stars}[section];
 ---
-<section class:list={['banner',{home}]} style={home?undefined:`--sky:url("${day.src}");--mars:url("${red.src}");--night:url("${dark.src}")`}>
-  {home && <Flight/>}
-  <div class="wrap">
-    <div class="intro">
-      <div class="kicker"><Sparkle size={18} fill="currentColor"/>{label}</div>
-      <h1>{title}</h1>
-      {home && <p>善易者不卜</p>}
-      {home && <div class="home-links">
-        <a class="cta" href="#latest">探索内容 <ArrowDown size={18}/></a>
-        <a href="https://github.com/kuku940" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={18}/></a>
-      </div>}
+{home ?
+  <section class="banner home">
+    <div class="scene-art" aria-hidden="true">
+      <img src="/orbits/takeoff.webp" alt="" fetchpriority="high" width="2041" height="770"/>
+      <Sky/>
     </div>
-  </div>
-</section>
+    <Flight/>
+    <div class="wrap">
+      <div class="intro">
+        <Greeting class="hello" aria-hidden="true"/>
+        <h1>{title}</h1>
+        <p>善易者不卜</p>
+        <div class="home-links">
+          <a class="cta" href="#latest">探索内容 <ArrowDown size={18}/></a>
+          <a href="https://github.com/kuku940" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={18}/></a>
+        </div>
+      </div>
+    </div>
+  </section> :
+  <section class:list={['wrap','chapter',section]}>
+    <Illustration class="chapter-art" aria-hidden="true"/>
+    <div class="kicker"><Sparkle size={18} fill="currentColor"/>{label}</div>
+    <h1>{title}</h1>
+  </section>
+}
