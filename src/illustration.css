@@ -28,7 +28,7 @@
   container-type:inline-size;
 }
 [data-scene=cat] .scene-art {position:absolute;inset:0;pointer-events:none}
-.scene-art :is(img,svg) {position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.scene-art img {position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
 html[data-scene=cat] .banner.home .wrap {
   width:auto;min-height:0;height:auto;aspect-ratio:960/362;padding:0 5%;align-items:center;
 }
@@ -145,7 +145,7 @@ footer.wrap {border-top:2px dashed var(--line)}
   html[data-scene=cat] .banner.home .wrap {height:auto;aspect-ratio:1.36;padding:0 6%;align-items:flex-start}
   [data-scene=cat] .home .intro {padding:7% 0 0;max-width:100%}
   [data-scene=cat] .scene-art {top:auto;bottom:0;height:75%;width:100%;overflow:hidden;mask-image:linear-gradient(transparent,#000 16%)}
-  [data-scene=cat] .scene-art :is(img,svg) {width:auto;height:100%;left:auto;right:-13%}
+  [data-scene=cat] .scene-art img {width:auto;height:100%;left:auto;right:-13%}
   [data-scene=cat] .hello {width:24cqw}
   [data-scene=cat] .home .intro h1 {font-size:14cqw;margin:0 0 4cqw}
   [data-scene=cat] .home .intro p {font-size:clamp(14px,4cqw,19px)}
@@ -173,17 +173,11 @@ footer.wrap {border-top:2px dashed var(--line)}
   .flight:not(.immersive) .cockpit {right:5px}
   .flight:not(.immersive) .cockpit button {width:30px}
 }
-.scene-art .meteor {opacity:0}
 @media(prefers-reduced-motion:no-preference){
-  .scene-art .glow {animation:glimmer 1.8s ease-in-out infinite alternate}
-  .scene-art .meteor {animation:pass 7s ease-in-out infinite}
-  .scene-art .late {animation-delay:-3s}
   .launchpad .rise {animation:orbit-up 2.8s ease-in-out infinite alternate}
   .launchpad .drift {animation:orbit-down 2.8s ease-in-out infinite alternate}
   .launchpad .rev {animation:drive 4s ease-in-out infinite}
   .launchpad .pulse {animation:send 3s linear infinite}
-  @keyframes glimmer {to{opacity:.1}}
-  @keyframes pass {0%{transform:translate(60px,-30px)}4%{opacity:1}13%,100%{opacity:0;transform:translate(-109px,57px)}}
   @keyframes orbit-up {to{transform:translateY(-8px)}}
   @keyframes orbit-down {to{transform:translateY(5px)}}
   @keyframes drive {0%,100%{transform:translateX(0)}30%{transform:translateX(-11px)}46%,68%{transform:translateX(10px)}}

@@ -531,6 +531,31 @@ test('homepage view choice persists and keyboard search navigates to games',asyn
   await p.waitForURL(url+'games/',{waitUntil:'domcontentloaded'});
 });
 
+test('cat banner follows motion preferences and retains the original still',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  const loops=[];
+  p.on('request',r=>{if(r.url().endsWith('/orbits/typing.webp'))loops.push(r.url())});
+  const waitForImage=name=>p.waitForFunction(file=>{
+    const img=document.querySelector('.scene-art img');
+    return img?.complete && img.naturalWidth>0 && img.currentSrc.endsWith('/orbits/'+file);
+  },name);
+  await p.goto(url);
+  await waitForImage('takeoff.webp');
+  assert.deepEqual(loops,[]);
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await waitForImage('typing.webp');
+  await p.click('#theme');
+  await p.uncheck('#motion');
+  await waitForImage('takeoff.webp');
+  loops.length=0;
+  await p.reload();
+  await waitForImage('takeoff.webp');
+  assert.deepEqual(loops,[]);
+  await p.click('#theme');
+  await p.check('#motion');
+  await waitForImage('typing.webp');
+});
+
 test('cat cover, favicon, project links and flight switch',async t=>{
   const p=await open(t,{viewport:{width:390,height:844}});
   const requests=[];

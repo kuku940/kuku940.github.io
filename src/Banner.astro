@@ -3,7 +3,6 @@ import { ArrowDown, Sparkle, ArrowUpRight } from '@lucide/astro';
 import Flight from './flight/Flight.astro';
 import ChapterArt from './components/ChapterArt.astro';
 import Greeting from './assets/greeting.svg';
-import Sky from './assets/takeoff.svg';
 import Race from './assets/arcade.svg';
 import Systems from './assets/systems.svg';
 import Stars from './assets/orbits.svg';
@@ -15,12 +14,12 @@ const designs:Record<string,string>={
 const section=designs[label]??'stars';
 const illustrations:Record<string,typeof Stars>={race:Race,systems:Systems,stars:Stars};
 const Illustration=illustrations[section];
+const cat={src:'/orbits/takeoff.webp','data-loop':'/orbits/typing.webp',alt:'',width:2041,height:770};
 ---
 {home ?
   <section class="banner home">
     <div class="scene-art" aria-hidden="true">
-      <img src="/orbits/takeoff.webp" alt="" fetchpriority="high" width="2041" height="770"/>
-      <Sky/>
+      <img {...cat} fetchpriority="high"/>
     </div>
     <Flight/>
     <div class="wrap">
@@ -37,9 +36,34 @@ const Illustration=illustrations[section];
   </section> :
   <section class:list={['wrap','chapter','art-'+section]}>
     {Illustration ? <Illustration class="chapter-art" aria-hidden="true"/> :
-      section==='portrait' ? <img class="chapter-art" src="/orbits/takeoff.webp" alt=""/> :
+      section==='portrait' ? <img class="chapter-art" {...cat}/> :
       <ChapterArt design={section}/>}
     <div class="kicker"><Sparkle size={18} fill="currentColor"/>{label}</div>
     <h1>{title}</h1>
   </section>
 }
+<script>
+  const cat=document.querySelector<HTMLImageElement>('img[data-loop]');
+  if(cat){
+    const root=document.documentElement;
+    const home=cat.closest('.home');
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}).connection;
+    const saveData=connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType??'');
+    // Keep the original in src until the loop loads, and on slow or motion-limited visits.
+    const sync=()=>{
+      const play=(!home||root.dataset.scene==='cat') && root.dataset.motion!=='off' && !reduce.matches && !saveData;
+      if(play && cat.dataset.loop && !cat.srcset)cat.srcset=cat.dataset.loop;
+      if(!play && cat.srcset)cat.removeAttribute('srcset');
+    };
+    cat.addEventListener('error',()=>{
+      if(cat.srcset){
+        delete cat.dataset.loop;
+        cat.removeAttribute('srcset');
+      }
+    });
+    new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-motion','data-scene']});
+    reduce.addEventListener('change',sync);
+    sync();
+  }
+</script>
