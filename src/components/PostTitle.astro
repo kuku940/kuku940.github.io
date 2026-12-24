@@ -1,0 +1,11 @@
+---
+interface Props { title:string }
+const {title}=Astro.props;
+// Keep short clauses together when they fit. Longer titles use normal line breaking.
+const parts=title.split(title.includes('，') ? /(?<=，)/u : /(?<=：)/u);
+const grouped=parts.length===2 && parts.every(part=>part.length>=4 && part.length<=16);
+---
+{grouped ? parts.map(part=><span>{part}</span>) : title}
+<style>
+  span {display:inline-block;max-width:100%;overflow-wrap:anywhere}
+</style>

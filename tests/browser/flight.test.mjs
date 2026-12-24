@@ -596,6 +596,67 @@ test('mobile navigation and article outline support keyboard and section jumps',
   await p.waitForSelector('aside details[open]');
 });
 
+test('night mode follows the site palette across launch cards, banners and embedded posters',async t=>{
+  const p=await open(t,{colorScheme:'light',reducedMotion:'reduce'});
+  const choose=async value=>{
+    await p.click('#theme');
+    await p.click('#choices [data-value='+value+']');
+  };
+  await p.goto(url);
+  const backgrounds=()=>p.locator('.launchpad a').evaluateAll(cards=>cards.map(a=>getComputedStyle(a).backgroundColor));
+  const day=await backgrounds();
+  await choose('night');
+  const night=await backgrounds();
+  assert.equal(new Set(night).size,3);
+  assert.ok(night.every((color,i)=>color!==day[i]));
+  await p.goto(url+'labs/');
+  assert.equal(await p.getAttribute('html','data-theme'),'night');
+  assert.equal(await p.locator('.chapter').evaluate(el=>getComputedStyle(el).backgroundColor),night[2]);
+  const image=p.locator('.directory img').first();
+  const brightness=async()=>{
+    const pixels=await sharp(await image.screenshot()).resize(1,1).greyscale().raw().toBuffer();
+    return pixels[0];
+  };
+  const dim=await brightness();
+  await choose('sky');
+  assert.ok(await brightness()>dim+45);
+  await choose('night');
+  assert.ok(Math.abs(await brightness()-dim)<5);
+});
+
+test('tablet reading preserves line width and mobile tables follow the reading control',async t=>{
+  const p=await open(t,{viewport:{width:860,height:920},reducedMotion:'reduce'});
+  await p.goto(url+'2026/12/16/thread-pool/');
+  const prose=p.locator('.prose');
+  const toc=p.locator('.reader aside details').first();
+  const width=(await prose.boundingBox()).width;
+  assert.ok(width>=680);
+  for(const w of [861,1024,1049]){
+    await p.setViewportSize({width:w,height:920});
+    assert.equal((await prose.boundingBox()).width,width);
+    assert.equal(await toc.evaluate(el=>el.open),false);
+  }
+  await p.setViewportSize({width:1050,height:920});
+  await p.waitForSelector('.reader aside details[open]');
+  assert.ok((await prose.boundingBox()).width>640);
+  await p.setViewportSize({width:390,height:844});
+  await p.waitForSelector('.reader aside details:not([open]) summary');
+  assert.equal(await p.locator('.article-title h1').textContent(),'Java 线程池：队列加倍，为什么反而更慢？');
+  assert.equal(await p.locator('.trail .demo-link').getAttribute('href'),'/labs/thread-pool/');
+  await p.click('#theme');
+  const table=p.locator('.content > table').first();
+  for(const [key,size] of [['Home',14],['End',18]]){
+    await p.locator('#reading').press(key);
+    assert.equal(await table.evaluate(el=>getComputedStyle(el).fontSize),size+'px');
+  }
+  await p.setViewportSize({width:320,height:800});
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.goto(url);
+  const card=p.locator('#stream .row[data-kind=article]:visible').first();
+  const title=await card.locator('h3').boundingBox();
+  assert.ok(title.y+title.height<=(await card.locator('.cover').boundingBox()).y);
+});
+
 test('cat banner follows motion preferences and retains the original still',async t=>{
   const p=await open(t,{reducedMotion:'reduce'});
   const loops=[];

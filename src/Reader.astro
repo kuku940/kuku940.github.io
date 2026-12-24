@@ -1,5 +1,5 @@
 ---
-import { Check, Copy, ArrowUp, ArrowLeft, ArrowRight, Clock3 } from '@lucide/astro';
+import { Check, Copy, ArrowUp, ArrowUpRight, ArrowLeft, ArrowRight, Clock3, MessageCircle } from '@lucide/astro';
 import { link, posts, readerPosts } from './posts';
 import { destination } from './kinds.mjs';
 import {labs} from './components/labs/topics';
@@ -8,7 +8,7 @@ import LabState from './components/labs/LabState.astro';
 import Discussion from './Discussion.astro';
 import Views from './Views.astro';
 import Bookmark from './Bookmark.astro';
-import { MessageCircle } from '@lucide/astro';
+import PostTitle from './components/PostTitle.astro';
 import 'katex/dist/katex.min.css';
 interface Props { post: typeof readerPosts[number] }
 const {post} = Astro.props;
@@ -28,15 +28,19 @@ const related = posts.filter(p=>p.href !== post.href)
 <article class="wrap reader" data-pagefind-body id="start">
   <div class="progress" aria-hidden="true"></div>
   <div class="article-title">
-    <a class="back" href="/archives/" data-pagefind-ignore><ArrowLeft size={16}/> 归档</a>
-    <h1 data-pagefind-meta="title">{post.title}</h1>
-    <div class="meta">
+    <div class="trail">
+      <a class="back" href="/archives/" data-pagefind-ignore><ArrowLeft size={16}/> 归档</a>
       <a class="category" href={link('categories/'+post.category+'/')}>{post.category}</a>
+      {lab && <a class="demo-link" href={lab.href} aria-label={'动手实验 · '+lab.title} data-pagefind-ignore>
+        动手实验 <ArrowUpRight size={16}/>
+      </a>}
+    </div>
+    <h1 data-pagefind-meta="title"><PostTitle title={post.title}/></h1>
+    <div class="meta">
       <time datetime={post.date}>{post.date.slice(0,10)}</time>
       <span><Clock3 size={16}/> {post.minutes} 分钟</span>
       <Views/>
       <a href="#discussion" data-pagefind-ignore><MessageCircle size={16}/> 评论</a>
-      {lab && <a href={lab.href} data-pagefind-ignore>进入{lab.title}实验 →</a>}
       <Bookmark href={post.href}/>
     </div>
   </div>
@@ -79,7 +83,7 @@ const related = posts.filter(p=>p.href !== post.href)
   const toc = document.querySelector<HTMLDetailsElement>('aside details')!;
   const anchors = [...toc.querySelectorAll('a')];
   const sections = [...document.querySelectorAll('.prose h2')];
-  const compact=matchMedia('(max-width: 860px)');
+  const compact=matchMedia('(width < 1050px)');
   const panels=document.querySelectorAll<HTMLDetailsElement>('.reader aside details');
   function arrange(){
     for(const panel of panels)panel.open=!compact.matches && panel===toc;

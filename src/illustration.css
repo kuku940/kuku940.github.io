@@ -65,6 +65,22 @@ html[data-scene=cat] .banner.home .wrap {
 .chapter h1 {font-size:clamp(28px,5cqw,52px);line-height:1.2;margin-top:10px;max-width:57%;--swash:#fff9e5;transform:rotate(-2deg) skew(-5deg)}
 .chapter .chapter-art {width:min(58%,450px);left:auto;right:0;top:50%;transform:translateY(-50%)}
 .chapter.art-systems .chapter-art {width:min(46%,380px)}
+/* Only recolor the paper and background strokes. Keep the foreground illustrations bright. */
+[data-theme=night] :is(.race,.art-race,.art-tags) {--card:#382637;--tint:#ffbe72}
+[data-theme=night] :is(.stars,.art-stars,.art-folders) {--card:#2c2754;--tint:#cbbaff}
+[data-theme=night] :is(.systems,.art-systems,.art-stats) {--card:#10383f;--tint:#85eddb}
+[data-theme=night] .art-log {--card:#4c2d39;--tint:#ffb392}
+[data-theme=night] .art-saved {--card:#17395d;--tint:#97dfff}
+[data-theme=night] :is(.launchpad a,.chapter:not(.art-portrait)) {
+  background:var(--card);color:var(--ink);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 34%,transparent);
+}
+[data-theme=night] .launchpad a:hover {box-shadow:inset 0 0 0 1px var(--tint),0 6px 0 var(--edge)}
+[data-theme=night] :is(.launchpad small,.launchpad span,.chapter .kicker) {color:var(--tint,var(--ink))}
+[data-theme=night] :is(.launchpad strong,.chapter:not(.art-portrait) h1) {--swash:var(--tint)}
+[data-theme=night] :is(.race,.stars,.art-race,.art-stars)>svg>rect:first-child {fill:var(--card)}
+[data-theme=night] :is(.race,.stars,.art-race,.art-stars)>svg>path {opacity:.46}
+[data-theme=night] :is(.systems,.art-systems)>svg>path {stroke:#328575;opacity:.7}
 #articles {scroll-margin-top:24px}
 .latest .section h2 {margin-bottom:6px}
 .latest .section h2::after {height:8px;width:52%;left:46%;bottom:-2px}
@@ -87,8 +103,6 @@ html[data-scene=cat] .banner.home .wrap {
   :root:not([data-stream=list]) #stream .summary {padding:18px 22px}
 }
 :is(.article-title,.game,.bench header,:where(#result)) h1::after {width:min(150px,45%);height:10px;bottom:-7px}
-.reader .article-title h1 {line-height:1.42;letter-spacing:-.025em}
-.reader .article-title {border-bottom:2px dashed var(--line)}
 .reader .progress {background:linear-gradient(90deg,var(--coral),var(--pop))}
 .reader aside details a {border-radius:0 10px 10px 0}
 .reader aside details .current {font-weight:700}
@@ -136,6 +150,11 @@ footer.wrap {border-top:2px dashed var(--line)}
 @media(max-width:390px){
   #stream .meta .category svg{display:none}
   #stream .meta{column-gap:7px}
+}
+@media(width < 390px){
+  #stream .summary h3{grid-column:1/-1}
+  #stream .row:not(.no-cover) .summary p{grid-area:3/1;-webkit-line-clamp:3;margin:0}
+  #stream .row .cover{grid-area:3/2;align-self:center}
 }
 @media(max-width:355px){
   #stream .meta>span svg{display:none}

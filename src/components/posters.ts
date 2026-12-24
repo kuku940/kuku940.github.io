@@ -23,12 +23,20 @@ function bot(color:string){
 const sheet=`<rect x="-62" y="-80" width="124" height="160" rx="10" fill="${paper}"/>
   <path d="M-40-50H4M-40-27H38M-40-4H26M-40 19H39M-40 42H-2" stroke-width="7"/>`;
 const loop=`<path d="M-102 21A104 104 0 0 1 41-95L52-112L69-62L16-52L28-71A79 79 0 0 0-79 21Z" fill="${gold}"/>`;
+// Embedded SVGs inherit the site's color-scheme, including manual theme changes.
+const nightPaper:Record<string,string>={
+  [blue]:'#17395d',[mint]:'#104145',[lilac]:'#332f62',[gold]:'#4a3530',
+  '#ffb392':'#4c2d39','#ffba91':'#502f38','#b6baff':'#2d345f'
+};
 function poster(bg:string,art:string){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="960" height="540">
+    <style>@media (prefers-color-scheme:dark){
+      .paper{fill:${nightPaper[bg]??'#17395d'}} #dots circle{fill:#c5d3fc} .orbit{opacity:.56}
+    }</style>
     <defs><pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="${ink}" opacity=".17"/></pattern></defs>
-    <path fill="${bg}" d="M0 0H480V270H0Z"/>
+    <path class="paper" fill="${bg}" d="M0 0H480V270H0Z"/>
     <path fill="url(#dots)" d="M0 0H181L0 116ZM480 270H290L480 148Z"/>
-    <ellipse cx="240" cy="135" rx="294" ry="81" transform="rotate(-21 240 135)" fill="none" stroke="${paper}" stroke-width="3" stroke-dasharray="14 9"/>
+    <ellipse class="orbit" cx="240" cy="135" rx="294" ry="81" transform="rotate(-21 240 135)" fill="none" stroke="${paper}" stroke-width="3" stroke-dasharray="14 9"/>
     <g fill="${paper}">${part(79,86,star,1.3)}${part(388,177,star,1.4)}${part(331,38,star,.65)}${part(115,213,star,.8)}</g>
     <g fill="${ink}">${part(65,179,star,.58)}${part(404,71,star,.75)}${part(144,33,star,.48)}${part(346,234,star,.45)}</g>
     <ellipse cx="246" cy="237" rx="94" ry="8" fill="${ink}" opacity=".13"/>

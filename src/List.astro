@@ -5,6 +5,7 @@ import { kinds, destination } from './kinds.mjs';
 const icons={article:FileText,game:Gamepad2,tool:Wrench,report:ChartColumn,note:PenLine,lab:FlaskConical};
 import { link, posts } from './posts';
 import Bookmark from './Bookmark.astro';
+import PostTitle from './components/PostTitle.astro';
 interface Props { items: (typeof posts[number] & {update?:{date:string,description:string}})[] }
 const {items}=Astro.props;
 const year=String(new Date().getFullYear());
@@ -26,7 +27,7 @@ const year=String(new Date().getFullYear());
         <Bookmark href={p.href}/>
         {p.href.startsWith('/articles/') && <a href={p.kind==='game'?url+'#discussion':'/discussion'+p.href+'/'}>评论与点赞</a>}
       </div>
-      <h3><a href={url}>{p.title}</a></h3>
+      <h3><a href={url}><PostTitle title={p.title}/></a></h3>
       <p>{p.update?.description||p.description}</p>
       <div class="tags">{p.tags.map(tag=><a href={link('tags/'+tag+'/')}>#{tag}</a>)}
         <a class="content-action" href={p.kind==='game'?url+'?play':url}>{kinds[p.kind][1]} <ArrowUpRight size={17}/></a>

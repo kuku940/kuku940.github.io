@@ -1,7 +1,18 @@
-.reader { display:grid;grid-template-columns:minmax(0,740px) minmax(220px,270px);justify-content:space-between;column-gap:6%;padding-top:45px }
+.reader { display:grid;grid-template-columns:minmax(0,740px) clamp(215px,21vw,264px);justify-content:space-between;column-gap:min(4vw,60px);padding-top:45px }
 .progress { position:fixed;inset:0 0 auto;z-index:8;height:4px;transform:scaleX(0);transform-origin:left;background:var(--accent) }
-.article-title { grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:32px }
-.article-title h1 { margin:16px 0 22px;font-size:40px }
+.article-title { grid-column:1/-1;border-bottom:2px dashed var(--line);padding-bottom:24px;margin-bottom:32px }
+.article-title h1 {
+  margin:15px 0 20px;line-height:1.35;letter-spacing:-.028em;overflow-wrap:anywhere;
+  font-size:clamp(23px,6.8vw,clamp(30px,4.22vw,40px));
+}
+.article-title .trail {display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.article-title .trail a {display:flex;align-items:center;min-height:30px}
+.article-title .trail .category {border-radius:0;padding:0;background:none;color:var(--muted);font-size:inherit;font-weight:500}
+.article-title .category::before {content:"";height:1em;border-left:1px solid var(--line);margin-right:10px}
+.article-title .demo-link {margin-left:auto;gap:3px;font-weight:700;color:var(--accent)}
+.article-title .trail a:hover {color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.article-title .meta {gap:6px 16px}
+.article-title .meta .bookmark {margin-left:auto}
 .back { font-size:14px;width:fit-content;color:var(--muted) }
 aside { grid-area:2/2;position:sticky;align-self:start;top:34px;max-height:calc(100svh - 68px);overflow:auto }
 aside summary { font-weight:750;margin-bottom:12px;cursor:pointer }
@@ -11,28 +22,55 @@ aside .lab-series { margin-top:16px;padding-top:12px;border-top:1px solid var(--
 aside .back { margin-top:22px }
 .prose { min-width:0;font-size:17px;line-height:1.95;overflow-wrap:anywhere;color:var(--body) }
 .prose p+p { margin-top:18px }
-.reader:has(.lab-series) .content > table { width:100%;border-collapse:collapse;line-height:1.55;margin:18px 0;font-size:16px }
-.reader:has(.lab-series) .content > table :is(th,td) { text-align:left;border-bottom:1px solid var(--line);padding:10px 12px }
-.reader:has(.lab-series) .content > table th { background:var(--wash);color:var(--ink) }
-.reader:has(.lab-series) .content > table td:first-child { font-weight:600;color:var(--ink) }
+.reader .content > table {width:100%;border-collapse:collapse;line-height:1.55;margin:18px 0;font-size:clamp(16px,.9em,18px)}
+.reader .content > table :is(th,td) {text-align:left;border-bottom:1px solid var(--line);padding:10px 12px;text-wrap:pretty}
+.reader .content > table th {background:var(--wash);color:var(--ink)}
+.reader .content > table th:first-child {border-radius:9px 0 0 0}
+.reader .content > table th:last-child {border-radius:0 9px 0 0}
+.reader .content > table td:first-child {font-weight:600;color:var(--ink);text-wrap:balance}
 .reader:has(.lab-series) .content > details { border-top:1px solid var(--line);margin-top:12px }
 .reader:has(.lab-series) .content > details:first-of-type { margin-top:28px }
 .reader:has(.lab-series) .content > details summary { font-weight:650;font-size:16px;color:var(--accent);padding:12px 0 0;cursor:pointer }
 .reader:has(.lab-series) .content > details[open] summary { margin-bottom:12px }
-@media(max-width:860px){
-  .reader .article-title {border-bottom:none;padding-bottom:0;margin-bottom:12px}
-  .reader aside {display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:24px}
+/* Keep this breakpoint in sync with the outline controls in Reader.astro. */
+@media(width < 1050px){
+  .reader {display:block;max-width:700px;padding-top:28px}
+  .reader .article-title {border-bottom-width:1px;padding-bottom:14px;margin-bottom:14px}
+  .reader aside {display:flex;flex-wrap:wrap;gap:8px;position:static;max-height:none;margin-bottom:24px}
+  .reader aside .back {display:none}
   .reader aside details {min-width:0;max-width:100%;font-size:14px;color:var(--accent);background:var(--wash);border-radius:12px}
   .reader aside .lab-series {margin:0;padding:0;border:0}
   .reader aside details[open] {flex-basis:100%;padding-bottom:8px}
-  .reader aside summary {padding:9px 13px;margin:0}
+  .reader aside summary {padding:9px 12px;margin:0}
   .reader aside details a {border-left-color:transparent;overflow-wrap:anywhere}
   .reader aside details a:is(.current,[aria-current]) {border-color:var(--accent);background:var(--panel)}
 }
 @media(max-width:600px){
-  .reader:has(.lab-series) .content > table { font-size:14px }
-  .reader:has(.lab-series) .content > table td:first-child { white-space:nowrap }
-  .reader:has(.lab-series) .content > table :is(th,td) { padding:8px 5px }
+  .reader .content > table {font-size:clamp(14px,calc(1em - 2px),18px)}
+  .reader .content > table :is(th,td) {padding:9px 5px}
+  .reader .content > table th:first-child:nth-last-child(3) {min-width:calc(5em + 10px)}
+  .reader .content > table th:nth-child(2):nth-last-child(2) {min-width:calc(3em + 10px)}
+  .article-title .meta {gap:6px 10px;font-size:13px}
+}
+@media(max-width:540px){
+  .article-title .meta .bookmark {min-width:32px;justify-content:center}
+  .article-title .meta:has(#reading-count) .bookmark span {display:none}
+}
+@media(max-width:390px){
+  .article-title .meta {gap:6px 8px}
+  .article-title .meta>* {gap:4px}
+  .reader .content > table :is(th,td) {padding-inline:4px}
+}
+@media(max-width:370px){
+  .article-title .trail {gap:6px;font-size:13px}
+  .article-title .category::before {margin-right:6px}
+  .article-title .meta .bookmark span,.article-title .meta>span:not(#reading-count) svg {display:none}
+  .reader aside summary {font-size:13px;padding:10px 7px}
+}
+@media(max-width:340px){
+  .article-title .meta {column-gap:6px}
+  .article-title .meta a svg {display:none}
+  .reader aside summary {font-size:12px}
 }
 .prose h2 { font-size:25px;margin:42px 0 16px;color:var(--ink);scroll-margin-top:28px }
 .prose h2::before { content:'';display:inline-block;width:6px;height:1em;background:var(--pop);margin-right:10px;border-radius:2px;vertical-align:-.09em;transform:skew(-12deg) }
@@ -60,11 +98,5 @@ aside .back { margin-top:22px }
 .code button svg+svg,.code button.done svg:first-child { display:none }
 .code button.done svg+svg { display:block;color:#8fffa3 }
 @media(max-width:860px) {
-  .reader { display:block;padding-top:28px }
-  .article-title { padding-bottom:18px;margin-bottom:18px }
-  .article-title h1 { font-size:28px }
-  aside { position:static;max-height:none;margin-bottom:18px }
-  aside .back { display:none }
   .prose h2 { font-size:21px }
-  .prose { font-size:16px }
 }
