@@ -5,19 +5,19 @@ body:has(#radio) footer {margin-top:0}
 #radio [hidden] {display:none}
 .radio-header,.radio-bar,.frequency,.transport,.radio-actions,.presets,.gain,#radio label,#radio #broadcast,.radio-info {display:flex;align-items:center;gap:10px}
 .radio-header,.radio-bar,.radio-info {justify-content:space-between}
-.frequency {font:700 14px ui-monospace,monospace;color:var(--ice)}
+.frequency {font:italic 900 14px system-ui,sans-serif;letter-spacing:.07em;color:var(--mint)}
 #radio h1 {font-size:38px;font-weight:900;font-style:italic;margin-top:5px}
-#radio button {color:white;border-radius:6px}
+#radio button {color:white;border-radius:20px}
 #radio button:hover:not(:disabled) {background:#b9faff24;color:var(--ice)}
 #radio button:disabled {opacity:.4;cursor:default}
 #radio :focus-visible {outline:2px solid var(--ice)!important;outline-offset:0}
 #radio #broadcast {width:auto;font-weight:650;padding:0 14px;border:1px solid #b8faff85;font-size:14px}
 .radio-bar {margin:20px 0 14px;flex-wrap:wrap}
-.presets {gap:2px;padding:3px;border-radius:7px;background:#030b27a6;border:1px solid #b2eaff38}
+.presets {gap:2px;padding:3px;border-radius:20px;background:#030b27a6;border:1px solid #b2eaff38}
 #radio .presets button {width:auto;font-weight:600;font-size:14px;padding-inline:16px;height:33px}
-#radio .presets [aria-pressed=true] {background:#22718d80;color:var(--ice)}
+#radio .presets [aria-pressed=true] {background:var(--mint);color:var(--navy)}
 .radio-actions {gap:3px}
-#sequence {display:flex;position:relative;padding:14px 12px 10px;border-block:1px solid #94e2ff57;background:#060d26}
+#sequence {display:flex;position:relative;padding:14px 12px 10px;border:1px solid #94e2ff57;border-radius:18px;background:#060d26}
 #sequence canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .phrase {display:flex;flex:1;min-width:0;--cell:clamp(36px,5.6svh,56px)}
 @media(min-width:681px){.phrase:nth-child(2) {flex-basis:32px}}

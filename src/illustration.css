@@ -1,14 +1,16 @@
 /* Shared illustration palette and ink underline. */
-.race {background:#ffda50}
-.stars {background:#cbb9ff}
-.systems {background:#aff1d9}
+.race,.art-race,.art-tags {background:var(--gold)}
+.stars,.art-stars,.art-folders {background:var(--lilac)}
+.systems,.art-systems,.art-stats {background:var(--mint)}
+.art-saved {background:var(--ice)}
+.art-log {background:var(--peach)}
 :is(.chapter,.launchpad a) {color:#111e43;position:relative;overflow:hidden;isolation:isolate}
-:is(.chapter h1,.launchpad strong,.home h1,.latest h2,.article-title h1)::after {
+:is(.chapter h1,.launchpad strong,.home h1,.latest h2,.article-title h1,.game h1,.bench header h1,.lab-heading h1,:where(#result) h1,.radio-header h1,.heading h1)::after {
   content:"";position:absolute;left:0;bottom:-.13em;height:.13em;width:100%;
   background:var(--swash,var(--pop));transform:rotate(-2deg);
   clip-path:polygon(0 66%,13% 31%,45% 6%,68% 0,88% 10%,100% 40%,75% 34%,57% 40%,20% 77%,4% 100%);
 }
-:is(.chapter h1,.launchpad strong,.home h1,.latest h2,.article-title h1) {position:relative;width:fit-content}
+:is(.chapter h1,.launchpad strong,.home h1,.latest h2,.article-title h1,.game h1,.bench header h1,.lab-heading h1,:where(#result) h1,.radio-header h1,.heading h1) {position:relative;width:fit-content}
 .hello {display:block;width:120px;height:auto}
 .home .intro p {font-weight:600;letter-spacing:.1em}
 .home .intro p::after {display:none}
@@ -41,8 +43,8 @@ html[data-scene=cat] .banner.home .wrap {
 [data-scene=cat] .flight .cockpit > :not(#change-scene),[data-scene=cat] .flight .station {display:none}
 [data-scene=cat] .flight .cockpit {bottom:14px;right:15px;padding:1px;border-radius:99px}
 [data-scene=cat] #change-scene {border-radius:99px}
-[data-theme=mars] .scene-art img {filter:sepia(.21) hue-rotate(-13deg)}
-[data-theme=night] .scene-art img {filter:brightness(.86) saturate(.92)}
+[data-theme=mars] :is(.scene-art img,.takeoff,.art-portrait img) {filter:sepia(.21) hue-rotate(-13deg)}
+[data-theme=night] :is(.scene-art img,.takeoff,.art-portrait img) {filter:brightness(.86) saturate(.92)}
 .launchpad {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
 .launchpad a {
   display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:8px;
@@ -60,34 +62,29 @@ html[data-scene=cat] .banner.home .wrap {
 .chapter .kicker svg {color:#ff8644;stroke:#111e43}
 .chapter h1 {font-size:clamp(28px,5cqw,52px);line-height:1.2;margin-top:10px;max-width:57%;--swash:#fff9e5;transform:rotate(-2deg) skew(-5deg)}
 .chapter .chapter-art {width:min(58%,450px);left:auto;right:0;top:50%;transform:translateY(-50%)}
-.chapter.systems .chapter-art {width:min(46%,380px)}
+.chapter.art-systems .chapter-art {width:min(46%,380px)}
 #latest {scroll-margin-top:24px}
 .latest .section h2 {margin-bottom:6px}
 .latest .section h2::after {height:8px;width:52%;left:46%;bottom:-2px}
 .latest .section::after {background:none;border-bottom:2px dashed var(--line)}
-.latest .browse {align-items:center;gap:6px;border:none;padding-top:12px}
-.latest .browse button {height:35px;justify-content:center;border:0;border-radius:100px}
-.latest .browse>button {padding-inline:14px}
-.latest .browse button:hover {background:var(--wash)}
-.latest .browse>button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+.latest .browse {padding-top:12px}
+[data-archive-year] h2 {margin-bottom:14px}
 .latest .display-mode {border:1px solid var(--line);padding:3px;border-radius:24px;background:var(--panel)}
 .latest .display-mode button {width:32px;height:30px}
 .latest .display-mode [aria-pressed=true] {color:var(--edge);background:var(--pop)}
 #stream {margin-top:20px}
-#stream .summary h3 {line-height:1.42;text-wrap:pretty}
-#stream .summary p {font-size:15px}
-#stream .tags {gap:6px 12px}
-#stream .tags a:not(.content-action) {color:var(--muted)}
-#stream .tags a:hover {color:var(--accent)}
-#stream .row[data-kind=game] .content-action {border-radius:99px;box-shadow:none;border:none}
-#stream .row[data-kind=game] .content-action:hover {color:var(--edge)}
+.row .summary h3 {line-height:1.42;text-wrap:pretty}
+.row .summary p {font-size:15px}
+.row .tags {gap:6px 12px}
+.row .tags a:not(.content-action) {color:var(--muted)}
+.row .tags a:not(.content-action):hover {color:var(--accent)}
 @media(min-width:761px){
   :root:not([data-stream=list]) #stream {gap:24px}
   :root:not([data-stream=list]) #stream .row:not([hidden]) {padding:0;border-radius:20px;gap:0;border:1px solid var(--line);background:var(--panel)}
   :root:not([data-stream=list]) #stream .cover {border-radius:19px 19px 0 0}
   :root:not([data-stream=list]) #stream .summary {padding:18px 22px}
 }
-.article-title h1::after {width:min(150px,45%);height:10px;bottom:-7px}
+:is(.article-title,.game,.bench header,:where(#result)) h1::after {width:min(150px,45%);height:10px;bottom:-7px}
 .reader .article-title h1 {line-height:1.42;letter-spacing:-.025em}
 .reader .article-title {border-bottom:2px dashed var(--line)}
 .reader .progress {background:linear-gradient(90deg,var(--coral),var(--pop))}
@@ -95,7 +92,7 @@ html[data-scene=cat] .banner.home .wrap {
 .reader aside details .current {font-weight:700}
 .reader .prose h2::before {border-radius:60% 20%;width:8px}
 footer.wrap {border-top:2px dashed var(--line)}
-#choices,dialog[data-index] {border-radius:18px}
+#choices {border-radius:18px}
 #choices label {white-space:nowrap}
 #choices button {width:100%;border-radius:10px}
 @media(max-width:1120px){
@@ -106,7 +103,7 @@ footer.wrap {border-top:2px dashed var(--line)}
   [data-scene=cat] .home {width:92%}
   .launchpad a {gap:5px;border-radius:14px}
   .chapter .chapter-art {width:min(68%,400px)}
-  .chapter.systems .chapter-art {width:46%}
+  .chapter.art-systems .chapter-art {width:46%}
   .latest .section::after {display:none}
 }
 @media(max-width:700px){
@@ -131,11 +128,11 @@ footer.wrap {border-top:2px dashed var(--line)}
   .latest .section {margin-top:24px}
   .latest .browse {padding-top:6px}
   #stream {margin-top:15px}
-  #stream .row:not([hidden]) {padding:0 0 18px;margin-bottom:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-  #stream .cover {border-radius:15px 15px 0 0}
-  #stream .summary {padding-inline:15px}
-  #stream .no-cover .summary {padding-top:15px}
-  .article-title h1::after {height:7px}
+  .row:not([hidden]) {padding:0 0 18px;margin-bottom:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+  .row .cover {border-radius:15px 15px 0 0}
+  .row .summary {padding-inline:15px}
+  .row.no-cover .summary {padding-top:15px}
+  :is(.article-title,.game,.bench header,:where(#result)) h1::after {height:7px}
   .hello {width:90px}
   #change-scene {font-size:12px;padding:0 6px}
   .flight:not(.immersive) #change-scene span:last-child {font-size:0;gap:0}
@@ -191,4 +188,13 @@ footer.wrap {border-top:2px dashed var(--line)}
   @keyframes orbit-down {to{transform:translateY(5px)}}
   @keyframes drive {0%,100%{transform:translateX(0)}30%{transform:translateX(-11px)}46%,68%{transform:translateX(10px)}}
   @keyframes send {0%{transform:translate(0,0)}22%{transform:translate(64px,0)}38%{transform:translate(113px,-39px)}62%{transform:translate(241px,-39px)}78%{transform:translate(288px,-1px)}100%{transform:translate(395px,-1px)}}
+}
+
+.chapter .vignette {width:min(48%,345px);right:0}
+.chapter.art-portrait {background:#021237 url('/orbits/stardust.svg');color:#fff9e5}
+.art-portrait h1 {--swash:var(--gold)}
+.art-portrait .chapter-art {width:min(75%,680px);right:0;mask-image:linear-gradient(90deg,transparent,#000 32%);transform:translateY(-37%)}
+@media(max-width:700px){
+  .art-portrait .chapter-art {width:max(82%,280px);right:-5%}
+  .chapter .vignette {width:55%;right:-4%}
 }

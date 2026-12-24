@@ -1,0 +1,38 @@
+---
+const {design}=Astro.props;
+---
+<svg class="chapter-art vignette" viewBox="0 0 360 170" aria-hidden="true" fill="none" stroke="#111e43" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-32 155Q214 154 368 4" stroke="#fff9e5" stroke-dasharray="10 12" stroke-width="3"/>
+  {[[67,72,1],[295,129,.8],[321,36,1.2],[103,129,.6],[144,15,.5],[282,53,.42]].map(([x,y,z],i)=>
+    <path d="M0-16Q1-1 13 0Q1 1 0 16Q-1 1-13 0Q-1-1 0-16Z" transform={`translate(${x} ${y}) scale(${z})`} fill={i%2?'#111e43':'#fff9e5'} stroke="none"/>)}
+  {design==='tags' && <g transform="translate(190 87) rotate(-24)">
+    <path d="M-74-41H32L82 0 32 41H-74Z" fill="#ff8450" transform="rotate(27)"/>
+    <path d="M-74-41H32L82 0 32 41H-74Z" fill="#fff9e5"/>
+    <circle cx="45" r="9" fill="#ffda50"/>
+    <path d="M45 0C75-22 102-16 137-10"/>
+    <path d="M-43-20L-50 20M-19-20L-26 20M-56-9H-9M-60 9H-12" stroke-width="8"/>
+  </g>}
+  {design==='folders' && <g transform="translate(185 90) rotate(-9)">
+    <path d="M-70 48V-52H-17L-4-39H67V48Z" fill="#ff8840"/>
+    <path d="M-45 12V-61H50V12Z" fill="#fff9e5" transform="rotate(16)"/>
+    <path d="M-70 48L-54-16H86L70 48Z" fill="#ffda50"/>
+    <path d="M-27 7H39M-31 24H18"/>
+  </g>}
+  {design==='saved' && <g transform="translate(195 86) rotate(13)">
+    <rect x="-60" y="-61" width="111" height="122" rx="10" fill="#8565e6"/>
+    <rect x="-48" y="-61" width="101" height="122" rx="8" fill="#fff9e5"/>
+    <path d="M-13-61H26V12L7-4L-13 12Z" fill="#ff713a"/>
+    <path d="M-30 35H32M-30 46H-3"/>
+  </g>}
+  {design==='stats' && <g transform="translate(188 92) rotate(-6)">
+    {[32,61,93].map((h,i)=><rect x={i*52-70} y={54-h} width="38" height={h} rx="6" fill={['#ff8b50','#fff9e5','#ffda50'][i]}/>)}
+    <path d="M-85-4L-24-41L-12-27L63-70M36-72L64-70L54-43M-88 55H86" stroke-width="6"/>
+  </g>}
+  {design==='log' && <g transform="translate(196 88) rotate(-23)">
+    <path d="M-180 4H-84M-132 22H-39M-114 39H-72" stroke="#fff9e5" stroke-width="5"/>
+    <path d="M-88-53L88-20L-44 43L-41-8Z" fill="#fff9e5"/>
+    <path d="M-41-8L88-20L-11 10L-44 43Z" fill="#82bfff"/>
+    <path d="M-44 43L-11 10L6 36Z" fill="#4271ea"/>
+    <path d="M-11 10L88-20L26 67Z" fill="#ffda50"/>
+  </g>}
+</svg>

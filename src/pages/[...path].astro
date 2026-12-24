@@ -1,6 +1,9 @@
 ---
 import Layout from '../Layout.astro';
 import Banner from '../Banner.astro';
+import Race from '../assets/arcade.svg';
+import Systems from '../assets/systems.svg';
+import Stars from '../assets/orbits.svg';
 import List from '../List.astro';
 import Reader from '../Reader.astro';
 import Discussion from '../Discussion.astro';
@@ -26,6 +29,9 @@ export function getStaticPaths(){
 }
 const { post, title, active, labels, items, discussion, atlas } = Astro.props;
 const label = active==='tags/'?'TAGS':active==='categories/'?'CATEGORIES':'ARCHIVE';
+const categoryArt:Record<string,[string,typeof Stars]>={
+  '小游戏':['race',Race],'看得见的架构':['systems',Systems]
+};
 const years = [...new Set(posts.map(p=>p.date.slice(0,4)))];
 ---
 <Layout title={title} active={active??'archives/'} description={post?.description} cover={post?.cover} article={!!post}>
@@ -46,14 +52,40 @@ const years = [...new Set(posts.map(p=>p.date.slice(0,4)))];
       {Object.entries({'archives/':'时间归档','categories/':'分类','tags/':'标签'}).map(([path,name])=>
         <a href={link(path)+(path==='archives/'?'#timeline':'')} aria-current={active===path?'page':undefined}>{name}</a>)}
     </div>
-    {labels ? labels.map((name:string)=>
-      <a class="label" href={link(active+name+'/')}>
-        {active==='tags/'?'#':''}{name}
-        <span>{posts.filter(p=>active==='tags/'?p.tags.includes(name):p.category===name).length} 篇</span>
-        <ArrowRight size={19}/>
-      </a>
-    ) : <List items={items}/>}
+    {labels ? active==='tags/' ?
+      <div class="tag-cloud">
+        {labels.map((name:string)=>
+          <a href={link('tags/'+name+'/')}>#{name}<span>{posts.filter(p=>p.tags.includes(name)).length} 篇</span></a>)}
+      </div> :
+      <div class="launchpad categories">
+        {labels.map((name:string)=>{
+          const [color,Art]=categoryArt[name]??['stars',Stars];
+          return <a href={link('categories/'+name+'/')} class={color}>
+            <Art aria-hidden="true"/>
+            <strong>{name}</strong>
+            <span>{posts.filter(p=>p.category===name).length} 篇 <ArrowRight size={17}/></span>
+          </a>
+        })}
+      </div> : <List items={items}/>}
     </div>
   </>
 }
 </Layout>
+<style>
+  .tag-cloud {display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+  .tag-cloud a {display:flex;align-items:center;gap:12px;font-weight:700;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);padding:9px 10px 9px 17px;border-radius:24px}
+  .tag-cloud span {white-space:nowrap;color:var(--navy);background:var(--mint);padding:2px 9px;border-radius:18px;font-size:13px}
+  .tag-cloud a:nth-child(3n+2) span {background:var(--lilac)}
+  .tag-cloud a:nth-child(3n) span {background:var(--gold)}
+  .tag-cloud a:hover {transform:translateY(-2px);border-color:currentColor}
+  .categories strong {font-size:7.6cqw;max-width:47%}
+  @media(max-width:700px){
+    .tag-cloud {gap:8px}
+    .tag-cloud a {padding:7px 9px 7px 12px;gap:8px;font-size:14px}
+    .categories {grid-template-columns:1fr}
+    .categories a {display:flex;align-items:flex-start;gap:4px;height:clamp(106px,31vw,168px);padding:0 6%}
+    .categories a strong {font-size:clamp(18px,6.6cqw,26px)}
+    .categories a span {font-size:14px}
+    .categories a > :global(svg) {top:50%;transform:translateY(-50%)}
+  }
+</style>

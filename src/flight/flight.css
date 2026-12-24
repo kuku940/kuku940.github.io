@@ -115,9 +115,8 @@ html .latest .section h2 { font-size:28px }
   @keyframes arrive { from { opacity:0;transform:translateY(8px) } }
   .home-links a:hover svg,.section a:hover svg { transform:translate(2px,-2px) }
   .home-links .cta:hover svg { transform:translateY(3px) }
-  .row:hover .cover span,.row:hover .cover img { transform:scale(1.04) }
-  .label:hover { padding-left:12px }
-  .label,.cover img,.home-links svg,.section a svg { transition:transform .25s ease,padding .25s ease }
+  .row:hover .cover img { transform:scale(1.04) }
+  .cover img,.home-links svg,.section a svg { transition:transform .25s ease,padding .25s ease }
   .bookmark[aria-pressed=true] svg { animation:mark .32s ease-out }
   @keyframes mark { 50%{transform:scale(1.3) rotate(-10deg)} }
 }

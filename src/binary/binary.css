@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;--gold:#ffe2a9;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
-body{margin:0;background:#040613;color:#fff;font:15px system-ui,sans-serif}
+:root{color-scheme:dark;--gold:#ffda50;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+body{margin:0;background:#040613;color:#fff;font:15px "Avenir Next",system-ui,"PingFang SC",sans-serif}
 main{height:100svh;min-height:620px;position:relative;isolation:isolate;display:grid;grid-template-rows:auto auto 1fr auto auto;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 header,footer,button,a,footer label,.title div,.dedication div,form div{display:flex;align-items:center;gap:10px}
@@ -17,9 +17,10 @@ header a{margin-right:auto;gap:6px;font-size:14px}
 #share:hover,#wish:hover{background:#343856}
 .title,.dedication{text-align:center;text-shadow:0 2px 12px #010420}
 .title div,.dedication div{justify-content:center}
-.title div{color:var(--gold);font:14px Georgia,serif}
+.title div{color:var(--gold);font:italic 900 14px system-ui,sans-serif;letter-spacing:.07em}
 .title div::before,.title div::after{content:"";width:44px;border-top:1px solid #ffdf9b80}
-h1{font:500 56px/1.16 var(--serif);margin:10px 0}
+h1{color:#fff9e5;font:900 56px/1.16 system-ui,sans-serif;position:relative;width:fit-content;margin:10px auto 16px;transform:rotate(-2deg) skew(-5deg)}
+h1::after{content:"";position:absolute;left:8%;right:8%;height:.11em;bottom:-.12em;transform:rotate(-2deg);border-radius:95% 10% 75% 30%;background:var(--gold)}
 .title p{margin:0;font:13px ui-monospace,monospace;color:#c2cce4}
 .title span{margin:0 6px}
 #sky{position:relative}
@@ -32,7 +33,7 @@ h1{font:500 56px/1.16 var(--serif);margin:10px 0}
 .dedication p{display:grid;align-items:center;min-height:60px;margin:0 auto 16px;font:18px/1.6 var(--serif);text-wrap:balance;overflow-wrap:anywhere;width:92%}
 .dedication div{gap:14px}
 .dedication button,form .primary{font-weight:600;height:46px;padding-inline:26px}
-.dedication .primary,form .primary{background:var(--gold);color:#281e17;border:none}
+.dedication .primary,form .primary{background:var(--gold);color:#111e43;border:none}
 .primary:hover{background:#fff2d8}
 footer{margin:28px auto 18px;width:min(92%,820px);padding-top:14px;border-top:1px solid #ffffff26;gap:16px;color:#e3e8fa;font:13px ui-monospace,monospace}
 footer label{white-space:nowrap}
@@ -43,12 +44,12 @@ footer label svg{color:var(--gold)}
 #rate{font-size:15px}
 #status,noscript{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#10152a;color:var(--gold);padding:10px 18px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 20px #0007}
 #status:empty{display:none}
-dialog{background:#0e1327;color:white;border:1px solid #fff3;border-radius:8px;padding:24px;width:min(400px,92%)}
+dialog{background:#0e1327;color:white;border:1px solid #fff3;border-radius:20px;padding:24px;width:min(400px,92%)}
 dialog::backdrop{background:#030519b5;backdrop-filter:blur(6px)}
 form div{justify-content:space-between;margin-bottom:12px}
-h2{margin:0;font:600 24px var(--serif)}
+h2{margin:0;font:800 24px system-ui,sans-serif}
 form label,form p{display:block;color:#c6cde3;font-size:14px;line-height:1.7}
-form input{display:block;width:100%;min-width:0;height:46px;background:#05091c;color:white;font-size:16px;border:1px solid #ffffff38;border-radius:6px;padding:10px 12px;margin:5px 0 16px}
+form input{display:block;width:100%;min-width:0;height:46px;background:#05091c;color:white;font-size:16px;border:1px solid #ffffff38;border-radius:12px;padding:10px 12px;margin:5px 0 16px}
 form .primary{width:100%;margin-top:8px}
 @media(max-width:680px),(max-height:740px){
   main{min-height:560px}
@@ -70,7 +71,7 @@ form .primary{width:100%;margin-top:8px}
 @media(max-height:500px) and (min-width:600px){
   main{min-height:360px}
   .title{position:absolute;top:10px;left:50%;transform:translateX(-50%)}
-  h1{font-size:26px;margin:2px}
+  h1{font-size:26px;margin:2px auto 8px}
   .title div{display:none}
   #sky{grid-row:3}
   .dedication{display:flex;justify-content:space-between;padding:0 4%}

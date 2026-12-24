@@ -17,13 +17,16 @@ import {Eye,BookOpen,TrendingUp} from '@lucide/astro';
   </div>
 </Layout>
 <style>
-  .totals { display:flex;gap:36px;flex-wrap:wrap;margin-bottom:36px }
-  .totals div { display:grid;grid-template-columns:24px auto;gap:7px;align-items:center;color:var(--muted) }
-  strong { grid-column:1/-1;font-size:28px;color:var(--ink) }
+  .totals { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:32px }
+  .totals div { display:grid;grid-template-columns:24px auto;gap:7px;align-items:center;color:var(--navy);background:var(--lilac);border-radius:18px;padding:clamp(12px,2vw,24px);font-weight:650 }
+  .totals div+div {background:var(--mint)}
+  @media(max-width:480px){.totals div{font-size:13px;gap:4px}.totals strong{font-size:20px}}
+  strong { grid-column:1/-1;font-size:28px;overflow-wrap:anywhere }
   h2 { display:flex;gap:10px;align-items:center }
   ol { padding:0;counter-reset:rank }
   li { display:flex;align-items:center;gap:14px;padding:20px 0;border-bottom:1px solid var(--line) }
-  li::before { counter-increment:rank;content:counter(rank,decimal-leading-zero);font-weight:750;color:var(--accent) }
+  li::before { counter-increment:rank;content:counter(rank,decimal-leading-zero);font-weight:800;color:var(--navy);background:var(--gold);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:14px }
+  li:nth-child(n+4)::before {background:var(--wash);color:var(--muted)}
   a { flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650 }
   span,small { color:var(--muted);font-size:14px }
 </style>

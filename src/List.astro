@@ -1,24 +1,18 @@
 ---
-import { getImage } from 'astro:assets';
+import {catalogCover} from './components/posters';
 import { ArrowUpRight, Clock3, CalendarDays, Pin, Gamepad2, FileText, FlaskConical, Wrench, ChartColumn, PenLine } from '@lucide/astro';
 import { kinds, destination } from './kinds.mjs';
 const icons={article:FileText,game:Gamepad2,tool:Wrench,report:ChartColumn,note:PenLine,lab:FlaskConical};
 import { link, posts } from './posts';
-import sky from './assets/laptop.png';
-import stack from './assets/stack.png';
-import orbit from '../orbit.png';
 import Bookmark from './Bookmark.astro';
 interface Props { items: (typeof posts[number] & {update?:{date:string,description:string}})[] }
 const {items}=Astro.props;
-const [day,mars,night] = await Promise.all([sky,stack,orbit].map(src=>getImage({src,width:900,format:'webp',quality:85})));
 ---
 {items.map(p=>{
   const Icon=icons[p.kind], url=destination(p);
   return <div data-kind={p.kind} class:list={['row',{'no-cover':!p.cover}]}>
     {p.cover && <a href={url} aria-label={p.title} class="cover" tabindex="-1">
-      {p.cover === 'stack'
-        ? <span style={`--sky:url("${day.src}");--mars:url("${mars.src}");--night:url("${night.src}")`}></span>
-        : <img src={p.cover} loading="lazy" alt=""/>}
+      <img src={catalogCover(p.cover)} class:list={{takeoff:p.cover==='stack'}} loading="lazy" alt=""/>
     </a>}
     <div class="summary">
       <div class="meta">

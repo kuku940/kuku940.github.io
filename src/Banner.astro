@@ -1,14 +1,20 @@
 ---
 import { ArrowDown, Sparkle, ArrowUpRight } from '@lucide/astro';
 import Flight from './flight/Flight.astro';
+import ChapterArt from './components/ChapterArt.astro';
 import Greeting from './assets/greeting.svg';
 import Sky from './assets/takeoff.svg';
 import Race from './assets/arcade.svg';
 import Systems from './assets/systems.svg';
 import Stars from './assets/orbits.svg';
 const { title, home=false, label } = Astro.props;
-const section=label==='PIXEL PORT'?'race':label==='SYSTEMS LAB'?'systems':'stars';
-const Illustration={race:Race,systems:Systems,stars:Stars}[section];
+const designs:Record<string,string>={
+  'PIXEL PORT':'race','SYSTEMS LAB':'systems','ABOUT':'portrait','LOST IN SPACE':'portrait',
+  'FLIGHT LOG':'log','TAGS':'tags','CATEGORIES':'folders','BOOKMARKS':'saved','STATISTICS':'stats'
+};
+const section=designs[label]??'stars';
+const illustrations:Record<string,typeof Stars>={race:Race,systems:Systems,stars:Stars};
+const Illustration=illustrations[section];
 ---
 {home ?
   <section class="banner home">
@@ -29,8 +35,10 @@ const Illustration={race:Race,systems:Systems,stars:Stars}[section];
       </div>
     </div>
   </section> :
-  <section class:list={['wrap','chapter',section]}>
-    <Illustration class="chapter-art" aria-hidden="true"/>
+  <section class:list={['wrap','chapter','art-'+section]}>
+    {Illustration ? <Illustration class="chapter-art" aria-hidden="true"/> :
+      section==='portrait' ? <img class="chapter-art" src="/orbits/takeoff.webp" alt=""/> :
+      <ChapterArt design={section}/>}
     <div class="kicker"><Sparkle size={18} fill="currentColor"/>{label}</div>
     <h1>{title}</h1>
   </section>

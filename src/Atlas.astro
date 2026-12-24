@@ -4,9 +4,9 @@ import {posts} from './posts';
 import {catalog} from './lab/catalog.mjs';
 import {icons} from './lab/icons';
 const sectors=[
-  {id:'logs',name:'星际日志',art:'sky',count:posts.filter(p=>!['game','tool'].includes(p.kind)).length},
-  {id:'games',name:'像素星港',art:'mars',count:posts.filter(p=>p.kind==='game').length},
-  {id:'tools',name:'轨道实验室',art:'night',count:Object.keys(catalog).length+posts.filter(p=>p.kind==='tool').length}
+  {id:'logs',name:'星际日志',art:['#ffda50','#ff8a39',-21],count:posts.filter(p=>!['game','tool'].includes(p.kind)).length},
+  {id:'games',name:'像素星港',art:['#ff9b73','#ee4c33',22],count:posts.filter(p=>p.kind==='game').length},
+  {id:'tools',name:'轨道实验室',art:['#72f1e1','#3998ec',-34],count:Object.keys(catalog).length+posts.filter(p=>p.kind==='tool').length}
 ];
 ---
 <div id="atlas" data-sector="timeline">
@@ -21,7 +21,16 @@ const sectors=[
         <div class="traveller" aria-hidden="true"><img src="/orbits/cat.png" alt=""/></div>
         {sectors.map(({name,id,art,count})=>
           <a class="planet" data-sector-link={id} data-name={name} href={'#'+id} aria-controls="atlas-results">
-            <img src={'/orbits/'+art+'-planet.webp'} alt="" width="140" height="110"/>
+            <svg viewBox="-80 -64 160 128" aria-hidden="true" stroke="#111e43" stroke-width="3">
+              <g transform={`rotate(${art[2]})`}>
+                <ellipse rx="74" ry="15" fill="none" stroke="#fff9e5" stroke-width="5"/>
+                <circle r="47" fill={art[1]}/>
+                <path d="M-45 1A45 45 0 0 1 37-27Q38 27-39 23Z" fill={art[0]} stroke="none"/>
+                <path d="M-32-13Q-23-31-9-32M0-34H2" fill="none" stroke="#fff9e5" stroke-linecap="round" stroke-width="5"/>
+                <path d="M-74 0A74 15 0 0 0 74 0" stroke="#fff9e5" stroke-width="5" fill="none"/>
+                <path d="M-73 6A74 15 0 0 0 73 6" fill="none"/>
+              </g>
+            </svg>
             <span>{name}<small>{count}</small></span>
           </a>)}
       </div>
@@ -122,7 +131,7 @@ const sectors=[
 .chart .wrap {position:relative;height:396px}
 .heading {position:absolute;top:36px;left:0}
 .heading span,.chart button,.planet span,.lookup,.summary-line,.summary-line h2,.summary-line a,#utilities a {display:flex;align-items:center;gap:8px}
-.heading span {font:700 14px ui-monospace,monospace}
+.heading span {font:italic 900 14px system-ui,sans-serif;letter-spacing:.06em}
 .heading svg {color:var(--pop)}
 .heading h1 {font-size:42px;margin-top:5px;transform:skew(-4deg);font-weight:900}
 .constellation {position:absolute;inset:0}
@@ -132,10 +141,10 @@ const sectors=[
 .planet[data-sector-link=logs] {left:20%;top:58%}
 .planet[data-sector-link=games] {left:51%;top:34%}
 .planet[data-sector-link=tools] {left:83%;top:42%}
-.planet img {width:100%;height:auto;transition:transform .35s ease}
+.planet svg {width:100%;height:auto;transition:transform .35s ease}
 .planet span {padding:3px 9px;white-space:nowrap;border-radius:18px;font-size:16px;font-weight:700;background:#061638aa;border:1px solid #a1d7ff66}
 .planet small {color:#c4f4ff;font:600 13px ui-monospace,monospace}
-.planet:is(:hover,[aria-current]) img {transform:translateY(-5px) scale(1.1)}
+.planet:is(:hover,[aria-current]) svg {transform:translateY(-5px) scale(1.1)}
 .planet:is(:hover,[aria-current]) span,.planet:is(:hover,[aria-current]) small {background:var(--pop);color:var(--edge)}
 .traveller {position:absolute;top:74%;left:46%;width:clamp(36px,5vw,58px);pointer-events:none;transition:left .74s ease,top .74s ease}
 .traveller img {display:block;width:100%;border-radius:50%;border:2px solid #ffda50;transform:translate(-50%,-50%)}
@@ -149,8 +158,8 @@ const sectors=[
 .tune {position:absolute;left:0;bottom:16px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:white;text-shadow:0 1px 4px #07132c}
 .tune svg,.tune:hover {color:var(--pop)}
 .tune.binary {left:auto;right:0}
-.browse {align-items:center;margin:20px 0 24px;gap:24px}
-.lookup {margin-left:auto;color:var(--muted);border-bottom:2px solid transparent}
+.browse {align-items:center;margin:20px 0 24px}
+.lookup {margin-left:auto;color:var(--muted);background:var(--panel);border-radius:22px;padding:0 14px;border:1px solid var(--line)}
 .lookup:focus-within {border-color:var(--accent)}
 .lookup input {width:165px;padding:9px 0;color:var(--ink);font-size:15px}
 .summary-line {justify-content:space-between}
@@ -186,7 +195,7 @@ const sectors=[
   [data-sector=logs] .traveller {top:41%;left:13%}
   [data-sector=games] .traveller {top:40%;left:26%}
   [data-sector=tools] .traveller {top:43%;left:85%}
-  .browse {margin:12px 0 18px;gap:14px}
+  .browse {margin:12px 0 18px;gap:3px}
   .lookup input {width:118px;font-size:16px}
   #utilities {column-gap:14px}
   #utilities a {font-size:14px;gap:8px}
@@ -194,7 +203,7 @@ const sectors=[
   .summary-line h2 {font-size:20px}
 }
 @media(max-width:430px){
-  .browse {row-gap:0;border:0}
+  .browse a {font-size:13px;padding-inline:8px}
   .lookup {margin:6px 0 0;flex-basis:100%;border-bottom-color:var(--line)}
   .lookup input {width:auto}
   #utilities {grid-template-columns:1fr}

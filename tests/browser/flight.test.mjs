@@ -560,6 +560,30 @@ test('cat cover, favicon, project links and flight switch',async t=>{
   assert.equal(await p.locator('.live canvas').count(),0);
 });
 
+test('illustrated indexes share covers, link to filtered lists and fit small screens',async t=>{
+  const p=await open(t,{viewport:{width:320,height:710}});
+  await p.goto(url+'labs/');
+  const covers=await p.locator('.directory .grid img').evaluateAll(async images=>{
+    await Promise.all(images.map(img=>{img.loading='eager';return img.decode()}));
+    return images.map(img=>img.getAttribute('src'));
+  });
+  assert.equal(new Set(covers).size,10);
+  assert.ok(covers.every(path=>path.startsWith('/orbits/')&&path.endsWith('.svg')));
+  await p.goto(url+'tags/');
+  await p.locator('.tag-cloud a[href="/tags/Java/"]').click();
+  const thread=p.locator('.cover[href$="/thread-pool/"] img');
+  await thread.waitFor();
+  assert.ok(covers.includes(await thread.getAttribute('src')));
+  await p.locator('.browse a[href="/categories/"]').click();
+  await p.locator('.categories a').filter({hasText:'小游戏'}).click();
+  await p.locator('.row[data-kind=game]').first().waitFor();
+  for(const path of ['categories/','tags/','log/','favorites/','stats/','about/','games/']){
+    await p.goto(url+path);
+    assert.equal(await p.locator('.chapter-art').count(),1,path);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path);
+  }
+});
+
 test('short screens keep flight controls and the following section in view',async t=>{
   const p=await open(t);
   await p.goto(url,{waitUntil:'domcontentloaded'});
