@@ -2,6 +2,21 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {holidayOn,passingSky,forecast,encounters,previewTime} from '../src/sky/calendar.mjs';
 
+test('the planet keeps local hours even while watching a borrowed sky',()=>{
+  for(const [hour,expected] of [
+    [0,'camp'],[1,'camp'],[2,'game'],[5,'game'],[6,'dawn'],[9,'dawn'],[10,''],[11,''],
+    [12,'nap'],[13,'nap'],[14,''],[17,''],[18,'return'],[19,''],[21,''],[22,'camp'],[23,'camp']
+  ]){
+    for(const minute of [0,59]){
+      const now=new Date(2026,11,27,hour,minute);
+      const preview={id:'aurora',until:+now+previewTime};
+      const theme=hour<6||hour>=19?'night':'day';
+      assert.equal(forecast(now,theme,preview,false).routine,expected);
+      assert.equal(forecast(now,theme,null,true).routine,expected);
+    }
+  }
+});
+
 test('holiday scenes use the calendar of the visiting device',()=>{
   for(const [month,date,expected] of [[12,24,'winter'],[12,25,'winter'],[12,26,''],[12,31,'newyear'],[1,1,'newyear'],[1,2,''],[10,31,'pumpkin'],[11,1,'']]){
     assert.equal(holidayOn(new Date(2027,month-1,date,0,1)),expected);

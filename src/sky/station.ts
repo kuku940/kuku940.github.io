@@ -15,11 +15,12 @@ let preview:{id:string,until:number}|null=null;
 function update(){
   clearTimeout(timer);
   const now=new Date();
-  const {light,event,sky,holiday,temporary,next}=forecast(now,html.dataset.theme,preview,rain);
+  const {light,routine,event,sky,holiday,temporary,next}=forecast(now,html.dataset.theme,preview,rain);
   if(!temporary&&preview){
     preview=null;
     try{sessionStorage.removeItem(previewKey)}catch{}
   }
+  if(html.dataset.routine!==routine)html.dataset.routine=routine;
   if(html.dataset.daylight!==light)html.dataset.daylight=light;
   if(html.dataset.skyscape!==sky)html.dataset.skyscape=sky;
   if(html.dataset.phenomenon!==event)html.dataset.phenomenon=event;

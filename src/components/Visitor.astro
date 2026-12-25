@@ -33,9 +33,9 @@ const visitors=[
   #visitor:not([hidden]){display:block;position:absolute;z-index:1;left:35%;top:23%;width:clamp(52px,8%,86px);height:auto;filter:drop-shadow(0 0 12px #c0d6ff50)}
   #visitor svg{display:block;width:100%}
   #visitor:not(.gift) svg+svg,#visitor.gift svg:first-child,:global(html[data-preview]) #visitor:not([hidden]){display:none}
-  :global(html[data-phenomenon]:not([data-phenomenon=""])) #visitor{left:35%;top:51%}
+  :global(html:is([data-phenomenon]:not([data-phenomenon=""]),[data-routine]:not([data-routine=""]))) #visitor:not([hidden]){left:35%;top:51%}
   @media(max-width:790px){
-    :global(html[data-phenomenon]:not([data-phenomenon=""])) #visitor:not([hidden]){left:auto;right:3%;top:7%}
+    :global(html:is([data-phenomenon]:not([data-phenomenon=""]),[data-routine]:not([data-routine=""]))) #visitor:not([hidden]){left:auto;right:3%;top:7%}
   }
   :global(.home:not([data-onscreen])) #visitor svg{animation-play-state:paused}
   #visitor:hover{transform:scale(1.15) rotate(10deg)}

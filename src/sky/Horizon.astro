@@ -13,6 +13,21 @@ const stars=[[3,12,3],[18,8,5],[34,31,3],[51,9,2],[69,16,6],[77,7,4],[91,37,3],[
         <stop stop-color="#b0f4ff"/><stop offset=".24" stop-color="#22c4ff" stop-opacity=".66"/>
         <stop offset="1" stop-color="#5689ff" stop-opacity="0"/>
       </radialGradient>
+      <linearGradient id="contrail">
+        <stop stop-color="#fffbd2"/><stop offset=".25" stop-color="#ffb348"/><stop offset="1" stop-color="#ff7266" stop-opacity="0"/>
+      </linearGradient>
+      <g id="shuttle">
+        <path d="M19 -5L122 1L19 5Z" fill="url(#contrail)"/>
+        <path d="M18 -4L53 0L18 4Z" fill="#fffabd"/>
+        <g stroke="#1a2552" stroke-width="1.8">
+          <path d="M-1 -6Q10 -18 21 -15L15 -3V3L21 15Q10 18 -1 6Z" fill="#ff7741"/>
+          <path d="M-24 0Q-12 -12 12 -8L17 0L12 8Q-12 12 -24 0Z" fill="#fff3d2"/>
+          <path d="M-24 0Q-20 -5 -14 -6V6Q-20 5 -24 0Z" fill="#ff8143"/>
+          <circle cx="-4" r="5.3" fill="#53dce7"/>
+          <path d="M4 0L18 -2V2Z" fill="#ff674b"/>
+        </g>
+        <circle cx="-5" cy="-2" r="1.6" fill="#fff"/>
+      </g>
       <linearGradient id="silk" x2="0" y2="1">
         <stop stop-color="#563bfd" stop-opacity="0"/><stop offset=".47" stop-color="#37f9ec" stop-opacity=".13"/>
         <stop offset=".9" stop-color="#58ffc1" stop-opacity=".83"/><stop offset="1" stop-color="#fff493"/>
@@ -39,6 +54,9 @@ const stars=[[3,12,3],[18,8,5],[34,31,3],[51,9,2],[69,16,6],[77,7,4],[91,37,3],[
       </mask>
     </defs>
     <g class="daystar">
+      <g class="morning-rays" transform="translate(118 87)" fill="#ffe298">
+        {Array.from({length:16},(_,i)=><path transform={'rotate('+i*22.5+')'} d={i%2?'M-1 -39L0 -51L1 -39Z':'M-1.6 -42L0 -68L1.6 -42Z'}/>)}
+      </g>
       <circle cx="118" cy="87" r="103" fill="url(#dawn-glow)" opacity=".58"/>
       <circle cx="118" cy="87" r="33" fill="var(--disc)"/>
       <path fill="#fff5b5" d="M86 82A33 33 0 0 1 150 78L105 79L114 82Z"/>
@@ -47,6 +65,12 @@ const stars=[[3,12,3],[18,8,5],[34,31,3],[51,9,2],[69,16,6],[77,7,4],[91,37,3],[
         <path d="M24 107Q22 102 41 101Q44 91 61 93Q72 80 88 97Q100 95 104 103L131 105Z M132 93L165 89Q178 72 192 87Q204 84 207 90L228 92Z" fill="#ffdea4"/>
         <path d="M45 112H84M164 97H196M102 116H128" stroke="#ffb98e" stroke-width="2.6"/>
       </g>
+    </g>
+    <g class="fleet">
+      {[[34,149,1.03,5.6,171,-38],[103,161,.74,3.8,156,-122],[162,118,.85,2.1,94,-149]].map(([x,y,s,delay,from,to])=>
+        <g transform={'translate('+x+' '+y+') rotate(-19) scale('+s+')'}>
+          <g class="ship" style={'animation-delay:-'+delay+'s;--from:'+from+'px;--to:'+to+'px'}><use href="#shuttle"/></g>
+        </g>)}
     </g>
     <g class="moon">
       <circle cx="113" cy="88" r="84" fill="url(#head-glow)" opacity=".45"/>
@@ -150,7 +174,21 @@ const stars=[[3,12,3],[18,8,5],[34,31,3],[51,9,2],[69,16,6],[77,7,4],[91,37,3],[
   :global([data-phenomenon=aurora]) .skylight{background:radial-gradient(ellipse at 37% 0,#1dd7bf5c,transparent 52%)}
   :global([data-phenomenon=honey]) .skylight{background:radial-gradient(ellipse at 40% 30%,#9f48744a,transparent 52%)}
   :global([data-phenomenon=comet]) .skylight{background:radial-gradient(ellipse at 38% 33%,#2259a469,transparent 45%)}
-  :global(.home:has(#visitor:not([hidden]))) :is(.daystar,.moon){opacity:0}
+  :global(html[data-routine=""] .home:has(#visitor:not([hidden]))) :is(.daystar,.moon){opacity:0}
+  .fleet,.morning-rays{display:none}
+  :global([data-routine=dawn]) .morning-rays,:global([data-routine=return]:not([data-preview])) .fleet{display:block}
+  :global([data-routine=return]:not([data-preview])) .skylight{
+    background:radial-gradient(ellipse 56% 105% at 37% 105%,#ffbf64dc,#ff743956 56%,transparent 95%),linear-gradient(30deg,#7e225b80,transparent 71%)}
+  :global([data-routine=return]) .daystar{transform:translateY(-16px)}
+  :global([data-routine=nap]) .sky-art{left:24%}
+  :global([data-routine=game]) .sky-art{left:23%}
+  @media(max-width:790px){
+    :global([data-routine=game]) .skylight .sky-art,:global([data-routine=nap]) .skylight .sky-art{top:0;left:30%}
+  }
+  @media(max-width:540px){
+    :global([data-routine=game]) .skylight .sky-art,:global([data-routine=nap]) .skylight .sky-art{top:0;left:36%;width:30%}
+    .fleet{transform:translate(24px,10px) scale(.88)}
+  }
   :global([data-holiday=winter]) .garland{display:block;left:0;top:-4%;width:52%}
   :global([data-holiday=winter]) .frost{display:block;inset:0;width:100%;height:100%}
   :global([data-holiday=newyear]) .firecracker,:global([data-holiday=pumpkin]) .bats{display:block;left:3%;top:0;width:23%}
@@ -165,6 +203,14 @@ const stars=[[3,12,3],[18,8,5],[34,31,3],[51,9,2],[69,16,6],[77,7,4],[91,37,3],[
   }
   :global([data-phenomenon]:not([data-phenomenon=""])) :is(.frost,.garland,.bats,.firecracker){display:none}
   @media(prefers-reduced-motion:no-preference){
+    :global([data-routine=dawn]) .daystar{animation:sunrise 4.5s cubic-bezier(.12,.57,.35,1) both}
+    .ship{animation:shuttle-home 9s linear infinite}
+    @keyframes sunrise{from{transform:translateY(73px);opacity:.28}}
+    @keyframes shuttle-home{
+      0%{transform:translateX(var(--from));opacity:0}
+      18%,66%{opacity:1}
+      88%,100%{transform:translateX(var(--to));opacity:0}
+    }
     .traveller,.sail{animation:sail 5s ease-in-out alternate infinite}
     .dash{animation:dash 3.9s ease-in-out infinite}
     .shadow{animation:cross 2s cubic-bezier(.05,.59,.19,1) both}

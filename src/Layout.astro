@@ -28,13 +28,13 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
       function updateDaylight(){
         const now=new Date();
         const hour=now.getHours();
-        const day=hour>=7 && hour<19;
+        const day=hour>=6 && hour<19;
         const theme=day?'day':'night';
         if(prefs.theme!==theme)prefs.theme=theme;
         clearTimeout(timer);
         if(document.hidden)return;
         const next=new Date(now);
-        next.setHours(day?19:hour<7?7:31,0,0,0);
+        next.setHours(day?19:hour<6?6:30,0,0,0);
         timer=setTimeout(updateDaylight,next-now);
       }
       updateDaylight();

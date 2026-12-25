@@ -69,6 +69,25 @@ import {CloudRain,Sun,RefreshCw,Telescope,X} from '@lucide/astro';
     words.querySelector('span')!.textContent=line;
     try{localStorage.setItem(key,line)}catch{}
   }
-  nextThought();words.onclick=nextThought;
-  window.addEventListener('pageshow',e=>{if(e.persisted)nextThought()});
+  const greetings:Record<string,string>={
+    dawn:'早呀，星球刚伸了个懒腰。',
+    nap:'嘘……点一下脑袋就能叫醒我。',
+    return:'看，最后一班飞船回家啦。',
+    camp:'翻到最底下，一起烤棉花糖吧。',
+    game:'你怎么也没睡？',
+  };
+  function greet(){
+    const greeting=greetings[document.documentElement.dataset.routine||''];
+    if(greeting)words.querySelector('span')!.textContent=greeting;
+    else nextThought();
+  }
+  greet();
+  words.onclick=nextThought;
+  new MutationObserver(greet).observe(document.documentElement,{attributes:true,attributeFilter:['data-routine']});
+  document.querySelector('#wake')?.addEventListener('click',()=>{
+    const routine=document.documentElement.dataset.routine;
+    if(routine==='nap'||routine==='game'){
+      words.querySelector('span')!.textContent=routine==='nap'?'唔……我睡了多久？':'嘘，别告诉他们我还在线。';
+    }
+  });
 </script>

@@ -433,7 +433,7 @@ test('retired tools have no route, navigation, atlas sector or search results',a
 for(const [width,height,palette] of [[1280,820,'mars'],[390,844,'night'],[320,568,'sky']]){
   test('home ignores old flight and palette settings at '+width,async t=>{
     const p=await open(t,{viewport:{width,height},timezoneId:'Asia/Shanghai'});
-    await p.clock.setFixedTime(new Date('2026-12-24T04:00:00Z'));
+    await p.clock.setFixedTime(new Date('2026-12-24T02:00:00Z'));
     await p.addInitScript(value=>{
       localStorage.setItem('bubu-scene','flight');
       localStorage.setItem('bubu-art','space');
@@ -557,15 +557,15 @@ test('mobile navigation and article outline support keyboard and section jumps',
   await p.waitForSelector('aside details[open]');
 });
 
-test('automatic local daylight changes at 07 and 19 and survives reload',async t=>{
+test('automatic local daylight changes at 06 and 19 and survives reload',async t=>{
   const p=await open(t,{timezoneId:'Asia/Shanghai',reducedMotion:'reduce'});
-  await p.clock.install({time:new Date('2026-12-23T22:59:30Z')});
+  await p.clock.install({time:new Date('2026-12-23T21:59:30Z')});
   await p.goto(url+'tags/');
   const check=async theme=>assert.equal(await p.getAttribute('html','data-theme'),theme);
   await check('night');
   await p.clock.fastForward(31000);
   await check('day');
-  await p.clock.fastForward(12*60*60*1000);
+  await p.clock.fastForward(13*60*60*1000);
   await check('night');
   await p.reload();
   await check('night');
@@ -682,6 +682,7 @@ test('tablet reading preserves line width and mobile tables follow the reading c
 
 test('cat banner follows motion preferences and retains the original still',async t=>{
   const p=await open(t,{reducedMotion:'reduce'});
+  await p.clock.setFixedTime(new Date(2026,11,27,10));
   const loops=[];
   p.on('request',r=>{if(r.url().includes('/orbits/typing.'))loops.push(r.url())});
   const still=()=>p.waitForFunction(()=>{
@@ -748,6 +749,7 @@ test('lost cat turns the map and offers two routes from a nested 404',async t=>{
 
 test('data saving skips animation and media errors leave the original cover usable',async t=>{
   const p=await open(t,{reducedMotion:'no-preference'});
+  await p.clock.setFixedTime(new Date(2026,11,27,10));
   const requests=[];
   p.on('request',r=>{if(r.url().includes('/orbits/typing.'))requests.push(r.url())});
   await p.addInitScript(()=>{
@@ -823,6 +825,7 @@ test('short screens keep the cat banner and the following section in view',async
 
 test('mobile: loading the typing animation does not move the following section',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},deviceScaleFactor:3});
+  await p.clock.setFixedTime(new Date(2026,11,27,10));
   let release;
   const wait=new Promise(r=>release=r);
   await p.route('**/typing.mp4',async route=>{await wait;await route.continue()});
@@ -1230,7 +1233,7 @@ test('bookmark feedback fires only on save and respects the motion setting',asyn
 
 test('the home sky responds to idle time, waking, weather, visitors and reduced motion',async t=>{
   const p=await open(t,{viewport:{width:390,height:844}});
-  await p.clock.install();
+  await p.clock.install({time:new Date(2026,11,27,10)});
   await p.goto(url);
   await p.waitForSelector('#cat-wave');
   const thought=await p.innerText('#murmur span');
@@ -1561,6 +1564,82 @@ test('local sky changes at an hour boundary and seasonal letters open matching f
   assert.equal(await q.getAttribute('html','data-phenomenon'),'eclipse');
   assert.ok(await q.isVisible('.shore .eclipse'));
   assert.equal(await q.innerText('.skyline span'),'猫眼日环食');
+});
+
+test('the home routine rolls over without reload and keeps rain separate from the cat',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},timezoneId:'Asia/Shanghai',reducedMotion:'reduce'});
+  await p.clock.install({time:new Date('2026-12-27T05:59:40+08:00')});
+  await p.goto(url);
+  const phase=async name=>assert.equal(await p.getAttribute('html','data-routine'),name);
+  const hours=n=>p.clock.fastForward(n*3600000);
+  await phase('game');
+  assert.equal(await p.innerText('#murmur span'),'你怎么也没睡？');
+  await p.clock.fastForward(22000);
+  await phase('dawn');
+  assert.equal(await p.getAttribute('html','data-theme'),'day');
+  assert.ok(await p.isVisible('.sky-art .morning-rays'));
+  assert.ok(await p.isHidden('#wake'));
+  await hours(6);
+  await phase('nap');
+  assert.ok(await p.isVisible('.pillow'));
+  await p.click('#weather');
+  await p.click('#wake');
+  assert.ok(await p.isHidden('.pillow'));
+  assert.ok(await p.isVisible('.dream .rain'));
+  await hours(1);
+  assert.ok(await p.isHidden('#wake'));
+  await p.click('#weather');
+  await hours(5);
+  await phase('return');
+  assert.ok(await p.isVisible('.fleet'));
+  await p.click('#look-up');
+  assert.ok(await p.isHidden('.fleet'));
+  await p.click('#live-sky');
+  await hours(4);
+  await phase('camp');
+  assert.ok(await p.isVisible('.shore .fireflies'));
+  assert.ok(await p.isVisible('.shore .honey'));
+  await hours(4);
+  await phase('game');
+  assert.ok(await p.isVisible('.arcade'));
+  assert.equal(await p.innerText('#murmur span'),'你怎么也没睡？');
+  assert.equal(await p.locator('.after-hours,.land,.sky-art').evaluateAll(els=>els.flatMap(el=>el.getAnimations({subtree:true})).length),0);
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+});
+
+test('returning shuttles travel across the sky and pause away from the banner',async t=>{
+  const p=await open(t,{timezoneId:'Asia/Shanghai',viewport:{width:390,height:844}});
+  await p.clock.setFixedTime(new Date('2026-12-27T18:00:00+08:00'));
+  await p.goto(url);
+  const ship=p.locator('.home[data-onscreen] .ship').first();
+  const distance=await ship.evaluate(el=>{
+    const animation=el.getAnimations()[0];
+    const {duration,delay}=animation.effect.getTiming();
+    const at=t=>{
+      animation.currentTime=duration*t-delay;
+      return el.getBoundingClientRect().left;
+    };
+    return at(.18)-at(.66);
+  });
+  assert.ok(distance>20);
+  await p.locator('.shore').scrollIntoViewIfNeeded();
+  await p.waitForFunction(()=>getComputedStyle(document.querySelector('.ship')).animationPlayState==='paused');
+});
+
+test('the cat can be woken or caught gaming before fetching the typing video',async t=>{
+  const p=await open(t,{viewport:{width:320,height:800},timezoneId:'Asia/Shanghai'});
+  await p.clock.install({time:new Date('2026-12-27T12:00:00+08:00')});
+  for(const [hour,pose] of [['12','pillow'],['02','arcade']]){
+    await p.clock.setFixedTime(new Date('2026-12-27T'+hour+':00:00+08:00'));
+    await p.goto(url);
+    await p.waitForSelector('#wake');
+    assert.ok(await p.isVisible('.'+pose));
+    assert.ok(await p.locator('.cat-frame video').evaluate(v=>v.paused&&!v.src));
+    await p.click('#wake');
+    await p.waitForSelector('.wave-art.active');
+    assert.ok(await p.isHidden('.'+pose));
+    assert.ok(await p.isVisible('#cat-wave'));
+  }
 });
 
 test('a hiding cat travels with its clue and stays clear of navigation',async t=>{

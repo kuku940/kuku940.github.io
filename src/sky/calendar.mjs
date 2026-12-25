@@ -24,6 +24,17 @@ export function passingSky(day,hour){
   return '';
 }
 
+// Local wall time drives the inhabitants, independently of borrowed skies and rain.
+export function routineAt(now){
+  const hour=now.getHours();
+  if(hour>=22||hour<2)return 'camp';
+  if(hour<6)return 'game';
+  if(hour<10)return 'dawn';
+  if(hour>=12&&hour<14)return 'nap';
+  if(hour===18)return 'return';
+  return '';
+}
+
 export function daylight(now,theme){
   const hour=now.getHours();
   if(theme==='night')return 'night';
@@ -40,7 +51,7 @@ export function forecast(now,theme,preview,rain){
   const nextHour=new Date(now);
   nextHour.setHours(hour+1,0,0,0);
   return {
-    light:daylight(now,theme),holiday,event,sky,
+    light:daylight(now,theme),routine:routineAt(now),holiday,event,sky,
     temporary:temporary&&!rain,
     next:temporary&&!rain?Math.min(preview.until,+nextHour):+nextHour
   };

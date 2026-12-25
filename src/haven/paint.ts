@@ -1,7 +1,7 @@
 // One illustration for both the responsive front page and the printed postcard.
 import {skyNames} from './world.mjs';
 type Brush=CanvasRenderingContext2D;
-export type Scene={sky:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
+export type Scene={sky:number,dawn?:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
 const ink='#182353',ivory='#fff5cf',gold='#ffcf55',orange='#ff7045',pink='#ff9ba1',mint='#75f0cf';
 const colors=[
   ['#0d1745','#15668a','#61d7bc','#ffe4ad'],
@@ -249,6 +249,24 @@ export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,pri
   sky(c,w,h,s,t);
   const wide=w>h*2.05,scale=Math.min(h/320,w/(wide?730:390))*(print?.85:1);
   const cx=w*(wide?.735:.5),cy=h*(print?.48:.53);
+  if(s.dawn!==undefined){
+    // Rise from behind the rim once, in visible animation time.
+    const progress=print?1:1-Math.pow(1-Math.min(1,Math.max(0,t-s.dawn)/5),3);
+    at(c,cx,cy,scale,0,()=>{
+      const x=-86,y=-19-progress*67;
+      haze(c,x,y,165,'#ff9163cf');
+      haze(c,x,y,81,'#ffdc72f0');
+      dot(c,x,y,33,'#fff6bd');
+      dot(c,x-6,y-7,21,'#fffbe1');
+      for(let i=0;i<9;i++){
+        const a=i*.31+2.55;
+        const r=i%2?58:76;
+        c.beginPath();c.moveTo(x+Math.cos(a)*42,y+Math.sin(a)*42);
+        c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);
+        c.strokeStyle='#fff5bb';c.lineWidth=2;c.stroke();
+      }
+    });
+  }
   at(c,cx,cy,scale,0,()=>globe(c,s,t,angle));
   if(print){
     c.fillStyle=ink;c.textAlign='center';c.font='bold 15px system-ui';

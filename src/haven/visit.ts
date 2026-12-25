@@ -66,6 +66,12 @@ function currentSky(){
   const index=skyIds.indexOf(document.documentElement.dataset.skyscape||'');
   return index<0?skyOf(day):index;
 }
+function morning(){
+  const {routine,preview,shower}=document.documentElement.dataset;
+  if(routine!=='dawn'||preview!==undefined||shower!==undefined)return undefined;
+  if(reduced.matches||document.documentElement.dataset.motion==='off')return time-5;
+  return scene?.dawn??time;
+}
 function update(){
   const now=new Date();
   day=dayOf(now);
@@ -75,7 +81,7 @@ function update(){
   const targets=stops.filter(stop=>!seen.has(stop[0]));
   const trip=targets.length?targets[(day+world.seed)%targets.length]:stops[day%stops.length];
   const ready=!!world.pending&&world.pending.day<day;
-  scene={sky:currentSky(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
+  scene={sky:currentSky(),dawn:morning(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
   get('time').textContent=(now.getMonth()+1)+' 月 '+now.getDate()+' 日';
   get('.skyline span').textContent=skyNames[scene.sky];
   get('#rename b').textContent=world.name;
@@ -230,13 +236,14 @@ new ResizeObserver(resize).observe(canvas);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
 new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
 new MutationObserver(()=>{
-  const sky=currentSky();
-  if(sky===scene.sky)return;
+  const sky=currentSky(),dawn=morning();
+  if(sky===scene.sky&&dawn===scene.dawn)return;
+  scene.dawn=dawn;
   scene.sky=sky;
   get('.skyline span').textContent=skyNames[sky];
   paint();
-}).observe(document.documentElement,{attributes:true,attributeFilter:['data-skyscape']});
-reduced.addEventListener('change',schedule);
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-skyscape','data-routine','data-shower','data-preview','data-motion']});
+reduced.addEventListener('change',()=>{scene.dawn=morning();schedule()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();schedule()});
 addEventListener('pageshow',()=>{refresh();schedule()});
 addEventListener('pagehide',()=>{cancelAnimationFrame(frame);frame=0;clearTimeout(timer)});

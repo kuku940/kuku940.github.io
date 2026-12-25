@@ -1,6 +1,8 @@
 ---
+import AfterHours from './AfterHours.astro';
 const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.86],[1211,244,1.15],[1317,196,.5],[1476,149,.86],[1539,198,.8],[1561,245,1.25],[1421,285,.63],[1254,308,.9],[1506,300,.85],[1377,138,.6]];
 ---
+<AfterHours/>
 <svg class="dream" viewBox="0 0 2041 770" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <radialGradient id="cream"><stop offset=".8" stop-color="#ffe3b9"/><stop offset="1" stop-color="#ffe3b9" stop-opacity="0"/></radialGradient>
@@ -55,9 +57,22 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
     const wake=frame.querySelector<HTMLButtonElement>('#wake')!;
     let bedtime=0;
     let lastActivity=0;
+    let routine='',dismissed=false;
+    function pose(name:'nap'|'game'){
+      const focus=frame.contains(document.activeElement);
+      clearTimeout(bedtime);bedtime=0;
+      cat.pause();
+      cat.classList.remove('playing');
+      frame.toggleAttribute('data-nap',name==='nap');
+      frame.toggleAttribute('data-game',name==='game');
+      wake.setAttribute('aria-label',name==='game'?'抓到偷偷打游戏的太空猫':'叫醒太空猫');
+      wake.hidden=false;
+      if(focus)wake.focus({preventScroll:true});
+    }
     function awake(){
       clearTimeout(bedtime);bedtime=0;
       frame.removeAttribute('data-nap');
+      frame.removeAttribute('data-game');
       wake.hidden=true;
     }
     function rest(){
@@ -68,20 +83,20 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
       bedtime=window.setTimeout(()=>{
         bedtime=0;
         if(cat.paused||document.hidden||!visible||document.querySelector('dialog[open]'))return;
-        const focus=frame.contains(document.activeElement);
-        cat.pause();
-        cat.classList.remove('playing');
-        frame.setAttribute('data-nap','');
-        wake.hidden=false;
-        if(focus)wake.focus({preventScroll:true});
+        pose('nap');
       },60000);
     }
     wake.onclick=()=>{
+      dismissed=true;
+      const keyboard=wake.matches(':focus-visible');
       awake();syncCat();
-      cat.addEventListener('playing',()=>{
-        const wave=frame.querySelector<HTMLButtonElement>('#cat-wave')!;
-        wave.focus({preventScroll:true});wave.click();
-      },{once:true});
+      if(!cat.paused){
+        cat.addEventListener('playing',()=>{
+          const wave=frame.querySelector<HTMLButtonElement>('#cat-wave')!;
+          if(keyboard)wave.focus({preventScroll:true});
+          wave.click();
+        },{once:true});
+      }else if(keyboard)document.querySelector<HTMLButtonElement>('#murmur')?.focus({preventScroll:true});
     };
     cat.addEventListener('playing',rest);
     for(const event of ['pointerdown','keydown','pointermove','scroll'])window.addEventListener(event,rest,{passive:true});
@@ -90,6 +105,17 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
     cat.addEventListener('playing',()=>cat.classList.toggle('playing',!cat.paused));
     cat.addEventListener('error',()=>cat.classList.remove('playing'));
     function syncCat(){
+      const current=root.dataset.routine;
+      if(current===undefined)return; // Wait for the sky station before fetching the typing loop.
+      if(routine!==current){
+        routine=current;
+        dismissed=false;
+        awake();
+      }
+      if(!dismissed&&(routine==='nap'||routine==='game')){
+        pose(routine);
+        return;
+      }
       const still=root.dataset.motion==='off'||reduce.matches||
         connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType??'');
       if(still||!loaded||!visible||!onPage||document.hidden){
@@ -104,7 +130,7 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
       if(cat.paused&&!cat.error)cat.play().catch(()=>cat.classList.remove('playing'));
     }
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncCat()}).observe(host);
-    new MutationObserver(syncCat).observe(root,{attributes:true,attributeFilter:['data-motion']});
+    new MutationObserver(syncCat).observe(root,{attributes:true,attributeFilter:['data-motion','data-routine']});
     document.addEventListener('visibilitychange',syncCat);
     reduce.addEventListener('change',syncCat);
     window.addEventListener('pagehide',()=>{onPage=false;syncCat()});
@@ -117,6 +143,7 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
   .dream{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
   .rain,.nap,.meteors{display:none}
   :global(.home[data-rain]) .rain,:global(.cat-frame[data-nap]) .nap{display:block}
+  #wake:focus-visible{outline-color:#ffda50}
   #wake[hidden]{display:none}
   #wake:not([hidden]){position:absolute;left:58%;top:9%;width:21%;height:43%;border-radius:50%;pointer-events:auto}
   .meteor{opacity:0}
@@ -125,6 +152,7 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
     :global(html:not([data-motion=off])) .meteor{animation:shoot 19s linear infinite}
     :global(html:not([data-motion=off])) .shower{animation:fall 1s linear infinite}
     :global(html:not([data-motion=off])) .bead{animation:slide 5.6s ease-in infinite;transform-origin:0 0}
+    :global(.home:not([data-onscreen])) .dream *{animation-play-state:paused}
     .zzz{animation:doze 3.2s ease-in-out infinite}
     @keyframes shoot{0%{opacity:0;transform:translateX(350px)}1%{opacity:1}5%,100%{opacity:0;transform:translateX(-595px)}}
     @keyframes doze{0%,100%{opacity:.4;transform:translate(0,8px)}50%{transform:translate(-24px,-32px);opacity:1}}

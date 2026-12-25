@@ -13,6 +13,15 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
       <linearGradient id="pond" x2="0" y2="1"><stop stop-color="var(--lake)"/><stop offset="1" stop-color="#336da4"/></linearGradient>
       <linearGradient id="flight-trail"><stop stop-color="#fff7c1" stop-opacity="0"/><stop offset="1" stop-color="#fff7c1"/></linearGradient>
       <radialGradient id="embers"><stop stop-color="#ffe399" stop-opacity=".8"/><stop offset="1" stop-color="#ff9043" stop-opacity="0"/></radialGradient>
+      <radialGradient id="lantern-glow">
+        <stop stop-color="#fff991" stop-opacity=".9"/><stop offset=".34" stop-color="#c7fa59" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#a9ff47" stop-opacity="0"/>
+      </radialGradient>
+      <g id="firefly">
+        <circle r="18" fill="url(#lantern-glow)"/>
+        <circle r="3.2" fill="#ffffa2"/>
+        <path d="M-2 -3Q-10 -11 -3 -10Q1 -8 0 -3Q2 -11 7 -9Q10 -6 2 -3" fill="#fffcd5" opacity=".85"/>
+      </g>
       <path id="camp-star" d="M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12"/>
       <g id="fir"><path d="M-4 0V-37H4V0Z" fill="#262d53"/>
         <path d="M0 -105L-19 -66L-12 -67L-28 -39L-17 -43L-34 -12Q-3 -3 34 -12L16 -44L29 -39L11 -67L19 -64Z" fill="var(--pine)"/>
@@ -122,15 +131,24 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
       </g>
     </g>
     <g transform="translate(853 213)">
-      <circle r="55" cy="-10" fill="url(#embers)"/>
-      <g class="flame"><path d="M-15 -8C-23 -21 -7 -23 -9 -33L-2 -24Q7 -34 2 -47C24 -29 24 -7 8 -4Z" fill="#ff753b" stroke="#972f38" stroke-width="2"/>
-        <path d="M-9 -9L1 -28L5 -19L9 -26Q17 -9 1 -5Z" fill="#ffe978"/></g>
+      <g class="fire">
+        <ellipse class="blaze" cy="-13" rx="110" ry="82" fill="url(#embers)" opacity=".76"/>
+        <circle r="55" cy="-10" fill="url(#embers)"/>
+        <g class="flame"><path d="M-15 -8C-23 -21 -7 -23 -9 -33L-2 -24Q7 -34 2 -47C24 -29 24 -7 8 -4Z" fill="#ff753b" stroke="#972f38" stroke-width="2"/>
+          <path d="M-9 -9L1 -28L5 -19L9 -26Q17 -9 1 -5Z" fill="#ffe978"/></g>
+      </g>
       <path d="M-18 0L15 -9M-18 -9L17 1" stroke="#65302d" stroke-width="8"/>
       <path d="M-19 -10L15 -1" stroke="#e48b58" stroke-width="2"/>
       <g class="sparks" fill="#ffdb5a"><circle cx="-12" cy="-43" r="2.5"/><circle cx="14" cy="-50" r="2"/><circle cx="0" cy="-61" r="2"/></g>
     </g>
     <path fill="#111e43" d="M0 194Q150 179 325 239T633 232Q701 209 873 230T1179 221T1440 197V280H0Z"/>
     {Array.from({length:36},(_,i)=><path d={'M'+(i*239%1440)+' '+(242+i*83%35)+'l4 -5m1 5l3 -2'} stroke={i%3?'#345680':'#ebb56b'} stroke-width="2.3"/>)}
+    <g class="fireflies">
+      {[[194,201,1],[310,230,.8],[453,154,.85],[503,210,.7],[565,173,1.1],[594,251,.8],[631,208,.61],[729,240,.94],[758,147,.7],[814,248,.74],[909,170,1],[946,217,.8],[988,136,.68],[1057,177,1],[1124,239,.82],[1210,162,.66],[1288,214,1.1]].map(([x,y,s],i)=>
+        <g transform={'translate('+x+' '+y+') scale('+s+')'}>
+          <use href="#firefly" class="bug" style={'animation-duration:'+(4.7+(i%4)*.82)+'s;animation-delay:-'+(.91*i)+'s'}/>
+        </g>)}
+    </g>
     <g class="snow" fill="#fff">
       {Array.from({length:43},(_,i)=><circle cx={i*359%1440} cy={21+i*147%161} r={1.5+i%3}/>)}
     </g>
@@ -169,6 +187,13 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
   :global([data-theme=night]) .clouds{opacity:.32}
   :global(body:has(.radio-sky)) .shore{--paper:#080e27;--high:#162953;--low:#58598d;--far:#494d88;--middle:#323d77;--pine:#1d3058;--leaf:#335781;--lake:#828bbe}
   :global(body:has(.radio-sky)) .sky-badge{color:#fff5ce}
+  .blaze,.fireflies{display:none}
+  :global(html:is([data-routine=camp],[data-routine=game]):not([data-shower],[data-preview])) :is(.fireflies,.blaze,.honey){display:block}
+  :global(html:is([data-routine=camp],[data-routine=game]):not([data-shower])) .fire{transform:scale(1.2)}
+  :global([data-theme=day]) .fire,:global([data-shower]) .fire{transform:scale(.6)}
+  :global([data-theme=day]) .sparks,:global([data-shower]) .sparks{display:none}
+  :global(html[data-routine=dawn]:not([data-shower],[data-preview])) .sun{display:block}
+  :global(html[data-routine=dawn]:not([data-preview])) .moon{display:none}
   .horizon-links{display:flex;align-items:center;justify-content:space-between;position:relative;top:12%}
   .horizon-links a{justify-content:center;border-radius:30px;height:38px;font-weight:750;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 2px var(--ink)}
   .horizon-links a:hover{transform:translateY(-2px)}
@@ -186,13 +211,26 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
   @media(max-width:355px){.whale{transform:translate(625px,108px) scale(.65)}}
   @media(prefers-reduced-motion:no-preference){
     .shore:not([data-onscreen]) .land *{animation-play-state:paused}
+    .bug{animation:flit infinite ease-in-out}
+    .blaze{animation:glow 2s ease-in-out infinite alternate}
+    :global([data-routine=dawn]) .sun{animation:ridge-sunrise 4s ease-out both}
+    @keyframes flit{
+      0%,100%{transform:translate(-9px,4px);opacity:.32}
+      24%{transform:translate(4px,-12px);opacity:1}
+      56%{transform:translate(18px,-5px);opacity:.5}
+      77%{transform:translate(5px,9px);opacity:.96}
+    }
+    @keyframes glow{to{opacity:.48}}
+    @keyframes ridge-sunrise{from{transform:translateY(70px)}}
     .float{animation:swim 6s ease-in-out infinite alternate;transform-origin:0 0}
     .flame{animation:crackle .5s ease-in-out infinite alternate;transform-origin:0 0}
     .sparks{animation:upward 2.35s infinite ease-out}
     .snow,.drizzle{animation:sprinkle 5s ease-in infinite}
     .drizzle{animation-duration:1.3s}
     .flash{animation:streak 8s ease-in-out infinite}
-    .honey g:nth-child(even) .flash{animation-delay:-2.8s}
+    .honey>g:nth-child(2) .flash{animation-delay:-6.8s}
+    .honey>g:nth-child(3) .flash{animation-delay:-4.1s}
+    .honey>g:nth-child(4) .flash{animation-delay:-2.2s}
     @keyframes swim{from{transform:translate(-12px,6px) rotate(4deg)}to{transform:translate(15px,-6px) rotate(-5deg)}}
     @keyframes crackle{to{transform:scale(1.07,.83) skewX(10deg)}}
     @keyframes upward{0%{transform:translateY(14px);opacity:0}30%{opacity:1}100%{transform:translate(7px,-23px);opacity:0}}
