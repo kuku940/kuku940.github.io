@@ -1,120 +1,79 @@
 ---
+import {ArrowRight, Gamepad2, Orbit, PenLine} from '@lucide/astro';
+import Banner from '../Banner.astro';
+import Layout from '../Layout.astro';
 import Launchpad from '../Launchpad.astro';
 import Resume from '../Resume.astro';
-import Layout from '../Layout.astro';
-import Banner from '../Banner.astro';
-import List from '../List.astro';
-import { posts, latest } from '../posts';
-import { kinds } from '../kinds.mjs';
-import { History, Radio, Wrench, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lucide/astro';
-
+import Bookmark from '../Bookmark.astro';
+import PostTitle from '../components/PostTitle.astro';
+import {latest} from '../posts';
+import {destination} from '../kinds.mjs';
+import {catalogCover} from '../components/posters';
+import Deck from '../play/Deck.astro';
+import Portal from '../play/Portal.astro';
+const notes=latest.filter(p=>!['tool','game','lab'].includes(p.kind)).slice(0,3);
 ---
-<Layout description="不卜的技术博客。读 Java、分布式系统和 AI 工程笔记，动手做架构实验，或玩一局霓虹超车。">
+<Layout>
   <Banner title="不卜" home/>
   <div class="wrap latest" id="latest">
-    <Launchpad/>
-    <section id="articles" aria-label="最新动态">
+    <section aria-labelledby="today">
       <div class="section">
-        <h2><Zap size={26} fill="var(--pop)" stroke-width={2.3}/> 最新动态</h2>
-        <div class="entry-links">
-          <button id="more-links" aria-expanded="false" aria-controls="shortcuts">更多入口 <ChevronDown size={16}/></button>
-          <div class="shortcuts" id="shortcuts">
-            <a href="/radio/"><Radio size={17}/>星际电台</a>
-            <a href="/tools/"><Wrench size={17}/>开发工具</a>
-            <a href="/log/"><History size={17}/>航行日志</a>
-            <a href="/archives/"><Orbit size={17}/>探索星图</a>
-          </div>
-        </div>
+        <h2 id="today"><Gamepad2 size={28} fill="var(--pop)"/>今天玩点什么</h2>
+        <a href="/games/">游乐场 <ArrowRight size={17}/></a>
       </div>
-      <div class="browse" role="group" aria-label="内容类型">
-        <button data-filter="" aria-pressed="true">全部</button>
-        {Object.entries(kinds).filter(([key])=>posts.some(p=>p.kind===key)).map(([key,[name]])=>
-          <button data-filter={key} aria-pressed="false">{name} <small>{posts.filter(p=>p.kind===key).length}</small></button>)}
-        <div class="display-mode" role="group" aria-label="布局">
-          <button data-layout="grid" aria-pressed="true" aria-label="网格视图" title="网格视图"><LayoutGrid size={18}/></button>
-          <button data-layout="list" aria-pressed="false" aria-label="列表视图" title="列表视图"><Rows3 size={18}/></button>
-        </div>
+      <Launchpad/>
+    </section>
+    <section id="universe" aria-labelledby="cosmos">
+      <div class="section">
+        <h2 id="cosmos"><Orbit size={27}/>奇妙的宇宙</h2>
+        <a href="/play/">奇趣实验室 <ArrowRight size={17}/></a>
+      </div>
+      <Deck/>
+    </section>
+    <Portal/>
+    <section id="articles" aria-labelledby="notes">
+      <div class="section">
+        <h2 id="notes"><PenLine size={23}/>最近写了些什么</h2>
+        <a href="/journal/">全部随笔 <ArrowRight size={17}/></a>
       </div>
       <Resume/>
-      <div id="stream"><List items={latest}/></div>
-      <button hidden id="more">加载更多</button>
+      {notes.map(p=>{
+        const date=p.update?.date??p.date;
+        return <div class="row note" data-kind={p.kind}>
+          {p.cover&&<img alt="" src={catalogCover(p.cover)} loading="lazy" width="94" height="57"/>}
+          <div>
+            <time datetime={date}>{p.update?'更新于 ':''}{date.slice(0,10)} · {p.category}</time>
+            <h3><a href={destination(p)}><PostTitle title={p.title}/></a></h3>
+          </div>
+          <Bookmark href={p.href}/>
+        </div>
+      })}
     </section>
   </div>
 </Layout>
-<script>
-  const buttons=document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const stream=document.getElementById('stream')!;
-  const rows=stream.querySelectorAll<HTMLElement>('.row');
-  const more=document.querySelector<HTMLButtonElement>('#more')!;
-  const layouts=document.querySelectorAll<HTMLButtonElement>('[data-layout]');
-  function setLayout(view:string){
-    document.documentElement.dataset.stream=view;
-    layouts.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===view)));
-  }
-  setLayout(document.documentElement.dataset.stream==='list'?'list':'grid');
-  layouts.forEach(b=>b.onclick=()=>{
-    setLayout(b.dataset.layout!);
-    try{localStorage.setItem('bubu-stream',b.dataset.layout!)}catch{}
-  });
-  const menu=document.querySelector<HTMLButtonElement>('#more-links')!;
-  function showMenu(open:boolean){menu.setAttribute('aria-expanded',String(open))}
-  menu.onclick=()=>showMenu(menu.getAttribute('aria-expanded')!=='true');
-  document.addEventListener('click',e=>{
-    if(!menu.contains(e.target as Node))showMenu(false);
-  });
-  menu.parentElement!.addEventListener('focusout',e=>{
-    if(!menu.parentElement!.contains(e.relatedTarget as Node|null))showMenu(false);
-  });
-  menu.parentElement!.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){showMenu(false);menu.focus()}
-  });
-
-  const article=document.querySelector<HTMLButtonElement>('[data-filter="article"]');
-  const initial=article && (matchMedia('(max-width:760px)').matches||location.hash==='#articles')?'article':'';
-  let filter=initial,limit=10;
-  function save(){
-    history.replaceState({...history.state,feed:{filter,limit}},'');
-  }
-  function render(){
-    let total=0;
-    for(const b of buttons)b.setAttribute('aria-pressed',String(filter===b.dataset.filter));
-    for(const row of rows){
-      row.hidden=!!filter&&row.dataset.kind!==filter || ++total>limit;
-    }
-    more.hidden=total<=limit;
-  }
-  function restore(){
-    const feed=history.state?.feed;
-    filter=Array.from(buttons).some(b=>b.dataset.filter===feed?.filter)?feed.filter:initial;
-    limit=Number.isSafeInteger(feed?.limit)&&feed.limit>=10?feed.limit:10;
-    render();
-  }
-  buttons.forEach(b=>b.onclick=()=>{filter=b.dataset.filter!;limit=10;render();save()});
-  more.onclick=()=>{limit+=10;render();save()};
-  document.querySelector('.home-links .cta')!.addEventListener('click',()=>{
-    if(article && filter!=='article')article.click();
-  });
-  // Keep each visit's list state local to its history entry, including after a full reload.
-  addEventListener('popstate',()=>{if(history.state?.feed)restore()});
-  restore();
-  stream.dataset.ready='';
-</script>
 <style>
-  .section{flex-wrap:wrap;gap:12px}
-  .entry-links{order:2;position:relative}
-  .shortcuts{display:flex;flex-wrap:wrap;gap:10px 24px}
-  #more-links{display:none}
-  @media(max-width:760px){
-    #more-links{display:flex;align-items:center;gap:4px;width:auto;font-weight:650;font-size:14px;color:var(--muted)}
-    #more-links[aria-expanded=true] svg{transform:rotate(180deg)}
-    #more-links[aria-expanded=false]+.shortcuts{display:none}
-    #more-links+.shortcuts{
-      position:absolute;top:100%;right:0;z-index:2;display:grid;gap:0;
-      padding:6px;min-width:152px;border-radius:16px;background:var(--panel);
-      border:1px solid var(--line);box-shadow:0 10px 28px #05173822;
-    }
-    .shortcuts{gap:6px}
-    .shortcuts a{font-size:14px;gap:9px;padding:10px 12px;border-radius:10px}
-    .shortcuts a:hover{background:var(--wash)}
+  #universe{scroll-margin:25px}
+  .section a{color:var(--muted)}
+  .section a:hover{color:var(--accent)}
+  h2 :global(svg){color:var(--navy);background:var(--gold);padding:4px;border-radius:10px;width:34px;height:34px;transform:rotate(-8deg)}
+  #cosmos :global(svg){background:var(--lilac);transform:rotate(8deg)}
+  #notes :global(svg){background:var(--mint)}
+  #articles .row.note{position:relative;display:flex;align-items:center;gap:17px;margin:0;padding:17px 2px;border-radius:0;border:0;border-bottom:1px dashed var(--line);background:none}
+  .note img{border-radius:11px;object-fit:cover}
+  .note time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .note h3{font-size:19px;margin-top:3px}
+  .note h3 a:after{content:'';position:absolute;inset:0}
+  .note :global(button){margin-left:auto;position:relative}
+  @media(max-width:700px){
+    h2 :global(svg){width:26px;height:26px;border-radius:7px;padding:3px}
+    .section a{font-size:13px;gap:2px}
+    #articles .row.note{gap:11px}
+    .note img{width:64px;height:55px}
+    .note time{font-size:11px}
+    .note h3{font-size:16px}
+    .note :global(button){min-width:30px;justify-content:center}
+    .note :global(button span){display:none}
   }
+  @media(max-width:420px){html .latest .section h2{font-size:18px;gap:6px}.note img{display:none}}
+  @media(max-width:355px){.section a :global(svg){display:none}}
 </style>

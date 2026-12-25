@@ -1,0 +1,58 @@
+---
+import {Shuffle} from '@lucide/astro';
+---
+<a class="portal" data-surprise href="/play/" aria-label="随机传送门，前往随机游戏、电台或互动玩具">
+  <svg viewBox="0 0 180 108" aria-hidden="true" stroke="#111e43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none" stroke-width="2"><path d="M6 78L59 45M32 26L65 8M75 104L123 74" stroke-dasharray="7 9"/></g>
+    <g transform="translate(93 51) rotate(-24)">
+      <path fill="#fb805b" d="M-29-12Q-30-30-51-32Q-12-44 9-12V12Q-12 44-51 32Q-30 30-29 12Z"/>
+      <path fill="#fffedf" d="M-38-14Q5-38 54 0Q5 38-38 14Z"/>
+      <path fill="#ff703c" d="M27-16Q43-10 54 0Q43 10 27 16Z"/>
+      <circle r="12" fill="#5bdcf1"/><path d="M-7-2L-2-6" stroke="#fff"/>
+      <path d="M-44-7L-76 0L-44 7Z" fill="#ff983b"/>
+    </g>
+    <path fill="#fff8d6" stroke-width="1.5" d="M143 60Q145 73 155 75Q145 76 143 90Q141 76 131 75Q141 73 143 60ZM48 5Q49 15 59 16Q49 18 48 26Q47 18 38 16Q47 15 48 5Z"/>
+  </svg>
+  <div><b>随机传送门</b><p>下一站，交给运气。</p></div>
+  <span>出发 <Shuffle size={18}/></span>
+</a>
+<script>
+  import {destinations} from './catalog';
+  function prepare(){
+    let last='';
+    try{last=sessionStorage.getItem('bubu:last-stop')??''}catch{}
+    const choices=destinations.filter(url=>url!==last && url.split('?')[0]!==location.pathname);
+    document.querySelectorAll<HTMLAnchorElement>('[data-surprise]').forEach(link=>{
+      const url=choices.splice(Math.floor(Math.random()*choices.length),1)[0];
+      link.href=url;
+      link.onclick=()=>{try{sessionStorage.setItem('bubu:last-stop',url)}catch{}};
+    });
+  }
+  prepare();
+  addEventListener('pageshow',e=>{if(e.persisted)prepare()});
+</script>
+<style>
+  .portal{position:relative;display:flex;gap:18px;align-items:center;margin:28px 0 6px;padding:3px 4% 3px 2%;background:#ffdf62;color:#121e42;border-radius:18px;overflow:hidden;
+    background-image:radial-gradient(#47361420 1px,transparent 1px);background-size:7px 7px}
+  .portal::after{content:'';position:absolute;top:0;bottom:0;right:183px;border-left:2px dashed #14193050}
+  .portal>svg{width:149px}
+  b{font-size:23px;letter-spacing:.02em;font-weight:900}
+  p{font-size:14px;font-weight:600}
+  span{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:750;background:#111e43;color:#fff9e5;border-radius:40px;padding:9px 22px}
+  .portal:hover span{background:#293e76}
+  :global([data-theme=night]) .portal{background-color:#393052;color:#fff4e2;box-shadow:inset 0 0 0 1px #69557a}
+  :global([data-theme=night]) .portal span{background:#ffdf62;color:#111e43}
+  :global([data-theme=night]) .portal::after{border-color:#efe8ff55}
+  @media(prefers-reduced-motion:no-preference){
+    :global(html:not([data-motion=off])) .portal>svg{transition:transform .32s}
+    :global(html:not([data-motion=off])) .portal:hover>svg{transform:translate(9px,-4px) rotate(-4deg)}
+  }
+  @media(max-width:700px){
+    .portal{gap:6px;margin-top:18px;padding:11px 14px 11px 4px}
+    .portal::after{display:none}
+    .portal>svg{width:23%}
+    span{padding:7px 11px;gap:7px;font-size:14px}
+    b{font-size:18px}p{font-size:12px}
+  }
+  @media(max-width:360px){span{font-size:0;gap:0;padding:10px}}
+</style>

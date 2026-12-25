@@ -1,0 +1,73 @@
+---
+import {ArrowLeft,ArrowRight,Pause,Play,RotateCcw,Sparkles,Orbit,Palette} from '@lucide/astro';
+import Layout from '../../Layout.astro';
+import Bookmark from '../../Bookmark.astro';
+import {toys,playUrl} from '../../play/catalog';
+export function getStaticPaths(){
+  return toys.map((toy,i)=>({params:{toy:toy.id},props:{toy,next:toys[(i+1)%toys.length]}}));
+}
+const {toy,next}=Astro.props;
+const modes={
+  'black-hole':[Sparkles,'引力爆发'],
+  galaxy:[Orbit,'隐藏轨迹'],
+  particles:[Palette,'换个颜色']
+} as const;
+const [Icon,action]=modes[toy.id];
+---
+<Layout title={toy.name} description={toy.hint} active="play/">
+  <section class="wrap toy" data-toy={toy.id} style={'--tone:'+toy.color}>
+    <div class="rail"><a href="/play/"><ArrowLeft size={17}/>奇趣实验室</a><Bookmark href={playUrl(toy)}/></div>
+    <h1>{toy.name}<small>{toy.label}</small></h1>
+    <p id="hint">{toy.hint}</p>
+    <div class="stage">
+      <canvas tabindex="0" aria-label={toy.name} aria-describedby="hint keys"></canvas>
+      <div class="counter"><i></i><span id="score"></span></div>
+      <button id="again" hidden>星空吃光啦！再来一片 <RotateCcw size={18}/></button>
+      <noscript>开启 JavaScript 就能玩这个小实验了。</noscript>
+    </div>
+    <div class="controls">
+      <button id="special"><Icon size={17}/><span>{action}</span></button>
+      <button id="toggle"><Pause size={16}/><Play size={16}/><span>暂停</span></button>
+      <button id="restart"><RotateCcw size={16}/>{toy.id==='particles'?'清空':'重来'}</button>
+      <a href={playUrl(next)}>下一个 · {next.name}<ArrowRight size={17}/></a>
+    </div>
+    <p id="keys">选中星空后，用方向键{toy.id==='black-hole'?'移动黑洞，回车释放引力':toy.id==='galaxy'?'移动光标，回车放入行星':'移动光标，回车点亮烟花'}，空格暂停或继续。</p>
+  </section>
+</Layout>
+<script>
+  import {mount} from '../../play/scene';
+  mount(document.querySelector<HTMLElement>('[data-toy]')!);
+</script>
+<style>
+  .toy{padding-top:20px}
+  .rail,.controls,.toy a,.toy button,.counter{display:flex;align-items:center;gap:8px}
+  .rail{justify-content:space-between;font-size:15px;font-weight:650;color:var(--muted)}
+  h1{font-size:clamp(25px,3vw,36px);margin:8px 0 3px}
+  small{font:700 14px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;margin-left:13px;color:var(--muted)}
+  p{color:var(--body)}
+  .stage{isolation:isolate;position:relative;margin:18px auto;border-radius:22px;overflow:hidden;background:#0b1131;color:#fff9e5}
+  canvas{width:100%;height:clamp(310px,57svh,650px);display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-touch-callout:none}
+  canvas:focus-visible{outline:3px solid var(--tone);outline-offset:-4px;border-radius:20px}
+  .counter{position:absolute;top:14px;left:14px;border-radius:20px;background:#060b23bd;pointer-events:none;font-size:14px;padding:6px 13px;font-variant-numeric:tabular-nums}
+  i{background:var(--tone);width:8px;height:8px;border-radius:50%}
+  .toy button{border-radius:24px;padding:0 19px;width:auto;min-height:44px;font-weight:700;background:var(--wash)}
+  #special,#again{background:var(--tone);color:var(--navy)}
+  .toy button:hover{box-shadow:0 0 0 2px var(--ink)}
+  #again,noscript{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+  #again[hidden],#toggle[data-paused=true] svg:first-child,#toggle:not([data-paused=true]) svg:nth-child(2){display:none}
+  .controls a{margin-left:auto;font-weight:700}
+  #keys{margin-top:14px;font-size:13px;color:var(--muted)}
+  @media(max-width:760px){
+    .toy{padding-top:8px}
+    small{font-size:12px}
+    p{font-size:14px}
+    .stage{margin:13px auto;border-radius:16px}
+    .counter{font-size:12px;left:8px;top:8px}
+    .controls{flex-wrap:wrap;gap:8px;font-size:14px}
+    .controls button{padding-inline:10px;gap:5px;justify-content:center;flex:1;white-space:nowrap}
+    .controls a{flex-basis:100%;justify-content:flex-end;padding:12px 0}
+    #keys{margin-top:0}
+  }
+  @media(pointer:coarse){#keys{display:none}}
+  @media(max-width:360px){.controls button{padding-inline:6px}.controls button svg{display:none}}
+</style>

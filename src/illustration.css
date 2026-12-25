@@ -283,3 +283,7 @@ footer.wrap {border-top:2px dashed var(--line)}
   .art-portrait .chapter-art {width:max(82%,280px);right:-5%}
   .chapter .vignette {width:55%;right:-4%}
 }
+.launchpad .tuner>svg{width:52%;left:auto;right:1%;top:50%;transform:translateY(-50%)}
+@media(max-width:700px){
+  .launchpad .tuner>svg{width:39%;height:100%;right:4%}
+}

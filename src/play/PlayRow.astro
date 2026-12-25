@@ -1,0 +1,23 @@
+---
+import {ArrowUpRight, Orbit} from '@lucide/astro';
+import Bookmark from '../Bookmark.astro';
+import {playUrl,type Toy} from './catalog';
+import Cover from './Cover.astro';
+const {toy}=Astro.props as {toy:Toy};
+const href=playUrl(toy);
+---
+<div class="row" data-kind="game">
+  <a class="cover" href={href} tabindex="-1" aria-label={toy.name}><Cover toy={toy}/></a>
+  <div class="summary">
+    <div class="meta">
+      <a class="category" href="/play/"><Orbit size={16}/>奇趣实验室</a>
+      <Bookmark href={href}/>
+    </div>
+    <h3><a href={href}>{toy.name}</a></h3>
+    <p>{toy.hint}</p>
+    <div class="tags"><a class="content-action" href={href}>开始玩 <ArrowUpRight size={17}/></a></div>
+  </div>
+</div>
+<style>
+  .cover :global(svg){width:100%;height:100%}
+</style>

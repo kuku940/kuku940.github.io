@@ -3,12 +3,12 @@ import Layout from '../Layout.astro';
 import Banner from '../Banner.astro';
 import { ArrowUpRight, Rss } from '@lucide/astro';
 ---
-<Layout title="关于我" active="about/" description="认识不卜，看看这座始于 2015 年的技术博客如何用 Astro 重建，也可以通过 GitHub 和 RSS 关注更新。">
+<Layout title="关于我" active="about/" description="认识不卜和这座始于 2015 年的个人小站，看看宇宙游乐园最近又添了什么。">
   <Banner title="关于我" label="ABOUT"/>
   <div class="wrap intro-page">
     <h2 id="关于我">你好，我是不卜。</h2>
-    <p>这里是我的个人技术博客。我把写代码时遇到的问题、试过的办法和最后的选择记在这里。</p>
-    <p>这座小站从 2015 年出发，2026 年用 Astro 重新搭建。写在 Markdown 里，发布在 GitHub Pages 上。</p>
-    <div class="links"><a href="https://github.com/kuku940">GitHub · @kuku940 <ArrowUpRight size={16}/></a><a href="/rss.xml"><Rss size={16}/> RSS 订阅</a></div>
+    <p>欢迎来到我的宇宙游乐园。可以开一圈夜车，给两颗星星取个名字，或者在电台里点亮一段旋律。</p>
+    <p>这座小站始于 2015 年，2026 年用 Astro 重新搭建。我把做过的小游戏和小玩具放在这里，也把写代码时遇到的问题和试过的办法记在随笔里。</p>
+    <div class="links"><a href="/log/">航行日志 <ArrowUpRight size={16}/></a><a href="/journal/">随笔 <ArrowUpRight size={16}/></a><a href="https://github.com/kuku940">GitHub · @kuku940 <ArrowUpRight size={16}/></a><a href="/rss.xml"><Rss size={16}/> RSS 订阅</a></div>
   </div>
 </Layout>

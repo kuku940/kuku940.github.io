@@ -91,7 +91,7 @@ test('article navigation goes through the game room, with independent releases a
 
 test('content filters, original favorites, game progress and recent plays',async t=>{
   const p=await open(t,{viewport:{width:390,height:844}});
-  await p.goto(url,{waitUntil:'domcontentloaded'});
+  await p.goto(url+'journal/',{waitUntil:'domcontentloaded'});
   await p.click('[data-filter="article"]');
   assert.equal(await p.locator('.row[data-kind=game]:visible').count(),0);
   await p.click('[data-filter="game"]');
@@ -519,9 +519,9 @@ for(const [width,height] of [[1280,820],[390,844]]){
   });
 }
 
-test('homepage view choice persists and keyboard search navigates to games',async t=>{
+test('journal view choice persists and keyboard search navigates to games',async t=>{
   const p=await open(t);
-  await p.goto(url,{waitUntil:'domcontentloaded'});
+  await p.goto(url+'journal/',{waitUntil:'domcontentloaded'});
   await p.click('[data-layout=list]');
   await p.reload({waitUntil:'domcontentloaded'});
   assert.equal(await p.locator('[data-layout=list]').getAttribute('aria-pressed'),'true');
@@ -532,18 +532,21 @@ test('homepage view choice persists and keyboard search navigates to games',asyn
   await p.waitForURL(url+'games/',{waitUntil:'domcontentloaded'});
 });
 
-test('mobile homepage reaches articles directly and restores the expanded list on return',async t=>{
+test('mobile homepage links to the journal which restores the expanded list on return',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
   await p.goto(url);
+  assert.equal(await p.locator('#articles h3 a').count(),3);
+  const games=await p.locator('.launchpad').boundingBox();
+  assert.ok(games.y+games.height<844);
+  await p.click('#articles a[href="/journal/"]');
+  await p.waitForURL(url+'journal/');
   const articles=p.locator('#stream .row[data-kind=article]:visible h3 a');
   assert.equal(await articles.count(),10);
   const title=await articles.first().boundingBox();
   assert.ok(title.y+title.height<=844);
   await p.click('[data-filter=game]');
-  await p.click('.home .cta');
-  await p.waitForURL(url+'#articles');
+  await p.click('[data-filter=article]');
   assert.equal(await p.getAttribute('[data-filter=article]','aria-pressed'),'true');
-  assert.ok((await articles.first().boundingBox()).y<300);
   await p.click('#more');
   assert.ok(await articles.count()>10);
   const href=await articles.last().getAttribute('href');
@@ -565,7 +568,8 @@ test('search finds named pages, aliases and content without duplicate destinatio
   await p.click('#open');
   const entries=p.locator('[data-index] section a');
   for(const [term,path] of [['像素星港','/games/'],['游戏','/games/'],['关于我','/about/'],['我的收藏','/favorites/'],
-    ['访问统计','/stats/'],['标签','/tags/'],['分类','/categories/'],['架构实验室','/labs/'],['星际电台','/radio/']]){
+    ['访问统计','/stats/'],['标签','/tags/'],['分类','/categories/'],['架构实验室','/labs/'],['星际电台','/radio/'],
+    ['奇趣实验室','/play/'],['创造星系','/play/galaxy/'],['随笔','/journal/']]){
     await p.fill('[data-index] input',term);
     await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
     const urls=await entries.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
@@ -627,13 +631,19 @@ test('tablet hero and headline stay aligned across former breakpoints',async t=>
   for(const width of [620,621,760,761,1024,1049,1050,1280]){
     await p.setViewportSize({width,height:950});
     const hero=await p.locator('.home').boundingBox();
+    const heading=await p.locator('#today').boundingBox();
+    sizes.set(width,{hero:hero.height,title:heading.y});
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await p.goto(url+'journal/');
+  for(const width of sizes.keys()){
+    await p.setViewportSize({width,height:950});
     const article=p.locator('#stream .row[data-kind=article]:visible').first();
     const title=await article.locator('h3').boundingBox();
     const cover=await article.locator('.cover').boundingBox();
     if(width<1050)assert.ok(title.x+title.width<=cover.x);
     else assert.ok(title.y+title.height<=cover.y);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    sizes.set(width,{hero:hero.height,title:title.y});
   }
   assert.ok(Math.abs(sizes.get(620).hero-sizes.get(621).hero)<2);
   assert.ok(Math.abs(sizes.get(760).title-sizes.get(761).title)<12);
@@ -720,7 +730,7 @@ test('tablet reading preserves line width and mobile tables follow the reading c
   }
   await p.setViewportSize({width:320,height:800});
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await p.goto(url);
+  await p.goto(url+'journal/');
   const card=p.locator('#stream .row[data-kind=article]:visible').first();
   const title=await card.locator('h3').boundingBox();
   assert.ok(title.y+title.height<=(await card.locator('.cover').boundingBox()).y);
@@ -802,7 +812,7 @@ test('cat cover, favicon, project links and flight switch',async t=>{
   assert.equal(await p.locator('link[rel=icon]').getAttribute('href'),'/favicon.svg?cat');
   assert.ok(await p.locator('.scene-art img').evaluate(img=>img.naturalWidth>1000));
   assert.deepEqual(await p.locator('.launchpad a').evaluateAll(links=>links.map(a=>a.pathname)),
-    ['/games/neon-overpass/','/binary/','/labs/']);
+    ['/games/neon-overpass/','/binary/','/radio/']);
   for(const width of [320,390,620,701,820,1280]){
     await p.setViewportSize({width,height:800});
     assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),String(width));
@@ -927,8 +937,10 @@ test('no JavaScript: no inert controls and a usable article link',async t=>{
   const p=await open(t,{javaScriptEnabled:false});
   await p.goto(url);
   assert.equal(await p.locator('.flight button:visible').count(),0);
-  assert.equal(await p.locator('.cta').getAttribute('href'),'#articles');
+  assert.equal(await p.locator('.cta').getAttribute('href'),'/play/');
   assert.ok(await p.locator('#articles h3 a').first().isVisible());
+  assert.equal(await p.locator('#universe a[href^="/play/"]:visible').count(),4);
+  await p.goto(url+'journal/');
   assert.ok(await p.locator('.shortcuts a').first().isVisible());
 });
 
@@ -973,7 +985,7 @@ test('sustained slow rendering falls back but a manual override wins',async t=>{
 
 test('updates, RSS destinations, social covers and log filters',async t=>{
   const p=await open(t,{viewport:{width:360,height:760}});
-  await p.goto(url,{waitUntil:'domcontentloaded'});
+  await p.goto(url+'journal/',{waitUntil:'domcontentloaded'});
   const row=p.locator('#stream .row[data-kind=game]').filter({hasText:'霓虹超车'});
   await p.click('[data-filter=game]');
   await row.waitFor({state:'visible'});
@@ -1035,4 +1047,105 @@ test('continue reading restores progress, respects ordinary links and clears on 
   assert.equal(await progress.getAttribute('aria-valuenow'),'100');
   await p.goto(url,{waitUntil:'domcontentloaded'});
   assert.ok(await p.isHidden('#resume-reading'));
+});
+
+test('home routes cover all six stops and the two surprise links skip the last stop',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url);
+  assert.deepEqual(await p.locator('#nav a').allTextContents(),['首页','游乐场','奇趣实验室','星际电台','随笔','关于']);
+  assert.deepEqual(await p.locator('#universe .deck a').evaluateAll(links=>links.map(a=>a.pathname)),
+    ['/play/black-hole/','/play/galaxy/','/play/particles/']);
+  const stops=['/games/neon-overpass/?play','/binary/','/radio/','/play/black-hole/','/play/galaxy/','/play/particles/'];
+  for(const last of stops){
+    await p.evaluate(last=>sessionStorage.setItem('bubu:last-stop',last),last);
+    await p.reload();
+    const targets=await p.locator('[data-surprise]').evaluateAll(links=>links.map(a=>a.pathname+a.search));
+    assert.equal(new Set(targets).size,2);
+    assert.ok(targets.every(target=>target!==last&&stops.includes(target)));
+  }
+  await p.click('.home-links a[href="#universe"]');
+  await p.waitForURL(url+'#universe');
+  await p.click('#universe .section a');
+  await p.waitForURL(url+'play/');
+  for(const width of [320,375,700,701,830,1280]){
+    await p.setViewportSize({width,height:830});
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+});
+
+test('black hole supports touch, pause, restart, favorites and recent plays',async t=>{
+  const p=await open(t,{hasTouch:true,reducedMotion:'reduce',viewport:{width:375,height:812}});
+  await p.goto(url+'play/black-hole/');
+  assert.equal(await p.getAttribute('#toggle','data-paused'),'true');
+  assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
+  await p.tap('canvas');
+  assert.equal(await p.getAttribute('#toggle','data-paused'),'false');
+  await p.tap('#special');
+  await p.waitForFunction(()=>Number(document.querySelector('[data-toy]').dataset.count)>0);
+  await p.tap('#toggle');
+  await p.tap('#restart');
+  assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
+  await p.tap('[data-bookmark]');
+  await p.goto(url+'games/');
+  for(const key of ['recent','favorite']){
+    await p.tap('[data-games='+key+']');
+    assert.deepEqual(await p.locator('#arcade .row:visible h3').allTextContents(),['黑洞吞噬']);
+  }
+  await p.goto(url+'favorites/');
+  assert.deepEqual(await p.locator('.row:visible h3').allTextContents(),['黑洞吞噬']);
+  await p.tap('.row:visible .bookmark');
+  assert.ok(await p.isVisible('[data-empty]'));
+});
+
+test('repeated gravity bursts clear the whole field and the next round waits for input',async t=>{
+  const p=await open(t,{viewport:{width:1280,height:800}});
+  await p.clock.install();
+  await p.goto(url+'play/black-hole/');
+  await p.clock.runFor(900);
+  assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
+  for(let i=0;i<8&&!await p.isVisible('#again');i++){
+    await p.click('#special');
+    await p.clock.runFor(600);
+  }
+  assert.equal(await p.getAttribute('[data-toy]','data-count'),'48');
+  await p.click('#again');
+  assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
+  assert.equal(await p.locator('#toggle').innerText(),'开始');
+});
+
+test('galaxy launches, particle bursts, keyboard controls and motion preference',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url+'play/galaxy/');
+  const count=async()=>Number(await p.getAttribute('[data-toy]','data-count'));
+  assert.equal(await count(),3);
+  const rect=await p.locator('canvas').boundingBox();
+  const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+  await p.mouse.move(x+120,y);
+  await p.mouse.down();
+  await p.mouse.move(x+120,y+62,{steps:3});
+  await p.mouse.up();
+  assert.equal(await count(),4);
+  await p.click('#special');
+  assert.equal(await p.locator('#special').innerText(),'显示轨迹');
+  await p.locator('canvas').press('Space');
+  assert.equal(await p.getAttribute('#toggle','data-paused'),'true');
+  await p.click('#restart');
+  assert.equal(await count(),3);
+  await p.click('.controls a');
+  await p.waitForURL(url+'play/particles/');
+  await p.click('#restart');
+  assert.equal(await count(),0);
+  await p.locator('canvas').press('ArrowRight');
+  await p.keyboard.press('Enter');
+  assert.ok(await count()>0);
+  await p.click('#special');
+  assert.equal(await p.locator('#score').textContent(),'冰蓝星尘');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.click('#theme');
+  await p.uncheck('#motion');
+  await p.waitForSelector('#toggle[data-paused=true]');
+  for(const width of [320,375,768,1280]){
+    await p.setViewportSize({width,height:760});
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
 });

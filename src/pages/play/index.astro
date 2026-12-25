@@ -1,0 +1,26 @@
+---
+import Layout from '../../Layout.astro';
+import Banner from '../../Banner.astro';
+import Deck from '../../play/Deck.astro';
+import Portal from '../../play/Portal.astro';
+import {ArrowUpRight, Sparkles, Orbit, Radio} from '@lucide/astro';
+---
+<Layout title="奇趣实验室" active="play/" description="玩黑洞吞噬、创造星系、画一场粒子烟花，或给两颗恒星起个名字。">
+  <Banner title="奇趣实验室" label="COSMIC TOYS"/>
+  <div class="wrap latest">
+    <div class="section"><h2><Sparkles/>挑一个玩玩</h2></div>
+    <Deck/>
+    <div class="more-toys">
+      <a href="/binary/"><Orbit/>引力之间 <small>定制你的双星</small><ArrowUpRight/></a>
+      <a href="/radio/"><Radio/>星际电台 <small>点亮星空旋律</small><ArrowUpRight/></a>
+    </div>
+    <Portal/>
+  </div>
+</Layout>
+<style>
+  .more-toys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+  .more-toys a{display:flex;align-items:center;gap:10px;padding:20px;background:var(--wash);border-radius:16px;font-size:19px;font-weight:800}
+  small{color:var(--muted);font-size:14px;font-weight:500}
+  a svg:last-child{margin-left:auto;width:19px}
+  @media(max-width:740px){.more-toys{grid-template-columns:1fr;gap:10px}.more-toys a{padding:13px;font-size:16px}small{font-size:13px}}
+</style>

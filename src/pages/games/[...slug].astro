@@ -18,7 +18,7 @@ const versions=releases[game.href as keyof typeof releases] ?? [];
 ---
 <Layout title={game.title} active="games/" description={game.description} cover={game.cover}>
   <article class="wrap game" data-game={game.href}>
-    <a href="/games/" class="back"><ArrowLeft size={16}/>像素星港</a>
+    <a href="/games/" class="back"><ArrowLeft size={16}/>游乐场</a>
     <h1>{game.title}</h1>
     <div id="stage">
       <img src={art} alt={game.title}/>

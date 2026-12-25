@@ -90,7 +90,7 @@ document.getElementById('poster')!.onclick=async()=>{
   ctx.fillStyle='#ffdc36';ctx.font='bold 54px sans-serif';
   ctx.fillText(title,48,696,984);
   ctx.fillStyle='white';ctx.font='bold 36px sans-serif';
-  ctx.fillText('不卜 · 像素星港'+(score?'   /   最高分 '+score:''),48,773,984);
+  ctx.fillText('不卜 · 游乐场'+(score?'   /   最高分 '+score:''),48,773,984);
   ctx.font='28px monospace';
   ctx.fillText('kuku940.github.io'+decodeURI(location.pathname),48,845,984);
   canvas.toBlob(async blob=>{

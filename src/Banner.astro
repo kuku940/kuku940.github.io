@@ -1,5 +1,5 @@
 ---
-import { ArrowDown, Sparkle, ArrowUpRight } from '@lucide/astro';
+import { Shuffle, Sparkle, ArrowUpRight } from '@lucide/astro';
 import Flight from './flight/Flight.astro';
 import ChapterArt from './components/ChapterArt.astro';
 import Greeting from './assets/greeting.svg';
@@ -10,7 +10,7 @@ import Systems from './assets/systems.svg';
 import Stars from './assets/orbits.svg';
 const { title, home=false, label, planet } = Astro.props;
 const designs:Record<string,string>={
-  'PIXEL PORT':'race','SYSTEMS LAB':'systems','ABOUT':'portrait','LOST IN SPACE':'portrait',
+  'PIXEL PORT':'race','JOURNAL':'log','SYSTEMS LAB':'systems','ABOUT':'portrait','LOST IN SPACE':'portrait',
   'FLIGHT LOG':'log','TAGS':'tags','CATEGORIES':'folders','BOOKMARKS':'saved','STATISTICS':'stats'
 };
 const section=designs[label]??'stars';
@@ -32,10 +32,10 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
       <div class="intro">
         <Greeting class="hello" aria-hidden="true"/>
         <h1>{title}</h1>
-        <p>善易者不卜</p>
+        <p>宇宙游乐园</p>
         <div class="home-links">
-          <a class="cta" href="#articles">读文章 <ArrowDown size={18}/></a>
-          <a href="https://github.com/kuku940" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={18}/></a>
+          <a class="cta" data-surprise href="/play/">随便玩玩 <Shuffle size={18}/></a>
+          <a href="#universe">探索宇宙 <ArrowUpRight size={18}/></a>
         </div>
       </div>
     </div>

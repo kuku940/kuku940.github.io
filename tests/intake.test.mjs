@@ -14,7 +14,7 @@ test('editor and static routes reserve generated files and asset paths',async()=
   const doc=await intake(new File(['# Title\ntext'],'entry.md'));
   for(const path of ['rss.xml','rss.xml/post','404','404.html','index.html','posts/index.html',
     'next-release.json','threads.json','sitemap-index.xml','sitemap-0.xml','favicon.svg',
-    '_astro/mod','uploads/image','orbits/image','%72ss.xml',' rss.xml','tools/json']){
+    '_astro/mod','uploads/image','orbits/image','%72ss.xml',' rss.xml','tools/json','journal','play/galaxy']){
     doc.meta.path=path;
     assert.equal(validPath(path),false,path);
     assert.throws(()=>prepare(doc,{posts:[]}),/路径/,path);

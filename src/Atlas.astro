@@ -106,7 +106,7 @@ const sectors=[
     summary.querySelector('small')!.textContent=String(total);
     jump.hidden=key!=='tools'&&key!=='games';
     jump.href='/'+key+'/';
-    jump.firstChild!.textContent=key==='games'?'进入星港 ':'进入实验室 ';
+    jump.firstChild!.textContent=key==='games'?'进入游乐场 ':'打开开发工具 ';
     document.getElementById('empty-sector')!.hidden=total!==0;
     search.placeholder=key==='timeline'?'筛选所有内容':'筛选'+selected.dataset.name;
     random.disabled=!total;

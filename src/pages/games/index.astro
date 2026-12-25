@@ -2,19 +2,21 @@
 import Layout from '../../Layout.astro';
 import Banner from '../../Banner.astro';
 import List from '../../List.astro';
+import PlayRow from '../../play/PlayRow.astro';
+import {toys} from '../../play/catalog';
 import {posts} from '../../posts';
 import { History, Bookmark } from '@lucide/astro';
 const games=posts.filter(p=>p.kind==='game');
 ---
-<Layout title="像素星港" active="games/" description="不卜 · 独立网页游戏">
-  <Banner title="像素星港" label="PIXEL PORT"/>
+<Layout title="游乐场" active="games/" description="钻进霓虹车流，或在星海里操纵一个小黑洞。">
+  <Banner title="游乐场" label="PIXEL PORT"/>
   <section class="wrap port">
     <div class="browse" role="group" aria-label="游戏筛选">
-      <button data-games="all" aria-pressed="true">全部游戏 <small>{games.length}</small></button>
+      <button data-games="all" aria-pressed="true">全部游戏 <small>{games.length+1}</small></button>
       <button data-games="recent" aria-pressed="false"><History size={16}/>最近玩过</button>
       <button data-games="favorite" aria-pressed="false"><Bookmark size={16}/>我的收藏</button>
     </div>
-    <div id="arcade"><List items={games}/></div>
+    <div id="arcade"><List items={games}/><PlayRow toy={toys[0]}/></div>
     <p id="empty" hidden></p>
   </section>
 </Layout>

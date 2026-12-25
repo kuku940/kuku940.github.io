@@ -2,9 +2,9 @@
 import {BookOpen,ArrowRight,X} from '@lucide/astro';
 import Journey from './components/Journey.astro';
 import Planet from './components/Planet.astro';
-import {categories} from './posts';
+import {categories,readerPosts} from './posts';
 ---
-<div id="resume-reading" hidden>
+<div id="resume-reading" hidden data-library={JSON.stringify(readerPosts.map(({href,title,category})=>({href,title,category})))}>
   <a><BookOpen size={18}/><b>继续阅读</b><span></span><Journey compact/><ArrowRight size={17}/></a>
   <button title="清除阅读记录" aria-label="清除阅读记录"><X size={17}/></button>
   {categories.map(name=><template data-destination={name}><Planet name={name} compact/></template>)}
@@ -13,14 +13,15 @@ import {categories} from './posts';
   import {lastRead,forget,showJourney} from './reading';
   const block=document.querySelector<HTMLElement>('#resume-reading')!;
   const link=block.querySelector('a')!;
+  const entries:{href:string;title:string;category:string}[]=JSON.parse(block.dataset.library!);
   function render(){
     const record=lastRead();
-    const source=record && [...document.querySelectorAll<HTMLAnchorElement>('#stream h3 a')].find(a=>a.pathname===record.path);
+    const source=record && entries.find(a=>new URL(a.href,location.origin).pathname===record.path);
     block.hidden=!source;
     if(!source)return;
     link.href=source.href+'#resume';
-    link.querySelector('span')!.textContent=source.textContent;
-    const category=source.closest('.row')?.querySelector('.category')?.textContent?.trim();
+    link.querySelector('span')!.textContent=source.title;
+    const category=source.category;
     const world=[...block.querySelectorAll<HTMLTemplateElement>('template')].find(t=>t.dataset.destination===category);
     if(world)link.querySelector('.planet')?.replaceWith(world.content.cloneNode(true));
     showJourney(link.querySelector<HTMLElement>('.journey')!,record.ratio);
