@@ -163,24 +163,25 @@ test('editor imports isolated HTML, replaces a repository entry and confirms the
 
 test('atlas: deep links, sector history, cross-sector search and filtered jump',async t=>{
   const p=await open(t,{viewport:{width:360,height:780}});
-  await p.goto(url+'archives/#tools',{waitUntil:'domcontentloaded'});
-  await p.waitForSelector('#atlas[data-sector=tools]');
-  assert.equal(await p.locator('#utilities a:visible').count(),9);
+  await p.goto(url+'archives/#logs',{waitUntil:'domcontentloaded'});
+  await p.waitForSelector('#atlas[data-sector=logs]');
+  assert.equal(await p.locator('#atlas .row[data-kind=game]:visible').count(),0);
+  assert.ok(await p.isVisible('#atlas h3 a[href="/2026/12/12/relaunch/"]'));
   await p.click('[data-sector-link=games]');
   await p.waitForSelector('#atlas[data-sector=games]');
   assert.ok(await p.isVisible('#atlas .row[data-kind=game]'));
   assert.equal(await p.locator('#atlas .row:not([data-kind=game]):visible').count(),0);
   await p.goBack();
-  await p.waitForSelector('#atlas[data-sector=tools]');
+  await p.waitForSelector('#atlas[data-sector=logs]');
   await p.click('[data-sector-link=timeline]');
   await p.waitForSelector('#atlas[data-sector=timeline]');
   await p.fill('#atlas-search','zzzero-match');
   assert.ok(await p.isVisible('#empty-sector'));
   assert.ok(await p.isDisabled('#atlas-random'));
-  await p.fill('#atlas-search','JSON 格式化');
-  assert.equal(await p.locator('#utilities a:visible').count(),1);
+  await p.fill('#atlas-search','十年后');
+  assert.equal(await p.locator('#atlas .row:visible').count(),1);
   await p.click('#atlas-random');
-  await p.waitForURL(url+'tools/#json',{waitUntil:'domcontentloaded'});
+  await p.waitForURL(url+'2026/12/12/relaunch/',{waitUntil:'domcontentloaded'});
 });
 
 test('atlas: no JavaScript retains the chronological archive and taxonomy links',async t=>{
@@ -437,57 +438,26 @@ test('radio: audio, pause, undo and a shared score isolated from local edits',as
   assert.equal(await p.evaluate(()=>document.body.scrollWidth),360);
 });
 
-test('lab: desktop layout, search, local inputs, validation and persistent pins',async t=>{
+test('retired tools have no route, navigation, atlas sector or search results',async t=>{
   const p=await open(t);
-  const requests=[];
-  p.on('request',req=>requests.push(req.url()));
-  await p.goto(url+'tools/');
-  await p.waitForSelector('#lab-valid:not([hidden])');
-  assert.equal(await p.locator('[data-tool]').count(),9);
-  assert.ok((await p.locator('#pane-result').boundingBox()).width>380);
-  const file=p.locator('#file-source');
-  const load=text=>file.setInputFiles({name:'test.json',mimeType:'text/plain',buffer:Buffer.from(text)});
-  await load('{bad');
-  await p.waitForSelector('#lab-error:not([hidden])');
-  assert.ok(await p.isDisabled('#lab-copy'));
-  await load('{"text":"private_marker"}');
-  await p.locator('#lab-result').getByText('"private_marker"').waitFor();
-  await p.click('#lab-star');
+  assert.equal((await p.request.get(url+'tools/')).status(),404);
+  assert.doesNotMatch(await (await p.request.get(url+'sitemap-0.xml')).text(),/\/tools\//);
+  for(const path of ['archives/#tools','journal/','labs/','']){
+    await p.goto(url+path,{waitUntil:'domcontentloaded'});
+    assert.equal(await p.locator('a[href^="/tools/"], [data-sector-link=tools]').count(),0,path);
+    if(path.startsWith('archives/')){
+      await p.waitForSelector('#atlas-search');
+      assert.equal(await p.getAttribute('#atlas','data-sector'),'timeline');
+      assert.deepEqual(await p.locator('#atlas .planet').evaluateAll(nodes=>nodes.map(a=>a.hash)),['#logs','#games']);
+    }
+  }
   await p.click('#open');
-  await p.fill('[aria-label=关键词]','Base64');
-  await p.click('dialog a[href="/tools/#base64"]');
-  await p.waitForSelector('#lab[data-current=base64]');
-  assert.ok(!await p.isVisible('dialog[data-index]'));
-  await p.click('#lab-swap');
-  await p.locator('#lab-result').getByText('你好，轨道实验室！').waitFor();
-  await p.click('[data-tool=json]');
-  await p.locator('#lab-result').getByText('"private_marker"').waitFor();
-  assert.ok(!requests.some(value=>value.includes('private_marker')));
-  assert.ok(!await p.evaluate(()=>JSON.stringify(localStorage).includes('private_marker')));
-  await p.reload();
-  await p.waitForSelector('#lab-pinned [data-tool=json]');
-  assert.equal(await p.locator('#lab-pinned a').count(),1);
-  await p.click('#lab-star');
-  assert.equal(await p.locator('#lab-pinned a').count(),0);
-  assert.equal(await p.locator('.tool-group > [data-tool]').count(),9);
-  assert.ok(!(await p.locator('#lab-source').innerText()).includes('private_marker'));
-});
-
-test('lab: mobile tool menu, QR bounds and download',async t=>{
-  const p=await open(t,{viewport:{width:360,height:770}});
-  await p.goto(url+'tools/');
-  await p.click('#lab-menu');
-  await p.fill('#lab-query','二维码');
-  await p.click('[data-tool=qr]');
-  await p.click('#lab-modes button:last-child');
-  await p.waitForFunction(()=>document.querySelector('#lab-qr img').naturalWidth===1024);
-  assert.ok(await p.evaluate(()=>{
-    const el=document.querySelector('#lab-qr');
-    return el.scrollHeight===el.clientHeight&&el.scrollWidth===el.clientWidth&&document.body.scrollWidth<=innerWidth;
-  }));
-  const pending=p.waitForEvent('download');
-  await p.click('#lab-save');
-  assert.equal((await pending).suggestedFilename(),'qr.png');
+  for(const term of ['开发工具','Base64','JSON 格式化']){
+    await p.fill('[data-index] input',term);
+    await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
+    assert.equal(await p.locator('[data-index] a[href*="/tools/"]').count(),0,term);
+    assert.doesNotMatch(await p.locator('[data-index] section').textContent(),/全文搜索暂不可用|轨道实验室/);
+  }
 });
 
 for(const [width,height] of [[1280,820],[390,844]]){
@@ -612,7 +582,6 @@ test('search finds named pages, aliases and content without duplicate destinatio
   for(const term of ['线程池','架构实验室','Redis 雪崩']){
     await p.fill('[data-index] input',term);
     await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
-    // Pagefind can return partial matches, including the separate 轨道实验室 tools.
     const urls=await entries.evaluateAll(nodes=>nodes.map(n=>n.pathname));
     assert.ok(urls.every(path=>!path.startsWith('/labs/') && !path.startsWith('/2026/12/16/')),term);
     assert.doesNotMatch(await p.locator('[data-index] section').textContent(),/全文搜索暂不可用|架构实验室|Java 线程池|Redis 雪崩/);

@@ -6,7 +6,7 @@ import List from '../List.astro';
 import { posts, latest } from '../posts';
 import { listArchitecture } from '../publication.mjs';
 import { kinds } from '../kinds.mjs';
-import { History, Wrench, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lucide/astro';
+import { History, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lucide/astro';
 
 ---
 <Layout title="随笔" active="journal/" description="不卜的随笔、小游戏和小站近况。">
@@ -19,7 +19,6 @@ import { History, Wrench, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lu
           <button id="more-links" aria-expanded="false" aria-controls="shortcuts">更多入口 <ChevronDown size={16}/></button>
           <div class="shortcuts" id="shortcuts">
             {listArchitecture && <a href="/labs/"><Orbit size={17}/>架构实验室</a>}
-            <a href="/tools/"><Wrench size={17}/>开发工具</a>
             <a href="/log/"><History size={17}/>航行日志</a>
             <a href="/archives/"><Orbit size={17}/>探索星图</a>
           </div>

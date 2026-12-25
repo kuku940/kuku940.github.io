@@ -1,5 +1,5 @@
 ---
-import { Search, Rss, X, Palette, Check, ArrowUpRight, Menu, Bookmark, Gamepad2, FlaskConical, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
+import { Search, Rss, X, Palette, Check, ArrowUpRight, Menu, Bookmark, Gamepad2, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
 import {toys} from './play/catalog';
 import { link } from './posts';
 import { isUnlisted, listArchitecture } from './publication.mjs';
@@ -116,11 +116,11 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
 </header>
 <main><slot /></main>
 <footer class="wrap"><span><img src="/orbits/cat.png" width="28" height="28" alt=""/>© {new Date().getFullYear()} 不卜</span>
-  <a href="/archives/">探索星图</a>{listArchitecture && <a href="/labs/">架构实验室</a>}<a href="/tools/">开发工具</a>
+  <a href="/archives/">探索星图</a>{listArchitecture && <a href="/labs/">架构实验室</a>}
   <a href="/editor/">创作中心</a><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
-{!['editor/','tools/'].includes(active) && <span hidden id="track-page"><Views global/></span>}
+{active!=='editor/' && <span hidden id="track-page"><Views global/></span>}
 <dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
-  <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索栏目、文章、游戏与工具" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
+  <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索栏目、文章和游戏" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
   <div class="jump">
     <h2>快速导航</h2>
     {([
@@ -129,7 +129,6 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
       ['play','奇趣实验室',Stars,'宇宙 互动 玩具'],
       ...toys.map(t=>['play/'+t.id,t.name,Stars,t.label+' '+t.text] as const),
       ['journal','随笔',PenLine,'博客 最近写的'],
-      ['tools','轨道实验室',FlaskConical,'开发工具 工具箱'],
       ['labs','架构实验室',BookOpen,'看得见的架构 交互实验'],
       ['log','航行日志',PenLine,'更新记录 版本'],
       ['radio','星际电台',Radio,'Orbit FM 音乐'],

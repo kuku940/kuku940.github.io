@@ -3,7 +3,6 @@ import * as pagefind from 'pagefind';
 import { htmlFiles, readHtmlPost } from '../src/html-posts.mjs';
 import { destination, kinds } from '../src/kinds.mjs';
 import { isUnlisted } from '../src/publication.mjs';
-import { catalog } from '../src/lab/catalog.mjs';
 
 function checked(result) {
   if (result.errors.length) throw new Error(result.errors.join('\n'));
@@ -31,12 +30,6 @@ try {
       content: [title, description, kinds[post.kind][0], category, ...tags, text].join(' '),
     }));
     count++;
-  }
-  for(const [key,tool] of Object.entries(catalog)){
-    checked(await index.addCustomRecord({
-      language:'zh-cn', url:'/tools/#'+key, meta:{title:tool.name+' · 轨道实验室'},
-      content:['轨道实验室 工具',key,tool.name,tool.keywords,...tool.modes].join(' ')
-    }));
   }
   checked(await index.addCustomRecord({language:'zh-cn',url:'/radio/',meta:{title:'星际电台 · Orbit FM'},content:'星际电台 音乐 旋律 音序器 作曲 Orbit FM radio'}));
   checked(await index.addCustomRecord({language:'zh-cn',url:'/binary/',meta:{title:'引力之间 · 双星系统'},content:'引力之间 双星系统 双星 纪念日 星愿 许愿 星空 纪念卡 Binary Stars'}));

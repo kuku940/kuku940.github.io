@@ -5,12 +5,12 @@
 .art-saved {background:var(--ice)}
 .art-log {background:var(--peach)}
 :is(.chapter,.launchpad a) {color:#111e43;position:relative;overflow:hidden;isolation:isolate}
-:is(.chapter h1,.launchpad strong,.home h1,.latest h2,.article-title h1,.game h1,.bench header h1,.lab-heading h1,:where(#result) h1,.radio-header h1,.heading h1)::after {
+:is(.chapter h1,.launchpad strong,.home h1,.latest h2,.article-title h1,.game h1,.bench header h1,:where(#result) h1,.radio-header h1,.heading h1)::after {
   content:"";position:absolute;left:0;bottom:-.13em;height:.13em;width:100%;
   background:var(--swash,var(--pop));transform:rotate(-2deg);
   clip-path:polygon(0 66%,13% 31%,45% 6%,68% 0,88% 10%,100% 40%,75% 34%,57% 40%,20% 77%,4% 100%);
 }
-:is(.chapter h1,.launchpad strong,.home h1,.latest h2,.article-title h1,.game h1,.bench header h1,.lab-heading h1,:where(#result) h1,.radio-header h1,.heading h1) {position:relative;width:fit-content}
+:is(.chapter h1,.launchpad strong,.home h1,.latest h2,.article-title h1,.game h1,.bench header h1,:where(#result) h1,.radio-header h1,.heading h1) {position:relative;width:fit-content}
 .hello {display:block;width:120px;height:auto}
 .home .intro p {font-weight:600;letter-spacing:.1em}
 .home .intro p::after {display:none}

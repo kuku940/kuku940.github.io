@@ -13,7 +13,7 @@ import Haven from '../haven/Haven.astro';
 import Deck from '../play/Deck.astro';
 import Portal from '../play/Portal.astro';
 import Weather from '../components/Weather.astro';
-const notes=latest.filter(p=>!['tool','game','lab'].includes(p.kind)).slice(0,3);
+const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
 ---
 <Layout>
   <Banner title="不卜" home/>

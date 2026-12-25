@@ -32,7 +32,7 @@ const years = [...new Set(posts.map(p=>p.date.slice(0,4)))];
 function pageDescription(){
   if(post)return post.description;
   if(discussion)return '参与《'+title+'》的讨论，查看读者留言和原文。';
-  if(atlas)return '按时间浏览不卜的文章、游戏与开发工具，或输入关键词，在探索星图里找到想看的内容。';
+  if(atlas)return '按时间浏览不卜的文章和游戏，或输入关键词，在探索星图里找到想看的内容。';
   if(labels)return active==='tags/'?'按标签翻翻不卜的随笔和小游戏。':'按分类浏览不卜的随笔和小游戏。';
   const scope=active==='tags/'?'标签「'+title+'」':active==='categories/'?'分类「'+title+'」':title+' 归档';
   return scope+'下的 '+items.length+' 项内容，包括《'+items[0].title+'》。';
