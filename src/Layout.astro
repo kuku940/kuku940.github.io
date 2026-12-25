@@ -68,6 +68,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   <link rel="apple-touch-icon" href="/orbits/cat.png"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>{pageTitle}</title>
+  {Astro.url.pathname==='/'&&<link rel="preload" as="image" href="/orbits/takeoff.webp" fetchpriority="high"/>}
   {active!=='404' && <>
     <meta property="og:title" content={pageTitle}/>
     <meta property="og:description" content={description}/>
@@ -130,12 +131,15 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     {([
       ['archives','探索星图',BookOpen,'归档 时间归档 文章列表'],
       ['games','游乐场',Gamepad2,'像素星港 游戏 小游戏 电玩'],
+      ['games/?recent','最近玩过',Gamepad2,'继续上次 游玩记录'],
+      ['#haven','我的小宇宙',Stars,'星球 信箱 明信片 回信'],
       ['play','奇趣实验室',Stars,'宇宙 互动 玩具'],
-      ...toys.map(t=>['play/'+t.id,t.name,Stars,t.label+' '+t.text] as const),
+      ...toys.map(t=>['play/'+t.id,t.name,Stars,t.label+' '+t.text+(t.id==='particles'?' 光带 明信片':'')] as const),
       ['journal','随笔',PenLine,'博客 最近写的'],
       ['labs','架构实验室',BookOpen,'看得见的架构 交互实验'],
       ['log','航行日志',PenLine,'更新记录 版本'],
       ['radio','星际电台',Radio,'Orbit FM 调频 隐藏频道 宇宙来信 银河快讯'],
+      ['binary/?play','双星邮局',Stars,'双星寄信 纸飞机'],
       ['binary','引力之间 · 双星系统',Stars,'双星'],
       ['favorites','我的收藏',Bookmark,'书签'],
       ['editor','创作中心',PenLine,'写文章 编辑器'],
@@ -145,7 +149,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
       ['about','关于我',UserRound,'作者 GitHub'],
       ['','首页',Home,'不卜 太空猫']
     ] as const).filter(([path])=>!isUnlisted('/'+path+'/')).map(([path,name,Icon,aliases])=>
-      <a href={link(path?path+'/':'')} data-aliases={aliases}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
+      <a href={path.includes('?')||path.startsWith('#')?'/'+path:link(path?path+'/':'')} data-aliases={aliases}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
   </div>
   <section aria-live="polite"></section>
 </dialog>

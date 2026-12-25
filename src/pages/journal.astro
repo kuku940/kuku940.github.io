@@ -6,6 +6,7 @@ import List from '../List.astro';
 import { posts, latest } from '../posts';
 import { listArchitecture } from '../publication.mjs';
 import { kinds } from '../kinds.mjs';
+const journal=[...latest].sort((a,b)=>Number(a.kind==='game')-Number(b.kind==='game'));
 import { History, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lucide/astro';
 
 ---
@@ -34,7 +35,7 @@ import { History, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lucide/ast
         </div>
       </div>
       <Resume/>
-      <div id="stream"><List items={latest}/></div>
+      <div id="stream"><List items={journal}/></div>
       <button hidden id="more">加载更多</button>
     </section>
   </div>

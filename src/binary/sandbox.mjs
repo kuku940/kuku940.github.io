@@ -76,7 +76,6 @@ function resize(){
   flight.style.left=point.x+'px';
   flight.style.top=point.y+'px';
   view.tower=tall?map(.857,.236):map(.865,.397);
-  paint();
 }
 function update(){
   cancelAnimationFrame(frame);
@@ -132,6 +131,10 @@ function place(){
   if(!aim)return;
   const trial=aim.id==='trial';
   const body=launch(world,...aim.args);
+  if(body&&!dialog.dataset.played){
+    dialog.dataset.played='true';
+    try{localStorage.setItem('bubu:recent:/binary/',String(Date.now()))}catch{}
+  }
   if(body&&aim.delivered){body.courier=true;body.color='#ffdc6d'}
   if(trial&&body&&reduced){
     for(let i=0;i<360&&!body.stamped;i++)simulate();
@@ -246,6 +249,6 @@ $('#open-gravity').onclick=open;
 $('#leave-gravity').onclick=()=>dialog.close();
 dialog.addEventListener('close',cancel);
 document.addEventListener('visibilitychange',cancel);
-new ResizeObserver(()=>{resize();update()}).observe(canvas);
+new ResizeObserver(()=>{if(dialog.open){resize();update()}}).observe(canvas);
 tool('planet');
 if(query.has('play')&&!location.hash)open();

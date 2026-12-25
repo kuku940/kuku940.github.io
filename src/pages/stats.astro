@@ -1,7 +1,7 @@
 ---
 import Layout from '../Layout.astro';
 import Banner from '../Banner.astro';
-import {readerPosts,posts} from '../posts';
+import {readerPosts} from '../posts';
 import {Eye,BookOpen,TrendingUp} from '@lucide/astro';
 ---
 <Layout title="访问统计" active="stats/" description="查看不卜的全站浏览量、发布数量，以及按累计阅读次数排列的热门文章。">
@@ -9,7 +9,7 @@ import {Eye,BookOpen,TrendingUp} from '@lucide/astro';
   <div class="wrap listing">
     <section class="totals">
       <div><Eye size={20}/>全站浏览量<strong data-visits>...</strong></div>
-      <div><BookOpen size={20}/>已发布文章<strong>{posts.length}</strong></div>
+      <div><BookOpen size={20}/>已发布文章<strong>{readerPosts.length}</strong></div>
     </section>
     <h2><TrendingUp size={25}/> 热门文章</h2>
     <ol>{readerPosts.map(p=><li><a href={p.href}>{p.title}</a><span>...</span></li>)}</ol>

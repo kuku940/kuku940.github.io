@@ -64,9 +64,11 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
   import {destinations,toys} from './catalog';
   const warp=document.getElementById('warp')!;
   let leaving=0;
+  const preload=document.createElement('link');
+  preload.rel='prefetch';
   let endTransit=()=>{};
   function clear(){
-    clearTimeout(leaving);endTransit();
+    preload.remove();clearTimeout(leaving);endTransit();
     leaving=0;
     warp.hidden=true;
   }
@@ -95,9 +97,13 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
         if(document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
         event.preventDefault();
         warp.querySelector('strong')!.textContent=['霓虹超车','引力之间','星际电台',...toys.map(t=>t.name)][destinations.indexOf(url)];
+        if(!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData){
+          preload.href=url;
+          document.head.append(preload);
+        }
         warp.hidden=false;
         endTransit=transit(warp.querySelector<HTMLElement>('.tunnel')!,destinations.indexOf(url));
-        leaving=window.setTimeout(()=>{location.assign(url);setTimeout(clear,1400)},990);
+        leaving=window.setTimeout(()=>{location.assign(url);setTimeout(clear,1400)},720);
       };
     });
   }
@@ -117,9 +123,9 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
   .portal:hover span{background:#ffed93}
   #warp:not([hidden]){position:fixed;z-index:999;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#79f7ef 0,#382173 6%,#120e39 28%,#050921 87%);animation:enter .12s both}
   .tunnel{position:absolute;width:100%;height:100%;inset:0}
-  #warp>svg{position:absolute;width:clamp(110px,25vw,250px);animation:depart .98s both}
+  #warp>svg{position:absolute;width:clamp(110px,25vw,250px);animation:depart .72s both}
   @keyframes depart{from{transform:translate(-60vw,29vh) scale(1.7)}45%{transform:translate(-18%,-48%) scale(.83)}to{transform:translate(45vw,-42vh) scale(.05)}}
-  #warp strong{color:#fffcf0;font-size:clamp(32px,6vw,72px);font-weight:900;text-shadow:0 3px 14px #0d0549;animation:land .97s both}
+  #warp strong{color:#fffcf0;font-size:clamp(32px,6vw,72px);font-weight:900;text-shadow:0 3px 14px #0d0549;animation:land .7s both}
   @keyframes enter{from{opacity:0}}
   @keyframes land{0%,12%{transform:scale(.15);opacity:0}52%,100%{transform:rotate(-5deg);opacity:1}}
   @media(prefers-reduced-motion:no-preference){

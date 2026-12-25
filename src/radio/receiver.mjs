@@ -19,7 +19,7 @@ const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.d
 let panel=0;
 // Listening requires an interaction. Opening the default station alone doesn't count.
 receiver.addEventListener('click',event=>{
-  if(event.target.closest('[data-fm],#fm-prev,#fm-seek,#fm-next,#fm-knob,#fm-options button'))recordTuning();
+  if(event.target.closest('[data-fm],#fm-prev,#fm-seek,#fm-next,#fm-knob,#fm-news,#fm-options button'))recordTuning();
 });
 range.addEventListener('input',recordTuning,{once:true});
 knob.addEventListener('keydown',event=>{

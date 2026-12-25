@@ -16,6 +16,8 @@ const visible = html.filter(post => releaseTime(post) <= buildTime);
 export default defineConfig({
   site,
   output: 'static',
+  // Inline small page-specific styles while caching the shared layout separately.
+  vite: {build: {assetsInlineLimit: (path, bytes) => path.endsWith('.css') ? bytes.length < 20 * 1024 : undefined}},
   trailingSlash: 'always',
   markdown: {
     processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),

@@ -30,7 +30,7 @@ import {ChevronLeft,ChevronRight,Pause,Play,Maximize,Minimize,FastForward,Radio,
     let clockTimer=0;
     function updateClock(){
       clearTimeout(clockTimer);
-      if(!onPage||!visible||document.hidden)return;
+      if(!onPage||!visible||document.hidden||root.dataset.scene!=='flight')return;
       clock.textContent=new Date().toISOString().slice(11,19)+' UTC';
       clockTimer=window.setTimeout(updateClock,1000-Date.now()%1000);
     }

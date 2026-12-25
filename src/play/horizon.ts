@@ -48,12 +48,14 @@ export function createLens(){
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sky);
       gl.uniform2f(size,w*2,h*2);
     },
-    draw(c:Ink,x:number,y:number,r:number,t:number,strength:number,angle:number){
+    draw(c:Ink,x:number,y:number,r:number,t:number,strength:number,angle:number,detail:number){
       if(gl.isContextLost())return false;
+      const unit=[72,48,32][detail],w=11*unit,h=7*unit;
+      gl.viewport(0,0,w,h);
       gl.uniform2f(center,x,y);gl.uniform1f(radius,r);gl.uniform1f(clock,t);
       gl.uniform1f(power,strength);gl.uniform1f(tilt,angle);
       gl.drawArrays(gl.TRIANGLES,0,3);
-      c.drawImage(layer,x-5.5*r,y-3.5*r,11*r,7*r);
+      c.drawImage(layer,0,layer.height-h,w,h,x-5.5*r,y-3.5*r,11*r,7*r);
       return true;
     }
   };

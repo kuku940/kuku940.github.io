@@ -50,7 +50,7 @@ export class Skywriting{
       }
     }
   }
-  draw(c:Ink,w:number,h:number){
+  draw(c:Ink,w:number,h:number,detail=0){
     const t=this.age,base=h*.61,top=-h*.2;
     const scale=Math.min(.85,w*1.63/this.stars.width,h*.54/185);
     c.save();c.globalCompositeOperation='lighter';
@@ -81,8 +81,11 @@ export class Skywriting{
         const y=scale*s.y*(1-spread)+spread*60*Math.sin(s.x)+dissipate**2*180*s.intensity;
         const flash=1+.37*Math.sin(s.delay*90+t*5);
         c.globalAlpha=a*clamp(1.4-dissipate*(1.37+s.delay*.55))*s.intensity;
-        circle(c,x,y,size*2.6,'#ff83373a');
-        circle(c,x,y,size*flash,s.intensity>.71?'#fffdec':'#ffcb60');
+        if(detail<2||s.intensity>.76)circle(c,x,y,size*2.6,'#ff83373a');
+        if(detail===2){
+          c.fillStyle=s.intensity>.71?'#fffdec':'#ffcb60';
+          c.fillRect(x-size,y-size,2*size,2*size);
+        }else circle(c,x,y,size*flash,s.intensity>.71?'#fffdec':'#ffcb60');
         if(s.intensity>.951)sparkle(c,x,y,size*3.8*flash,'#fffddd');
       }
     }

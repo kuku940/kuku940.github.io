@@ -31,6 +31,7 @@ export class Universe{
   trails=true;
   kind:Kind='ocean';
   view=0;
+  detail=0;
   mergers=0;
   impacts:(Point & {age:number,color:string})[]=[];
   predicted:Point[]=[];
@@ -142,7 +143,7 @@ export class Universe{
     const b=this.makeBody(p,this.plane(to));
     const key=[from.x,from.y,to.x,to.y,this.kind,this.view,this.w,this.h].join(',');
     if(this.aimKey!==key){
-      this.aimKey=key;this.predicted=previewPath(this.bodies,{...b},this.edge);
+      this.aimKey=key;this.predicted=previewPath(this.bodies,{...b},this.edge,this.detail>0||this.bodies.length>=10);
     }
     const {x,y}=this.project({x:b.vx*.58,y:b.vy*.58});
     const a=Math.atan2(y,x);
@@ -316,7 +317,7 @@ export class Universe{
     const strength=Math.sin(this.pulse*4.6);
     const r=this.size*(1+.1*strength);
     const angle=.27+.08*Math.sin(this.time*.52)+.09*(this.target.y-y)/this.h;
-    if(!this.lens?.draw(c,x,y,r,this.time,strength,angle))hole(c,x,y,r,this.time);
+    if(!this.lens?.draw(c,x,y,r,this.time,strength,angle,this.detail))hole(c,x,y,r,this.time);
     if(this.pulse>0){
       c.save();c.translate(x,y);
       glow(c,0,0,this.size*5,'#ff78471c');
@@ -341,7 +342,7 @@ export class Universe{
   draw(c:Ink,held?:Point,charge=0){
     if(this.mode==='galaxy')this.system(c);
     if(this.mode==='black-hole')this.vortex(c);
-    if(this.mode==='particles')this.dust.draw(c,this.h,held,charge);
+    if(this.mode==='particles')this.dust.draw(c,this.h,held,charge,this.detail);
     c.globalCompositeOperation='lighter';
     for(const s of this.sparks){
       const f=s.life/s.max;

@@ -24,17 +24,19 @@ function toggle(button,on,label){
   button.setAttribute('aria-label',label);
 }
 function resize(){
+  if(sandbox.open)return;
   const w=canvas.clientWidth,h=canvas.clientHeight,room=sky.clientHeight;
   const center=sky.offsetTop+room/2-8;
   const ratio=Math.min(devicePixelRatio,2,Math.sqrt(2600000/(w*h)));
+  if(viewport?.w===w&&viewport.h===h&&viewport.center===center&&viewport.room===room&&viewport.ratio===ratio)return;
   canvas.width=Math.round(w*ratio);
   canvas.height=Math.round(h*ratio);
   ctx.setTransform(ratio,0,0,ratio,0,0);
-  viewport={w,h,room,center};
+  viewport={w,h,room,center,ratio};
   paint();
 }
 function paint(){
-  if(!viewport)return;
+  if(!viewport||sandbox.open)return;
   const pair=draw(ctx,viewport,spec,state);
   pair.forEach(({x,y,r},i)=>{
     const button=buttons[i],d=Math.max(42,r*2);
@@ -158,7 +160,7 @@ $('#wish').onclick=()=>editor('wish','许个愿','发送星愿');
 $('#share').onclick=()=>editor('share','分享双星','复制链接');
 $('#close').onclick=()=>dialog.close();
 dialog.onclose=start;
-sandbox.addEventListener('close',start);
+sandbox.addEventListener('close',()=>{resize();start()});
 form.onsubmit=async event=>{
   event.preventDefault();
   if(form.dataset.mode==='share'){
@@ -191,7 +193,7 @@ form.onsubmit=async event=>{
   dialog.close();
 };
 $('#save').onclick=async()=>{
-  await background;
+  await background();
   const a=document.createElement('a');
   a.download='binary-'+spec.id+'.png';
   card(system,spec).toBlob(blob=>{
@@ -211,7 +213,11 @@ document.addEventListener('visibilitychange',()=>{
 });
 fromURL();
 playback();
-resize();
-new ResizeObserver(resize).observe(sky);
-background.then(paint);
-loadStars().then(paint).catch(()=>paint());
+function initCard(){
+  resize();
+  new ResizeObserver(resize).observe(sky);
+  background().then(paint);
+  loadStars().then(paint).catch(()=>paint());
+}
+if(sandbox.open)sandbox.addEventListener('close',initCard,{once:true});
+else initCard();

@@ -10,6 +10,8 @@ body:has(.radio-sky) footer {margin-top:0}
 #receiver :focus-visible{outline:3px solid #8ff8ff;outline-offset:4px}
 #fm-title{font:italic 900 38px/1.3 system-ui;transform:skew(-4deg);margin-top:4px;--swash:#ffde5a}
 .fm-status,.fm-actions,#fm-options,.fm-foot,.fm-wheel,.fm-tag,.fm-foot a{display:flex;align-items:center}
+#receiver .bookmark{margin-left:auto;color:#ffdf75;min-width:36px}
+@media(max-width:500px){#receiver .bookmark span{display:none}}
 #receiver #fm-news{color:#ffdf75;font-size:14px;border-radius:40px;border:1px solid #bfd4ec7d;padding:0 16px;background:#0d1936}
 #receiver #fm-news:hover,.fm-foot a:hover{color:#8ff7e8}
 .fm-case{

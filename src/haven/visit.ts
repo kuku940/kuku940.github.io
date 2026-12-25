@@ -1,4 +1,5 @@
 import {dayOf,skyNames,skyOf,stops,restore,key,reply,post,openLetter,gifts} from './world.mjs';
+import {activities,launchUrl,race,galaxyKey} from '../play/catalog';
 import {draw,type Scene} from './paint';
 
 const root=document.querySelector<HTMLElement>('#haven')!;
@@ -10,7 +11,8 @@ const input=get<HTMLInputElement>('#naming input'),album=get('#album');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const shortcut=document.getElementById('post-alert')!;
 let world=restore(null),day=dayOf(),scene:Scene,persistent=true;
-let width=0,height=0,angle=0,time=0,visible=false,last=0,frame=0,timer=0;
+let width=0,height=0,angle=0,time=0,visible=false,last=0,frame=0,timer=0,dirty=true;
+let detail=2,slow=0,dragFrame=0;
 let page='',picked=-1;
 function read(){
   if(!persistent)return;
@@ -27,24 +29,35 @@ function recent(path:string){
   try{return Number(localStorage.getItem('bubu:recent:'+path))||0}catch{return 0}
 }
 function paint(){
-  if(width&&height)draw(ctx,width,height,scene,time,angle);
+  dirty=true;
+  if(visible&&!document.hidden&&!dialog.open&&!frame)frame=requestAnimationFrame(animate);
 }
 function animate(now:number){
-  if(now-last>48){
-    time+=Math.min(.1,(now-last)/1000);last=now;paint();
+  frame=0;
+  if(!visible||document.hidden||dialog.open)return;
+  const moving=!reduced.matches&&document.documentElement.dataset.motion!=='off';
+  if(dirty&&drag){
+    const gap=now-dragFrame;
+    if(dragFrame&&gap>30&&gap<180)slow++;else slow=Math.max(0,slow-1);
+    if(slow>=4&&detail>1){detail=1;resize()}
+    dragFrame=now;
   }
-  frame=requestAnimationFrame(animate);
+  if(dirty||moving&&now-last>48){
+    if(moving)time+=Math.min(.1,(now-last)/1000);
+    last=now;dirty=false;
+    if(width&&height)draw(ctx,width,height,scene,time,angle);
+  }
+  if(moving)frame=requestAnimationFrame(animate);
 }
 function schedule(){
-  cancelAnimationFrame(frame);
-  if(visible&&!dialog.open&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.motion!=='off'){
-    last=performance.now();
-    frame=requestAnimationFrame(animate);
-  }else paint();
+  cancelAnimationFrame(frame);frame=0;last=performance.now();
+  if(visible){resize();paint()}
 }
 function resize(){
+  if(!visible)return;
   width=canvas.clientWidth;height=canvas.clientHeight;
-  const scale=Math.min(devicePixelRatio,2);
+  const scale=Math.min(devicePixelRatio,detail);
+  if(canvas.width===Math.round(width*scale)&&canvas.height===Math.round(height*scale))return;
   canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
   ctx.setTransform(scale,0,0,scale,0,0);
   paint();
@@ -67,10 +80,20 @@ function update(){
   mailbox.toggleAttribute('data-ready',ready);
   mailbox.hidden=!persistent;
   shortcut.hidden=!ready;
-  voyage.href=trip[0]==='race'?'/games/neon-overpass/?play':trip[1];
+  voyage.href=launchUrl(trip[1]);
   get('#voyage span').textContent=trip[2];
   voyage.title=trip[3];
   const latest=visited[0];
+  const tripBar=document.getElementById('return-trip')!;
+  tripBar.hidden=!latest;
+  if(latest){
+    const path=latest.stop[1];
+    const resume=document.querySelector<HTMLAnchorElement>('#continue-play')!;
+    let saved=false;
+    try{saved=!!localStorage.getItem(galaxyKey)}catch{}
+    resume.href=launchUrl(path,saved);
+    resume.querySelector('b')!.textContent=path===race?'霓虹超车':activities.find(a=>a.href===path)?.name??latest.stop[2];
+  }
   const text=ready?'一封远方的回信，刚刚落在屋顶上。':
     world.pending?'明信片已经出发，明天记得来收信。':
     latest&&dayOf(new Date(latest.at))===day?latest.stop[4]:
@@ -162,6 +185,7 @@ let moved=false;
 spin.onpointerdown=e=>{
   if(e.button!==0||drag)return;
   spin.setPointerCapture(e.pointerId);
+  slow=dragFrame=0;
   moved=false;drag={id:e.pointerId,x:e.clientX,start:angle};
 };
 spin.onpointermove=e=>{
@@ -169,14 +193,18 @@ spin.onpointermove=e=>{
   if(Math.abs(e.clientX-drag.x)>4)moved=true;
   angle=drag.start+(e.clientX-drag.x)*Math.PI/Math.max(130,spin.offsetWidth*.6);paint();
 };
-spin.onlostpointercapture=()=>{drag=undefined};
+spin.onlostpointercapture=()=>{
+  drag=undefined;
+  if(detail!==2){detail=2;resize()}
+};
 spin.onclick=e=>{
   if(e.detail===0||!moved){angle+=Math.PI/4;paint()}
 };
 spin.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
   e.preventDefault();
-  angle=e.key==='Home'?0:angle+(e.key==='ArrowLeft'?-1:1)*Math.PI/8;paint();
+  angle=e.key==='Home'?0:angle+(e.key==='ArrowLeft'?-1:1)*Math.PI/8;
+  if(width&&height)draw(ctx,width,height,scene,time,angle);
 };
 get('#souvenir').onclick=()=>{
   const card=document.createElement('canvas');
@@ -192,14 +220,15 @@ get('#souvenir').onclick=()=>{
 };
 
 root.hidden=false;
-refresh();resize();
+refresh();
+if(location.hash==='#haven')root.scrollIntoView();
 new ResizeObserver(resize).observe(canvas);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
 new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
 reduced.addEventListener('change',schedule);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();schedule()});
 addEventListener('pageshow',()=>{refresh();schedule()});
-addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(timer)});
+addEventListener('pagehide',()=>{cancelAnimationFrame(frame);frame=0;clearTimeout(timer)});
 addEventListener('storage',event=>{
   if(!event.key||event.key===key||event.key.startsWith('bubu:recent:'))refresh();
 });

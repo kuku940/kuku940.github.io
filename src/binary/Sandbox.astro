@@ -1,13 +1,17 @@
 ---
 import { ChevronLeft, RotateCcw, Pause, Play, Eclipse, Radio, Mail, Zap, Send } from '@lucide/astro';
 import './sandbox.css';
+import Bookmark from '../Bookmark.astro';
 ---
 <dialog id="gravity" aria-labelledby="gravity-title">
   <div class="g-paint" aria-hidden="true"></div>
   <div class="g-head">
     <button id="leave-gravity"><ChevronLeft/>双星纪念卡</button>
     <h2 id="gravity-title" tabindex="-1" autofocus><small>✦　BINARY POST　✦</small>双星邮局</h2>
-    <a id="g-news" href="/radio/"><Radio/><span>星际电台</span></a>
+    <div class="g-links">
+      <Bookmark href="/binary/"/>
+      <a id="g-news" href="/radio/" aria-label="星际电台"><Radio/><span>星际电台</span></a>
+    </div>
   </div>
   <div class="g-field">
     <div class="g-stats"><span><Mail/> 已送达 <b id="g-mail">0</b></span><span id="g-age">0 年</span></div>

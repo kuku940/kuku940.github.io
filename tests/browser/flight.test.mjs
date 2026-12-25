@@ -540,7 +540,8 @@ test('search finds named pages, aliases and content without duplicate destinatio
   const entries=p.locator('[data-index] section a');
   for(const [term,path] of [['像素星港','/games/'],['游戏','/games/'],['关于我','/about/'],['我的收藏','/favorites/'],
     ['访问统计','/stats/'],['标签','/tags/'],['分类','/categories/'],['星际电台','/radio/'],
-    ['奇趣实验室','/play/'],['创造星系','/play/galaxy/'],['随笔','/journal/']]){
+    ['奇趣实验室','/play/'],['创造星系','/play/galaxy/'],['随笔','/journal/'],
+    ['我的小宇宙','/#haven'],['明信片','/#haven'],['最近玩过','/games/?recent'],['双星邮局','/binary/?play']]){
     await p.fill('[data-index] input',term);
     await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
     const urls=await entries.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
@@ -1454,4 +1455,65 @@ test('a short sky message round-trips through a fragment without executing marku
   assert.equal(await p.getAttribute('#toggle','data-paused'),'true');
   await p.click('#restart');
   assert.equal(await p.getAttribute('.toy','data-count'),'0');
+});
+
+test('all six activities, recent filter and saved star survive a round trip',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url);
+  assert.equal(await p.isVisible('#continue-play'),false);
+  await p.goto(url+'games/');
+  const titles=()=>p.locator('#arcade .row:visible h3').allTextContents();
+  assert.deepEqual(await titles(),['霓虹超车','双星邮局','星际电台','黑洞吞噬','创造星系','粒子沙盒']);
+  await p.goto(url+'play/galaxy/#seed=7');
+  await p.click('#name-star');
+  await p.fill('#star-name','一颗糖');
+  await p.click('#save-star');
+  await p.click('.bookmark');
+  await p.goto(url);
+  assert.match(await p.innerText('#continue-play'),/创造星系/);
+  await p.click('#continue-play');
+  await p.waitForURL(url+'play/galaxy/#seed=7');
+  await p.click('#name-star');
+  assert.equal(await p.inputValue('#star-name'),'一颗糖');
+  await p.goto(url+'games/?recent');
+  assert.deepEqual(await titles(),['创造星系']);
+  assert.equal(await p.getAttribute('#arcade .row:visible h3 a','href'),'/play/galaxy/#saved');
+  await p.click('[data-games=favorite]');
+  await p.reload();
+  assert.deepEqual(await titles(),['创造星系']);
+  await p.click('.row:visible .bookmark');
+  assert.ok(await p.isVisible('#empty'));
+  await p.click('[data-games=recent]');
+  assert.deepEqual(await titles(),['创造星系']);
+  await p.goto(url+'play/particles/');
+  await p.fill('#words','晚安');
+  await p.click('#send');
+  await p.goto(url+'games/?recent');
+  assert.deepEqual(await titles(),['粒子沙盒','创造星系']);
+});
+
+test('post office defers card assets and shares bookmarks and history with the radio',async t=>{
+  const p=await open(t,{viewport:{width:320,height:760},reducedMotion:'reduce'});
+  const files=[];
+  p.on('request',request=>files.push(new URL(request.url()).pathname));
+  await p.goto(url+'binary/?play');
+  assert.ok(files.includes('/post/sky-tall.webp'));
+  assert.ok(!files.includes('/orbits/binary.webp'));
+  await p.click('#gravity .bookmark');
+  await p.click('#g-flight');
+  await p.waitForSelector('#g-letter:visible');
+  await p.click('#leave-gravity');
+  await p.waitForFunction(()=>performance.getEntriesByName(location.origin+'/orbits/binary.webp').length);
+  await p.goto(url);
+  assert.equal(await p.getAttribute('#continue-play','href'),'/binary/?play');
+  await p.goto(url+'radio/');
+  await p.locator('.fm-keys [data-fm]').first().click();
+  await p.click('#receiver .bookmark');
+  for(const path of ['games/?recent','games/?favorite','favorites/']){
+    await p.goto(url+path);
+    assert.deepEqual((await p.locator('.row:visible h3').allTextContents()).sort(),['双星邮局','星际电台']);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await p.goto(url+'games/?recent');
+  assert.equal(await p.locator('.row:visible h3').first().innerText(),'星际电台');
 });

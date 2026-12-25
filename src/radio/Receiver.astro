@@ -1,5 +1,6 @@
 ---
 import { Download, Radio, ChevronLeft, ChevronRight, Orbit, RadioTower, RefreshCw } from '@lucide/astro';
+import Bookmark from '../Bookmark.astro';
 import {presets} from './programs.mjs';
 import './receiver.css';
 ---
@@ -9,6 +10,7 @@ import './receiver.css';
       <div class="frequency"><Radio size={17}/> ORBIT FM</div>
       <h1 id="fm-title">星际电台</h1>
     </div>
+    <Bookmark href="/radio/"/>
     <button id="fm-news" hidden><RadioTower size={17}/>银河快讯</button>
   </div>
   <div class="fm-case">

@@ -2,11 +2,13 @@ import {randomFor,line} from './system.mjs';
 
 const tau=Math.PI*2;
 const sky=new Image(),texture=new Image();
-sky.src='/orbits/binary.webp';
-texture.src='/orbits/plasma.webp';
-export const background=sky.decode().catch(()=>{});
+export function background(){
+  if(!sky.src)sky.src='/orbits/binary.webp';
+  return sky.decode().catch(()=>{});
+}
 let atlas;
 export async function loadStars(){
+  texture.src='/orbits/plasma.webp';
   await texture.decode();
   let classic=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2;
   try{ classic ||= localStorage.getItem('bubu-art')==='classic'; }catch{}

@@ -5,6 +5,7 @@
 @media(max-width:375px){.dedication button{padding-inline:10px}.dedication #wish svg{display:none}}
 @media(max-height:500px) and (min-width:600px){.dedication p{width:40%}}
 html:has(#gravity[open]){overflow:hidden}
+body:has(#gravity[open])>main{visibility:hidden}
 #gravity{
   inset:0;margin:0;border:0;border-radius:0;padding:0;width:100%;height:100dvh;overflow:hidden;
   max-width:none;max-height:none;background:#031537;isolation:isolate;
@@ -17,6 +18,10 @@ html:has(#gravity[open]){overflow:hidden}
 .g-head,.g-stats{justify-content:space-between}
 .g-head{padding:max(env(safe-area-inset-top),22px) 3% 0}
 .g-head h2{position:absolute;inset-inline:0;width:max-content;margin-inline:auto;font-size:25px;transform:skew(-7deg);color:#fff8d9}
+.g-links{display:flex;align-items:center;gap:8px}
+#gravity .bookmark{color:#ffdf75;min-width:36px}
+#gravity .bookmark[aria-pressed=true] svg{fill:currentColor}
+@media(max-width:650px){.g-links span{display:none}.g-links{gap:3px}#g-news{min-width:36px}}
 #g-news{color:#9ef3e6}
 #g-news.fresh{background:#ffdb60;color:#162146;padding-inline:14px;box-shadow:0 3px #c26431}
 .g-field{position:relative;overflow:hidden}

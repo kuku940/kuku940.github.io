@@ -2,7 +2,7 @@
 import Layout from '../Layout.astro';
 import List from '../List.astro';
 import PlayRow from '../play/PlayRow.astro';
-import {toys} from '../play/catalog';
+import {activities} from '../play/catalog';
 import Sync from '../Sync.astro';
 import {Cloud, Bookmark, ArrowRight} from '@lucide/astro';
 import Banner from '../Banner.astro';
@@ -17,10 +17,10 @@ import { posts } from '../posts';
       <h2>还没有收藏</h2>
       <p>点一下文章或游戏旁的收藏按钮，就能在这台设备上找到它。</p>
       <a href="/journal/" class="cta">浏览随笔 <ArrowRight size={17}/></a>
-      <a href="/play/" class="cta">去玩玩 <ArrowRight size={17}/></a>
+      <a href="/games/" class="cta">去玩玩 <ArrowRight size={17}/></a>
     </div>
     <List items={posts}/>
-    {toys.map(toy=><PlayRow toy={toy}/>)}
+    {activities.map(entry=><PlayRow entry={entry}/>)}
   </section>
   <Sync kind="favorites"/>
 </Layout>

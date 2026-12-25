@@ -1,5 +1,5 @@
 ---
-import {ArrowRight, Gamepad2, Orbit, PenLine, Mail} from '@lucide/astro';
+import {ArrowRight, Gamepad2, Orbit, PenLine, Mail, History, Play} from '@lucide/astro';
 import Banner from '../Banner.astro';
 import Layout from '../Layout.astro';
 import Launchpad from '../Launchpad.astro';
@@ -24,6 +24,10 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
         <h2 id="today"><Gamepad2 size={28} fill="var(--pop)"/>今天玩点什么</h2>
         <a id="post-alert" href="#haven" hidden aria-label="有封回信，去我的小宇宙拆信"><Mail size={17}/><span>有封回信</span></a>
         <a href="/games/">游乐场 <ArrowRight size={17}/></a>
+      </div>
+      <div id="return-trip" hidden>
+        <a id="continue-play"><Play size={14} fill="currentColor"/>继续上次 <b></b></a>
+        <a href="/games/?recent"><History size={15}/>最近玩过</a>
       </div>
       <Launchpad/>
     </section>
@@ -59,6 +63,11 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
 <style>
   :global([data-scene=cat]) .latest section[aria-labelledby=today] .section{margin-top:clamp(10px,1.25vw,17px)}
   #universe{scroll-margin:25px}
+  #return-trip:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:0 14px;border-radius:13px;background:var(--wash);font-size:14px}
+  #return-trip a{display:flex;align-items:center;gap:7px;min-height:42px;color:var(--muted)}
+  #return-trip b{color:var(--ink)}
+  #continue-play svg,#return-trip a:hover,#return-trip a:hover b{color:var(--accent)}
+  @media(max-width:520px){#return-trip:not([hidden]){margin-top:8px;font-size:12px;padding:0 10px}#return-trip a{gap:5px}}
   #post-alert[hidden]{display:none}
   #post-alert{white-space:nowrap;color:#17204a;font-size:14px;font-weight:750;background:#ffe18a;border-radius:24px;padding:6px 13px;gap:6px;margin-right:10px}
   #post-alert svg{fill:#ff975f}

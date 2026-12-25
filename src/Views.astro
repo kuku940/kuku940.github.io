@@ -5,7 +5,6 @@ import { Eye } from '@lucide/astro';
   <Eye size={16}/><span>阅读量加载中</span><span class="compact-count" aria-hidden="true">…</span>
 </span>}
 <script>
-  import {counters} from './metrics.mjs';
   const target=document.querySelector<HTMLElement>('#reading-count span');
   const compact=document.querySelector<HTMLElement>('#reading-count .compact-count');
   const total=document.querySelector<HTMLElement>('[data-visits]');
@@ -16,6 +15,7 @@ import { Eye } from '@lucide/astro';
       return;
     }
     try {
+      const {counters}=await import('./metrics.mjs');
       const data=await counters(location.pathname,true);
       if(target)target.textContent=data.page_pv.toLocaleString('zh-CN')+' 次阅读';
       if(compact)compact.textContent=data.page_pv.toLocaleString('zh-CN',{notation:'compact',maximumFractionDigits:1});

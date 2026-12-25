@@ -51,11 +51,12 @@ export function evolve(objects:Orb[],dt:number,edge:number,impact?:Impact){
   }
   kick(objects,dt*.5);
 }
-export function previewPath(scene:Orb[],probe:Orb,edge:number){
+export function previewPath(scene:Orb[],probe:Orb,edge:number,short=false){
   const group=scene.map(b=>({...b}));
   group.push(probe);
   const path:Point[]=[];
-  for(let i=1;i<=900;i++){
+  const steps=short?300:900;
+  for(let i=1;i<=steps;i++){
     evolve(group,1/120,edge);
     if(group.at(-1)!==probe)break;
     if(i%10===0)path.push({x:probe.x,y:probe.y});

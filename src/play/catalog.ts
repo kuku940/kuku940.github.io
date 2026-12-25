@@ -5,4 +5,19 @@ export const toys = [
 ] as const;
 export type Toy = typeof toys[number];
 export const playUrl = (toy:Toy)=>'/play/'+toy.id+'/';
-export const destinations=['/games/neon-overpass/?play','/binary/','/radio/', ...toys.map(playUrl)];
+
+// Keep storage keys independent of launch parameters and the racing game's wrapper.
+export const stations=[
+  {id:'binary',name:'双星邮局',href:'/binary/',hint:'借双星的引力，寄出一架纸飞机。'},
+  {id:'radio',name:'星际电台',href:'/radio/',hint:'转动旋钮，听听谁在银河那头。'}
+] as const;
+export const activities=[...stations,...toys.map(toy=>({...toy,href:playUrl(toy)}))];
+export const race='/articles/neon-overpass.html';
+export const destinations=[launchUrl(race),...activities.map(a=>a.href)];
+export const galaxyKey='bubu:my-galaxy:v1';
+export function launchUrl(path:string,saved=false){
+  if(path===race)return '/games/neon-overpass/?play';
+  if(path==='/binary/')return '/binary/?play';
+  if(path==='/play/galaxy/'&&saved)return path+'#saved';
+  return path;
+}

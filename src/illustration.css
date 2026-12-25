@@ -236,17 +236,6 @@ html[data-scene=cat] .banner.home .wrap {
   .flight:not(.immersive) .cockpit {right:5px}
   .flight:not(.immersive) .cockpit button {width:30px}
 }
-@media(prefers-reduced-motion:no-preference){
-  .launchpad .rise {animation:orbit-up 2.8s ease-in-out infinite alternate}
-  .launchpad .drift {animation:orbit-down 2.8s ease-in-out infinite alternate}
-  .launchpad .rev {animation:drive 4s ease-in-out infinite}
-  .launchpad .pulse {animation:send 3s linear infinite}
-  @keyframes orbit-up {to{transform:translateY(-8px)}}
-  @keyframes orbit-down {to{transform:translateY(5px)}}
-  @keyframes drive {0%,100%{transform:translateX(0)}30%{transform:translateX(-11px)}46%,68%{transform:translateX(10px)}}
-  @keyframes send {0%{transform:translate(0,0)}22%{transform:translate(64px,0)}38%{transform:translate(113px,-39px)}62%{transform:translate(241px,-39px)}78%{transform:translate(288px,-1px)}100%{transform:translate(395px,-1px)}}
-}
-
 .chapter .vignette {width:min(48%,345px);right:0}
 .chapter.art-portrait {background:#021237 url('/orbits/stardust.svg');color:#fff9e5}
 .art-portrait h1 {--swash:var(--gold)}

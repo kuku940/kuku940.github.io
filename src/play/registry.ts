@@ -1,8 +1,8 @@
 import type {Universe,Point} from './universe';
 import type {Orb} from './orbits';
 import {wishText} from './wish';
+import {galaxyKey as key} from './catalog';
 
-const key='bubu:my-galaxy:v1';
 export function seedFrom(hash:string){
   const raw=new URLSearchParams(hash.slice(1)).get('seed');
   return raw&&/^\d{1,5}$/.test(raw)&&Number(raw)<65521?Number(raw):undefined;
@@ -57,6 +57,7 @@ export function registry(root:HTMLElement,world:Universe,freeze:()=>()=>void,ren
     try{
       localStorage.setItem(key,JSON.stringify({seed:world.originSeed,bodies:world.bodies.map(({trail,...b})=>b)}));
       restore.hidden=false;
+      localStorage.setItem('bubu:recent:/play/galaxy/',String(Date.now()));
       notice('已保存到「我的星系」');
     }catch{notice('浏览器无法保存，仅本次有效')}
     dialog.close();render();
@@ -68,6 +69,7 @@ export function registry(root:HTMLElement,world:Universe,freeze:()=>()=>void,ren
   restore.onclick=()=>{
     const saved=read();
     if(!saved){restore.hidden=true;notice('没找到保存的星系');return}
+    try{localStorage.setItem('bubu:recent:/play/galaxy/',String(Date.now()))}catch{}
     world.originSeed=saved.seed;
     history.replaceState(null,'',location.pathname+location.search+(saved.seed===undefined?'':'#seed='+saved.seed));
     world.reset();world.bodies=saved.stars;

@@ -49,8 +49,7 @@ void main(){
   if(d>1.){
     float ring=(lens-1.)*5.1;
     float arc=smoothstep(.85,1.08,lens)*(1.-smoothstep(1.18,1.82,lens));
-    vec3 stream=plasma(1.18+max(.0,ring),atan(y,x),x/d,y<0.?1.2:.54);
-    color+=stream*arc;
+    if(arc>0.)color+=plasma(1.18+max(.0,ring),atan(y,x),x/d,y<0.?1.2:.54)*arc;
     color+=warm*.35*exp(-2.4*rim);
   }else color=vec3(.008,.003,.025)+warm*.07*exp(-23.*rim);
   color+=(warm+vec3(.97,.75,.56))*3.7*exp(-115.*rim)+warm*.66*exp(-16.*rim);

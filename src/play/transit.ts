@@ -13,7 +13,7 @@ export function transit(parent:HTMLElement,stop:number){
   const start=performance.now(),bend=stop%2?1:-1;
   let handle=0;
   function draw(ctx:CanvasRenderingContext2D,now:number){
-    const t=Math.min(1,(now-start)/990);
+    const t=Math.min(1,(now-start)/720);
     const travel=t*t*18+3*t;
     ctx.setTransform(scale,0,0,scale,w*scale*.5,h*scale*.5);
     ctx.clearRect(-w*.5,-h*.5,w,h);

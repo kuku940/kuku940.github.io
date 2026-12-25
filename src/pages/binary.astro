@@ -14,7 +14,15 @@ import Sandbox from '../binary/Sandbox.astro';
   <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
   <link rel="apple-touch-icon" href="/orbits/cat.png"/>
   <link rel="canonical" href={new URL('/binary/', Astro.site)}/>
-  <link rel="preload" href="/orbits/binary.webp" as="image"/>
+  <script is:inline>
+    {
+      const play=new URLSearchParams(location.search).has('play')&&!location.hash;
+      const link=document.createElement('link');
+      link.rel='preload';link.as='image';
+      link.href=play?(matchMedia('(max-aspect-ratio:5/6)').matches?'/post/sky-tall.webp':'/post/sky.webp'):'/orbits/binary.webp';
+      document.head.append(link);
+    }
+  </script>
 </head>
 <body>
 <main>

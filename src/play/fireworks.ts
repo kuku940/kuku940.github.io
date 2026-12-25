@@ -72,7 +72,7 @@ export class Fireworks{
     this.blooms=this.blooms.filter(b=>(b.age+=dt)<(b.shape?3.5:2.2));
     this.path=this.path.filter(p=>(p.age+=dt)<3.2);
   }
-  draw(c:Ink,h:number,held?:Point,charge=0){
+  draw(c:Ink,h:number,held?:Point,charge=0,detail=0){
     c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
     const base=waterline(h);
     for(const {x,y,age,bits,color,shape} of this.blooms){
@@ -85,39 +85,54 @@ export class Fireworks{
         glow(c,x,y,27,color+'96');sparkle(c,x,y,19*(1-t),'#fffddb');
       }
       // Streaks break up into twinkles as the sparks lose velocity.
-      for(const bit of bits){
+      const stride=shape?1:[1,2,4][detail];
+      for(let index=0;index<bits.length;index+=stride){
+        const bit=bits[index];
         const f=shape ? .017:.13+bit.weight*.29;
         const a=x+bit.x+bit.dx*d,b=y+bit.y+bit.dy*d+t*t*(shape?5:34);
         const tail=f*(1-d+.12);
         c.globalAlpha=alpha*(.5+.48*Math.cos(bit.dx+t*7)**2);
         c.strokeStyle=bit.color;c.lineWidth=1.1+bit.weight*1.4;
         c.beginPath();c.moveTo(a,b);c.lineTo(a-bit.dx*tail,b-bit.dy*tail-t*t*2);c.stroke();
-        if(!shape){
+        if(!shape&&detail<2){
           c.lineWidth=.68;c.globalAlpha*=.58;
           c.beginPath();c.moveTo(a,b);c.lineTo(a-bit.dx*tail*3,b-bit.dy*tail*3-t*t*6);c.stroke();
         }
         if(bit.weight>.8)sparkle(c,a,b,shape?3.1:5,'#fff6c0');
         else circle(c,a,b,1.2+bit.weight,bit.color);
       }
-      for(let i=0;i<60;i++){
+      for(let i=0;i<60;i+=1+detail){
         const f=i/60;
         c.globalAlpha=(1-f)*alpha*.43;
         c.fillStyle=i%3?color:'#ffe2ba';
         c.fillRect(x+48*Math.cos(i*7+age*2)*f-8,base+f*(h-base),4+18*Math.sin(i*53)**2,1.5);
       }
     }
+    // Batch neighbouring samples of each ribbon. Never bridge two strokes.
+    const limit=[5,10,16][detail];
+    const y=(k:Knot,s:number)=>k.y+s*(6+k.age*5)*Math.sin(.033*k.x+k.age*4)+k.age*k.age*4;
+    c.lineJoin='round';
     for(let i=1;i<this.path.length;i++){
-      const p=this.path[i],prev=this.path[i-1];
+      const p=this.path[i];
+      if(p.begin)continue;
+      let end=i;
+      while(end+1<this.path.length&&end-i<limit&&!this.path[end+1].begin&&this.path[end+1].color===p.color)end++;
+      c.globalAlpha=Math.min(1,(3.2-p.age)*.54);
+      for(let s=-1;s<=1;s++){
+        const prev=this.path[i-1];
+        c.beginPath();c.moveTo(prev.x,y(prev,s));
+        for(let j=i;j<=end;j++){const k=this.path[j];c.lineTo(k.x,y(k,s))}
+        if(!s||!detail){c.strokeStyle=p.color+'14';c.lineWidth=s?5:16;c.stroke()}
+        c.strokeStyle=s?p.color:'#fffbdf';c.lineWidth=s?1.35:2;c.stroke();
+      }
+      i=end;
+    }
+    for(let i=1;i<this.path.length;i+=detail===2?2:1){
+      const p=this.path[i];
       if(p.begin)continue;
       const a=p.age;
       c.globalAlpha=Math.min(1,(3.2-a)*.54);
-      for(const s of [-1,0,1]){
-        const y=(k:Knot)=>k.y+s*(6+k.age*5)*Math.sin(.033*k.x+k.age*4)+k.age*k.age*4;
-        c.beginPath();c.moveTo(prev.x,y(prev));c.lineTo(p.x,y(p));
-        c.strokeStyle=p.color+'14';c.lineWidth=s?5:16;c.stroke();
-        c.strokeStyle=s?p.color:'#fffbdf';c.lineWidth=s?1.35:2;c.stroke();
-      }
-      for(let j=1;j<=4;j++){
+      for(let j=1;j<=(detail?2:4);j++){
         const u=p.x+Math.sin(p.y+j)*13,v=p.y+Math.cos(p.x+j*12)*(11+a*19)+a*a*7;
         if(j===2&&i%3===0)sparkle(c,u,v,3.9,p.color);
         else circle(c,u,v,1.5,p.color);

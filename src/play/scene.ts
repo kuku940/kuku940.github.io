@@ -31,6 +31,7 @@ export function mount(root:HTMLElement){
   const isHole=toy.id==='black-hole',isDust=toy.id==='particles';
   const veil=isDust?curtain():null;
   const mirror=isDust?document.createElement('canvas').getContext('2d')!:null;
+  const trees=isDust?document.createElement('canvas').getContext('2d')!:null;
   if(mirror){mirror.canvas.width=640;mirror.canvas.height=340}
   let message:Skywriting|undefined;
   const seek=root.querySelector<HTMLInputElement>('#history');
@@ -97,6 +98,7 @@ export function mount(root:HTMLElement){
     message=new Skywriting(text);
     root.dataset.wish=text;
     if(quiet()){
+      recordVisit();
       waiting=false;
       message.step(2.78,world.dust,world.w,world.h);
       world.dust.step(.72);
@@ -151,19 +153,39 @@ export function mount(root:HTMLElement){
       notice(blob?success:'生成失败，请再试一次');
     });
   }
-  button('photo').onclick=()=>download(canvas,toy.name,'已生成星空照片');
-  function resize(){
+  button('photo').onclick=()=>{
+    // toBlob takes a snapshot synchronously. Export at the original pixel ratio.
+    const level=world.detail;
+    try{
+      if(level){world.detail=0;resize(true)}
+      download(canvas,toy.name,'已生成星空照片');
+    }finally{
+      if(level){world.detail=level;resize(true)}
+    }
+  };
+  let width=0,height=0;
+  function resize(force=false){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
-    const ratio=Math.min(2,devicePixelRatio,Math.sqrt(3200000/(w*h)));
-    if(started&&canvas.width===Math.round(w*ratio)&&canvas.height===Math.round(h*ratio))return;
+    const ratio=Math.min([2,1.25,.85][world.detail],devicePixelRatio,Math.sqrt([3200000,970000,390000][world.detail]/(w*h)));
+    if(!force&&started&&width===w&&height===h&&canvas.width===Math.round(w*ratio)&&canvas.height===Math.round(h*ratio))return;
     backdrop.width=canvas.width=Math.round(w*ratio);
     backdrop.height=canvas.height=Math.round(h*ratio);
     scale=Math.min(canvas.width,canvas.height)/480;
-    world.resize(canvas.width/2/scale,canvas.height/2/scale);
+    // Keep simulation coordinates stable when only raster resolution changes.
+    if(width!==w||height!==h){
+      width=w;height=h;
+      const unit=Math.min(w,h)/480;
+      world.resize(w/2/unit,h/2/unit);
+    }
     cursor=world.limit(cursor);
     stars.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2);
     sky(stars,world.w,world.h,toy.id);
+    if(trees){
+      trees.canvas.width=canvas.width;trees.canvas.height=Math.ceil(140*scale);
+      trees.setTransform(scale,0,0,scale,canvas.width/2,trees.canvas.height-canvas.height/2);
+      pines(trees,world.w,world.h);
+    }
     world.lens?.upload(backdrop,world.w,world.h);
     if(!started){world.reset(true);started=true}
     render();
@@ -183,8 +205,9 @@ export function mount(root:HTMLElement){
     if(veil)aurora(c,world.w,world.h,world.time,veil);
     world.draw(c,isDust&&start&&!painting?cursor:undefined,Math.min(1,(world.time-pressed)/.55));
     if(mirror){
-      message?.draw(c,world.w,world.h);
-      reflect(c,world.h,world.time,mirror);pines(c,world.w,world.h);
+      message?.draw(c,world.w,world.h,world.detail);
+      reflect(c,world.h,world.time,mirror,world.detail);
+      c.save();c.resetTransform();c.drawImage(trees!.canvas,0,canvas.height-trees!.canvas.height);c.restore();
     }
     guide();
     if(score.textContent!==world.label)score.textContent=world.label;
@@ -198,28 +221,48 @@ export function mount(root:HTMLElement){
       }
     }
     if(isHole){
-      seek!.max=String(world.history.length-1);
-      seek!.disabled=world.history.length<2||!!reverse;
-      if(!seeking)seek!.value=seek!.max;
-      seek!.style.setProperty('--progress',(Number(seek!.value)/Math.max(1,Number(seek!.max))*100)+'%');
+      const max=String(world.history.length-1);
+      const disabled=world.history.length<2||!!reverse;
+      if(seek!.max!==max)seek!.max=max;
+      if(seek!.disabled!==disabled)seek!.disabled=disabled;
+      if(!seeking&&seek!.value!==max)seek!.value=max;
+      const progress=(Number(seek!.value)/Math.max(1,Number(max))*100)+'%';
+      if(seek!.style.getPropertyValue('--progress')!==progress)seek!.style.setProperty('--progress',progress);
       const time=(world.history.at(-1)?.time??0);
-      stamp!.value=(seeking||reverse?world.time:time).toFixed(1)+' s';
-      rewind.disabled=!!reverse||world.history.length<2||(seeking&&seek!.value==='0');
+      const labelTime=(seeking||reverse?world.time:time).toFixed(1)+' s';
+      if(stamp!.value!==labelTime)stamp!.value=labelTime;
+      const locked=disabled||(seeking&&seek!.value==='0');
+      if(rewind.disabled!==locked)rewind.disabled=locked;
       const label=special.querySelector('span')!;
       const text=show?'重放星爆':'引力爆发';
       if(label.textContent!==text)label.textContent=text;
     }
     schedule();
   }
+  let visible=true;
   function schedule(){
     const idle=isDust&&!world.dust.count&&!start&&!message;
-    if(!raf&&!paused&&!document.hidden&&!idle)raf=requestAnimationFrame(frame);
+    if(!raf&&visible&&!paused&&!document.hidden&&!idle)raf=requestAnimationFrame(frame);
     else if(idle)previous=0;
   }
-  let carry=0;
+  let carry=0,slow=0,fast=0;
+  // Ignore isolated hitches. Step down quickly under sustained load and
+  // require several seconds of headroom to raise resolution again.
+  function adapt(gap:number){
+    if(gap<=0||gap>500)return false;
+    slow=gap>26?slow+(gap>60?2:1):Math.max(0,slow-1);
+    fast=gap<20?fast+gap:0;
+    const overloaded=isDust&&world.dust.blooms.length>=5&&slow>=4&&gap>60;
+    const change=overloaded?2-world.detail:slow>=6&&world.detail<2?1:fast>4800&&world.detail>0?-1:0;
+    if(!change)return false;
+    world.detail+=change;slow=fast=0;world.aimKey='';
+    previous=0;resize();schedule();
+    return true;
+  }
   function frame(now:number){
     raf=0;
-    if(paused||document.hidden)return;
+    if(paused||document.hidden||!visible)return;
+    if(previous&&adapt(now-previous))return;
     let dt=previous?Math.min(.05,(now-previous)/1000):1/60;
     previous=now;
     const before=world.mergers;
@@ -251,6 +294,9 @@ export function mount(root:HTMLElement){
       seeking=false;
     }
     if(paused)pause(false);
+    recordVisit();
+  }
+  function recordVisit(){
     if(root.dataset.played)return;
     root.dataset.played='true';
     try{localStorage.setItem('bubu:recent:'+location.pathname,String(Date.now()))}catch{}
@@ -275,7 +321,9 @@ export function mount(root:HTMLElement){
       }
     }else if(isDust){
       world.dust.palette=(world.dust.palette+1)%3;
+      score.textContent=world.label;
       interact();world.dust.fire({x:0,y:0});
+      schedule();return;
     }else{
       world.trails=!world.trails;
       special.querySelector('span')!.textContent=world.trails?'隐藏轨迹':'显示轨迹';
@@ -302,7 +350,7 @@ export function mount(root:HTMLElement){
     interact();
     start=cursor=point(e);
     if(isHole)world.target=world.limit(cursor,22);
-    if(isDust){pressed=world.time;painting=false}
+    if(isDust){pressed=world.time;painting=false;schedule();return}
     render();
   };
   canvas.onpointermove=e=>{
@@ -328,7 +376,8 @@ export function mount(root:HTMLElement){
       const center=cat&&!painting?world.limit(cursor,140):cursor;
       world.dust.fire(center,painting?55:105,cat&&!painting);
     }
-    pointer=null;start=undefined;render();
+    pointer=null;start=undefined;
+    if(isDust&&!paused)schedule();else render();
   };
   canvas.onlostpointercapture=canvas.onpointercancel=e=>{
     if(e.pointerId===pointer){start=undefined;pointer=null;render()}
@@ -368,13 +417,20 @@ export function mount(root:HTMLElement){
   };
   button('restart').onclick=reset;
   again.onclick=()=>{reset();canvas.focus({preventScroll:true})};
-  document.addEventListener('visibilitychange',()=>{previous=0;schedule()});
+  function resume(){
+    previous=slow=fast=0;
+    if(!visible||document.hidden){cancelAnimationFrame(raf);raf=0}
+    else schedule();
+  }
+  document.addEventListener('visibilitychange',resume);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(canvas);
   const checkMotion=()=>{if(quiet())pause(true)};
   reduced.addEventListener('change',checkMotion);
   new MutationObserver(checkMotion).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
-  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(()=>resize()).observe(canvas);
   pause(paused);
   resize();
+  if(pick&&location.hash==='#saved'&&!button('my-stars').hidden)button('my-stars').click();
   if(words){
     const receive=()=>{
       const text=wishText(new URLSearchParams(location.hash.slice(1)).get('wish')||'');

@@ -65,12 +65,12 @@ export function peaks(c:Ink,w:number,h:number){
 }
 
 // Sample the same rendered sky, including the handwriting, in displaced scan lines.
-export function reflect(c:Ink,h:number,time:number,source:Ink){
+export function reflect(c:Ink,h:number,time:number,source:Ink,detail=0){
   const canvas=c.canvas,base=waterline(h);
   const view=source.canvas;
   const line=Math.round(canvas.height*(.5+base/(2*h)));
   const depth=canvas.height-line;
-  const step=Math.max(1,Math.round(depth/75));
+  const step=Math.max(1,Math.round(depth/[75,46,32][detail]));
   source.drawImage(canvas,0,0,canvas.width,line,0,0,view.width,view.height);
   c.save();c.resetTransform();c.globalAlpha=.67;
   for(let i=0;i<depth;i+=step){
