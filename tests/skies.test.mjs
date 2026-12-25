@@ -25,20 +25,20 @@ test('passing skies are repeatable, with rare daytime eclipses and occasional la
   assert.ok(eclipses>0&&eclipses<180);
 });
 
-test('a borrowed sky survives the hour boundary, then expires without overriding user themes or rain',()=>{
+test('a borrowed sky survives the hour boundary, then expires without overriding daylight or rain',()=>{
   const now=new Date(2026,11,25,9,59,10);
   const hold={id:'aurora',until:+now+previewTime};
-  const start=forecast(now,'sky',hold,false);
+  const start=forecast(now,'day',hold,false);
   assert.equal(start.light,'sunrise');
   assert.equal(start.next,+new Date(2026,11,25,10));
-  const after=forecast(new Date(start.next),'sky',hold,false);
+  const after=forecast(new Date(start.next),'day',hold,false);
   assert.equal(after.light,'day');
   assert.equal(after.sky,'aurora');
   assert.equal(after.next,hold.until);
-  assert.equal(forecast(new Date(hold.until),'night',hold,false).temporary,false);
-  assert.equal(forecast(now,'mars',hold,true).light,'sunset');
-  assert.equal(forecast(now,'sky',hold,true).event,'');
+  assert.equal(forecast(new Date(hold.until),'day',hold,false).temporary,false);
+  assert.equal(forecast(new Date(2026,11,25,16),'day',hold,true).light,'sunset');
+  assert.equal(forecast(now,'day',hold,true).event,'');
   for(const bad of [{...hold,id:'not-a-sky'},{...hold,until:Infinity},true,'zzz']){
-    assert.equal(forecast(now,'sky',bad,false).temporary,false);
+    assert.equal(forecast(now,'day',bad,false).temporary,false);
   }
 });

@@ -62,11 +62,10 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
   </div>
 </Layout>
 <style>
-  :global([data-scene=cat]) .latest section[aria-labelledby=today] .section{margin-top:clamp(10px,1.25vw,17px)}
+  .latest section[aria-labelledby=today] .section{margin-top:clamp(10px,1.25vw,17px)}
   /* Reserve the weather and planet slots while their scripts load. */
   @media(scripting:enabled){
     #latest :global(.forecast[hidden]){display:flex;visibility:hidden}
-    :global([data-scene=flight]) #latest :global(.forecast[hidden]){display:none}
     #latest :global(#haven[hidden]){display:block;visibility:hidden}
   }
   #return-trip:has(#continue-play:not([href])){visibility:hidden}

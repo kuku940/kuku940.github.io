@@ -1,5 +1,46 @@
 @import './reader.css';
-@import './flight/flight.css';
+
+[data-reading="16"] { --reader-size:16px }
+[data-reading="17"] { --reader-size:17px }
+[data-reading="18"] { --reader-size:18px }
+[data-reading="19"] { --reader-size:19px }
+[data-reading="20"] { --reader-size:20px }
+.reader .prose { font-size:var(--reader-size,17px) }
+.reader .content p { text-wrap:pretty }
+.reader .content { line-height:2 }
+.reader .article-title h1 { text-wrap:balance }
+html .latest .section h2 { font-size:28px }
+.latest .section::after { content:'';height:1px;background:var(--line);flex:1;margin-inline:18px }
+.latest .section a { order:2 }
+.latest .row { column-gap:4% }
+.latest .row .go { border:1.5px solid var(--ink);box-shadow:2px 2px var(--ink) }
+.latest .summary h3 { font-weight:800 }
+@media(min-width:861px){
+  .latest .row:not(.no-cover) { grid-template-columns:34% minmax(0,1fr) }
+}
+@media(max-width:700px){
+  html .latest .section h2 { font-size:21px }
+  .latest .section::after {margin:0 4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  ::view-transition-old(root) { animation:depart .16s ease-in both }
+  ::view-transition-new(root) { animation:arrive .26s ease-out both }
+  @keyframes depart { to { opacity:0;transform:translateY(-5px) } }
+  @keyframes arrive { from { opacity:0;transform:translateY(8px) } }
+  .home-links a:hover svg,.section a:hover svg { transform:translate(2px,-2px) }
+  .home-links .cta:hover svg { transform:translateY(3px) }
+  .row:hover .cover img { transform:scale(1.04) }
+  .cover img,.home-links svg,.section a svg { transition:transform .25s ease,padding .25s ease }
+  .bookmark[aria-pressed=true] svg { animation:mark .32s ease-out }
+  @keyframes mark { 50%{transform:scale(1.3) rotate(-10deg)} }
+}
+:root[data-motion=off] * { animation:none!important;transition:none!important }
+:root[data-motion=off]::view-transition-group(*), :root[data-motion=off]::view-transition-old(*), :root[data-motion=off]::view-transition-new(*) { animation:none!important;transition:none!important }
+html[data-motion=off] { scroll-behavior:auto }
+@media(prefers-reduced-motion:reduce){
+  #choices label:has(#motion) {display:none}
+  * { animation:none!important }
+}
 
 * { box-sizing: border-box }
 :root {
@@ -8,11 +49,6 @@
   --ink:#111e43; --body:#344261; --muted:#596581; --accent:#344fbb;
   --pop:#ffda50; --coral:#ff6937; --paper:#fffcf5; --panel:#fff;
   --wash:#eaf0ff; --line:#dedfe6; --edge:#111e43; --display:#fff9e5;
-}
-[data-theme=mars] {
-  --ink:#432136; --body:#583547; --muted:#775660; --accent:#a43922;
-  --pop:#ff9968; --coral:#e15430; --paper:#fff3e8; --panel:#fffaf5;
-  --wash:#ffe2ce; --line:#ebd1c4; --edge:#2a162c;
 }
 [data-theme=night] {
   color-scheme:dark;
@@ -64,21 +100,21 @@ nav a[aria-current]::after {
 .tools a:hover,.tools button:hover { background:var(--wash) }
 .tools .shelf[aria-current] { color:var(--accent);background:var(--wash) }
 .tools .shelf[aria-current] svg { fill:var(--pop) }
-#theme { margin-left:5px;background:var(--pop);color:var(--edge);border:1.8px solid var(--edge);box-shadow:1px 2px var(--edge) }
-#theme:hover { transform:translateY(-2px) rotate(-10deg) }
+#display-settings { margin-left:5px;background:var(--pop);color:var(--edge);border:1.8px solid var(--edge);box-shadow:1px 2px var(--edge) }
+#display-settings:hover { transform:translateY(-2px) rotate(-10deg) }
 #choices,nav.expanded { background:var(--paper);box-shadow:0 14px 40px #0a153531;border:1px solid var(--line);border-radius:16px }
-#choices { position:absolute;top:52px;right:0;padding:7px;z-index:5;max-height:calc(100dvh - 90px);overflow:auto }
-#choices button { width:182px;display:flex;gap:10px;padding:0 12px;border-radius:5px;height:46px;font-size:15px }
-#choices span { width:20px;height:20px;border:1px solid #89898961;border-radius:50%;background:#51d8ff;border-bottom:8px solid #ffdf36;transform:rotate(-28deg) }
-#choices [data-value=mars] span { background:#fc6240;border-bottom-color:#3b1914 }
-#choices [data-value=night] span { background:#272838;border-bottom-color:#7ce9dc }
-#choices [data-value=auto] {height:54px}
-#choices [data-value=auto] span {background:linear-gradient(90deg,#ffda50 50%,#263565 50%);border-bottom-width:1px}
-#choices [data-value=auto] b {text-align:left;font-weight:650}
-#choices [data-value=auto] small {display:block;font-size:11px;color:var(--muted);margin-top:3px}
-#choices svg { margin-left:auto }
-#choices [aria-pressed=false] svg,#mobile { display:none }
-#choices [aria-pressed=true] { background:var(--wash) }
+#choices { position:absolute;top:52px;right:0;padding:7px;z-index:5;border-radius:18px;max-height:calc(100dvh - 90px);overflow:auto }
+#choices label {
+  display:flex;justify-content:space-between;align-items:center;gap:20px;white-space:nowrap;
+  font-size:14px;padding:8px 12px;color:var(--body);cursor:pointer;
+}
+#choices label input { flex:none;accent-color:var(--accent);padding:0;cursor:pointer;width:80px }
+#choices label input[type=checkbox] { width:34px;height:19px;border-radius:12px;appearance:none;background:var(--muted);display:flex;align-items:center;padding:3px }
+#choices label input:checked { background:var(--accent) }
+#choices label input[type=checkbox]::before { content:"";width:13px;height:13px;border-radius:50%;background:var(--paper);transition:transform .2s }
+#choices label input:checked::before { transform:translateX(15px) }
+#choices input:focus-visible { outline:2px solid var(--accent)!important }
+#mobile { display:none }
 .banner .wrap { display:flex;align-items:center;min-height:248px }
 .intro { max-width:46%;padding-block:24px }
 .kicker { font:italic 900 15px/1.4 Arial,sans-serif;gap:9px }
@@ -191,7 +227,7 @@ dialog section a { display:block;padding:9px 0;overflow-wrap:anywhere }
   .tools { gap:2px }
   .tools .feed,nav,#mobile svg:last-child,#mobile[aria-expanded=true] svg:first-child { display:none }
   #mobile,#mobile[aria-expanded=true] svg:last-child { display:grid }
-  #theme { margin:0 3px;width:35px;height:35px }
+  #display-settings { margin:0 3px;width:35px;height:35px }
   nav.expanded { display:grid;position:absolute;top:58px;right:16px;width:176px;gap:2px;justify-items:start;padding:10px 22px;z-index:3 }
   .banner .wrap { min-height:165px }
   .banner h1 { font-size:28px }
@@ -236,19 +272,6 @@ dialog section a { display:block;padding:9px 0;overflow-wrap:anywhere }
 @media (prefers-reduced-motion:reduce){
   * { transition:none!important }
 }
-html[data-scene=flight] .banner.home {
-  --orbit:url('/orbits/sky.webp');--small:url('/orbits/sky-sm.webp');
-  background:#05163a var(--orbit) center / 100% 100% no-repeat; color:white;
-}
-html[data-scene=flight][data-theme=mars] .banner.home {--orbit:url('/orbits/mars.webp');--small:url('/orbits/mars-sm.webp')}
-html[data-scene=flight][data-theme=night] .banner.home {--orbit:url('/orbits/night.webp');--small:url('/orbits/night-sm.webp')}
-.home .intro p::after {background:var(--pop);opacity:.7}
-@media(max-width:900px){
-  html[data-scene=flight] .banner.home {background-image:var(--small)}
-}
-@media(max-width:620px){
-  html[data-scene=flight] .banner.home { background-size:175% 100%;background-position:43% center }
-}
 
 [data-daylight=sunrise] {--mist:#ffd69255;--glow:#ffb9a83d}
 [data-daylight=day] {--mist:#ffda5140;--glow:#9ddfe942}
@@ -259,13 +282,3 @@ html[data-scene=flight][data-theme=night] .banner.home {--orbit:url('/orbits/nig
 [data-phenomenon=comet] {--mist:#747eff3b;--glow:#70cef745}
 [data-phenomenon=honey] {--mist:#ffb63352;--glow:#f0847e35}
 [data-shower] {--mist:#82b8e640;--glow:#86bad537}
-
-#theme{position:relative;overflow:hidden}
-#theme svg+svg{position:absolute;transform:translateY(160%)}
-@media(prefers-reduced-motion:no-preference){
-  :root:not([data-motion=off]) #theme.changed svg:first-child{animation:palette-turn 1.1s ease-in-out}
-  :root:not([data-motion=off])[data-theme=night] #theme.changed .lunar,
-  :root:not([data-motion=off]):not([data-theme=night]) #theme.changed .solar{animation:daybreak 1.1s ease-in-out}
-  @keyframes palette-turn{0%,100%{transform:none}29%,72%{transform:translateY(-170%) rotate(-40deg)}}
-  @keyframes daybreak{0%,100%{transform:translateY(160%) rotate(30deg)}29%,72%{transform:none}}
-}

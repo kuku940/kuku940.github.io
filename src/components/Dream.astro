@@ -44,6 +44,75 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
   </g>
 </svg>
 <button id="wake" type="button" aria-label="叫醒太空猫" hidden></button>
+<script>
+  const host=document.querySelector<HTMLElement>('.home .scene-art');
+  if(host){
+    const root=document.documentElement;
+    let visible=false, onPage=true, loaded=document.readyState==='complete';
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    const cat=host.querySelector<HTMLVideoElement>('video')!;
+    const frame=cat.parentElement!;
+    const wake=frame.querySelector<HTMLButtonElement>('#wake')!;
+    let bedtime=0;
+    let lastActivity=0;
+    function awake(){
+      clearTimeout(bedtime);bedtime=0;
+      frame.removeAttribute('data-nap');
+      wake.hidden=true;
+    }
+    function rest(){
+      if(cat.paused||!wake.hidden)return;
+      if(bedtime&&performance.now()-lastActivity<500)return;
+      lastActivity=performance.now();
+      clearTimeout(bedtime);
+      bedtime=window.setTimeout(()=>{
+        bedtime=0;
+        if(cat.paused||document.hidden||!visible||document.querySelector('dialog[open]'))return;
+        const focus=frame.contains(document.activeElement);
+        cat.pause();
+        cat.classList.remove('playing');
+        frame.setAttribute('data-nap','');
+        wake.hidden=false;
+        if(focus)wake.focus({preventScroll:true});
+      },60000);
+    }
+    wake.onclick=()=>{
+      awake();syncCat();
+      cat.addEventListener('playing',()=>{
+        const wave=frame.querySelector<HTMLButtonElement>('#cat-wave')!;
+        wave.focus({preventScroll:true});wave.click();
+      },{once:true});
+    };
+    cat.addEventListener('playing',rest);
+    for(const event of ['pointerdown','keydown','pointermove','scroll'])window.addEventListener(event,rest,{passive:true});
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}).connection;
+    cat.muted=true;
+    cat.addEventListener('playing',()=>cat.classList.toggle('playing',!cat.paused));
+    cat.addEventListener('error',()=>cat.classList.remove('playing'));
+    function syncCat(){
+      const still=root.dataset.motion==='off'||reduce.matches||
+        connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType??'');
+      if(still||!loaded||!visible||!onPage||document.hidden){
+        awake();
+        cat.pause();
+        if(still)cat.classList.remove('playing');
+        return;
+      }
+      if(!wake.hidden)return;
+      // Leave the still visible until a frame plays, including on autoplay failure.
+      if(!cat.src)cat.src='/orbits/typing.mp4';
+      if(cat.paused&&!cat.error)cat.play().catch(()=>cat.classList.remove('playing'));
+    }
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncCat()}).observe(host);
+    new MutationObserver(syncCat).observe(root,{attributes:true,attributeFilter:['data-motion']});
+    document.addEventListener('visibilitychange',syncCat);
+    reduce.addEventListener('change',syncCat);
+    window.addEventListener('pagehide',()=>{onPage=false;syncCat()});
+    window.addEventListener('pageshow',()=>{onPage=true;syncCat()});
+    window.addEventListener('load',()=>{loaded=true;syncCat()},{once:true});
+    syncCat();
+  }
+</script>
 <style>
   .dream{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
   .rain,.nap,.meteors{display:none}

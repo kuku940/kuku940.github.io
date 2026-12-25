@@ -13,42 +13,33 @@
 :is(.chapter h1,.launchpad strong,.home h1,.latest h2,.article-title h1,.game h1,.bench header h1,:where(#result) h1,.radio-header h1,.heading h1) {position:relative;width:fit-content}
 .hello {display:block;width:120px;height:auto}
 .home .intro p {font-weight:600;letter-spacing:.1em}
-.home .intro p::after {display:none}
 .home .intro h1 {margin:2px 0 22px;line-height:1.1;transform:rotate(-4deg) skew(-5deg);letter-spacing:.03em}
 .home .intro .hello {margin-left:-4px}
 .home .home-links a:hover {color:inherit}
 .home .home-links .cta:hover {color:var(--edge)}
-#change-scene {width:auto;padding:0 10px;font-weight:650;font-size:13px}
-#change-scene span {display:flex;align-items:center;gap:6px}
-[data-scene=cat] #change-scene span:last-child,[data-scene=flight] #change-scene span:first-child,
-[data-scene=flight] .scene-art,.immersive #change-scene {display:none}
-[data-scene=flight] #change-scene {border-right:1px solid #fff4}
-[data-scene=cat] .home {
+.banner.home {
+  position:relative;isolation:isolate;overflow:hidden;
   width:min(1120px,86%);margin:24px auto 0;border-radius:26px;background:#011237;color:#fff9e5;
   container-type:inline-size;
 }
-[data-scene=cat] .scene-art {position:absolute;inset:0;pointer-events:none}
-[data-scene=cat] .flight {pointer-events:none}
-[data-scene=cat] .flight .cockpit {pointer-events:auto}
+.home .scene-art {position:absolute;inset:0;pointer-events:none}
 .cat-frame {position:absolute;inset:0 0 0 auto;aspect-ratio:2041/770;height:100%;min-width:100%}
 .scene-art :is(img,video,.wave-art) {position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
 .scene-art video {opacity:0}
 .scene-art video.playing {opacity:1}
-html[data-scene=cat] .banner.home .wrap {
+html .banner.home .wrap {
+  position:relative;pointer-events:none;
   width:auto;min-height:0;height:auto;aspect-ratio:960/362;padding:0 5%;align-items:center;
 }
-[data-scene=cat] .home .intro {max-width:48%;padding:0}
-[data-scene=cat] .hello {width:13cqw}
-[data-scene=cat] .home .intro h1 {font-size:8cqw;--swash:#ffda50}
-[data-scene=cat] .home .intro p {font-size:clamp(16px,2cqw,22px)}
-[data-scene=cat] .home-links {gap:2.1cqw}
-[data-scene=cat] .home-links a {margin-top:2.4cqw;font-size:clamp(14px,1.6cqw,17px)}
-[data-scene=cat] .home-links .cta {padding:.85cqw 1.9cqw;gap:1.25cqw}
-[data-scene=cat] .flight:not(.live)::before,[data-scene=cat] .flight:not(.live)::after,
-[data-scene=cat] .flight .cockpit > :not(#change-scene),[data-scene=cat] .flight .station {display:none}
-[data-scene=cat] .flight .cockpit {bottom:14px;right:15px;padding:1px;border-radius:99px}
-[data-scene=cat] #change-scene {border-radius:99px}
-[data-theme=mars] :is(.cat-frame,.takeoff,.art-portrait img) {filter:sepia(.21) hue-rotate(-13deg)}
+.banner.home .intro {max-width:48%;padding:0;pointer-events:auto;isolation:isolate}
+.home .hello {width:13cqw}
+.banner.home .intro h1 {font-size:8cqw;--swash:#ffda50}
+.banner.home .intro p {font-size:clamp(16px,2cqw,22px)}
+.home-links,.home-links a+a {display:flex;align-items:center;gap:2.1cqw}
+.home-links a+a {gap:6px;font-weight:750}
+.home-links a+a:hover {text-decoration:underline}
+.home .home-links a {margin-top:2.4cqw;font-size:clamp(14px,1.6cqw,17px)}
+.home .home-links .cta {padding:.85cqw 1.9cqw;gap:1.25cqw}
 [data-theme=night] :is(.cat-frame,.takeoff,.art-portrait img) {filter:brightness(.86) saturate(.92)}
 .chapter-art {position:absolute;width:100%;height:auto;z-index:-1;inset:0}
 .chapter .kicker {font:italic 900 14px/1.2 "Avenir Next",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}
@@ -107,15 +98,11 @@ html[data-scene=cat] .banner.home .wrap {
 .reader aside details a {border-radius:0 10px 10px 0}
 .reader aside details .current {font-weight:700}
 .reader .prose h2::before {border-radius:60% 20%;width:8px}
-#choices {border-radius:18px}
-#choices label {white-space:nowrap}
-#choices button {width:100%;min-width:216px;border-radius:10px}
 @media(max-width:1120px){
-  [data-scene=cat] .home {width:89%}
-
+  .banner.home {width:89%}
 }
 @media(max-width:860px){
-  [data-scene=cat] .home {width:92%}
+  .banner.home {width:92%}
 
   .chapter .chapter-art {width:min(68%,400px)}
   .chapter.art-systems .chapter-art {width:46%}
@@ -176,7 +163,7 @@ html[data-scene=cat] .banner.home .wrap {
   #stream .meta{column-gap:5px}
 }
 @media(max-width:700px){
-  [data-scene=cat] .home {width:calc(100% - 40px);margin-top:16px;border-radius:19px}
+  .banner.home {width:calc(100% - 40px);margin-top:16px;border-radius:19px}
   .chapter {margin-top:16px;padding:25px 5%;border-radius:16px}
   .chapter .kicker {font-size:11px;gap:5px}
   .chapter .chapter-art {width:76%;right:-4%}
@@ -191,50 +178,42 @@ html[data-scene=cat] .banner.home .wrap {
   .row.no-cover .summary {padding-top:15px}
   :is(.article-title,.game,.bench header,:where(#result)) h1::after {height:7px}
   .hello {width:90px}
-  #change-scene {font-size:12px;padding:0 6px}
-  .flight:not(.immersive) #change-scene span:last-child {font-size:0;gap:0}
 }
 /* Interpolate from the stacked phone crop to the complete 2041 × 770 scene. */
 @media(min-width:391px) and (max-width:960px){
-  html[data-scene=cat] .banner.home .wrap {height:max(37.72cqw,calc(206px + 14.6cqw));aspect-ratio:auto}
-  [data-scene=cat] .scene-art {top:auto;overflow:hidden;height:max(37.72cqw,calc(107px + 24.5cqw));mask-image:linear-gradient(transparent,#000 clamp(0px,calc(56px - 6.8cqw),32px))}
-  [data-scene=cat] .cat-frame {right:calc(min(0px,9.78cqw - 79px) + clamp(-32px,20cqw - 102px,0px))}
-  [data-scene=cat] .home .intro {transform:translateY(min(0px,calc(3.6cqw - 28px)))}
-  [data-scene=cat] .home .intro h1 {font-size:max(8.4cqw,49px);margin:2px 0 14px}
-  [data-scene=cat] .home .intro p {font-size:clamp(14px,3cqw,17px)}
-  [data-scene=cat] .hello {width:max(13cqw,74px)}
-  [data-scene=cat] .home-links a {margin-top:16px}
-  [data-scene=cat] .home-links .cta {padding:7px 13px;gap:6px}
+  html .banner.home .wrap {height:max(37.72cqw,calc(206px + 14.6cqw));aspect-ratio:auto}
+  .home .scene-art {top:auto;overflow:hidden;height:max(37.72cqw,calc(107px + 24.5cqw));mask-image:linear-gradient(transparent,#000 clamp(0px,calc(56px - 6.8cqw),32px))}
+  .home .cat-frame {right:calc(min(0px,9.78cqw - 79px) + clamp(-32px,20cqw - 102px,0px))}
+  .banner.home .intro {transform:translateY(min(0px,calc(3.6cqw - 28px)))}
+  .banner.home .intro h1 {font-size:max(8.4cqw,49px);margin:2px 0 14px}
+  .banner.home .intro p {font-size:clamp(14px,3cqw,17px)}
+  .home .hello {width:max(13cqw,74px)}
+  .home .home-links a {margin-top:16px}
+  .home .home-links .cta {padding:7px 13px;gap:6px}
 }
 @media(max-width:390px){
-  html[data-scene=cat] .banner.home .wrap {height:auto;aspect-ratio:1.36;padding:0 6%;align-items:flex-start}
-  [data-scene=cat] .home .intro {padding:7% 0 0;max-width:100%}
-  [data-scene=cat] .scene-art {top:auto;bottom:0;height:75%;width:100%;overflow:hidden;mask-image:linear-gradient(transparent,#000 16%)}
-  [data-scene=cat] .cat-frame {right:-22%}
-  [data-scene=cat] .hello {width:24cqw}
-  [data-scene=cat] .home .intro h1 {font-size:14cqw;margin:0 0 4cqw}
-  [data-scene=cat] .home .intro p {font-size:clamp(14px,4cqw,19px)}
-  [data-scene=cat] .home-links .cta {margin-top:5cqw;padding:7px 11px;gap:6px;font-size:13px}
+  html .banner.home .wrap {height:auto;aspect-ratio:1.36;padding:0 6%;align-items:flex-start}
+  .banner.home .intro {padding:7% 0 0;max-width:100%}
+  .home .scene-art {top:auto;bottom:0;height:75%;width:100%;overflow:hidden;mask-image:linear-gradient(transparent,#000 16%)}
+  .home .cat-frame {right:-22%}
+  .home .hello {width:24cqw}
+  .banner.home .intro h1 {font-size:14cqw;margin:0 0 4cqw}
+  .banner.home .intro p {font-size:clamp(14px,4cqw,19px)}
+  .home .home-links .cta {margin-top:5cqw;padding:7px 11px;gap:6px;font-size:13px}
 }
 @media(max-width:620px){
-  [data-scene=cat] .home-links a+a {display:none}
-  [data-scene=cat] .flight .cockpit {bottom:7px;right:7px}
-  [data-scene=cat] #change-scene {height:27px;padding:0 8px}
-  [data-scene=cat] #change-scene span {gap:3px;font-size:11px}
-  [data-scene=cat] #change-scene svg {width:13px}
+  .home .home-links a+a {display:none}
 }
 @media(min-width:621px) and (max-height:525px){
-  [data-scene=cat] .bar {height:56px}
-  [data-scene=cat] .home {margin-top:10px}
-  html[data-scene=cat] .banner.home .wrap {max-height:max(211px,calc(100svh - 100px));width:100%}
-  [data-scene=cat] .hello {width:min(13cqw,100px)}
-  [data-scene=cat] .home .intro h1 {font-size:min(8cqw,58px);margin-bottom:12px}
-  [data-scene=cat] .home-links a {margin-top:12px}
+  .bar {height:56px}
+  .banner.home {margin-top:10px}
+  html .banner.home .wrap {max-height:max(211px,calc(100svh - 100px));width:100%}
+  .home .hello {width:min(13cqw,100px)}
+  .banner.home .intro h1 {font-size:min(8cqw,58px);margin-bottom:12px}
+  .home .home-links a {margin-top:12px}
 }
 @media(max-width:370px){
-  [data-scene=cat] .home-links .cta {font-size:12px;padding:6px 8px}
-  .flight:not(.immersive) .cockpit {right:5px}
-  .flight:not(.immersive) .cockpit button {width:30px}
+  .home .home-links .cta {font-size:12px;padding:6px 8px}
 }
 .chapter .vignette {width:min(48%,345px);right:0}
 .chapter.art-portrait {background:#021237 url('/orbits/stardust.svg');color:#fff9e5}

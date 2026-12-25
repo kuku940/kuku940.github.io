@@ -1,11 +1,11 @@
 ---
-import { Search, Rss, X, Palette, Check, ArrowUpRight, Menu, Bookmark, Gamepad2, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
+import { Search, Rss, X, SlidersHorizontal, ArrowUpRight, Menu, Bookmark, Gamepad2, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
 import {toys} from './play/catalog';
 import { link } from './posts';
 import { isUnlisted, listArchitecture } from './publication.mjs';
 import Views from './Views.astro';
 import Camp from './components/Camp.astro';
-import { Radio, Stars, Tags, Folder, UserRound, Home, Sun, Moon } from '@lucide/astro';
+import { Radio, Stars, Tags, Folder, UserRound, Home } from '@lucide/astro';
 import './style.css';
 import './illustration.css';
 const {title,cover,article=false,active='',description='不卜的宇宙游乐园，来玩一局、听听星际电台，或翻翻随笔。'} = Astro.props;
@@ -14,54 +14,39 @@ const canonical=new URL(Astro.url.pathname,Astro.site);
 const image=new URL(cover && cover!=='stack'?cover:'/orbits/takeoff.webp',Astro.site);
 const nav = [['','首页'],['games/','游乐场'],['radio/','星际电台'],['journal/','随笔'],['about/','关于我']];
 const selected=article||['tags/','categories/','archives/','labs/'].includes(active)?'journal/':active;
-const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空巡航']];
 ---
 <!doctype html>
-<html lang="zh-CN" data-theme="sky" data-scene="cat">
+<html lang="zh-CN" data-theme="day">
 <head>
   <meta charset="utf-8"/>
   <style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <script is:inline>
-    // Resolve the palette before the first paint. The flight scene always needs a concrete route.
+    // Match local daylight before first paint and after a background tab wakes up.
     (()=>{
       const prefs=document.documentElement.dataset;
       let timer;
-      function apply(mode){
+      function updateDaylight(){
         const now=new Date();
-        prefs.themeMode=['sky','mars','night'].includes(mode)?mode:'auto';
-        const day=now.getHours()>=7 && now.getHours()<19;
-        const palette=prefs.themeMode==='auto'?(day?'sky':'night'):prefs.themeMode;
-        if(prefs.theme!==palette)prefs.theme=palette;
+        const hour=now.getHours();
+        const day=hour>=7 && hour<19;
+        const theme=day?'day':'night';
+        if(prefs.theme!==theme)prefs.theme=theme;
         clearTimeout(timer);
-        if(prefs.themeMode==='auto' && !document.hidden){
-          const next=new Date(now);
-          next.setHours(day?19:now.getHours()<7?7:31,0,0,0);
-          timer=setTimeout(()=>apply('auto'),next-now);
+        if(document.hidden)return;
+        const next=new Date(now);
+        next.setHours(day?19:hour<7?7:31,0,0,0);
+        timer=setTimeout(updateDaylight,next-now);
+      }
+      updateDaylight();
+      document.addEventListener('visibilitychange',updateDaylight);
+      addEventListener('pageshow',event=>{if(event.persisted)updateDaylight()});
+      try {
+        for(const key of ['motion','reading','stream']){
+          const value=localStorage.getItem('bubu-'+key);
+          if(value)prefs[key]=value;
         }
-      }
-      function restore(){
-        try{apply(localStorage.getItem('bubu-theme'))}catch{apply(prefs.themeMode)}
-      }
-      restore();
-      document.addEventListener('bubu:theme',event=>apply(event.detail));
-      document.addEventListener('visibilitychange',()=>apply(prefs.themeMode));
-      addEventListener('pageshow',event=>{if(event.persisted)restore()});
-      addEventListener('storage',event=>{if(!event.key || event.key==='bubu-theme')restore()});
+      } catch {}
     })();
-    try {
-      for(const key of ['motion','art','density','reading','stream']){
-        const value=localStorage.getItem('bubu-'+key);
-        if(value)document.documentElement.dataset[key]=value;
-      }
-      const scene=localStorage.getItem('bubu-scene');
-      if(scene==='flight'||(!scene&&document.documentElement.dataset.art==='space'))
-        document.documentElement.dataset.scene='flight';
-    } catch {}
-    const device=navigator;
-    if(!document.documentElement.dataset.art && (
-      device.connection?.saveData || ['slow-2g','2g'].includes(device.connection?.effectiveType) ||
-      device.deviceMemory<=2 || device.hardwareConcurrency<=2 || matchMedia('(prefers-reduced-motion: reduce)').matches
-    )) document.documentElement.dataset.art='classic';
   </script>
   <meta name="description" content={description}/>
   <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
@@ -101,15 +86,9 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     <a class="shelf" href="/favorites/" title="我的收藏" aria-label="我的收藏" aria-current={active==='favorites/'?'page':undefined}><Bookmark size={19}/></a>
     <button id="open" title="搜索" aria-label="搜索"><Search size={20}/></button>
     <a class="feed" title="RSS 订阅" aria-label="RSS 订阅" href={link('rss.xml')}><Rss size={19}/></a>
-    <button id="theme" aria-label="切换主题" title="切换主题" aria-expanded="false" aria-controls="choices"><Palette size={21}/><Sun class="solar" size={22}/><Moon class="lunar" size={21}/></button>
-    <div id="choices" hidden role="group" aria-label="主题选择">
-      <button data-value="auto" aria-pressed="false" title="按设备当地时间切换"><span></span>
-        <b>自动昼夜<small>07:00 晴空 · 19:00 深空</small></b><Check size={16}/>
-      </button>
-      {themes.map(([id,name])=><button data-value={id} aria-pressed="false"><span></span>{name}<Check size={16}/></button>)}
-      <label>飞行时启用 3D<input type="checkbox" id="art" role="switch"/></label>
+    <button id="display-settings" aria-label="显示设置" title="显示设置" aria-expanded="false" aria-controls="choices"><SlidersHorizontal size={20}/></button>
+    <div id="choices" hidden role="group" aria-label="显示设置">
       <label>动态效果<input type="checkbox" id="motion" role="switch"/></label>
-      <label>星点密度<input type="range" id="density" min="0" max="160" step="5"/></label>
       <label>阅读字号<input type="range" id="reading" min="16" max="20" step="1"/></label>
     </div>
     <button id="mobile" title="导航" aria-label="导航" aria-controls="nav" aria-expanded="false"><Menu/><X/></button>
@@ -154,7 +133,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
 </dialog>
 <script>
   import './surprises/visit';
-  const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+  const settings = document.querySelector<HTMLButtonElement>('#display-settings')!;
   const choices = document.querySelector<HTMLElement>('#choices')!;
   const mobile = document.querySelector<HTMLButtonElement>('#mobile')!;
   const nav = document.querySelector('#nav')!;
@@ -164,44 +143,21 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     if (panel === choices) choices.hidden = !open;
   }
   const prefs=document.documentElement.dataset;
-  const sceneButton=document.querySelector<HTMLButtonElement>('#change-scene');
-  const art=document.querySelector<HTMLInputElement>('#art')!;
   const motion=document.querySelector<HTMLInputElement>('#motion')!;
-  const density=document.querySelector<HTMLInputElement>('#density')!;
   const reading=document.querySelector<HTMLInputElement>('#reading')!;
-  function setting(key:string,value:string){
-    if(key==='theme')document.dispatchEvent(new CustomEvent('bubu:theme',{detail:value}));
-    else prefs[key]=value;
+  function setting(key:'motion'|'reading',value:string){
+    prefs[key]=value;
     try{localStorage.setItem('bubu-'+key,value)}catch{}
-    sync();
   }
-  function sync(){
-    choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(prefs.themeMode===b.dataset.value)));
-    if(sceneButton)sceneButton.title=prefs.scene==='cat'?'飞行模式':'返回太空猫';
-    art.checked=prefs.art!=='classic';
-    motion.checked=prefs.motion!=='off';
-    density.value=prefs.density??'85';
-    density.disabled=!art.checked;
-    reading.value=prefs.reading??'17';
-    reading.title=reading.value+' px';
-  }
-  sync();
-  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-art','data-theme-mode']});
-  art.onchange=()=>{
-    setting('art',art.checked?'space':'classic');
-    if(art.checked)setting('scene','flight');
-  };
-  sceneButton?.addEventListener('click',()=>{
-    setting('scene',prefs.scene==='cat'?'flight':'cat');
-  });
+  motion.checked=prefs.motion!=='off';
   motion.onchange=()=>setting('motion',motion.checked?'on':'off');
-  density.onchange=()=>setting('density',density.value);
-  reading.oninput=()=>setting('reading',reading.value);
-  theme.onclick = () => {
-    sync();
-    toggle(choices, theme, choices.hidden);
+  reading.value=prefs.reading??'17';
+  reading.title=reading.value+' px';
+  reading.oninput=()=>{
+    reading.title=reading.value+' px';
+    setting('reading',reading.value);
   };
-  theme.addEventListener('animationend',()=>theme.classList.remove('changed'));
+  settings.onclick=()=>toggle(choices,settings,choices.hidden);
   mobile.onclick = () => {
     const open=!nav.classList.contains('expanded');
     toggle(nav,mobile,open);
@@ -211,32 +167,16 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     const next=(e as FocusEvent).relatedTarget;
     if(next instanceof Node && !nav.contains(next) && next!==mobile)toggle(nav,mobile,false);
   });
-  choices.querySelectorAll('button').forEach(b => b.onclick = () => {
-    const value = b.dataset.value!;
-    const previous=prefs.theme;
-    setting('theme',value);
-    if(previous!==prefs.theme){
-      theme.classList.remove('changed');
-      requestAnimationFrame(()=>theme.classList.add('changed'));
-    }
-    toggle(choices, theme, false);
-    theme.focus();
-  });
-  document.querySelectorAll<HTMLButtonElement>('[data-route]').forEach(button=>button.onclick=()=>{
-    const routes=Array.from(choices.querySelectorAll<HTMLButtonElement>('[data-value]:not([data-value=auto])'),b=>b.dataset.value!);
-    setting('theme',routes[(routes.indexOf(prefs.theme!)+Number(button.dataset.route)+routes.length)%routes.length]);
-  });
-  document.querySelector('#pause')?.addEventListener('click',()=>setting('motion',prefs.motion==='off'?'on':'off'));
   document.addEventListener('click', e => {
     const target = e.target as Element;
-    if (!target.closest('#theme, #choices')) toggle(choices, theme, false);
+    if (!target.closest('#display-settings, #choices')) toggle(choices, settings, false);
     if (!target.closest('#mobile')) toggle(nav, mobile, false);
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!choices.hidden) theme.focus();
+    if (!choices.hidden) settings.focus();
     if (nav.classList.contains('expanded')) mobile.focus();
-    toggle(choices, theme, false);
+    toggle(choices, settings, false);
     toggle(nav, mobile, false);
   });
   const dialog = document.querySelector<HTMLDialogElement>('dialog[data-index]')!;
@@ -246,14 +186,14 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   let cursor=-1;
   function openSearch(){
     toggle(nav,mobile,false);
-    toggle(choices,theme,false);
+    toggle(choices,settings,false);
     dialog.showModal();
     input.focus();
   }
   document.querySelector('#open')!.addEventListener('click',openSearch);
   document.addEventListener('keydown',e=>{
     if(!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='k'||e.isComposing)return;
-    if(document.querySelector('dialog[open],.immersive,#stage.running')||
+    if(document.querySelector('dialog[open],#stage.running')||
       (e.target as Element)?.closest?.('input,textarea,select,[contenteditable=true],#studio'))return;
     e.preventDefault();
     openSearch();

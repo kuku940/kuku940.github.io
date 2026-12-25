@@ -27,7 +27,6 @@ export function passingSky(day,hour){
 export function daylight(now,theme){
   const hour=now.getHours();
   if(theme==='night')return 'night';
-  if(theme==='mars')return 'sunset';
   return hour<10?'sunrise':hour>=16?'sunset':'day';
 }
 

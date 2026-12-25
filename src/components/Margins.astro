@@ -67,7 +67,7 @@
   :global([data-skyscape=honey]:not([data-shower])) .honey,:global([data-skyscape=comet]:not([data-shower])) .comet,
   :global([data-skyscape=aurora]:not([data-shower])) .aurora,:global([data-skyscape=halo]:not([data-shower])) .halo,
   :global([data-skyscape=snow]:not([data-shower])) .snow,:global([data-shower]) .shower{display:block}
-  :global([data-scene=flight]) .margins:has(+ :global(.home)),:global(body:has(.immersive,.player.expanded)) .margins{display:none}
+  :global(body:has(.player.expanded)) .margins{display:none}
   @media(max-width:1120px){
     .sky-pin,.plane{width:6.3vw}
     .twinkle{width:44px}

@@ -58,12 +58,11 @@ test('a mixed build preserves standalone HTML and lists all formats', t => {
   const exists = path => existsSync(join(cwd,'dist',path));
   assert.equal(load(read('editor/index.html'))('#studio #code').length, 1);
   const home=load(read('index.html'));
-  assert.equal(home('.home .flight canvas').length,1);
-  assert.equal(home('.flight [data-route]').length,2);
-  assert.deepEqual(home('#choices [data-value]').toArray().map(n=>home(n).attr('data-value')),['auto','sky','mars','night']);
-  assert.equal(home('#choices input').length,4);
+  assert.equal(home('.home .scene-art img').attr('src'),'/orbits/takeoff.webp');
+  assert.equal(home('.flight, #change-scene, [data-route], #choices [data-value]').length,0);
+  assert.deepEqual(home('#choices input').toArray().map(n=>n.attribs.id),['motion','reading']);
   for(const route of ['editor','archives','notes/publishing']){
-    assert.equal(load(read(route+'/index.html'))('.flight').length,0);
+    assert.equal(load(read(route+'/index.html'))('.flight, #choices [data-value], #art, #density').length,0);
   }
   const legacy=load(read('play/index.html'));
   assert.equal(legacy('link[rel=canonical]').attr('href'),'https://kuku940.github.io/games/');

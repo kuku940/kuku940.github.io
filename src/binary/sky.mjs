@@ -10,8 +10,7 @@ let atlas;
 export async function loadStars(){
   texture.src='/orbits/plasma.webp';
   await texture.decode();
-  let classic=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2;
-  try{ classic ||= localStorage.getItem('bubu-art')==='classic'; }catch{}
+  const classic=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2;
   if(!classic)atlas=(await import('./suns.mjs')).suns(texture);
 }
 export function dispose(){

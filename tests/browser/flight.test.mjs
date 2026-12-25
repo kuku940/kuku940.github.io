@@ -430,56 +430,33 @@ test('retired tools have no route, navigation, atlas sector or search results',a
   }
 });
 
-for(const [width,height] of [[1280,820],[390,844]]){
-  test('orbit '+width+': rendered models, movement, immersion and wallpaper',async t=>{
-    const p=await open(t,{viewport:{width,height}});
-    await p.addInitScript(()=>{
+for(const [width,height,palette] of [[1280,820,'mars'],[390,844,'night'],[320,568,'sky']]){
+  test('home ignores old flight and palette settings at '+width,async t=>{
+    const p=await open(t,{viewport:{width,height},timezoneId:'Asia/Shanghai'});
+    await p.clock.setFixedTime(new Date('2026-12-24T04:00:00Z'));
+    await p.addInitScript(value=>{
+      localStorage.setItem('bubu-scene','flight');
       localStorage.setItem('bubu-art','space');
-      localStorage.setItem('bubu-theme','sky');
-      // Retain the last frame for pixel sampling in the test only.
-      const get=HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext=function(type,options){
-        return get.call(this,type,type==='webgl2'?{...options,preserveDrawingBuffer:true}:options);
-      };
+      localStorage.setItem('bubu-density','160');
+      localStorage.setItem('bubu-theme',value);
+    },palette);
+    const requests=[];
+    p.on('request',r=>{
+      if(/\/orbits\/(sky|night|mars)[.-]|\/scene\./.test(r.url()))requests.push(r.url());
     });
-    await p.goto(url,{waitUntil:'domcontentloaded'});
-    const canvas=p.locator('.live canvas');
-    await canvas.waitFor();
-    const sample=()=>canvas.evaluate(el=>{
-      const target=document.createElement('canvas');
-      target.width=180;target.height=100;
-      const ctx=target.getContext('2d');
-      ctx.drawImage(el,0,0,180,100);
-      const data=ctx.getImageData(0,0,180,100).data;
-      let count=0,hash=0;
-      for(let i=0;i<data.length;i+=4){
-        if(data[i+3]<180)continue;
-        hash=(hash*31+data[i]+i)>>>0;
-        count++;
-      }
-      return {hash,count};
-    });
-    const before=await sample();
-    assert.ok(before.count>350,JSON.stringify(before));
-    await p.mouse.move(width*.75,height*.4);
-    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-    assert.notEqual((await sample()).hash,before.hash);
-    await p.click('#expand');
-    await p.waitForFunction(()=>document.querySelector('.flight').clientHeight===innerHeight);
-    await p.click('[data-route="1"]');
-    await p.click('#pause');
-    const pending=p.waitForEvent('download');
-    await p.click('#capture');
-    const file=await pending;
-    assert.equal(file.suggestedFilename(),'不卜-mars.png');
-    const img=sharp(await file.path());
-    const meta=await img.metadata();
-    assert.equal(meta.width,width);
-    assert.equal(meta.height,height);
-    assert.ok((await img.stats()).channels[0].stdev>20);
+    await p.goto(url);
+    await p.waitForSelector('.scene-art video.playing');
+    assert.equal(await p.getAttribute('html','data-theme'),'day');
+    assert.equal(await p.locator('html:is([data-scene],[data-art],[data-density],[data-theme-mode]), .flight, #change-scene, .cockpit, [data-route]').count(),0);
+    const settings=p.getByRole('button',{name:'显示设置'});
+    await settings.click();
+    assert.deepEqual(await p.locator('#choices input').evaluateAll(list=>list.map(el=>el.id)),['motion','reading']);
+    assert.equal(await p.locator('#choices [data-value]').count(),0);
     await p.keyboard.press('Escape');
-    assert.equal(await p.locator('.immersive').count(),0);
-    assert.ok(await p.locator('#open').isEnabled());
+    assert.equal(await settings.getAttribute('aria-expanded'),'false');
+    await p.reload();
+    await p.waitForSelector('.scene-art video.playing');
+    assert.deepEqual(requests,[]);
     assert.equal(await p.evaluate(()=>document.body.scrollWidth),width);
   });
 }
@@ -580,27 +557,18 @@ test('mobile navigation and article outline support keyboard and section jumps',
   await p.waitForSelector('aside details[open]');
 });
 
-test('automatic local daylight changes at 07 and 19, explicit palettes survive time and reload',async t=>{
+test('automatic local daylight changes at 07 and 19 and survives reload',async t=>{
   const p=await open(t,{timezoneId:'Asia/Shanghai',reducedMotion:'reduce'});
   await p.clock.install({time:new Date('2026-12-23T22:59:30Z')});
   await p.goto(url+'tags/');
-  const check=async (mode,palette)=>{
-    assert.equal(await p.getAttribute('html','data-theme'),palette);
-    assert.equal(await p.getAttribute('#choices [aria-pressed=true]','data-value'),mode);
-  };
-  await check('auto','night');
+  const check=async theme=>assert.equal(await p.getAttribute('html','data-theme'),theme);
+  await check('night');
   await p.clock.fastForward(31000);
-  await check('auto','sky');
+  await check('day');
   await p.clock.fastForward(12*60*60*1000);
-  await check('auto','night');
-  await p.click('#theme');
-  await p.click('[data-value=mars]');
-  await p.clock.fastForward(12*60*60*1000);
+  await check('night');
   await p.reload();
-  await check('mars','mars');
-  await p.click('#theme');
-  await p.click('[data-value=auto]');
-  await check('auto','sky');
+  await check('night');
 });
 
 test('tablet hero and headline stay aligned across former breakpoints',async t=>{
@@ -654,16 +622,13 @@ test('category and tag planets match the selected destination',async t=>{
 });
 
 test('night mode follows the site palette across launch cards, banners and embedded posters',async t=>{
-  const p=await open(t,{colorScheme:'light',reducedMotion:'reduce'});
-  await p.addInitScript(()=>localStorage.getItem('bubu-theme') || localStorage.setItem('bubu-theme','sky'));
-  const choose=async value=>{
-    await p.click('#theme');
-    await p.click('#choices [data-value='+value+']');
-  };
+  const p=await open(t,{colorScheme:'light',reducedMotion:'reduce',timezoneId:'Asia/Shanghai'});
+  await p.clock.install({time:new Date('2026-12-24T04:00:00Z')});
+  const halfDay=()=>p.clock.fastForward(12*60*60*1000);
   await p.goto(url);
   const backgrounds=()=>p.locator('.launchpad a').evaluateAll(cards=>cards.map(a=>getComputedStyle(a).backgroundColor));
   const day=await backgrounds();
-  await choose('night');
+  await halfDay();
   const night=await backgrounds();
   assert.equal(new Set(night).size,3);
   assert.ok(night.every((color,i)=>color!==day[i]));
@@ -676,9 +641,9 @@ test('night mode follows the site palette across launch cards, banners and embed
     return pixels[0];
   };
   const dim=await brightness();
-  await choose('sky');
+  await halfDay();
   assert.ok(await brightness()>dim+45);
-  await choose('night');
+  await halfDay();
   assert.ok(Math.abs(await brightness()-dim)<5);
 });
 
@@ -701,7 +666,7 @@ test('tablet reading preserves line width and mobile tables follow the reading c
   await p.waitForSelector('.reader aside details:not([open]) summary');
   assert.equal(await p.locator('.article-title h1').textContent(),'Java 线程池：队列加倍，为什么反而更慢？');
   assert.equal(await p.locator('.trail .demo-link').getAttribute('href'),'/labs/thread-pool/');
-  await p.click('#theme');
+  await p.click('#display-settings');
   const table=p.locator('.content > table').first();
   for(const [key,size] of [['Home',14],['End',18]]){
     await p.locator('#reading').press(key);
@@ -744,14 +709,14 @@ test('cat banner follows motion preferences and retains the original still',asyn
   assert.equal(await p.locator('.wave-art.active').count(),0);
   await p.evaluate(()=>window.scrollTo(0,0));
   await playing();
-  await p.click('#theme');
+  await p.click('#display-settings');
   await p.uncheck('#motion');
   await still();
   loops.length=0;
   await p.reload();
   await still();
   assert.deepEqual(loops,[]);
-  await p.click('#theme');
+  await p.click('#display-settings');
   await p.check('#motion');
   await playing();
   loops.length=0;
@@ -789,7 +754,7 @@ test('data saving skips animation and media errors leave the original cover usab
     if(location.search==='?save')Object.defineProperty(navigator,'connection',{value:{saveData:true}});
   });
   await p.goto(url+'?save');
-  await p.waitForSelector('.cockpit');
+  await p.waitForSelector('.scene-art img');
   assert.deepEqual(requests,[]);
   await p.route('**/typing.mp4',r=>r.abort());
   await p.goto(url);
@@ -799,13 +764,12 @@ test('data saving skips animation and media errors leave the original cover usab
   assert.ok(await p.locator('.home-links .cta').isVisible());
 });
 
-test('cat cover, favicon, project links and flight switch',async t=>{
+test('cat cover, favicon and project links fit mobile and desktop',async t=>{
   const p=await open(t,{viewport:{width:390,height:844}});
   const requests=[];
   p.on('request',r=>{if(r.url().includes('/scene.'))requests.push(r.url())});
   await p.goto(url);
   await p.waitForSelector('.scene-art img');
-  assert.equal(await p.locator('html').getAttribute('data-scene'),'cat');
   assert.equal(await p.locator('.brand img').getAttribute('src'),'/orbits/cat.png');
   assert.equal(await p.locator('link[rel=icon]').getAttribute('href'),'/favicon.svg?cat');
   assert.ok(await p.locator('.scene-art img').evaluate(img=>img.naturalWidth>1000));
@@ -820,12 +784,6 @@ test('cat cover, favicon, project links and flight switch',async t=>{
     assert.ok(hero.height<=hero.width);
   }
   assert.deepEqual(requests,[]);
-  await p.click('#change-scene');
-  await p.waitForSelector('[data-scene=flight] .cockpit');
-  await p.click('#change-scene');
-  await p.reload();
-  await p.waitForSelector('[data-scene=cat] .scene-art');
-  assert.equal(await p.locator('.live canvas').count(),0);
 });
 
 test('illustrated indexes share covers, link to filtered lists and fit small screens',async t=>{
@@ -852,89 +810,37 @@ test('illustrated indexes share covers, link to filtered lists and fit small scr
   }
 });
 
-test('short screens keep flight controls and the following section in view',async t=>{
+test('short screens keep the cat banner and the following section in view',async t=>{
   const p=await open(t);
   await p.goto(url,{waitUntil:'domcontentloaded'});
   for(const [width,height] of [[844,390],[320,568]]){
     await p.setViewportSize({width,height});
-    const rect=await p.locator('.cockpit').boundingBox();
+    const rect=await p.locator('.banner.home').boundingBox();
     assert.ok(rect.y+rect.height<height);
     assert.ok((await p.locator('#latest').boundingBox()).y<height);
   }
 });
 
-test('mobile: late 3D does not move the latest article',async t=>{
+test('mobile: loading the typing animation does not move the following section',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},deviceScaleFactor:3});
   let release;
   const wait=new Promise(r=>release=r);
-  await p.route('**/scene*.js',async route=>{await wait;await route.continue()});
-  await p.addInitScript(()=>Object.defineProperty(navigator,'hardwareConcurrency',{value:8}));
-  await p.addInitScript(()=>localStorage.setItem('bubu-scene','flight'));
-  const scene=p.waitForRequest('**/scene*.js');
+  await p.route('**/typing.mp4',async route=>{await wait;await route.continue()});
+  const video=p.waitForRequest('**/typing.mp4');
   await p.goto(url,{waitUntil:'domcontentloaded'});
-  await scene;
+  await video;
   const top=async()=>(await p.locator('#latest').boundingBox()).y;
   const before=await top();
   release();
-  await p.waitForSelector('.flight.live');
+  await p.waitForSelector('.scene-art video.playing');
   assert.equal(await top(),before);
   assert.ok(before<844);
-  assert.ok(await p.locator('.flight canvas').evaluate(c=>c.width<=390*1.6&&c.height>0));
-});
-
-test('WebGL failure and context loss both allow an explicit retry',async t=>{
-  const p=await open(t);
-  await p.addInitScript(()=>{
-    localStorage.setItem('bubu-art','space');
-    const original=HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext=function(type,...args){
-      if(type==='webgl2'&&!window.allowGL)return null;
-      return original.call(this,type,...args);
-    };
-  });
-  await p.goto(url);
-  await p.waitForSelector('html[data-art=classic]');
-  await p.click('#theme');
-  assert.equal(await p.isChecked('#art'),false);
-  await p.evaluate(()=>window.allowGL=true);
-  await p.check('#art');
-  await p.waitForSelector('.live canvas');
-  await p.locator('.flight canvas').evaluate(c=>c.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
-  await p.waitForSelector('html[data-art=classic]');
-  await p.check('#art');
-  await p.waitForSelector('.live canvas');
-});
-
-test('classic releases GL, and no longer draws on theme changes or resize',async t=>{
-  const p=await open(t);
-  await p.addInitScript(()=>{
-    localStorage.setItem('bubu-art','space');
-    window.draws=0;
-    const gl=WebGL2RenderingContext.prototype;
-    const draw=gl.drawElements;
-    gl.drawElements=function(...args){window.draws++;return draw.apply(this,args)};
-  });
-  await p.goto(url);
-  await p.waitForSelector('.live canvas');
-  await p.evaluate(()=>{window.oldGL=document.querySelector('.flight canvas').getContext('webgl2')});
-  await p.click('#theme');
-  await p.uncheck('#art');
-  await p.waitForFunction(()=>window.oldGL.isContextLost());
-  const previous=await p.evaluate(()=>window.draws);
-  assert.ok(previous>0);
-  await p.click('[data-value=night]');
-  await p.setViewportSize({width:780,height:600});
-  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-  assert.equal(await p.evaluate(()=>window.draws),previous);
-  await p.click('#theme');
-  await p.check('#art');
-  await p.waitForFunction(n=>window.draws>n,previous);
 });
 
 test('no JavaScript: no inert controls and a usable article link',async t=>{
   const p=await open(t,{javaScriptEnabled:false});
   await p.goto(url);
-  assert.equal(await p.locator('.flight button:visible').count(),0);
+  assert.equal(await p.locator('#display-settings:visible, .scene-art button:visible').count(),0);
   assert.equal(await p.locator('.cta').getAttribute('href'),'/games/');
   assert.ok(await p.locator('#articles h3 a').first().isVisible());
   assert.equal(await p.locator('.home-links a[href="#haven"]:visible').count(),0);
@@ -946,45 +852,6 @@ test('no JavaScript: no inert controls and a usable article link',async t=>{
   await p.waitForURL(url+'games/');
   await p.goto(url+'journal/');
   assert.ok(await p.locator('.shortcuts a').first().isVisible());
-});
-
-test('low-end hardware skips the scene bundle until explicit opt-in',async t=>{
-  const p=await open(t,{viewport:{width:390,height:844}});
-  let requests=0;
-  p.on('request',req=>{if(req.url().includes('/scene.'))requests++});
-  await p.addInitScript(()=>Object.defineProperty(navigator,'hardwareConcurrency',{value:2}));
-  await p.goto(url);
-  await p.click('#theme');
-  assert.equal(await p.isChecked('#art'),false);
-  assert.equal(requests,0);
-  await p.check('#art');
-  await p.waitForSelector('.live canvas');
-  assert.equal(requests,1);
-  await p.reload();
-  await p.waitForSelector('.live canvas');
-});
-
-test('sustained slow rendering falls back but a manual override wins',async t=>{
-  const p=await open(t);
-  await p.addInitScript(()=>{
-    Object.defineProperty(navigator,'hardwareConcurrency',{value:8});
-    localStorage.setItem('bubu-scene','flight');
-    const raf=window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame=callback=>raf(time=>callback(time*10));
-  });
-  await p.goto(url);
-  await p.waitForSelector('.flight.live');
-  await p.waitForSelector('html[data-art=classic]');
-  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu-art')),null);
-  await p.click('#theme');
-  await p.check('#art');
-  await p.waitForSelector('.flight.live');
-  await p.evaluate(()=>new Promise(done=>{
-    let count=0;
-    function frame(){if(++count>32)done();else requestAnimationFrame(frame)}
-    requestAnimationFrame(frame);
-  }));
-  assert.equal(await p.locator('.flight.live').count(),1);
 });
 
 test('updates, RSS destinations, social covers and log filters',async t=>{
@@ -1430,7 +1297,7 @@ test('galaxy launches, particle bursts, keyboard controls and motion preference'
   await p.click('#special');
   assert.equal(await p.locator('#score').textContent(),'冰蓝星尘');
   await p.emulateMedia({reducedMotion:'no-preference'});
-  await p.click('#theme');
+  await p.click('#display-settings');
   await p.uncheck('#motion');
   await p.waitForSelector('#toggle[data-paused=true]');
   for(const width of [320,375,768,1280]){

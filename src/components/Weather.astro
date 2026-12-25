@@ -18,7 +18,7 @@ import {CloudRain,Sun,RefreshCw,Telescope,X} from '@lucide/astro';
   <button id="weather" aria-pressed="false"><CloudRain size={16}/><Sun size={16}/><span>下点雨</span></button>
 </div>
 <style>
-  :global([data-scene=flight]) .forecast,.forecast[hidden]{display:none}
+  .forecast[hidden]{display:none}
   .forecast{display:flex;align-items:center;justify-content:space-between;margin:9px 0 0;gap:6px;color:var(--muted)}
   .forecast button{display:flex;width:auto;height:auto;min-height:40px;gap:7px;text-align:left;font-size:14px}
   b{color:var(--ink);font-size:13px;margin-right:5px;white-space:nowrap}

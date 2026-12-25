@@ -9,10 +9,9 @@ const preview = new URLSearchParams(location.search).get('event');
 
 function busy(){
   return document.hidden || reduced.matches || root.dataset.motion === 'off' ||
-    (root.dataset.scene === 'flight' && location.pathname === '/') ||
     (!preview && (root.hasAttribute('data-preview') || root.hasAttribute('data-shower'))) ||
     !!document.fullscreenElement || !!document.querySelector(
-      'dialog[open], #warp:not([hidden]), .immersive, #choices:not([hidden]), #nav.expanded, input:focus, textarea:focus, [contenteditable]:focus'
+      'dialog[open], #warp:not([hidden]), #choices:not([hidden]), #nav.expanded, input:focus, textarea:focus, [contenteditable]:focus'
     );
 }
 
@@ -65,7 +64,7 @@ function schedule(){
     stop?.();
   }
   const observer = new MutationObserver(() => { if (busy()) cancel() });
-  observer.observe(root,{attributes:true,attributeFilter:['data-motion','data-scene','data-preview','data-shower']});
+  observer.observe(root,{attributes:true,attributeFilter:['data-motion','data-preview','data-shower']});
   for (const type of ['keydown','pointerdown','resize','scroll','wheel']){
     window.addEventListener(type,interact,{signal,passive:true});
   }

@@ -63,7 +63,7 @@ export function play(name:string) {
   }
 
   function gravity(){
-    const icons = visible('.brand img,.tools > a > svg,.tools > button:not(#theme) > svg,.home-links svg,.forecast button svg,.section svg,.launchpad span svg,.kicker svg,.browse button svg,.port h2 svg,.caption svg,.row button svg,.shore button svg,.shore-links svg,.sky-pin,.plane,.twinkle');
+    const icons = visible('.brand img,.tools > a > svg,.tools > button:not(#display-settings) > svg,.home-links svg,.forecast button svg,.section svg,.launchpad span svg,.kicker svg,.browse button svg,.port h2 svg,.caption svg,.row button svg,.shore button svg,.shore-links svg,.sky-pin,.plane,.twinkle');
     const targets = icons.filter(({box})=>box.width<130 && box.y>4).slice(0,22);
     for(const [i,{element,box}] of targets.entries()){
       const lift = Math.min(box.top-3,rand(15,35));
