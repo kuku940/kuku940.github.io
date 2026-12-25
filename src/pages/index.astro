@@ -1,5 +1,5 @@
 ---
-import {ArrowRight, Gamepad2, Orbit, PenLine} from '@lucide/astro';
+import {ArrowRight, Gamepad2, Orbit, PenLine, Mail} from '@lucide/astro';
 import Banner from '../Banner.astro';
 import Layout from '../Layout.astro';
 import Launchpad from '../Launchpad.astro';
@@ -9,6 +9,7 @@ import PostTitle from '../components/PostTitle.astro';
 import {latest} from '../posts';
 import {destination} from '../kinds.mjs';
 import {catalogCover} from '../components/posters';
+import Haven from '../haven/Haven.astro';
 import Deck from '../play/Deck.astro';
 import Portal from '../play/Portal.astro';
 const notes=latest.filter(p=>!['tool','game','lab'].includes(p.kind)).slice(0,3);
@@ -19,6 +20,7 @@ const notes=latest.filter(p=>!['tool','game','lab'].includes(p.kind)).slice(0,3)
     <section aria-labelledby="today">
       <div class="section">
         <h2 id="today"><Gamepad2 size={28} fill="var(--pop)"/>今天玩点什么</h2>
+        <a id="post-alert" href="#haven" hidden aria-label="有封回信，去我的小宇宙拆信"><Mail size={17}/><span>有封回信</span></a>
         <a href="/games/">游乐场 <ArrowRight size={17}/></a>
       </div>
       <Launchpad/>
@@ -31,6 +33,7 @@ const notes=latest.filter(p=>!['tool','game','lab'].includes(p.kind)).slice(0,3)
       <Deck/>
     </section>
     <Portal/>
+    <Haven/>
     <section id="articles" aria-labelledby="notes">
       <div class="section">
         <h2 id="notes"><PenLine size={23}/>最近写了些什么</h2>
@@ -53,6 +56,12 @@ const notes=latest.filter(p=>!['tool','game','lab'].includes(p.kind)).slice(0,3)
 </Layout>
 <style>
   #universe{scroll-margin:25px}
+  #post-alert[hidden]{display:none}
+  #post-alert{white-space:nowrap;color:#17204a;font-size:14px;font-weight:750;background:#ffe18a;border-radius:24px;padding:6px 13px;gap:6px;margin-right:10px}
+  #post-alert svg{fill:#ff975f}
+  #post-alert:hover{background:#ffcf44}
+  @media(max-width:700px){#post-alert{font-size:12px;gap:4px;padding:5px 9px;margin:0}}
+  @media(max-width:355px){#post-alert{padding:5px 7px;gap:0}#post-alert svg{display:none}}
   .section a{color:var(--muted)}
   .section a:hover{color:var(--accent)}
   h2 :global(svg){color:var(--navy);background:var(--gold);padding:4px;border-radius:10px;width:34px;height:34px;transform:rotate(-8deg)}

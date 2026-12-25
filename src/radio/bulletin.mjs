@@ -1,4 +1,5 @@
 // Only the last event code leaves the sandbox. Star names and wishes stay private.
+import {recordDelivery} from '../haven/world.mjs';
 const key='bubu:orbit-news:v1';
 export const reports={
   nova:['一颗太阳提前下班','附近居民连夜撤离。天文台在现场捡到半根橘色猫毛，嫌疑人坚称自己只碰了一下那个红按钮。'],
@@ -8,6 +9,7 @@ export const reports={
   mail:['一封绕过双星的信','邮戳还烫着呢。信封里只有一小截橘围巾，和一张纸条。「调到 233.3，我有句话想当面说。」'],
 };
 export function publish(event){
+  if(event==='mail')recordDelivery();
   try{localStorage.setItem(key,event);localStorage.removeItem(key+':read')}catch{}
 }
 export function latest(){

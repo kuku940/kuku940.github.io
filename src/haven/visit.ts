@@ -1,0 +1,205 @@
+import {dayOf,skyNames,skyOf,stops,restore,key,reply,post,openLetter,gifts} from './world.mjs';
+import {draw,type Scene} from './paint';
+
+const root=document.querySelector<HTMLElement>('#haven')!;
+const get=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
+const canvas=get<HTMLCanvasElement>('#globe'),ctx=canvas.getContext('2d')!;
+const spin=get('#spin'),mailbox=get('#mailbox'),greeting=get('#greeting'),voyage=get<HTMLAnchorElement>('#voyage');
+const dialog=get<HTMLDialogElement>('dialog'),heading=get('#letter-heading'),historyButton=get('#history');
+const input=get<HTMLInputElement>('#naming input'),album=get('#album');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const shortcut=document.getElementById('post-alert')!;
+let world=restore(null),day=dayOf(),scene:Scene,persistent=true;
+let width=0,height=0,angle=0,time=0,visible=false,last=0,frame=0,timer=0;
+let page='',picked=-1;
+function read(){
+  if(!persistent)return;
+  try{
+    const raw=localStorage.getItem(key);
+    world=restore(raw);
+    if(!raw)save();
+  }catch{persistent=false}
+}
+function save(){
+  if(persistent)try{localStorage.setItem(key,JSON.stringify(world))}catch{persistent=false}
+}
+function recent(path:string){
+  try{return Number(localStorage.getItem('bubu:recent:'+path))||0}catch{return 0}
+}
+function paint(){
+  if(width&&height)draw(ctx,width,height,scene,time,angle);
+}
+function animate(now:number){
+  if(now-last>48){
+    time+=Math.min(.1,(now-last)/1000);last=now;paint();
+  }
+  frame=requestAnimationFrame(animate);
+}
+function schedule(){
+  cancelAnimationFrame(frame);
+  if(visible&&!dialog.open&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.motion!=='off'){
+    last=performance.now();
+    frame=requestAnimationFrame(animate);
+  }else paint();
+}
+function resize(){
+  width=canvas.clientWidth;height=canvas.clientHeight;
+  const scale=Math.min(devicePixelRatio,2);
+  canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+  ctx.setTransform(scale,0,0,scale,0,0);
+  paint();
+}
+function update(){
+  const now=new Date();
+  day=dayOf(now);
+  const visits=stops.map(stop=>({stop,at:recent(stop[1])})).sort((a,b)=>b.at-a.at);
+  const visited=visits.filter(v=>v.at>0);
+  const seen=new Set(visited.map(v=>v.stop[0]));
+  const targets=stops.filter(stop=>!seen.has(stop[0]));
+  const trip=targets.length?targets[(day+world.seed)%targets.length]:stops[day%stops.length];
+  const ready=!!world.pending&&world.pending.day<day;
+  scene={seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
+  get('time').textContent=(now.getMonth()+1)+' 月 '+now.getDate()+' 日';
+  get('.skyline span').textContent=skyNames[skyOf(day)];
+  get('#rename b').textContent=world.name;
+  get('#rename').setAttribute('aria-label',world.name+'，给星球改名');
+  get('#mailbox span').textContent=ready?'拆开回信':world.pending?'查看信箱':'寄张明信片';
+  mailbox.toggleAttribute('data-ready',ready);
+  mailbox.hidden=!persistent;
+  shortcut.hidden=!ready;
+  voyage.href=trip[0]==='race'?'/games/neon-overpass/?play':trip[1];
+  get('#voyage span').textContent=trip[2];
+  voyage.title=trip[3];
+  const latest=visited[0];
+  const text=ready?'一封远方的回信，刚刚落在屋顶上。':
+    world.pending?'明信片已经出发，明天记得来收信。':
+    latest&&dayOf(new Date(latest.at))===day?latest.stop[4]:
+    !targets.length?'小猫把望远镜擦亮了。今天想去哪里？':trip[3];
+  greeting.textContent=persistent?text:'浏览器未开启本地存储，暂时无法保存小星球和回信。';
+  get('#souvenir').title='保存「'+world.name+'」今天的风景';
+  clearTimeout(timer);
+  timer=window.setTimeout(refresh,new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime()-now.getTime()+100);
+  paint();
+}
+function refresh(){
+  read();update();
+  if(dialog.open&&page!=='naming'&&page!=='letter')inbox();
+}
+function show(next:string,title:string){
+  page=next;
+  for(const id of ['naming','writing','letter','in-transit','album'])get('#'+id).hidden=id!==page;
+  heading.textContent=title;
+  historyButton.hidden=next==='naming'||(!world.album.length&&next!=='album');
+  get('#history span').textContent=next==='album'?'返回信箱':'过去的信 · '+world.album.length;
+  if(!dialog.open)dialog.showModal();
+  schedule();
+  if(next==='naming')input.select();else heading.focus({preventScroll:true});
+  dialog.scrollTop=0;
+}
+function letter(index:number){
+  const item=world.album[index],message=reply(world,item);
+  picked=index;
+  get('.to').textContent='致「'+world.name+'」的你';
+  get('.story').textContent=message.line;
+  get('.from').textContent='—— '+message.sender;
+  get('#take').textContent='去看看'+message.keepsake;
+  show('letter','来自'+message.sender+'的信');
+}
+function inbox(){
+  if(!persistent){dialog.close();update();return}
+  if(openLetter(world,day)){
+    save();update();
+    if(!persistent){dialog.close();return}
+    letter(0);
+  }else if(world.pending){
+    get('#in-transit p').textContent='你寄出的「'+gifts[world.pending.kind as keyof typeof gifts].label+'」正在穿越银河。';
+    show('in-transit','信在路上了');
+  }else show('writing','今天想寄走什么？');
+}
+get('#rename').onclick=()=>{
+  read();input.value=world.name;show('naming','给这颗星球取个名字');
+};
+get('#naming').onsubmit=e=>{
+  e.preventDefault();
+  const value=input.value.trim();
+  if(!value){input.focus();return}
+  read();world.name=value;save();update();dialog.close();
+};
+mailbox.onclick=()=>{read();update();inbox()};
+get('#fold').onclick=()=>dialog.close();
+dialog.onclose=()=>{page='';schedule()};
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+for(const button of root.querySelectorAll<HTMLButtonElement>('[data-send]')){
+  button.onclick=()=>{
+    read();
+    if(post(world,button.dataset.send,dayOf()))save();
+    update();inbox();
+  };
+}
+historyButton.onclick=()=>{
+  if(page==='album'){inbox();return}
+  album.replaceChildren();
+  world.album.forEach((item:{day:number,kind:string},index:number)=>{
+    const button=document.createElement('button');
+    const date=new Date((item.day+1)*86400000);
+    button.textContent=(date.getUTCMonth()+1)+' 月 '+date.getUTCDate()+' 日　'+reply(world,item).sender;
+    button.onclick=()=>letter(index);
+    album.append(button);
+  });
+  show('album','最近收到的信');
+};
+get('#take').onclick=()=>{
+  const pos:Record<string,number>={light:-.74,rain:-1.36,cloud:-1.74,plane:1.86};
+  const kind=world.album[picked]?.kind;
+  if(kind){
+    angle=-pos[kind];
+    greeting.textContent='收到了'+gifts[kind as keyof typeof gifts].keepsake+'，已经放在星球上了。';
+  }
+  dialog.close();paint();spin.focus({preventScroll:true});
+};
+let drag:{id:number,x:number,start:number}|undefined;
+let moved=false;
+spin.onpointerdown=e=>{
+  if(e.button!==0||drag)return;
+  spin.setPointerCapture(e.pointerId);
+  moved=false;drag={id:e.pointerId,x:e.clientX,start:angle};
+};
+spin.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(Math.abs(e.clientX-drag.x)>4)moved=true;
+  angle=drag.start+(e.clientX-drag.x)*Math.PI/Math.max(130,spin.offsetWidth*.6);paint();
+};
+spin.onlostpointercapture=()=>{drag=undefined};
+spin.onclick=e=>{
+  if(e.detail===0||!moved){angle+=Math.PI/4;paint()}
+};
+spin.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
+  e.preventDefault();
+  angle=e.key==='Home'?0:angle+(e.key==='ArrowLeft'?-1:1)*Math.PI/8;paint();
+};
+get('#souvenir').onclick=()=>{
+  const card=document.createElement('canvas');
+  card.width=1600;card.height=1120;
+  const c=card.getContext('2d')!;
+  c.scale(2.5,2.5);c.fillStyle='#fff5dc';c.fillRect(0,0,640,448);
+  c.save();c.translate(14,14);c.beginPath();c.rect(0,0,612,354);c.clip();
+  draw(c,612,354,scene,time,angle,true);c.restore();
+  c.fillStyle='#172149';c.font='900 28px system-ui';c.fillText(world.name,26,418,350);
+  c.textAlign='right';c.font='600 15px system-ui';c.fillText('不卜宇宙邮局   ✦   '+new Date(day*86400000).toISOString().slice(0,10),612,413);
+  const a=document.createElement('a');
+  a.href=card.toDataURL('image/png');a.download=world.name+'-星球明信片.png';a.click();
+};
+
+root.hidden=false;
+refresh();resize();
+new ResizeObserver(resize).observe(canvas);
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
+new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+reduced.addEventListener('change',schedule);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();schedule()});
+addEventListener('pageshow',()=>{refresh();schedule()});
+addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(timer)});
+addEventListener('storage',event=>{
+  if(!event.key||event.key===key||event.key.startsWith('bubu:recent:'))refresh();
+});

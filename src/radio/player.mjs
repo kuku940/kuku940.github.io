@@ -1,3 +1,4 @@
+import {recordTuning} from '../haven/world.mjs';
 import {PolySynth,Synth,Volume,start,getTransport,getDraw,Limiter} from 'tone';
 import {songs,encode,decode,chord,variation} from './score.mjs';
 
@@ -148,6 +149,7 @@ async function begin(){
     adjust();
     playing=true;
     engine.transport.start();
+    recordTuning();
     play.setAttribute('aria-pressed','true');
     play.ariaLabel=play.title='暂停';
   }catch{stop();say('无法启动音频，请检查浏览器声音设置')}

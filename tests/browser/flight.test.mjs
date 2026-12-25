@@ -920,7 +920,7 @@ test('mobile: late 3D does not move the latest article',async t=>{
   await p.waitForSelector('.flight.live');
   assert.equal(await top(),before);
   assert.ok(before<844);
-  assert.ok(await p.locator('canvas').evaluate(c=>c.width<=390*1.6&&c.height>0));
+  assert.ok(await p.locator('.flight canvas').evaluate(c=>c.width<=390*1.6&&c.height>0));
 });
 
 test('WebGL failure and context loss both allow an explicit retry',async t=>{
@@ -940,7 +940,7 @@ test('WebGL failure and context loss both allow an explicit retry',async t=>{
   await p.evaluate(()=>window.allowGL=true);
   await p.check('#art');
   await p.waitForSelector('.live canvas');
-  await p.locator('canvas').evaluate(c=>c.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
+  await p.locator('.flight canvas').evaluate(c=>c.dispatchEvent(new Event('webglcontextlost',{cancelable:true})));
   await p.waitForSelector('html[data-art=classic]');
   await p.check('#art');
   await p.waitForSelector('.live canvas');
@@ -957,7 +957,7 @@ test('classic releases GL, and no longer draws on theme changes or resize',async
   });
   await p.goto(url);
   await p.waitForSelector('.live canvas');
-  await p.evaluate(()=>{window.oldGL=document.querySelector('canvas').getContext('webgl2')});
+  await p.evaluate(()=>{window.oldGL=document.querySelector('.flight canvas').getContext('webgl2')});
   await p.click('#theme');
   await p.uncheck('#art');
   await p.waitForFunction(()=>window.oldGL.isContextLost());
@@ -1086,6 +1086,64 @@ test('continue reading restores progress, respects ordinary links and clears on 
   assert.equal(await progress.getAttribute('aria-valuenow'),'100');
   await p.goto(url,{waitUntil:'domcontentloaded'});
   assert.ok(await p.isHidden('#resume-reading'));
+});
+
+test('my universe: a new sky and a collectible reply after local midnight',async t=>{
+  const p=await open(t,{viewport:{width:320,height:745},reducedMotion:'reduce',timezoneId:'Asia/Shanghai'});
+  await p.clock.setFixedTime(new Date('2026-12-31T23:57:00+08:00'));
+  await p.goto(url);
+  assert.ok(await p.isHidden('#post-alert'));
+  const today=await p.locator('.skyline span').innerText();
+  await p.click('#rename');
+  await p.fill('#naming input','汽水星');
+  await p.click('#naming button');
+  await p.click('#mailbox');
+  await p.click('[data-send=cloud]');
+  assert.ok(await p.isVisible('#in-transit'));
+  await p.keyboard.press('Escape');
+  await p.reload();
+  assert.equal(await p.innerText('#rename b'),'汽水星');
+  assert.equal(await p.innerText('#mailbox span'),'查看信箱');
+  await p.clock.setFixedTime(new Date('2027-01-01T00:01:00+08:00'));
+  await p.reload();
+  assert.notEqual(await p.innerText('.skyline span'),today);
+  await p.click('#post-alert');
+  assert.equal(await p.innerText('#mailbox span'),'拆开回信');
+  await p.click('#mailbox');
+  const story=await p.innerText('#letter .story');
+  assert.match(story,/云/);
+  await p.click('#take');
+  assert.match(await p.innerText('#greeting'),/云朵树/);
+  const snap=()=>p.locator('#globe').evaluate(c=>c.toDataURL());
+  const before=await snap();
+  await p.press('#spin','ArrowRight');
+  assert.notEqual(await snap(),before);
+  const download=p.waitForEvent('download');
+  await p.click('#souvenir');
+  const png=await sharp(await (await download).path()).metadata();
+  assert.deepEqual([png.width,png.height],[1600,1120]);
+  await p.reload();
+  await p.click('#mailbox');
+  await p.click('#history');
+  assert.equal(await p.locator('#album button').count(),1);
+  await p.click('#album button');
+  assert.equal(await p.innerText('#letter .story'),story);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});
+
+test('my universe: listening and a real twin-star delivery appear on the home planet',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url+'radio/');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:recent:/radio/')),null);
+  await p.click('#fm-next');
+  await p.goto(url);
+  assert.match(await p.innerText('#greeting'),/电台/);
+  await p.goto(url+'binary/?play');
+  await p.click('#g-flight');
+  await p.waitForSelector('#g-letter:visible');
+  await p.goto(url);
+  await p.click('#mailbox');
+  assert.match(await p.innerText('#in-transit'),/纸飞机/);
 });
 
 test('home routes cover all six stops and the two surprise links skip the last stop',async t=>{

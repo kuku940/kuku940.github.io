@@ -1,3 +1,4 @@
+import {recordTuning} from '../haven/world.mjs';
 import {postcard} from './postcard.mjs';
 import {stations,presets,secret,slotFor,lockAt,frequencyAt} from './programs.mjs';
 import {reports,latest,unread,markRead} from './bulletin.mjs';
@@ -15,6 +16,14 @@ let channel,position,story,bulletin,drag;
 const save=$('#fm-save'),portrait=$('.fm-art');
 const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motion!=='off';
 let panel=0;
+// Listening requires an interaction. Opening the default station alone doesn't count.
+receiver.addEventListener('click',event=>{
+  if(event.target.closest('[data-fm],#fm-prev,#fm-seek,#fm-next,#fm-knob,#fm-options button'))recordTuning();
+});
+range.addEventListener('input',recordTuning,{once:true});
+knob.addEventListener('keydown',event=>{
+  if(['Home','End','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))recordTuning();
+});
 function scene(index,signal=1){
   const changed=panel!==index;
   panel=index;

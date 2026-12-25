@@ -1,0 +1,137 @@
+---
+import {Globe2, Download, PencilLine, Mail, ArrowUpRight, MoveHorizontal, X, Cloud, Sunset, Droplets, Send, BookHeart} from '@lucide/astro';
+import {gifts} from './world.mjs';
+---
+<section id="haven" aria-labelledby="my-universe" hidden>
+  <div class="section">
+    <h2 id="my-universe"><Globe2 size={27}/>我的小宇宙</h2>
+    <button id="souvenir"><Download size={16}/>存为明信片</button>
+  </div>
+  <div class="vista">
+    <canvas id="globe" aria-hidden="true"></canvas>
+    <button id="spin" aria-label="转动星球，可拖动或使用左右方向键">
+      <span><MoveHorizontal size={16}/>拖动星球</span>
+    </button>
+    <div class="address">
+      <p class="skyline"><i></i><time></time><span></span></p>
+      <button id="rename" aria-label="给星球改名"><b></b><PencilLine size={18}/></button>
+      <p id="greeting" aria-live="polite"></p>
+      <div class="actions">
+        <button id="mailbox"><Mail size={18}/><span>寄张明信片</span></button>
+        <a id="voyage"><span></span><ArrowUpRight size={16}/></a>
+      </div>
+    </div>
+  </div>
+  <dialog id="island-dialog" aria-labelledby="letter-heading">
+    <div class="paper">
+      <button id="fold" aria-label="关闭"><X size={21}/></button>
+      <small class="postmark">不卜宇宙邮局 <span>✦</span></small>
+      <h3 id="letter-heading" tabindex="-1"></h3>
+      <form id="naming" hidden>
+        <input aria-label="星球名" autocomplete="off" maxlength="10" required placeholder="给小星球起个名字"/>
+        <button type="submit">就叫这个</button>
+      </form>
+      <div id="writing" hidden>
+        <p>挑一样东西，寄给远方的朋友。明天再来，看看对方捎回了什么。</p>
+        <div class="souvenirs">
+          {([['cloud',Cloud],['light',Sunset],['rain',Droplets]] as const).map(([kind,Icon])=>
+            <button data-send={kind}><Icon size={33}/>{gifts[kind].label}<Send size={15}/></button>)}
+        </div>
+      </div>
+      <div id="in-transit" hidden>
+        <p></p><p>明天回到这颗星球就能拆信，晚几天来也没关系。</p>
+      </div>
+      <div id="letter" hidden>
+        <p class="to"></p><p class="story"></p><p class="from"></p>
+        <button id="take"></button>
+      </div>
+      <div id="album" hidden></div>
+      <button id="history" hidden><BookHeart size={17}/><span>过去的信</span></button>
+      <p id="storage-note">星球和信件只保存在当前浏览器。清除网站数据后会重置。</p>
+    </div>
+  </dialog>
+</section>
+<script>
+  import './visit';
+</script>
+<style>
+  #haven{container-type:inline-size;scroll-margin-top:24px}
+  #haven [hidden]{display:none}
+  #my-universe svg{color:var(--navy);background:var(--mint);padding:4px;border-radius:10px;width:34px;height:34px;transform:rotate(-8deg)}
+  button,#voyage,#spin span{display:inline-flex;gap:7px;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1.35;width:auto}
+  #souvenir{color:var(--muted);order:2}
+  #souvenir:hover{color:var(--accent)}
+  .vista{position:relative;isolation:isolate;overflow:hidden;background:#101c48;color:#fff9e9;border-radius:23px;margin-top:15px;height:312px}
+  .vista:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#0c1743ec 0%,#0e1946d9 23%,#101b4977 42%,transparent 65%)}
+  #globe{position:absolute;width:100%;height:100%;inset:0;z-index:-2}
+  #spin{position:absolute;inset:0 0 0 47%;height:100%;width:53%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:-6px;border-radius:23px}
+  #spin:active{cursor:grabbing}
+  #spin span{pointer-events:none;position:absolute;bottom:12px;right:15px;background:#0b1c4f94;border-radius:80px;padding:5px 12px;color:#fffdfa;font-size:12px;font-weight:600}
+  #spin:hover span{background:#0b1c4fbd}
+  .address{padding-left:5%;height:100%;width:48%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+  .skyline{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#f3ecff}
+  .skyline i{width:7px;height:7px;border-radius:50%;background:#fbe474;box-shadow:0 0 10px #ffee9a}
+  .skyline time{font-variant-numeric:tabular-nums}
+  .skyline span{color:#ffdf85}
+  #rename{color:inherit;gap:12px;max-width:100%;margin-top:8px;height:auto;justify-content:flex-start}
+  #rename b{font-size:clamp(29px,4.6cqw,46px);letter-spacing:.025em;line-height:1.38;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-weight:900}
+  #rename svg{opacity:.74}
+  #rename:hover svg,#voyage:hover{color:#ffdc73}
+  #greeting{font-size:clamp(14px,1.55cqw,16px);color:#f4f3ff;line-height:1.6;margin-top:6px;max-width:24em;text-wrap:pretty}
+  .actions{display:flex;align-items:center;gap:clamp(12px,2.6cqw,30px);margin-top:24px}
+  #mailbox,#take,#naming button{background:#ffdb62;color:#17204a;border-radius:50px;padding:0 19px;height:43px;box-shadow:0 3px #ee8d49;white-space:nowrap}
+  #mailbox:hover,#take:hover,#naming button:hover{background:#ffec97;transform:translateY(-1px)}
+  #mailbox[data-ready]{background:#ff875b;box-shadow:0 3px #cf422e}
+  #voyage{min-height:42px;color:#fff;gap:4px}
+  .vista :focus-visible{outline-color:var(--gold)}
+  #island-dialog{width:min(440px,92vw);max-height:90dvh;margin:auto;padding:6px;border:none;background:repeating-linear-gradient(-48deg,#e85e47 0 14px,#fff8df 14px 26px,#4e72b7 26px 40px,#fff8df 40px 52px);color:#18234e;overscroll-behavior:contain}
+  .paper{position:relative;background:#fffae9;padding:27px;border-radius:13px}
+  #fold{position:absolute;right:9px;top:9px;width:40px}
+  .postmark{font-weight:750;font-size:13px;color:#8e5038;letter-spacing:.15em}
+  .postmark span{color:#ff8545}
+  h3{margin:9px 0 15px;font-size:23px;outline:none}
+  .paper p{line-height:1.8;font-size:15px}
+  .paper button:hover{color:#813426}
+  #naming{align-items:stretch;gap:10px;flex-wrap:wrap}
+  #naming input{min-width:0;width:54%;flex:1 1 120px;background:white;border:1px solid #aba691;border-radius:12px;padding:8px 12px;color:#142452}
+  .souvenirs{display:flex;gap:9px;margin:19px 0}
+  .souvenirs button{flex:1;flex-direction:column;background:#d0edff;border-radius:12px;height:112px;font-size:14px;gap:8px}
+  .souvenirs button:nth-child(2){background:#ffd9b6}
+  .souvenirs button:nth-child(3){background:#e1dcff}
+  .souvenirs button:hover{transform:translateY(-3px)}
+  #letter .story{margin:8px 0;line-height:2;background:repeating-linear-gradient(transparent 0 calc(2em - 1px),#d7d4c4 calc(2em - 1px) 2em)}
+  .from{text-align:right;font-weight:700}
+  #take{margin-top:16px}
+  #album{max-height:42dvh;overflow:auto}
+  #album :global(button){width:100%;justify-content:flex-start;font-size:14px;border-bottom:1px dashed #d7d4c4;text-align:left}
+  #history{color:#374f88;margin-top:14px;font-size:14px}
+  #storage-note{font-size:12px;color:#726755;margin-top:15px;border-top:1px dashed #cfc6ad;padding-top:12px}
+  @container(max-width:800px){
+    .address{padding-left:4%}
+    #mailbox{padding-inline:14px}
+  }
+  @container(max-width:660px){
+    #my-universe{font-size:20px;gap:6px}
+    #my-universe svg{width:26px;height:26px;border-radius:7px;padding:3px}
+    #souvenir{font-size:13px;gap:4px}
+    .vista{height:auto;margin-top:10px;border-radius:18px;--space:clamp(236px,69cqw,330px)}
+    #globe,#spin{inset:0;height:var(--space);width:100%}
+    .vista:after{height:var(--space);background:linear-gradient(transparent 75%,#101c48 100%)}
+    .address{width:auto;margin-top:var(--space);height:auto;padding:0 6% 22px}
+    .skyline{font-size:12px;gap:7px;margin-bottom:3px}
+    #rename{margin-top:0}
+    #greeting{margin-top:2px;font-size:14px;max-width:none}
+    .actions{margin-top:14px;gap:16px;flex-wrap:wrap}
+    #spin span{font-size:11px;right:9px;bottom:4px}
+    #mailbox,#voyage{font-size:14px}
+  }
+  @container(max-width:340px){
+    #my-universe{font-size:18px}
+    #souvenir{font-size:12px}
+    .actions{gap:10px}
+    #mailbox,#voyage{font-size:13px;gap:4px}
+    #mailbox{padding-inline:12px}
+    .paper{padding:20px 16px}
+    .souvenirs button{font-size:13px}
+  }
+</style>
