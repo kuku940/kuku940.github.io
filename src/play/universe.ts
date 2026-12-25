@@ -1,20 +1,17 @@
+import {celestial} from './planets';
+import {evolve,previewPath,sunMass,type Orb as Body,type Kind} from './orbits';
 import {turn,colors,glow,circle,sparkle,planet,hole,sun,arc,random,spiral,type Ink} from './paint';
 import {Fireworks,names} from './fireworks';
 import type {Toy} from './catalog';
+import type {createLens} from './horizon';
 
 export type Point={x:number,y:number};
 type Moving=Point & {vx:number,vy:number};
 type Particle=Moving & {color:string,life:number,max:number};
-type Body=Moving & {r:number,color:string,trail:Point[],orbit?:number};
-const sunMass=1270000;
+type Moment={bodies:Body[],position:Point,target:Point,time:number,pulse:number,seed:number};
 const clamp=(x:number,max:number)=>Math.max(-max,Math.min(x,max));
 const belt=random(9);
 const rocks=Array.from({length:460},()=>({a:belt()*turn,d:158+belt()*21,r:belt()**3*1.42+.2}));
-function advance(b:Moving,dt:number){
-  const g=sunMass/Math.max(24,Math.hypot(b.x,b.y))**3;
-  b.vx-=g*b.x*dt;b.vy-=g*b.y*dt;
-  b.x+=b.vx*dt;b.y+=b.vy*dt;
-}
 function trace(b:Body,length:number){
   const prev=b.trail.at(-1);
   if(!prev||Math.hypot(prev.x-b.x,prev.y-b.y)>1.65){
@@ -32,16 +29,41 @@ export class Universe{
   sparks:Particle[]=[];
   dust=new Fireworks();
   trails=true;
+  kind:Kind='ocean';
+  view=0;
+  mergers=0;
+  impacts:(Point & {age:number,color:string})[]=[];
+  predicted:Point[]=[];
+  aimKey='';
   pulse=0;
   total=48;
   finale=0;
+  seed=0;
+  history:Moment[]=[];
+  lens?:ReturnType<typeof createLens>;
+  remember(){
+    if(this.history.length>=180)this.history.shift();
+    this.history.push({
+      time:this.time,pulse:this.pulse,seed:this.seed,
+      position:{...this.position},target:{...this.target},
+      bodies:this.bodies.map(b=>({...b,trail:b.trail.slice()}))
+    });
+  }
+  restore(index:number){
+    const frame=this.history[index];
+    this.time=frame.time;this.pulse=frame.pulse;this.seed=frame.seed;
+    this.position=this.limit(frame.position,22);
+    this.target=this.limit(frame.target,22);
+    this.bodies=frame.bodies.map(b=>({...b,...this.limit(b,b.r),trail:b.trail.slice()}));
+    this.finale=0;this.sparks=[];
+  }
   constructor(public mode:Toy['id']){}
   get size(){return 49+Math.sqrt(this.total-this.bodies.length)*5.8}
   get finished(){return this.mode==='black-hole'&&!this.bodies.length}
   get count(){return this.mode==='particles'?this.dust.count:this.mode==='galaxy'?this.bodies.length:this.total-this.bodies.length}
   get label(){
     if(this.mode==='black-hole')return this.finished?'星系重生':'吞噬 '+this.count+' / '+this.total;
-    if(this.mode==='galaxy')return this.count+' 颗行星';
+    if(this.mode==='galaxy')return this.count+' 颗天体';
     return names[this.dust.palette];
   }
   limit({x,y}:Point,pad=8){
@@ -56,7 +78,8 @@ export class Universe{
     }
   }
   reset(initial=false){
-    this.time=this.pulse=this.finale=0;
+    this.time=this.pulse=this.finale=this.seed=0;
+    this.history=[];this.impacts=[];this.mergers=0;this.aimKey='';
     this.position={x:0,y:0};
     this.target={x:0,y:0};
     this.bodies=[];this.sparks=[];
@@ -66,11 +89,13 @@ export class Universe{
         const x=Math.cos(a)*this.w*d,y=Math.sin(a)*this.h*d;
         this.bodies.push({x,y,vx:-Math.sin(a)*13,vy:Math.cos(a)*13,r:i%11===4?15:3+Math.random()**2*7,color:colors[i%6],trail:[]});
       }
+      this.remember();
     }else if(this.mode==='galaxy'){
-      for(const [i,r] of [80,133,202].entries()){
+      for(const [i,r] of [80,133,190].entries()){
         const a=[1.14,3.48,6.08][i];
         this.orbit({x:r*Math.cos(a),y:r*Math.sin(a)});
         const b=this.bodies[i];b.r=[12,21,27][i];
+        b.kind=i===2?'rings':'ocean';b.mass=[20,84,143][i];
         b.color=[colors[2],colors[1],colors[0]][i];
         for(let j=146;j>0;j--){
           const phase=a-j*.014*Math.sqrt(170/r);
@@ -90,9 +115,9 @@ export class Universe{
   // The orbital plane is tilted on wide screens. Project both the launch vector
   // and the moving planets through the same transform so the preview matches.
   get aspect(){return Math.min(2.25,this.w/this.h)}
-  get sx(){return Math.max(1,this.aspect)}
-  get sy(){return Math.min(1.42,Math.max(.89,1/this.aspect))}
-  get tilt(){return this.aspect>1.4?-.15:0}
+  get sx(){return Math.max(1,this.aspect)*(1-this.view)+this.view}
+  get sy(){return Math.min(1.42,Math.max(.89,1/this.aspect))*(1-this.view)+this.view}
+  get tilt(){return (this.aspect>1.4?-.15:0)*(1-this.view)}
   project({x,y}:Point){
     const a=this.tilt;
     return {x:x*this.sx*Math.cos(a)-y*this.sy*Math.sin(a),y:y*this.sy*Math.cos(a)+x*this.sx*Math.sin(a)};
@@ -113,25 +138,34 @@ export class Universe{
   }
   preview(c:Ink,from:Point,to:Point){
     const p=this.plane(from);
-    const b={...p,...this.launchVector(p,this.plane(to))};
+    const b=this.makeBody(p,this.plane(to));
+    const key=[from.x,from.y,to.x,to.y,this.kind,this.view,this.w,this.h].join(',');
+    if(this.aimKey!==key){
+      this.aimKey=key;this.predicted=previewPath(this.bodies,{...b},this.edge);
+    }
     const {x,y}=this.project({x:b.vx*.58,y:b.vy*.58});
     const a=Math.atan2(y,x);
     c.save();c.translate(from.x,from.y);
     arc(c,15,0,turn,'#aef9ef',1.5);
-    planet(c,0,0,10,colors[this.bodies.length%6]);
+    celestial(c,b,0,0,b.r*.73,this.time);
     c.beginPath();c.moveTo(0,0);c.lineTo(x,y);
     for(const angle of [a-.5,a+.5]){c.moveTo(x,y);c.lineTo(x-13*Math.cos(angle),y-13*Math.sin(angle))}
     c.lineWidth=2;c.strokeStyle='#c7fff4';c.stroke();c.restore();
-    for(let i=1;i<=900;i++){
-      advance(b,1/120);
-      if(Math.hypot(b.x,b.y)<40)break;
-      if(i%9===0){
-        const pos=this.project(b);
-        c.globalAlpha=1-i/970;
-        circle(c,pos.x,pos.y,2,'#e7fff6');
-      }
-    }
+    this.predicted.forEach((point,i)=>{
+      const pos=this.project(point);
+      c.globalAlpha=1-i/100;
+      circle(c,pos.x,pos.y,2.15,'#e7fff6');
+    });
     c.globalAlpha=1;
+  }
+  get edge(){return Math.hypot(this.w,this.h)*1.25}
+  makeBody(p:Point,end:Point):Body{
+    const spec={
+      ocean:{color:'#168dee',mass:31,r:14},
+      rings:{color:'#ffba5a',mass:147,r:24},
+      comet:{color:'#89fdff',mass:.7,r:5}
+    }[this.kind];
+    return {...p,...this.launchVector(p,end),...spec,kind:this.kind,trail:[]};
   }
   launch(p:Point,end=p){
     const start=this.plane(p);
@@ -141,21 +175,19 @@ export class Universe{
   }
   orbit(p:Point,end=p){
     if(this.bodies.length>=36)this.bodies.shift();
-    this.bodies.push({...p,...this.launchVector(p,end),r:9+Math.random()*7,color:colors[this.bodies.length%6],trail:[]});
+    this.bodies.push(this.makeBody(p,end));
   }
   gravity(dt:number){
-    for(let i=this.bodies.length-1;i>=0;i--){
-      const b=this.bodies[i],d=Math.hypot(b.x,b.y);
-      if(d<39||d>Math.hypot(this.w,this.h)*1.25){
-        this.bodies.splice(i,1);
-        if(d<50)this.burst(this.project(b),48,134,b.color);
-        continue;
-      }
-      advance(b,dt);
-      trace(b,146);
-    }
+    this.impacts=this.impacts.filter(i=>(i.age+=dt)<.86);
+    evolve(this.bodies,dt,this.edge,(at,color,merged)=>{
+      if(merged)this.mergers++;
+      this.impacts.push({x:at.x,y:at.y,color,age:0});
+      this.burst(this.project(at),merged?74:48,135,color);
+    });
+    for(const b of this.bodies)trace(b,146);
   }
   feast(dt:number){
+    if(this.time-this.history.at(-1)!.time>=.05)this.remember();
     const p=this.position;
     p.x+=(this.target.x-p.x)*dt*9;
     p.y+=(this.target.y-p.y)*dt*9;
@@ -164,6 +196,7 @@ export class Universe{
       const b=this.bodies[i];
       const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);
       if(d<this.size+b.r*.65){
+        this.seed=(this.seed*31+colors.indexOf(b.color)*17+i+1)%65521;
         this.bodies.splice(i,1);
         this.burst(b,18,90,b.color);
         continue;
@@ -213,7 +246,7 @@ export class Universe{
     }
     if(this.trails){
       for(const b of this.bodies){
-        if(b.orbit)arc(c,b.orbit,0,turn,b.color+'67',.85);
+        if(b.orbit)arc(c,b.orbit,0,turn,b.color+'45',.85);
         this.track(c,b);
       }
     }
@@ -224,11 +257,13 @@ export class Universe{
       if(!lit&&b.y>=0){sun(c,this.time);lit=true}
       const {x,y}=this.project(b);
       const r=b.r*(1+.16*Math.sin(Math.atan2(b.y,b.x)));
-      planet(c,x,y,r,b.color,b.r>22);
-      if(b.r>17){
-        const a=b.r+this.time*1.55;
-        planet(c,x+r*2.05*Math.cos(a),y+r*.94*Math.sin(a),r*.23,'#d7dcf7');
-      }
+      celestial(c,b,x,y,r,this.time);
+    }
+    for(const shock of this.impacts){
+      const {x,y}=this.project(shock);
+      c.save();c.translate(x,y);c.globalAlpha=1-shock.age/.86;
+      glow(c,0,0,72,shock.color);arc(c,shock.age*86,0,turn,'#fff2ca',1.3);
+      c.restore();
     }
     if(!lit)sun(c,this.time);
   }
@@ -248,12 +283,16 @@ export class Universe{
       c.globalAlpha=1;
       const spread=1-Math.exp(-u*4.1);
       c.save();c.rotate(-.24);c.scale(1,Math.min(.9,this.h/this.w*1.2));
-      spiral(c,spread*this.w,u);c.restore();sun(c,this.time);
+      spiral(c,spread*this.w,u,this.seed);c.restore();sun(c,this.time);
       c.restore();return;
     }
+    const strength=Math.sin(this.pulse*4.6);
+    const r=this.size*(1+.1*strength);
+    const angle=.27+.08*Math.sin(this.time*.52)+.09*(this.target.y-y)/this.h;
+    if(!this.lens?.draw(c,x,y,r,this.time,strength,angle))hole(c,x,y,r,this.time);
     if(this.pulse>0){
       c.save();c.translate(x,y);
-      glow(c,0,0,this.size*5,'#ff784778');
+      glow(c,0,0,this.size*5,'#ff78471c');
       for(let i=0;i<3;i++){
         const f=(this.pulse/.68+i*.33)%1;
         c.globalAlpha=1-f;
@@ -263,9 +302,14 @@ export class Universe{
     }
     for(const b of this.bodies){
       this.track(c,b);
-      planet(c,b.x,b.y,b.r,b.color,b.r>=12);
+      const dx=b.x-x,dy=b.y-y;
+      const stretch=Math.max(0,1.9-Math.hypot(dx,dy)/r);
+      if(stretch>0){
+        c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(dy,dx));
+        c.scale(1+stretch*1.8,1-stretch*.73);
+        planet(c,0,0,b.r,b.color,b.r>=12);c.restore();
+      }else planet(c,b.x,b.y,b.r,b.color,b.r>=12);
     }
-    hole(c,x,y,this.size*(1+.1*Math.sin(this.pulse*4.6)),this.time);
   }
   draw(c:Ink,held?:Point,charge=0){
     if(this.mode==='galaxy')this.system(c);

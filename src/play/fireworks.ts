@@ -1,5 +1,5 @@
 import {arc,circle,glow,sparkle,turn,type Ink} from './paint';
-import {waterline} from './sky';
+import {waterline} from './lake';
 import type {Point} from './universe';
 
 const palettes=[

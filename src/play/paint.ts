@@ -161,20 +161,24 @@ export function hole(c:Ink,x:number,y:number,r:number,time:number){
   c.restore();
 }
 
-export function spiral(c:Ink,r:number,t:number){
-  c.save();c.rotate(t*.18);
+let lastSeed=-1;
+export function spiral(c:Ink,r:number,t:number,seed:number){
+  if(lastSeed!==seed){sprites.delete('spiral');lastSeed=seed}
+  const arms=seed%4+2;
+  const shades=[['#97bcff','#ffcbcf'],['#8efadd','#65a1ff'],['#ffa25c','#fff2a9'],['#d58afd','#f481aa']][Math.floor(seed/17)%4];
+  c.save();c.rotate(t*.18+seed);
   stamp(c,'spiral',1000,r,ctx=>{
-    const roll=random(90);
+    const roll=random(90+seed);
     ctx.globalCompositeOperation='lighter';
     for(let i=0;i<17000;i++){
       const d=roll()**.7;
       const radius=5+d*89;
-      const a=4.7*d+(i%4)*turn/4+(roll()+roll()-1)*(.28+.48*d);
+      const a=(3.4+(seed%19)*.14)*d+(i%arms)*turn/arms+(roll()+roll()-1)*(.28+.48*d);
       const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
       ctx.globalAlpha=.97-d*.75;
-      if(i%15===0)glow(ctx,x,y,5,i%2?'#499ff429':'#bd6ff535');
+      if(i%15===0)glow(ctx,x,y,5,shades[i%2]+'24');
       if(i%31===0)sparkle(ctx,x,y,.56+roll()*.88,'#fff3be');
-      else circle(ctx,x,y,.07+roll()**5*.36,i%2?'#97bcff':'#ffcbcf');
+      else circle(ctx,x,y,.07+roll()**5*.36,shades[i%2]);
     }
   });
   c.restore();

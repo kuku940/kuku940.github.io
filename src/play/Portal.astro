@@ -50,19 +50,18 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
   <span>出发 <Shuffle size={18}/></span>
 </a>
 <div id="warp" hidden aria-hidden="true">
-  <div class="tunnel">
-    {Array.from({length:96},(_,i)=><i style={'--angle:'+i*137.5+'deg;--index:'+i%13+';--ink:'+inks[i%4]}/>)}
-    {[0,1,2].map(n=><em style={'--n:'+n}/>)}
-  </div>
+  <div class="tunnel"></div>
   <svg viewBox="32 12 225 168" aria-hidden="true"><use href="#gate-ship"/></svg>
   <strong></strong>
 </div>
 <script>
+  import {transit} from './transit';
   import {destinations,toys} from './catalog';
   const warp=document.getElementById('warp')!;
   let leaving=0;
+  let endTransit=()=>{};
   function clear(){
-    clearTimeout(leaving);
+    clearTimeout(leaving);endTransit();
     leaving=0;
     warp.hidden=true;
   }
@@ -92,7 +91,8 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
         event.preventDefault();
         warp.querySelector('strong')!.textContent=['霓虹超车','引力之间','星际电台',...toys.map(t=>t.name)][destinations.indexOf(url)];
         warp.hidden=false;
-        leaving=window.setTimeout(()=>{location.assign(url);setTimeout(clear,1400)},760);
+        endTransit=transit(warp.querySelector<HTMLElement>('.tunnel')!,destinations.indexOf(url));
+        leaving=window.setTimeout(()=>{location.assign(url);setTimeout(clear,1400)},990);
       };
     });
   }
@@ -110,16 +110,11 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
   span{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:800;background:#ffdf62;color:#111e43;border-radius:40px;padding:9px 22px;box-shadow:0 3px #fb8849}
   .portal:hover span{background:#ffed93}
   #warp:not([hidden]){position:fixed;z-index:999;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#79f7ef 0,#382173 6%,#120e39 28%,#050921 87%);animation:enter .12s both}
-  .tunnel{position:absolute;top:50%;left:50%;animation:roll .86s both}
-  #warp>svg{position:absolute;width:clamp(110px,25vw,250px);animation:depart .75s both}
+  .tunnel{position:absolute;width:100%;height:100%;inset:0}
+  #warp>svg{position:absolute;width:clamp(110px,25vw,250px);animation:depart .98s both}
   @keyframes depart{from{transform:translate(-60vw,29vh) scale(1.7)}45%{transform:translate(-18%,-48%) scale(.83)}to{transform:translate(45vw,-42vh) scale(.05)}}
-  .tunnel i{position:absolute;height:2px;width:33vmax;background:linear-gradient(90deg,transparent,var(--ink));transform-origin:left;animation:warp .48s calc(var(--index)*-.06s) linear infinite}
-  .tunnel em{position:absolute;border-radius:50%;width:22vmax;height:22vmax;box-shadow:0 0 1vmax #56dcff,inset 0 0 2vmax #664dfc;border:.12vmax solid #aeefff;animation:hoop .85s calc(var(--n)*-.27s) ease-in infinite}
-  #warp strong{color:#fffcf0;font-size:clamp(32px,6vw,72px);font-weight:900;text-shadow:0 3px 14px #0d0549;animation:land .74s both}
+  #warp strong{color:#fffcf0;font-size:clamp(32px,6vw,72px);font-weight:900;text-shadow:0 3px 14px #0d0549;animation:land .97s both}
   @keyframes enter{from{opacity:0}}
-  @keyframes roll{from{transform:rotate(-20deg) scale(.6)}to{transform:rotate(20deg) scale(1.35)}}
-  @keyframes warp{0%{transform:rotate(var(--angle)) translateX(1vmax) scaleX(.05);opacity:0}40%{opacity:1}100%{transform:rotate(var(--angle)) translateX(60vmax);opacity:0}}
-  @keyframes hoop{from{transform:translate(-50%,-50%) scale(.06)}to{transform:translate(-50%,-50%) scale(5);opacity:0}}
   @keyframes land{0%,12%{transform:scale(.15);opacity:0}52%,100%{transform:rotate(-5deg);opacity:1}}
   @media(prefers-reduced-motion:no-preference){
     :global(html:not([data-motion=off])) .ship{transition:transform .52s cubic-bezier(.2,.8,.4,1)}

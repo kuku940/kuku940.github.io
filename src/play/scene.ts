@@ -1,7 +1,11 @@
 import {toys} from './catalog';
 import {Universe,type Point} from './universe';
 import {turn,circle} from './paint';
-import {sky} from './sky';
+import {pines,sky} from './sky';
+import {aurora,curtain,reflect} from './lake';
+import {Skywriting,wishText} from './wish';
+import type {Kind} from './orbits';
+import {createLens} from './horizon';
 
 export function mount(root:HTMLElement){
   const toy=toys.find(t=>t.id===root.dataset.toy)!;
@@ -21,10 +25,98 @@ export function mount(root:HTMLElement){
   let pressed=0,painting=false;
   let cursor={x:100,y:-60};
   const isHole=toy.id==='black-hole',isDust=toy.id==='particles';
+  const veil=isDust?curtain():null;
+  const mirror=isDust?document.createElement('canvas').getContext('2d')!:null;
+  if(mirror){mirror.canvas.width=640;mirror.canvas.height=340}
+  let message:Skywriting|undefined;
+  const seek=root.querySelector<HTMLInputElement>('#history');
+  const stamp=root.querySelector<HTMLOutputElement>('#stamp');
+  let seeking=false;
+  if(isHole){
+    if(!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)world.lens=createLens();
+    root.dataset.renderer=world.lens?'gpu':'canvas';
+  }
+  let reverse=0;
+  const rewind=button('rewind');
+  if(isHole)rewind.onclick=()=>{
+    if(!world.history.length)return;
+    pause(true);
+    const from=seeking?Number(seek!.value):world.history.length-1;
+    seeking=false;
+    const to=Math.max(0,from-56);
+    root.dataset.rewinding='true';
+    const began=performance.now();
+    function back(now:number){
+      const t=quiet()?1:Math.min(1,Math.max(0,now-began)/720);
+      world.restore(Math.round(from+(to-from)*t*(2-t)));
+      render();
+      if(t<1){reverse=requestAnimationFrame(back);return}
+      world.history.length=to+1;
+      endReverse();render();
+    }
+    reverse=requestAnimationFrame(back);
+  };
+  function endReverse(){
+    cancelAnimationFrame(reverse);reverse=0;
+    delete root.dataset.rewinding;
+    if(isHole)rewind.disabled=world.history.length<2;
+  }
   const player=root.querySelector<HTMLElement>('.player')!;
   const wide=button('wide');
   const status=root.querySelector<HTMLElement>('#capture')!;
   let hideStatus=0;
+  function notice(text:string){
+    status.textContent=text;
+    status.hidden=false;
+    clearTimeout(hideStatus);
+    hideStatus=window.setTimeout(()=>status.hidden=true,1900);
+  }
+  if(seek){
+    seek.oninput=()=>{
+      pause(true);endReverse();seeking=true;
+      world.restore(Number(seek.value));render();
+    };
+  }
+  const choices=root.querySelectorAll<HTMLButtonElement>('[data-body]');
+  choices.forEach(b=>b.onclick=()=>{
+    world.kind=b.dataset.body as Kind;
+    choices.forEach(other=>other.setAttribute('aria-pressed',String(other===b)));
+  });
+  const tilt=root.querySelector<HTMLInputElement>('#tilt');
+  if(tilt)tilt.oninput=()=>{
+    world.view=Number(tilt.value)/100;
+    tilt.style.setProperty('--progress',tilt.value+'%');render();
+  };
+  const words=root.querySelector<HTMLInputElement>('#words');
+  function showWish(text:string){
+    world.dust.reset(world.w,world.h,false);
+    message=new Skywriting(text);
+    root.dataset.wish=text;
+    if(quiet()){
+      waiting=false;
+      message.step(2.78,world.dust,world.w,world.h);
+      world.dust.step(.72);
+      pause(true);
+    }else interact();
+    render();
+  }
+  if(words){
+    words.form!.onsubmit=e=>{
+      e.preventDefault();
+      words.value=wishText(words.value)||'万事胜意';
+      showWish(words.value);
+      words.blur();
+    };
+    button('share').onclick=async()=>{
+      words.value=wishText(words.value)||'万事胜意';
+      const link=new URL(location.pathname,location.origin);
+      link.hash=new URLSearchParams({wish:words.value}).toString();
+      try{
+        await navigator.clipboard.writeText(link.href);
+        notice('已复制，打开链接就能看烟花');
+      }catch{window.prompt('复制烟花链接',link.href)}
+    };
+  }
   function immersive(show:boolean){
     player.classList.toggle('expanded',show);
     wide.setAttribute('aria-pressed',String(show));
@@ -48,10 +140,7 @@ export function mount(root:HTMLElement){
         link.click();
         setTimeout(()=>URL.revokeObjectURL(link.href),30000);
       }
-      status.textContent=blob?'已生成星空照片':'生成失败，请再试一次';
-      status.hidden=false;
-      clearTimeout(hideStatus);
-      hideStatus=window.setTimeout(()=>status.hidden=true,1700);
+      notice(blob?'已生成星空照片':'生成失败，请再试一次');
     });
   };
   function resize(){
@@ -66,6 +155,7 @@ export function mount(root:HTMLElement){
     cursor=world.limit(cursor);
     stars.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2);
     sky(stars,world.w,world.h,toy.id);
+    world.lens?.upload(backdrop,world.w,world.h);
     if(!started){world.reset(true);started=true}
     render();
   }
@@ -81,12 +171,25 @@ export function mount(root:HTMLElement){
   function render(){
     c.resetTransform();c.drawImage(backdrop,0,0);
     c.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2);
-    world.draw(c,isDust&&start&&!painting?cursor:undefined,Math.min(1,(world.time-pressed)/.55));guide();
+    if(veil)aurora(c,world.w,world.h,world.time,veil);
+    world.draw(c,isDust&&start&&!painting?cursor:undefined,Math.min(1,(world.time-pressed)/.55));
+    if(mirror){
+      message?.draw(c,world.w,world.h);
+      reflect(c,world.h,world.time,mirror);pines(c,world.w,world.h);
+    }
+    guide();
     if(score.textContent!==world.label)score.textContent=world.label;
     if(root.dataset.count!==String(world.count))root.dataset.count=String(world.count);
     const show=world.finished&&world.finale>1.18;
     if(again.hidden===show)again.hidden=!show;
     if(isHole){
+      seek!.max=String(world.history.length-1);
+      seek!.disabled=world.history.length<2||!!reverse;
+      if(!seeking)seek!.value=seek!.max;
+      seek!.style.setProperty('--progress',(Number(seek!.value)/Math.max(1,Number(seek!.max))*100)+'%');
+      const time=(world.history.at(-1)?.time??0);
+      stamp!.value=(seeking||reverse?world.time:time).toFixed(1)+' s';
+      rewind.disabled=!!reverse||world.history.length<2||(seeking&&seek!.value==='0');
       const label=special.querySelector('span')!;
       const text=show?'重放星爆':'引力爆发';
       if(label.textContent!==text)label.textContent=text;
@@ -94,22 +197,32 @@ export function mount(root:HTMLElement){
     schedule();
   }
   function schedule(){
-    const idle=isDust&&!world.dust.count&&!start;
+    const idle=isDust&&!world.dust.count&&!start&&!message;
     if(!raf&&!paused&&!document.hidden&&!idle)raf=requestAnimationFrame(frame);
     else if(idle)previous=0;
   }
+  let carry=0;
   function frame(now:number){
     raf=0;
     if(paused||document.hidden)return;
     let dt=previous?Math.min(.05,(now-previous)/1000):1/60;
     previous=now;
-    while(dt>0){
-      const step=Math.min(dt,1/120);world.step(step);dt-=step;
+    const before=world.mergers;
+    if(start&&toy.id==='galaxy')dt=0;
+    carry+=dt;
+    while(carry>=1/120){
+      const step=1/120;world.step(step);carry-=step;
+      message?.step(step,world.dust,world.w,world.h);
+      if(message&&message.age>6.4)message=undefined;
+    }
+    if(world.mergers>before){
+      root.dataset.mergers=String(world.mergers);notice('两颗星融合了');
     }
     render();
   }
   function pause(value:boolean){
     paused=value;
+    carry=0;
     if(!value)waiting=false;
     previous=0;
     toggle.dataset.paused=String(paused);
@@ -118,12 +231,18 @@ export function mount(root:HTMLElement){
     else schedule();
   }
   function interact(){
+    if(seek&&seeking){
+      world.history.length=Number(seek.value)+1;
+      seeking=false;
+    }
     if(paused)pause(false);
     if(root.dataset.played)return;
     root.dataset.played='true';
     try{localStorage.setItem('bubu:recent:'+location.pathname,String(Date.now()))}catch{}
   }
   function reset(){
+    endReverse();seeking=false;
+    message=undefined;delete root.dataset.wish;delete root.dataset.mergers;
     start=undefined;pointer=null;keyboard=false;
     if(isHole||isDust){waiting=true;pause(true)}
     world.reset();
@@ -131,6 +250,7 @@ export function mount(root:HTMLElement){
     render();
   }
   function extra(){
+    if(reverse)return;
     if(isHole){
       if(world.finished){
         if(!again.hidden)world.finale=0;
@@ -152,10 +272,11 @@ export function mount(root:HTMLElement){
     return world.limit({x:(e.clientX-rect.left)/rect.width*world.w*2-world.w,y:(e.clientY-rect.top)/rect.height*world.h*2-world.h});
   }
   canvas.onpointerdown=e=>{
-    if(pointer!==null||e.button!==0||world.finished)return;
+    if(reverse||pointer!==null||e.button!==0||world.finished)return;
     pointer=e.pointerId;canvas.setPointerCapture(pointer);
     keyboard=false;
     if(waiting&&isDust)world.dust.reset(world.w,world.h,false);
+    world.aimKey='';
     interact();
     start=cursor=point(e);
     if(isHole)world.target=world.limit(cursor,22);
@@ -188,7 +309,7 @@ export function mount(root:HTMLElement){
     if(e.pointerId===pointer){start=undefined;pointer=null;render()}
   };
   canvas.onkeydown=e=>{
-    if(e.altKey||e.metaKey||e.ctrlKey||pointer!==null)return;
+    if(reverse||e.altKey||e.metaKey||e.ctrlKey||pointer!==null)return;
     const moves:Record<string,number[]>={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
     if(e.key===' '){
       e.preventDefault();
@@ -214,6 +335,7 @@ export function mount(root:HTMLElement){
   canvas.onblur=()=>{keyboard=false;render()};
   special.onclick=extra;
   toggle.onclick=()=>{
+    if(reverse)return;
     if(paused){
       interact();
       if(isDust&&!world.dust.count){world.dust.fire({x:0,y:0});render()}
@@ -228,4 +350,12 @@ export function mount(root:HTMLElement){
   new ResizeObserver(resize).observe(canvas);
   pause(paused);
   resize();
+  if(words){
+    const receive=()=>{
+      const text=wishText(new URLSearchParams(location.hash.slice(1)).get('wish')||'');
+      if(text){words.value=text;showWish(text)}
+    };
+    addEventListener('hashchange',receive);
+    receive();
+  }
 }

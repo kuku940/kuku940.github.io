@@ -1,3 +1,4 @@
+import {peaks,waterline} from "./lake";
 import {circle,glow,random,sparkle,type Ink} from './paint';
 import type {Toy} from './catalog';
 
@@ -38,7 +39,6 @@ function clouds(c:Ink,w:number,h:number,mode:Toy['id']){
   ctx.putImageData(pixels,0,0);
   c.drawImage(layer,-w,-h,2*w,2*h);
 }
-export function waterline(h:number){return h*.61}
 function lake(c:Ink,w:number,h:number){
   const roll=random(120),base=waterline(h);
   glow(c,.35*w,base,Math.min(w,270),'#ff9b6999');
@@ -49,6 +49,7 @@ function lake(c:Ink,w:number,h:number){
   c.bezierCurveTo(-11,9,-11,-9,0,-16);
   c.fill();c.restore();
   for(let l=0;l<3;l++){
+    if(l===1)peaks(c,w,h);
     const offset=roll()*14;
     let y=base;
     c.fillStyle=['#624392','#302664','#100f36'][l];
@@ -75,7 +76,9 @@ function lake(c:Ink,w:number,h:number){
     glow(c,x,y,4,'#ff945cad');circle(c,x,y,.5+roll()*.75,'#ffeca6');
     c.fillStyle='#ffc77999';c.fillRect(x,base+roll()*6,roll()*3,.72);
   }
-  // Framing pines along the banks.
+}
+export function pines(c:Ink,w:number,h:number){
+  const roll=random(33);
   c.fillStyle='#070b24';
   for(let side of [-1,1]){
     for(let i=0;i<85;i++){

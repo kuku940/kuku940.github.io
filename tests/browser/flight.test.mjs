@@ -1136,7 +1136,7 @@ test('galaxy launches, particle bursts, keyboard controls and motion preference'
   assert.equal(await p.getAttribute('#toggle','data-paused'),'true');
   await p.click('#restart');
   assert.equal(await count(),3);
-  await p.click('.controls a');
+  await p.click('.rail .next');
   await p.waitForURL(url+'play/particles/');
   await p.click('#restart');
   assert.equal(await count(),0);
@@ -1208,4 +1208,70 @@ test('surprise links exhaust all six destinations and skip motion on request',as
   await p.waitForSelector('#warp:visible');
   assert.ok((await p.locator('#warp strong').textContent()).length>0);
   await p.waitForURL(next);
+});
+
+test('black hole rewinds and branches even without WebGL',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(k,...args){return k==='webgl2'?null:get.call(this,k,...args)};
+  });
+  await p.clock.install();
+  await p.goto(url+'play/black-hole/');
+  assert.equal(await p.getAttribute('.toy','data-renderer'),'canvas');
+  await p.click('#special');
+  await p.clock.runFor(1260);
+  await p.click('#toggle');
+  const count=()=>p.getAttribute('.toy','data-count');
+  assert.ok(Number(await count())>0);
+  await p.click('#rewind');
+  await p.clock.runFor(60);
+  assert.equal(await count(),'0');
+  await p.click('#special');
+  await p.clock.runFor(900);
+  await p.locator('#history').press('Home');
+  assert.equal(await count(),'0');
+  await p.locator('#history').press('End');
+  assert.ok(Number(await count())>0);
+  await p.locator('#history').press('Home');
+  await p.click('#toggle');
+  assert.equal(await p.getAttribute('#toggle','data-paused'),'false');
+});
+
+test('galaxy lets users launch a comet, change the camera and merge two planets',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.clock.install();
+  await p.goto(url+'play/galaxy/');
+  await p.click('[data-body=comet]');
+  await p.locator('#tilt').press('End');
+  const sky=p.locator('.stage canvas');
+  const box=await sky.boundingBox();
+  await sky.click({position:{x:box.width*.3,y:box.height*.5}});
+  assert.equal(await p.getAttribute('.toy','data-count'),'4');
+  await p.click('[data-body=rings]');
+  await sky.focus();
+  await p.keyboard.press('Enter');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('.toy[data-mergers]');
+  await p.click('#restart');
+  assert.equal(await p.getAttribute('.toy','data-count'),'3');
+});
+
+test('a short sky message round-trips through a fragment without executing markup',async t=>{
+  const p=await open(t,{reducedMotion:'reduce',viewport:{width:375,height:810}});
+  await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.published=s}}}));
+  await p.goto(url+'play/particles/');
+  await p.fill('#words','小猫🐾 <b>啊多一个');
+  await p.click('#send');
+  assert.equal(await p.inputValue('#words'),'小猫🐾 <b>啊');
+  await p.click('#share');
+  const link=new URL(await p.evaluate(()=>window.published));
+  assert.equal(link.search,'');
+  assert.equal(new URLSearchParams(link.hash.slice(1)).get('wish'),'小猫🐾 <b>啊');
+  await p.goto(url+'play/');
+  await p.goto(link.href);
+  assert.equal(await p.getAttribute('.toy','data-wish'),'小猫🐾 <b>啊');
+  assert.equal(await p.getAttribute('#toggle','data-paused'),'true');
+  await p.click('#restart');
+  assert.equal(await p.getAttribute('.toy','data-count'),'0');
 });
