@@ -1203,6 +1203,59 @@ test('a galaxy keeps the black hole seed, names, and a downloadable letter from 
   assert.deepEqual([width,height,format],[1800,1260,'png']);
 });
 
+test('the illustrated home and campsite share today’s sky, rain and accessible links',async t=>{
+  const p=await open(t,{viewport:{width:1280,height:890},timezoneId:'Asia/Shanghai',reducedMotion:'reduce'});
+  await p.clock.setFixedTime(new Date('2026-12-25T08:00:00+08:00'));
+  await p.goto(url);
+  const sky=await p.innerText('.sky-badge b');
+  assert.equal(sky,await p.innerText('.skyline span'));
+  assert.equal(await p.getAttribute('html','data-daylight'),'sunrise');
+  for(const width of [1280,760,640,390,320]){
+    await p.setViewportSize({width,height:890});
+    const [race,stars,radio]=await p.locator('.launchpad a').evaluateAll(cards=>cards.map(a=>a.getBoundingClientRect().toJSON()));
+    assert.ok(race.height>stars.height*1.9 && stars.bottom<radio.top && race.right<stars.left);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.equal(await p.locator('footer .land').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+  }
+  await p.click('#weather');
+  assert.ok(await p.isVisible('.shore .drizzle'));
+  await p.goto(url+'journal/');
+  assert.ok(await p.isVisible('.shore .drizzle'));
+  assert.equal(await p.innerText('.sky-badge b'),sky);
+  await p.click('.sky-badge');
+  await p.waitForURL(url+'#haven');
+  await p.waitForFunction(()=>document.getElementById('haven').getBoundingClientRect().top<innerHeight);
+  await p.click('#weather');
+  assert.equal(await p.getAttribute('html','data-shower'),null);
+  await p.click('.shore .up');
+  await p.waitForFunction(()=>scrollY===0);
+  await p.clock.setFixedTime(new Date('2026-12-26T19:10:00+08:00'));
+  await p.reload();
+  assert.equal(await p.getAttribute('html','data-daylight'),'night');
+  assert.notEqual(await p.innerText('.sky-badge b'),sky);
+  assert.equal(await p.innerText('.sky-badge b'),await p.innerText('.skyline span'));
+});
+
+test('bookmark feedback fires only on save and respects the motion setting',async t=>{
+  const p=await open(t);
+  await p.goto(url);
+  await p.evaluate(()=>{
+    window.stars=0;
+    new MutationObserver(records=>{
+      for(const r of records)for(const el of r.addedNodes)if(el.classList?.contains('saved-star'))window.stars++;
+    }).observe(document.body,{childList:true});
+  });
+  const button=p.locator('#articles .bookmark').first();
+  await button.click();
+  assert.equal(await button.getAttribute('aria-pressed'),'true');
+  await p.waitForFunction(()=>window.stars===1);
+  await p.waitForSelector('.saved-star',{state:'detached'});
+  await button.click();
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await button.click();
+  assert.equal(await p.evaluate(()=>window.stars),1);
+});
+
 test('the home sky responds to idle time, waking, weather, visitors and reduced motion',async t=>{
   const p=await open(t,{viewport:{width:390,height:844}});
   await p.clock.install();

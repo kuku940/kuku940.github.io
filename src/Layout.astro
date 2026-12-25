@@ -4,7 +4,8 @@ import {toys} from './play/catalog';
 import { link } from './posts';
 import { isUnlisted, listArchitecture } from './publication.mjs';
 import Views from './Views.astro';
-import { Radio, Stars, Tags, Folder, UserRound, Home } from '@lucide/astro';
+import Camp from './components/Camp.astro';
+import { Radio, Stars, Tags, Folder, UserRound, Home, Sun, Moon } from '@lucide/astro';
 import './style.css';
 import './illustration.css';
 const {title,cover,article=false,active='',description='不卜的宇宙游乐园，来玩一局、听听星际电台，或翻翻随笔。'} = Astro.props;
@@ -89,7 +90,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   </style></noscript>
 </head>
 <body>
-<header class="top">
+<header id="top" class="top">
  <div class="wrap bar">
   <a class="brand" href={link()} aria-label="不卜"><img src="/orbits/cat.png" alt="" width="40" height="40"/><b>不卜</b></a>
   <nav id="nav" aria-label="主导航">
@@ -99,7 +100,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     <a class="shelf" href="/favorites/" title="我的收藏" aria-label="我的收藏" aria-current={active==='favorites/'?'page':undefined}><Bookmark size={19}/></a>
     <button id="open" title="搜索" aria-label="搜索"><Search size={20}/></button>
     <a class="feed" title="RSS 订阅" aria-label="RSS 订阅" href={link('rss.xml')}><Rss size={19}/></a>
-    <button id="theme" aria-label="切换主题" title="切换主题" aria-expanded="false" aria-controls="choices"><Palette size={21}/></button>
+    <button id="theme" aria-label="切换主题" title="切换主题" aria-expanded="false" aria-controls="choices"><Palette size={21}/><Sun class="solar" size={22}/><Moon class="lunar" size={21}/></button>
     <div id="choices" hidden role="group" aria-label="主题选择">
       <button data-value="auto" aria-pressed="false" title="按设备当地时间切换"><span></span>
         <b>自动昼夜<small>07:00 晴空 · 19:00 深空</small></b><Check size={16}/>
@@ -115,9 +116,12 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
  </div>
 </header>
 <main><slot /></main>
-<footer class="wrap"><span><img src="/orbits/cat.png" width="28" height="28" alt=""/>© {new Date().getFullYear()} 不卜</span>
+<footer>
+  <Camp/>
+  <div class="wrap shore-links"><span><img src="/orbits/cat.png" width="28" height="28" alt=""/>© {new Date().getFullYear()} 不卜</span>
   <a href="/archives/">探索星图</a>{listArchitecture && <a href="/labs/">架构实验室</a>}
-  <a href="/editor/">创作中心</a><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
+  <a href="/editor/">创作中心</a><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></div>
+</footer>
 {active!=='editor/' && <span hidden id="track-page"><Views global/></span>}
 <dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
   <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索栏目、文章和游戏" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
@@ -193,6 +197,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     sync();
     toggle(choices, theme, choices.hidden);
   };
+  theme.addEventListener('animationend',()=>theme.classList.remove('changed'));
   mobile.onclick = () => {
     const open=!nav.classList.contains('expanded');
     toggle(nav,mobile,open);
@@ -204,7 +209,12 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
   });
   choices.querySelectorAll('button').forEach(b => b.onclick = () => {
     const value = b.dataset.value!;
+    const previous=prefs.theme;
     setting('theme',value);
+    if(previous!==prefs.theme){
+      theme.classList.remove('changed');
+      requestAnimationFrame(()=>theme.classList.add('changed'));
+    }
     toggle(choices, theme, false);
     theme.focus();
   });

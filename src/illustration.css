@@ -50,20 +50,9 @@ html[data-scene=cat] .banner.home .wrap {
 [data-scene=cat] #change-scene {border-radius:99px}
 [data-theme=mars] :is(.cat-frame,.takeoff,.art-portrait img) {filter:sepia(.21) hue-rotate(-13deg)}
 [data-theme=night] :is(.cat-frame,.takeoff,.art-portrait img) {filter:brightness(.86) saturate(.92)}
-.launchpad {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
-.launchpad a {
-  display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:8px;
-  aspect-ratio:456/194;border-radius:19px;padding-left:6%;container-type:inline-size;
-}
-.launchpad a:hover {color:#111e43;transform:translateY(-4px);box-shadow:0 6px 0 var(--edge)}
-.launchpad a > svg,.chapter-art {position:absolute;width:100%;height:auto;z-index:-1;inset:0}
-.launchpad small,.chapter .kicker {font:italic 900 clamp(10px,3.8cqw,15px)/1.2 "Avenir Next",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}
-.launchpad strong {font-size:clamp(19px,8.3cqw,32px);letter-spacing:-.035em;line-height:1.28;--swash:#fff9e5}
-.launchpad span {display:flex;align-items:center;gap:6px;font-weight:750;margin-top:1.8cqw;font-size:clamp(13px,4.3cqw,16px)}
-.launchpad .systems>svg {width:64%;left:42%;top:18%}
-.launchpad .systems strong {font-size:clamp(17px,7.6cqw,30px)}
+.chapter-art {position:absolute;width:100%;height:auto;z-index:-1;inset:0}
+.chapter .kicker {font:italic 900 14px/1.2 "Avenir Next",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}
 .chapter {margin-top:24px;border-radius:22px;padding:36px 4%;container-type:inline-size}
-.chapter .kicker {font-size:14px}
 .chapter .kicker svg {color:#ff8644;stroke:#111e43}
 .chapter h1 {font-size:clamp(28px,5cqw,52px);line-height:1.2;margin-top:10px;max-width:57%;--swash:#fff9e5;transform:rotate(-2deg) skew(-5deg)}
 .chapter .chapter-art {width:min(58%,450px);left:auto;right:0;top:50%;transform:translateY(-50%)}
@@ -118,17 +107,16 @@ html[data-scene=cat] .banner.home .wrap {
 .reader aside details a {border-radius:0 10px 10px 0}
 .reader aside details .current {font-weight:700}
 .reader .prose h2::before {border-radius:60% 20%;width:8px}
-footer.wrap {border-top:2px dashed var(--line)}
 #choices {border-radius:18px}
 #choices label {white-space:nowrap}
 #choices button {width:100%;min-width:216px;border-radius:10px}
 @media(max-width:1120px){
   [data-scene=cat] .home {width:89%}
-  .launchpad {gap:14px;margin-top:14px}
+
 }
 @media(max-width:860px){
   [data-scene=cat] .home {width:92%}
-  .launchpad a {gap:5px;border-radius:14px}
+
   .chapter .chapter-art {width:min(68%,400px)}
   .chapter.art-systems .chapter-art {width:46%}
   .latest .section::after {display:none}
@@ -193,18 +181,6 @@ footer.wrap {border-top:2px dashed var(--line)}
   .chapter .kicker {font-size:11px;gap:5px}
   .chapter .chapter-art {width:76%;right:-4%}
   .chapter h1 {font-size:clamp(22px,7.2cqw,31px);max-width:60%}
-  .launchpad {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-  .launchpad a {gap:4px;width:100%;min-width:0;height:clamp(88px,24vw,140px);aspect-ratio:auto;padding-left:7%}
-  .launchpad a>svg {width:104%;top:auto;bottom:0;left:auto;right:-4%}
-  .launchpad strong {font-size:clamp(16px,10cqw,24px)}
-  .launchpad small {font-size:clamp(9px,5.3cqw,12px)}
-  .launchpad span {font-size:12px;gap:1px;margin-top:5px}
-  .launchpad span svg {width:14px;height:14px}
-  .launchpad .systems {grid-column:1/-1;height:auto;padding:14px 5%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 12px}
-  .launchpad .systems>svg {width:min(49%,228px);right:-2%;left:auto;top:50%;transform:translateY(-50%)}
-  .launchpad .systems span {grid-area:2/2;margin:0;font-size:0}
-  .launchpad .systems strong {grid-area:2/1;font-size:clamp(17px,5.9cqw,24px)}
-  .launchpad .systems small {grid-area:1/1;font-size:11px}
   .latest .browse>button {padding-inline:11px;font-size:14px}
   .latest .section {margin-top:24px}
   .latest .browse {padding-top:6px}
@@ -254,13 +230,9 @@ footer.wrap {border-top:2px dashed var(--line)}
   [data-scene=cat] .hello {width:min(13cqw,100px)}
   [data-scene=cat] .home .intro h1 {font-size:min(8cqw,58px);margin-bottom:12px}
   [data-scene=cat] .home-links a {margin-top:12px}
-  .launchpad {margin-top:10px}
 }
 @media(max-width:370px){
   [data-scene=cat] .home-links .cta {font-size:12px;padding:6px 8px}
-  .launchpad a:not(.systems) span svg {display:none}
-  .launchpad a:not(.systems)>svg {width:96%;right:-5%}
-  .launchpad .systems {column-gap:5px}
   .flight:not(.immersive) .cockpit {right:5px}
   .flight:not(.immersive) .cockpit button {width:30px}
 }
@@ -283,11 +255,6 @@ footer.wrap {border-top:2px dashed var(--line)}
   .art-portrait .chapter-art {width:max(82%,280px);right:-5%}
   .chapter .vignette {width:55%;right:-4%}
 }
-.launchpad .tuner>svg{width:52%;left:auto;right:1%;top:50%;transform:translateY(-50%)}
-@media(max-width:700px){
-  .launchpad .tuner>svg{width:39%;height:100%;right:4%}
-}
-
 /* Let the illustrations respond without moving their links or hit targets. */
 @media(prefers-reduced-motion:no-preference){
   .launchpad a:is(:hover,:focus-visible,.peek){

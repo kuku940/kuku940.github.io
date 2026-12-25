@@ -33,7 +33,6 @@ import {CloudRain,Sun,RefreshCw} from '@lucide/astro';
 <script>
   const banner=document.querySelector<HTMLElement>('.home')!;
   const words=document.querySelector<HTMLButtonElement>('#murmur')!;
-  const weather=document.querySelector<HTMLButtonElement>('#weather')!;
   words.parentElement!.hidden=false;
   const thoughts=[
     '别催，月亮也在慢慢变圆。','土星的游泳圈，借我一天吧。','今天捡到一颗没许过愿的星星。',
@@ -53,11 +52,6 @@ import {CloudRain,Sun,RefreshCw} from '@lucide/astro';
   }
   nextThought();words.onclick=nextThought;
   window.addEventListener('pageshow',e=>{if(e.persisted)nextThought()});
-  weather.onclick=()=>{
-    const rain=banner.toggleAttribute('data-rain');
-    weather.setAttribute('aria-pressed',String(rain));
-    weather.querySelector('span')!.textContent=rain?'放晴':'下点雨';
-  };
   function night(){
     const hour=new Date().getHours();
     banner.toggleAttribute('data-night',hour>=19||hour<6||document.documentElement.dataset.theme==='night');

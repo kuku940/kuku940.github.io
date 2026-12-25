@@ -6,6 +6,7 @@ import Greeting from './assets/Greeting.astro';
 import CatWave from './components/CatWave.astro';
 import Dream from './components/Dream.astro';
 import Visitor from './components/Visitor.astro';
+import Margins from './components/Margins.astro';
 import Planet from './components/Planet.astro';
 import Race from './assets/Arcade.astro';
 import Systems from './assets/Systems.astro';
@@ -20,6 +21,7 @@ const illustrations:Record<string,typeof Stars>={race:Race,systems:Systems,stars
 const Illustration=illustrations[section];
 const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
 ---
+<Margins/>
 {home ?
   <section class="banner home">
     <div class="scene-art">

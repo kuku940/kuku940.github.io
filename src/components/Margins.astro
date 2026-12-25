@@ -1,0 +1,78 @@
+<div class="margins" aria-hidden="true">
+  <div class="wrap">
+    <svg class="sky-pin" viewBox="0 0 108 186" stroke-linecap="round" stroke-linejoin="round">
+      <path class="track" d="M-14 177C64 180 84 130 47 125C10 120 29 162 52 116L56 105" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 7"/>
+      <g class="object" stroke="#152143" stroke-width="2.7">
+        <g class="comet">
+          <path d="M60 64Q36 82 23 123L51 101L50 111L79 78Z" fill="#ff8851"/>
+          <path d="M51 84L37 107L62 87" stroke="none" fill="#fff0a7"/>
+          <circle cx="67" cy="69" r="19" fill="#99acff"/><path d="M56 67Q59 59 67 58" fill="none" stroke="white" stroke-width="4"/>
+        </g>
+        <g class="honey">
+          <path d="M46 75L21 105L45 96L39 109L70 88" fill="#ff793e"/>
+          <path d="M67 47L71 63L87 69L72 77L70 94L58 83L42 87L49 72L41 57L58 60Z" fill="#ffda52"/>
+          <path d="M52 64L60 65L64 60" fill="none" stroke="#fff9d5" stroke-width="4"/>
+        </g>
+        <g class="halo" transform="rotate(-28 60 72)">
+          <ellipse cx="61" cy="73" rx="39" ry="9" fill="#ffc657"/>
+          <circle cx="60" cy="72" r="23" fill="#88e4cf"/>
+          <path d="M42 69Q44 59 53 57" fill="none" stroke="#fff9d5" stroke-width="4"/>
+          <path d="M22 73Q24 84 60 84Q97 84 100 73C100 81 20 81 22 73Z" fill="#ffe176"/>
+        </g>
+        <g class="aurora">
+          <path d="M41 73Q27 58 18 59Q17 68 26 73Q17 74 17 83Q32 84 40 79Q76 98 87 75C98 44 51 43 41 73Z" fill="#67cfe0"/>
+          <path d="M45 79Q67 84 85 72Q79 91 45 79" fill="#fff8da" stroke="none"/>
+          <path d="M68 50Q67 41 60 42M72 49Q73 39 78 38" fill="none"/>
+          <circle cx="75" cy="66" r="2"/><path d="M69 71h5" stroke="#ff8f6d" stroke-width="3"/>
+        </g>
+        <g class="snow">
+          <path d="M84 76A24 24 0 1 1 56 45A24 24 0 0 0 84 76Z" fill="#ffa9ac"/>
+          <path d="M76 42Q77 53 87 54Q77 55 76 66Q75 55 65 54Q75 53 76 42Z" fill="#ffdc57"/>
+        </g>
+        <g class="shower">
+          <path d="M30 83C16 77 22 62 35 62Q39 38 60 49Q76 44 78 60Q97 69 82 82Z" fill="#b1e1fa"/>
+          <path d="M41 90L36 100M54 91L50 99M68 90L63 100" stroke="#5a95db" stroke-width="4"/>
+        </g>
+      </g>
+    </svg>
+    <svg class="plane" viewBox="0 0 120 220" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 211Q99 190 74 163C47 133 29 184 70 167C88 160 102 118 74 81" stroke="currentColor" stroke-width="2" stroke-dasharray="4 8"/>
+      <g stroke="#142048" stroke-width="2.9">
+        <path d="M18 36L95 35L74 48L77 74L52 66L47 89Z" fill="#ff9960"/>
+        <path d="M18 36L95 35L74 48L18 36L52 66L47 89Z" fill="#ffedbe"/>
+        <path d="M18 36L74 48L77 74Z" fill="#fff9e3"/>
+        <path d="M81 80L89 94M90 76L95 83"/>
+      </g>
+    </svg>
+    <svg class="twinkle" viewBox="0 0 90 80" fill="#ffdc60" stroke="#182447" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M33 7C35 25 39 31 56 34C39 37 36 43 33 62C29 44 27 37 9 34C27 31 29 25 33 7Z"/>
+      <path d="M63 39Q64 54 77 55Q65 56 63 71Q61 56 49 55Q62 54 63 39" fill="#ff8b5f"/>
+    </svg>
+  </div>
+</div>
+<style>
+  .margins{position:absolute;width:100%;height:clamp(190px,44vw,660px);pointer-events:none;overflow:clip;z-index:1}
+  .wrap{height:100%;position:relative}
+  svg{position:absolute;color:color-mix(in srgb,var(--ink) 50%,transparent);width:clamp(70px,8vw,118px)}
+  .sky-pin{left:0;top:12%;transform:translateX(-102%)}
+  .plane{right:0;top:28%;transform:translateX(91%)}
+  .twinkle{right:0;top:0;width:clamp(48px,5.3vw,80px);transform:translateX(54%) rotate(12deg)}
+  .object>g,:global(html:not([data-skyscape])) .track{display:none}
+  :global([data-skyscape=honey]:not([data-shower])) .honey,:global([data-skyscape=comet]:not([data-shower])) .comet,
+  :global([data-skyscape=aurora]:not([data-shower])) .aurora,:global([data-skyscape=halo]:not([data-shower])) .halo,
+  :global([data-skyscape=snow]:not([data-shower])) .snow,:global([data-shower]) .shower{display:block}
+  :global([data-scene=flight]) .margins:has(+ :global(.home)),:global(body:has(.immersive,.player.expanded)) .margins{display:none}
+  @media(max-width:1120px){
+    .sky-pin,.plane{width:6.3vw}
+    .twinkle{width:44px}
+  }
+  @media(max-width:860px){
+    .plane,.sky-pin{display:none}
+    .twinkle{width:36px;top:6px;transform:translateX(42%)}
+  }
+  @media(max-width:620px){.twinkle{width:31px;top:4px}}
+  @media(prefers-reduced-motion:no-preference){
+    .object{animation:float-up 4s ease-in-out infinite alternate}
+    @keyframes float-up{to{transform:translateY(-7px)}}
+  }
+</style>

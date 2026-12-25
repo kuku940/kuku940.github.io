@@ -27,6 +27,7 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
       </div>
       <Launchpad/>
     </section>
+    <Haven/>
     <section id="universe" aria-labelledby="cosmos">
       <div class="section">
         <h2 id="cosmos"><Orbit size={27}/>奇妙的宇宙</h2>
@@ -35,7 +36,6 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
       <Deck/>
     </section>
     <Portal/>
-    <Haven/>
     <section id="articles" aria-labelledby="notes">
       <div class="section">
         <h2 id="notes"><PenLine size={23}/>最近写了些什么</h2>
