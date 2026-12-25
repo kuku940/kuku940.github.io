@@ -1,60 +1,221 @@
 ---
+import { Image } from 'astro:assets';
+import { ArrowDown, ArrowUpRight, BookOpen, Radio, RotateCw, Rss, Send, Sparkle } from '@lucide/astro';
 import Layout from '../Layout.astro';
-import Banner from '../Banner.astro';
-import Orbits from '../assets/Orbits.astro';
-import { ArrowUpRight, Rss } from '@lucide/astro';
+import studio from '../assets/studio.png';
+
+const treasures = [
+  {id:'plane',title:'纸飞机',Icon:Send,story:'我给纸飞机加了两颗恒星的引力。你能让它拐个弯，刚好落进信箱吗？',link:'去双星邮局',href:'/binary/?play'},
+  {id:'book',title:'摊开的手账',Icon:BookOpen,story:'我连走过的弯路也记。下次再碰到同一个问题，我准想知道：上回那个最简单的办法，为什么没用？',link:'翻翻我的随笔',href:'/journal/'},
+  {id:'radio',title:'红色收音机',Icon:Radio,story:'我在两个频道之间藏了一点东西。慢慢转动旋钮，听听杂音里有谁在说话。',link:'打开星际电台',href:'/radio/'}
+];
 ---
-<Layout title="关于我" active="about/" description="你好，我是不卜。2015 年起，我在这里记下写代码时走过的弯路，也把一些好奇心做成了能玩的小游戏。">
-  <Banner title="关于我" label="ABOUT"/>
-  <div class="wrap intro-page">
-    <section class="letter">
-      <h2 id="关于我">你好，我是<span>不卜</span>。</h2>
-      <p>写代码时，我喜欢把走过的弯路也记下来。下次碰到同一个问题，我最想问当时的自己：「那个看起来最简单的办法，为什么没用？」</p>
-      <p>2015 年，我开始在这里写博客。十年后再翻旧文，读到一句「配置如下」，下面却一片空白。仔细一查，旧站的 48 张外链图片竟然一张也打不开了。</p>
-      <p>2026 年，我<a href="/2026/12/12/relaunch/">用 Astro 重搭了小站</a>，把文章、插图和代码放进同一个仓库。希望再过十年，翻到「配置如下」，下面还有图。</p>
-      <p>至于那些写成文章不如亲手试试的点子，我给它们开了个<a href="/games/">游乐场</a>。</p>
-      <div class="links">
-        <a href="/journal/">随笔 <ArrowUpRight size={16}/></a>
-        <a href="/log/">航行日志 <ArrowUpRight size={16}/></a>
-        <a href="https://github.com/kuku940">GitHub · @kuku940 <ArrowUpRight size={16}/></a>
-        <a href="/rss.xml"><Rss size={16}/> RSS 订阅</a>
+<Layout title="关于我" active="about/" description="你好，我是不卜。2015 年，我开始在这里写博客。来我的太空工作室坐坐，翻翻手账，再看看我留给 2036 年的那张照片。">
+  <div class="sky">
+    <section class="studio" id="关于我" aria-labelledby="hello">
+      <div class="greeting">
+        <div class="eyebrow"><Sparkle size={16} fill="currentColor"/> 关于我 <i></i> SINCE 2015</div>
+        <h1 id="hello">你好，我是<span>不卜<svg viewBox="0 0 310 140" aria-hidden="true">
+          <path pathLength="1" d="M7 126Q86 110 176 118C243 124 293 83 265 76Q239 70 239 93C239 113 289 102 288 42" stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round"/>
+          <path d="M279 8L288 23L305 20L293 34L298 50L282 43L268 52L271 35L258 23L275 24Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M240 32Q240 48 225 51Q240 52 241 66Q242 53 255 50Q241 49 240 32" fill="#fff6d2"/>
+        </svg></span></h1>
+        <p>我把踩过的坑写成随笔，<br/>把冒出来的怪点子做成<a href="/games/">小游戏</a>。</p>
+        <div class="actions">
+          <a href="#story">我的故事 <ArrowDown size={17}/></a>
+          <a href="https://github.com/kuku940">GitHub <ArrowUpRight size={17}/></a>
+        </div>
+      </div>
+      <div class="desk">
+        <Image class="room" src={studio} widths={[800,1280,studio.width]} sizes="(max-width: 760px) 160vw, (max-width: 1600px) 100vw, 1600px" format="webp" quality={86} alt="窗外是带着光环的星球，围橙色围巾的白猫正坐在灯下敲键盘。" loading="eager" fetchpriority="high"/>
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        {treasures.map(({id,title,Icon,story,link,href})=>
+          <details class={id} name="desk">
+            <summary aria-label={title} title={title}><Sparkle size={16} fill="currentColor"/></summary>
+            <div class="bubble">
+              <strong><Icon size={17}/>{title}</strong>
+              <p>{story}</p>
+              <a href={href}>{link}<ArrowUpRight size={16}/></a>
+            </div>
+          </details>
+        )}
+        <details class="cat" name="desk">
+          <summary aria-label="摸摸太空猫"></summary>
+          <div class="bubble">我负责踩键盘，不卜负责找 Bug。</div>
+        </details>
       </div>
     </section>
-    <a class="postcard" href="/binary/?play">
-      <div class="front">
-        <Orbits aria-hidden="true"/>
-        <strong>给路过的你</strong>
-      </div>
-      <p>借两颗恒星的引力，能把一架纸飞机送进信箱吗？</p>
-      <span>去双星邮局试试 <ArrowUpRight size={18}/></span>
-    </a>
   </div>
+  <section class="wrap story" id="story" aria-labelledby="story-title">
+    <div class="letter">
+      <div class="eyebrow"><BookOpen size={18}/> 我的故事 <i></i> 2015 — 2026</div>
+      <h2 id="story-title">十年后，<span>那张图</span>还在吗？</h2>
+      <p>2015 年，我开始在这里写博客。每次折腾出点名堂，就给下次遇到同一个问题的自己留张字条。</p>
+      <p>十年后再翻旧文，读到一句「配置如下」，下面却一片空白。仔细一查，旧站的 48 张外链图片，一张也打不开了。</p>
+      <p>2026 年，我用 Astro 重新搭了这座小站，把文章、插图和代码放进同一个仓库。这次，我还给十年后的自己留了一张照片。</p>
+      <div class="links">
+        <a href="/2026/12/12/relaunch/">读重建手记 <ArrowUpRight size={16}/></a>
+        <a href="/log/">航行日志 <ArrowUpRight size={16}/></a>
+        <a href="/rss.xml"><Rss size={16}/> RSS 订阅</a>
+      </div>
+    </div>
+    <label class="memory">
+      <input type="checkbox" aria-label="翻看留给 2036 年的照片背面" aria-describedby="message"/>
+      <span class="print">
+        <span class="front">
+          <img class="chapter-art" src="/orbits/takeoff.webp" width="2041" height="770" alt="一只背着电脑飞过云海的太空猫"/>
+          <span class="caption">2026.12 · 出发那天 <b><RotateCw size={16}/> 翻到背面</b></span>
+        </span>
+        <span class="postscript" id="message">
+          <strong>给 2036 年的不卜：</strong>
+          <span>翻过来，还能看见那只橙围巾的小猫吗？如果能，看来这回咱们把图留住了。</span>
+          <span>对了，最近又在折腾什么？</span>
+          <span class="caption">不卜 · 2026 年冬 <b><RotateCw size={16}/> 看照片</b></span>
+        </span>
+      </span>
+      <svg class="flight" viewBox="0 0 142 95" fill="none" aria-hidden="true">
+        <path d="M2 85C64 102 95 35 57 49C19 62 77 99 113 30" stroke="currentColor" stroke-dasharray="4 6" stroke-width="2" stroke-linecap="round"/>
+        <g stroke="#132246" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M80 15L139 2L115 48L105 29L90 33L93 23Z" fill="#ff9a61"/>
+          <path d="M80 15L139 2L115 48L105 29L139 2L93 23Z" fill="#ffdf82"/>
+        </g>
+      </svg>
+    </label>
+  </section>
 </Layout>
+<script>
+  const desk=document.querySelector<HTMLElement>('.desk')!;
+  document.addEventListener('click',event=>{
+    const open=desk.querySelector<HTMLDetailsElement>('details[open]');
+    if(open && !event.composedPath().includes(open))open.open=false;
+  });
+  desk.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const open=desk.querySelector<HTMLDetailsElement>('details[open]');
+    if(!open)return;
+    open.open=false;
+    open.querySelector('summary')?.focus();
+  });
+</script>
 <style>
-  .intro-page { display:grid;grid-template-columns:minmax(0,1fr) min(33%,350px);gap:6%;align-items:start }
-  .letter { max-width:40em }
-  h2 span { background:linear-gradient(transparent 68%,var(--pop) 68% 92%,transparent 92%);color:var(--ink) }
-  .letter p a { color:var(--accent);text-decoration:underline;text-underline-offset:4px }
-  .links { border-top:1px dashed var(--line);padding-top:14px;gap:4px 24px }
+  .sky { background:#021235;color:#fff7dc;overflow:hidden }
+  .studio { position:relative;max-width:1600px;margin:auto;container-type:inline-size;isolation:isolate }
+  .greeting { position:absolute;top:49%;left:clamp(7.5%,50% - 560px,10%);transform:translateY(-50%);z-index:1 }
+  .eyebrow,.actions,.actions a,.bubble strong,.bubble a,.caption,.caption b { display:flex;align-items:center;gap:9px }
+  .eyebrow { font-size:clamp(11px,1cqw,14px);letter-spacing:.14em;font-weight:800;color:#ffdb76 }
+  .eyebrow i { width:32px;height:1px;background:currentColor;opacity:.6 }
+  h1 { font-size:3.65cqw;line-height:1.1;font-weight:900;margin:1.35cqw 0 2.75cqw;letter-spacing:.02em;-webkit-text-stroke:.025em }
+  h1 span { position:relative;display:block;width:fit-content;font-size:2.08em;color:#ffdb63;transform:rotate(-4deg) skew(-5deg);margin-top:.04em;letter-spacing:.04em }
+  h1 svg { position:absolute;inset:0 auto auto -.06em;width:3.1em;overflow:visible }
+  .greeting p { font-size:clamp(14px,1.38cqw,21px);line-height:1.8;letter-spacing:.04em }
+  .greeting p a { text-decoration:underline;text-decoration-color:#ffdb76;text-underline-offset:5px }
+  .actions { margin-top:1.9cqw;gap:clamp(18px,2.3cqw,36px);font-size:clamp(14px,1.21cqw,18px);font-weight:750 }
+  .actions a { min-height:42px }
+  .actions a+a { text-shadow:0 1px 3px #021235 }
+  .actions a:first-child { padding:.65em 1.25em;background:#ffdb63;color:#101e43;border-radius:40px;box-shadow:0 3px #d48329 }
+  .actions a:first-child:hover { transform:translateY(-2px);background:#ffe99e }
+  .actions a+a:hover,.greeting p a:hover { color:#ffdb63 }
+  .studio :focus-visible { outline-color:#ffdc58 }
+  .desk { position:relative }
+  .room { display:block;width:100%;height:auto }
+  .lights { position:absolute;inset:0;pointer-events:none }
+  .lights i { position:absolute;border-radius:50%;aspect-ratio:1;transform:translate(-50%,-50%);width:4%;background:radial-gradient(#fffbd9,#ffb63775 25%,transparent 68%);mix-blend-mode:screen }
+  .lights i:first-child { left:71.2%;top:2.5% }
+  .lights i:nth-child(2) { left:77%;top:6.6%;animation-delay:-.8s }
+  .lights i:nth-child(3) { left:83%;top:4.3%;animation-delay:-1.6s }
+  .lights i:nth-child(4) { left:86.7%;top:9.5%;animation-delay:-2.4s }
+  .lights i:last-child { left:91.9%;top:12.4%;animation-delay:-3.2s }
+  details { position:absolute;transform:translate(-50%,-50%);color:var(--navy) }
+  .plane { left:52.4%;top:88% }
+  .book { left:74%;top:86% }
+  .radio { left:92.6%;top:69% }
+  .cat { left:71.5%;top:46%;width:16%;height:28% }
+  summary { display:grid;place-items:center;width:46px;height:46px;cursor:pointer;border-radius:50%;list-style:none;position:relative }
+  summary::-webkit-details-marker { display:none }
+  summary::before,summary::after { content:'';position:absolute;inset:9px;border-radius:50%;border:1.5px solid #fff3c2;background:#152751d9;box-shadow:0 1px 9px #03143e70 }
+  summary::after { background:none;box-shadow:none }
+  summary :global(svg) { position:relative;color:#ffdd6e }
+  summary:is(:hover,:focus-visible)::before,details[open] summary::before { background:#ffdb63 }
+  summary:is(:hover,:focus-visible) :global(svg),details[open] summary :global(svg) { color:var(--navy) }
+  .cat summary { width:100%;height:100% }
+  .cat summary::before,.cat summary::after { display:none }
+  details[open] { z-index:2 }
+  .bubble {
+    position:absolute;bottom:calc(100% + 6px);left:50%;width:236px;padding:16px 18px 12px;
+    transform:translateX(-50%);border-radius:18px;background:#fff9e7;box-shadow:0 5px 24px #071b4e55;font-size:14px
+  }
+  .bubble::after { content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:10px solid transparent;border-top-color:#fff9e7 }
+  .bubble p { margin:6px 0 }
+  .bubble a { color:#344fbb;font-weight:750;min-height:32px }
+  .bubble a:hover { text-decoration:underline }
+  .radio .bubble { left:auto;right:0;transform:none }
+  .radio .bubble::after { left:calc(100% - 23px) }
+  .cat .bubble { width:max-content;padding:9px 14px;font-weight:650 }
+  .story { display:grid;grid-template-columns:minmax(0,1fr) 34%;align-items:center;gap:10%;padding-block:clamp(44px,5vw,80px) 24px;scroll-margin:16px }
+  .letter .eyebrow { color:var(--accent);font-size:13px }
+  h2 { font-size:clamp(26px,2.65vw,40px);font-weight:900;margin:12px 0 22px }
+  h2 span { background:linear-gradient(transparent 67%,color-mix(in srgb,var(--pop) 58%,transparent) 67% 92%,transparent 92%) }
+  .letter p { font-size:17px;line-height:1.95;color:var(--body);margin-top:14px;text-wrap:pretty }
+  .links { gap:4px 24px;margin-top:18px;font-weight:700 }
   .links a { min-height:44px }
-  .postcard {
-    display:block;background:var(--panel);border:2px solid var(--ink);border-radius:14px;
-    padding:10px;box-shadow:4px 5px 0 var(--ink);transform:rotate(2deg)
+  .memory { position:relative;display:block;width:94%;margin-inline:auto;transform:rotate(5deg);color:#18244c;cursor:pointer;perspective:1100px }
+  .memory::before { content:'';position:absolute;z-index:1;top:-15px;left:31%;width:38%;height:34px;transform:rotate(-11deg);background:repeating-linear-gradient(45deg,#ffe19eeb 0 7px,#fff0c3e6 7px 12px);clip-path:polygon(2% 0,99% 0,97% 18%,100% 41%,97% 72%,100% 100%,0 100%,3% 72%,0 48%,3% 24%) }
+  .memory input { position:absolute;opacity:0;width:1px;height:1px;padding:0 }
+  .memory input:focus-visible + .print { outline:3px solid var(--accent);outline-offset:6px }
+  .print { display:grid;transform-style:preserve-3d }
+  .memory input:checked + .print { transform:rotateY(180deg) }
+  .front,.postscript { grid-area:1/1;display:flex;flex-direction:column;backface-visibility:hidden;padding:13px 13px 0;background:#fffcf3;border-radius:4px;box-shadow:0 12px 34px #13204524,0 2px 5px #13204520;border:1px solid #e9dfcb }
+  .front .chapter-art { position:static;z-index:auto;display:block;width:100%;height:auto;min-height:175px;flex-grow:1;aspect-ratio:1.46;object-fit:cover;object-position:right }
+  .caption { justify-content:space-between;min-height:58px;padding-inline:3px;font-weight:750;font-size:14px;margin-top:auto }
+  .caption b { font-size:13px;color:#344fbb;gap:4px }
+  .postscript { transform:rotateY(180deg);padding:29px 22px 0;background:repeating-linear-gradient(#fffaf0 0 28px,#d7e3ea 28px 29px);line-height:29px }
+  .postscript strong { font-size:18px }
+  .postscript>span:not(.caption) { margin-top:14px }
+  .flight { position:absolute;top:3%;left:-30%;width:36%;color:var(--ink);transform:rotate(-9deg);pointer-events:none }
+  @media (prefers-reduced-motion:no-preference) {
+    h1 path:first-child { stroke-dasharray:1;animation:sign 1s ease-out both }
+    .lights i { animation:twinkle 4s ease-in-out infinite }
+    :global(html:not([data-motion=off])) details:not([open]) summary::after { animation:signal 3s ease-out infinite }
+    .book summary::after { animation-delay:-1s }
+    .radio summary::after { animation-delay:-2s }
+    .print { transition:transform .6s cubic-bezier(.3,.7,.2,1) }
+    @keyframes sign { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+    @keyframes signal { 0%{opacity:.85} 60%,100%{transform:scale(1.65);opacity:0} }
+    @keyframes twinkle { 0%,100%{opacity:.08} 45%{opacity:.75} }
   }
-  .front { position:relative;background:var(--lilac);border-radius:6px;overflow:hidden }
-  .front :global(svg) { display:block;width:100% }
-  .front strong { position:absolute;left:7%;top:50%;transform:translateY(-50%) rotate(-5deg);color:var(--navy);font-size:clamp(16px,1.6vw,21px) }
-  .postcard p { margin:16px 10px;line-height:1.7 }
-  .postcard span { display:flex;align-items:center;gap:6px;margin:0 10px 8px;color:var(--accent);font-weight:700 }
-  .postcard:is(:hover,:focus-visible) span { text-decoration:underline;text-underline-offset:4px }
-  @media (max-width:860px) {
-    .intro-page { grid-template-columns:1fr;gap:26px;justify-items:center }
-    .postcard { width:min(100%,350px);transform:none }
-    .front strong { font-size:18px }
+  @media (min-width:1601px) {
+    .room { mask-image:linear-gradient(90deg,transparent,#000 5% 96%,transparent) }
   }
-  @media (max-width:520px) {
-    .letter p,.postcard p { font-size:16px }
-    .links { display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 18px }
-    .links a { font-size:14px;gap:4px }
+  @media (max-width:960px) {
+    .story { grid-template-columns:1fr 38%;gap:6% }
+    .flight { top:-19%;left:-19% }
+    .letter p { font-size:16px }
+    .postscript { font-size:14px;padding-inline:15px }
+    summary::before,summary::after { inset:12px }
+    summary :global(svg) { width:13px }
+  }
+  @media (max-width:760px) {
+    .greeting { position:relative;top:auto;left:auto;transform:none;text-align:center;padding:34px 0 16px }
+    .greeting::before { content:'';position:absolute;inset:0;z-index:-1;background:url('/orbits/stardust.svg') center/540px;mask-image:linear-gradient(90deg,#000,transparent 30% 70%,#000) }
+    .studio .eyebrow,.actions { justify-content:center }
+    h1 { font-size:clamp(24px,7vw,36px);display:flex;align-items:center;justify-content:center;margin:18px 0 22px;padding-right:1.8em }
+    h1 span { font-size:1.9em;margin-left:.08em }
+    .greeting p { font-size:16px }
+    .actions { margin-top:16px }
+    .desk { width:160%;margin-left:-60% }
+    .room { mask-image:linear-gradient(transparent,#000 14%) }
+    .plane .bubble { left:0;transform:none }
+    .plane .bubble::after { left:23px }
+    .story { grid-template-columns:100%;gap:52px }
+    .memory { width:min(88%,350px);transform:rotate(3deg) }
+    .flight { width:28%;top:-22%;left:auto;right:-4% }
+    .cat .bubble { font-size:13px }
+    .links { gap:0 16px;font-size:14px }
+  }
+  @media (max-width:380px) {
+    h2 { font-size:6.5vw }
+    .links { gap:8px }
+    .links a { gap:3px }
+    .caption,.caption b { font-size:12px }
   }
 </style>
