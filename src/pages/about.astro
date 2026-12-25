@@ -1,14 +1,60 @@
 ---
 import Layout from '../Layout.astro';
 import Banner from '../Banner.astro';
+import Orbits from '../assets/Orbits.astro';
 import { ArrowUpRight, Rss } from '@lucide/astro';
 ---
-<Layout title="关于我" active="about/" description="认识不卜和这座始于 2015 年的个人小站，看看宇宙游乐园最近又添了什么。">
+<Layout title="关于我" active="about/" description="你好，我是不卜。2015 年起，我在这里记下写代码时走过的弯路，也把一些好奇心做成了能玩的小游戏。">
   <Banner title="关于我" label="ABOUT"/>
   <div class="wrap intro-page">
-    <h2 id="关于我">你好，我是不卜。</h2>
-    <p>欢迎来到我的宇宙游乐园。可以开一圈夜车，给两颗星星取个名字，或者转动电台旋钮，找找隐藏频道。</p>
-    <p>这座小站始于 2015 年，2026 年用 Astro 重新搭建。我把做过的小游戏和小玩具放在这里，也把写代码时遇到的问题和试过的办法记在随笔里。</p>
-    <div class="links"><a href="/log/">航行日志 <ArrowUpRight size={16}/></a><a href="/journal/">随笔 <ArrowUpRight size={16}/></a><a href="https://github.com/kuku940">GitHub · @kuku940 <ArrowUpRight size={16}/></a><a href="/rss.xml"><Rss size={16}/> RSS 订阅</a></div>
+    <section class="letter">
+      <h2 id="关于我">你好，我是<span>不卜</span>。</h2>
+      <p>写代码时，我喜欢把走过的弯路也记下来。下次碰到同一个问题，我最想问当时的自己：「那个看起来最简单的办法，为什么没用？」</p>
+      <p>2015 年，我开始在这里写博客。十年后再翻旧文，读到一句「配置如下」，下面却一片空白。仔细一查，旧站的 48 张外链图片竟然一张也打不开了。</p>
+      <p>2026 年，我<a href="/2026/12/12/relaunch/">用 Astro 重搭了小站</a>，把文章、插图和代码放进同一个仓库。希望再过十年，翻到「配置如下」，下面还有图。</p>
+      <p>至于那些写成文章不如亲手试试的点子，我给它们开了个<a href="/games/">游乐场</a>。</p>
+      <div class="links">
+        <a href="/journal/">随笔 <ArrowUpRight size={16}/></a>
+        <a href="/log/">航行日志 <ArrowUpRight size={16}/></a>
+        <a href="https://github.com/kuku940">GitHub · @kuku940 <ArrowUpRight size={16}/></a>
+        <a href="/rss.xml"><Rss size={16}/> RSS 订阅</a>
+      </div>
+    </section>
+    <a class="postcard" href="/binary/?play">
+      <div class="front">
+        <Orbits aria-hidden="true"/>
+        <strong>给路过的你</strong>
+      </div>
+      <p>借两颗恒星的引力，能把一架纸飞机送进信箱吗？</p>
+      <span>去双星邮局试试 <ArrowUpRight size={18}/></span>
+    </a>
   </div>
 </Layout>
+<style>
+  .intro-page { display:grid;grid-template-columns:minmax(0,1fr) min(33%,350px);gap:6%;align-items:start }
+  .letter { max-width:40em }
+  h2 span { background:linear-gradient(transparent 68%,var(--pop) 68% 92%,transparent 92%);color:var(--ink) }
+  .letter p a { color:var(--accent);text-decoration:underline;text-underline-offset:4px }
+  .links { border-top:1px dashed var(--line);padding-top:14px;gap:4px 24px }
+  .links a { min-height:44px }
+  .postcard {
+    display:block;background:var(--panel);border:2px solid var(--ink);border-radius:14px;
+    padding:10px;box-shadow:4px 5px 0 var(--ink);transform:rotate(2deg)
+  }
+  .front { position:relative;background:var(--lilac);border-radius:6px;overflow:hidden }
+  .front :global(svg) { display:block;width:100% }
+  .front strong { position:absolute;left:7%;top:50%;transform:translateY(-50%) rotate(-5deg);color:var(--navy);font-size:clamp(16px,1.6vw,21px) }
+  .postcard p { margin:16px 10px;line-height:1.7 }
+  .postcard span { display:flex;align-items:center;gap:6px;margin:0 10px 8px;color:var(--accent);font-weight:700 }
+  .postcard:is(:hover,:focus-visible) span { text-decoration:underline;text-underline-offset:4px }
+  @media (max-width:860px) {
+    .intro-page { grid-template-columns:1fr;gap:26px;justify-items:center }
+    .postcard { width:min(100%,350px);transform:none }
+    .front strong { font-size:18px }
+  }
+  @media (max-width:520px) {
+    .letter p,.postcard p { font-size:16px }
+    .links { display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 18px }
+    .links a { font-size:14px;gap:4px }
+  }
+</style>
