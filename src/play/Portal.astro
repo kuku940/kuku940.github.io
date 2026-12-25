@@ -1,58 +1,146 @@
 ---
 import {Shuffle} from '@lucide/astro';
+const ray='M0 -7Q1 -1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7';
+const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
 ---
 <a class="portal" data-surprise href="/play/" aria-label="随机传送门，前往随机游戏、电台或互动玩具">
-  <svg viewBox="0 0 180 108" aria-hidden="true" stroke="#111e43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <g fill="none" stroke-width="2"><path d="M6 78L59 45M32 26L65 8M75 104L123 74" stroke-dasharray="7 9"/></g>
-    <g transform="translate(93 51) rotate(-24)">
-      <path fill="#fb805b" d="M-29-12Q-30-30-51-32Q-12-44 9-12V12Q-12 44-51 32Q-30 30-29 12Z"/>
-      <path fill="#fffedf" d="M-38-14Q5-38 54 0Q5 38-38 14Z"/>
-      <path fill="#ff703c" d="M27-16Q43-10 54 0Q43 10 27 16Z"/>
-      <circle r="12" fill="#5bdcf1"/><path d="M-7-2L-2-6" stroke="#fff"/>
-      <path d="M-44-7L-76 0L-44 7Z" fill="#ff983b"/>
+  <div class="copy"><b>随机传送门</b><p>下一站，交给运气。</p></div>
+  <svg class="gate" viewBox="0 0 530 164" aria-hidden="true">
+    <defs>
+      <radialGradient id="vortex">
+        <stop stop-color="#fffed2"/><stop offset=".05" stop-color="#73ffef"/>
+        <stop offset=".23" stop-color="#392087"/><stop offset=".43" stop-color="#070631"/>
+        <stop offset=".67" stop-color="#2d1b7b"/><stop offset=".82" stop-color="#7b4ffd"/>
+        <stop offset=".87" stop-color="#ffc9fd"/><stop offset=".92" stop-color="#6be7ff"/><stop offset="1" stop-color="#292583"/>
+      </radialGradient>
+    </defs>
+    <g stroke-linecap="round">
+      {Array.from({length:70},(_,i)=>{
+        const a=i*2.4,r=120+i*2.1;
+        return <path transform={'translate(319 80) scale(1 .61) rotate('+a*57.3+')'} d={'M'+r+' 0h'+(i%7+1)*9} stroke={inks[i%4]} stroke-width={i%3+1} opacity={.15+.12*(i%5)}/>
+      })}
+      <g transform="translate(317 82) rotate(24) scale(.78 1)">
+        <circle r="115" fill="url(#vortex)"/>
+        <g class="spiral">
+          {Array.from({length:13},(_,i)=><g transform={'rotate('+i*360/13+')'}>
+            <path d="M0 0 Q45 -4 40 50 C37 90 -28 102 -71 70 Q55 103 32 21 Q21 2 0 0" fill={inks[(i%3)+1]} opacity={i%2 ? .65 : .33}/>
+            <path d="M0 0 Q50 8 33 62 T-45 92 M90 66 Q60 111 7 111" fill="none" stroke={inks[(i%3)+1]} stroke-width={i%2?1:2.4}/>
+          </g>)}
+          <circle r="98" stroke="#fff" stroke-width="3" fill="none"/>
+          <circle r="118" stroke="#c5aeff" stroke-dasharray="23 15 5 7" stroke-width="3" fill="none"/>
+          <circle r="128" stroke="#fff8ea" stroke-dasharray="3 42 59 20" stroke-width="1.5" fill="none"/>
+        </g>
+        <path d={ray} transform="scale(3.3)" fill="#fffcd0"/>
+      </g>
+      {Array.from({length:26},(_,i)=><path d={ray} transform={'translate('+(i*241%520)+' '+(i*i*19%153+6)+') scale('+(.36+i%4*.31)+')'} fill={inks[i%4]}/>)}
+      <g class="ship">
+        <g id="gate-ship" transform="translate(177 94) rotate(-17)" stroke="#111e43" stroke-width="3.4" stroke-linejoin="round">
+          <path d="M-39-7L-129 1L-39 9Z" fill="#ff9924" stroke="#ff804e"/>
+          <path d="M-39-5L-95 1L-39 5Z" fill="#fffdaa" stroke="none"/>
+          <path fill="#ff713c" d="M-29-12Q-30-30-51-32Q-12-44 9-12V12Q-12 44-51 32Q-30 30-29 12Z"/>
+          <path fill="#fffbe9" d="M-38-14Q5-38 54 0Q5 38-38 14Z"/>
+          <path fill="#bebfe6" d="M-33 9Q-7 20 46-1L48 1Q7 31-33 13" stroke="none"/>
+          <path fill="#ff703c" d="M27-16Q43-10 54 0Q43 10 27 16Z"/>
+          <circle r="12" fill="#5bdcf1"/><path d="M-7-2L-2-6" stroke="#fff"/>
+          <path d="M-45-11H-37V11H-45Z" fill="#ffda50"/>
+        </g>
+      </g>
     </g>
-    <path fill="#fff8d6" stroke-width="1.5" d="M143 60Q145 73 155 75Q145 76 143 90Q141 76 131 75Q141 73 143 60ZM48 5Q49 15 59 16Q49 18 48 26Q47 18 38 16Q47 15 48 5Z"/>
   </svg>
-  <div><b>随机传送门</b><p>下一站，交给运气。</p></div>
   <span>出发 <Shuffle size={18}/></span>
 </a>
+<div id="warp" hidden aria-hidden="true">
+  <div class="tunnel">
+    {Array.from({length:96},(_,i)=><i style={'--angle:'+i*137.5+'deg;--index:'+i%13+';--ink:'+inks[i%4]}/>)}
+    {[0,1,2].map(n=><em style={'--n:'+n}/>)}
+  </div>
+  <svg viewBox="32 12 225 168" aria-hidden="true"><use href="#gate-ship"/></svg>
+  <strong></strong>
+</div>
 <script>
-  import {destinations} from './catalog';
+  import {destinations,toys} from './catalog';
+  const warp=document.getElementById('warp')!;
+  let leaving=0;
+  function clear(){
+    clearTimeout(leaving);
+    leaving=0;
+    warp.hidden=true;
+  }
   function prepare(){
-    let last='';
-    try{last=sessionStorage.getItem('bubu:last-stop')??''}catch{}
-    const choices=destinations.filter(url=>url!==last && url.split('?')[0]!==location.pathname);
+    clear();
+    let last='',seen:string[]=[];
+    try{
+      last=sessionStorage.getItem('bubu:last-stop')||'';
+      const saved=JSON.parse(sessionStorage.getItem('bubu:stops')||'[]');
+      if(Array.isArray(saved))seen=saved.filter(x=>destinations.includes(x));
+    }catch{}
+    if(destinations.every(url=>seen.includes(url)))seen=[];
+    const available=destinations.filter(url=>url!==last && url.split('?')[0]!==location.pathname);
+    const remaining=available.filter(url=>!seen.includes(url));
+    const choices=remaining.length?remaining:[...available];
     document.querySelectorAll<HTMLAnchorElement>('[data-surprise]').forEach(link=>{
-      const url=choices.splice(Math.floor(Math.random()*choices.length),1)[0];
+      const url=choices.length===1?choices[0]:choices.splice(Math.floor(Math.random()*choices.length),1)[0];
       link.href=url;
-      link.onclick=()=>{try{sessionStorage.setItem('bubu:last-stop',url)}catch{}};
+      link.onclick=event=>{
+        if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+        if(leaving){event.preventDefault();return}
+        try{
+          sessionStorage.setItem('bubu:last-stop',url);
+          sessionStorage.setItem('bubu:stops',JSON.stringify([...seen,url]));
+        }catch{}
+        if(document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+        event.preventDefault();
+        warp.querySelector('strong')!.textContent=['霓虹超车','引力之间','星际电台',...toys.map(t=>t.name)][destinations.indexOf(url)];
+        warp.hidden=false;
+        leaving=window.setTimeout(()=>{location.assign(url);setTimeout(clear,1400)},760);
+      };
     });
   }
   prepare();
   addEventListener('pageshow',e=>{if(e.persisted)prepare()});
+  addEventListener('pagehide',clear);
 </script>
 <style>
-  .portal{position:relative;display:flex;gap:18px;align-items:center;margin:28px 0 6px;padding:3px 4% 3px 2%;background:#ffdf62;color:#121e42;border-radius:18px;overflow:hidden;
-    background-image:radial-gradient(#47361420 1px,transparent 1px);background-size:7px 7px}
-  .portal::after{content:'';position:absolute;top:0;bottom:0;right:183px;border-left:2px dashed #14193050}
-  .portal>svg{width:149px}
-  b{font-size:23px;letter-spacing:.02em;font-weight:900}
-  p{font-size:14px;font-weight:600}
-  span{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:750;background:#111e43;color:#fff9e5;border-radius:40px;padding:9px 22px}
-  .portal:hover span{background:#293e76}
-  :global([data-theme=night]) .portal{background-color:#393052;color:#fff4e2;box-shadow:inset 0 0 0 1px #69557a}
-  :global([data-theme=night]) .portal span{background:#ffdf62;color:#111e43}
-  :global([data-theme=night]) .portal::after{border-color:#efe8ff55}
+  .portal{position:relative;display:flex;gap:14px;align-items:center;margin:28px 0 6px;padding:0 4%;height:128px;overflow:hidden;isolation:isolate;border-radius:20px;color:#fffcf2;
+    background:radial-gradient(ellipse at 60% 20%,#7041c1,transparent 58%),linear-gradient(122deg,#101334,#251b71 54%,#11204e)}
+  .portal:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(#ffd784 1px,transparent 1.4px) 11px 0/97px 73px,radial-gradient(#eeeaffb3 .7px,transparent 1px) 0 6px/43px 51px}
+  .gate{position:absolute;left:55%;top:50%;width:53%;transform:translate(-50%,-50%);z-index:-1}
+  b{font-size:25px;letter-spacing:.04em;font-weight:900;display:inline-block;transform:rotate(-3deg)}
+  p{font-size:14px;font-weight:600;margin-top:3px;color:#d5d4ff}
+  span{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:800;background:#ffdf62;color:#111e43;border-radius:40px;padding:9px 22px;box-shadow:0 3px #fb8849}
+  .portal:hover span{background:#ffed93}
+  #warp:not([hidden]){position:fixed;z-index:999;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#79f7ef 0,#382173 6%,#120e39 28%,#050921 87%);animation:enter .12s both}
+  .tunnel{position:absolute;top:50%;left:50%;animation:roll .86s both}
+  #warp>svg{position:absolute;width:clamp(110px,25vw,250px);animation:depart .75s both}
+  @keyframes depart{from{transform:translate(-60vw,29vh) scale(1.7)}45%{transform:translate(-18%,-48%) scale(.83)}to{transform:translate(45vw,-42vh) scale(.05)}}
+  .tunnel i{position:absolute;height:2px;width:33vmax;background:linear-gradient(90deg,transparent,var(--ink));transform-origin:left;animation:warp .48s calc(var(--index)*-.06s) linear infinite}
+  .tunnel em{position:absolute;border-radius:50%;width:22vmax;height:22vmax;box-shadow:0 0 1vmax #56dcff,inset 0 0 2vmax #664dfc;border:.12vmax solid #aeefff;animation:hoop .85s calc(var(--n)*-.27s) ease-in infinite}
+  #warp strong{color:#fffcf0;font-size:clamp(32px,6vw,72px);font-weight:900;text-shadow:0 3px 14px #0d0549;animation:land .74s both}
+  @keyframes enter{from{opacity:0}}
+  @keyframes roll{from{transform:rotate(-20deg) scale(.6)}to{transform:rotate(20deg) scale(1.35)}}
+  @keyframes warp{0%{transform:rotate(var(--angle)) translateX(1vmax) scaleX(.05);opacity:0}40%{opacity:1}100%{transform:rotate(var(--angle)) translateX(60vmax);opacity:0}}
+  @keyframes hoop{from{transform:translate(-50%,-50%) scale(.06)}to{transform:translate(-50%,-50%) scale(5);opacity:0}}
+  @keyframes land{0%,12%{transform:scale(.15);opacity:0}52%,100%{transform:rotate(-5deg);opacity:1}}
   @media(prefers-reduced-motion:no-preference){
-    :global(html:not([data-motion=off])) .portal>svg{transition:transform .32s}
-    :global(html:not([data-motion=off])) .portal:hover>svg{transform:translate(9px,-4px) rotate(-4deg)}
+    :global(html:not([data-motion=off])) .ship{transition:transform .52s cubic-bezier(.2,.8,.4,1)}
+    :global(html:not([data-motion=off])) .portal:is(:hover,:focus-visible) .ship{transform:translate(87px,-9px) scale(.74);transform-origin:177px 94px}
+    :global(html:not([data-motion=off])) .portal:is(:hover,:focus-visible) .spiral{animation:spin 5s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
   }
-  @media(max-width:700px){
-    .portal{gap:6px;margin-top:18px;padding:11px 14px 11px 4px}
-    .portal::after{display:none}
-    .portal>svg{width:23%}
-    span{padding:7px 11px;gap:7px;font-size:14px}
-    b{font-size:18px}p{font-size:12px}
+  @media(max-width:850px){
+    .portal{height:102px;padding-inline:3%}
+    .gate{left:53%;width:57%}
+    b{font-size:21px}
+    span{padding:7px 13px;font-size:14px}
   }
-  @media(max-width:360px){span{font-size:0;gap:0;padding:10px}}
+  @media(max-width:620px){
+    .portal{height:124px;margin-top:16px;padding:14px 18px;align-items:flex-start;flex-direction:column;justify-content:center;gap:9px}
+    .gate{left:76%;height:100%;width:auto}
+    .portal:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#131439 1%,#131439c7 30%,transparent 57%);z-index:-1}
+    .copy,span{z-index:1}
+    span{margin:0;padding:4px 13px;gap:8px;font-size:13px}
+    span svg{width:15px}
+    b{font-size:19px}p{margin:0;font-size:12px}
+  }
+  @media(max-width:420px){.gate{left:69%;height:89%}.ship{transform:translate(50px,27px) scale(.77);transform-origin:177px 94px}}
 </style>

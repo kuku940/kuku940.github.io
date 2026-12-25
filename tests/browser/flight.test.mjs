@@ -1108,6 +1108,11 @@ test('repeated gravity bursts clear the whole field and the next round waits for
     await p.clock.runFor(600);
   }
   assert.equal(await p.getAttribute('[data-toy]','data-count'),'48');
+  await p.clock.runFor(1400);
+  assert.equal(await p.locator('#special').innerText(),'重放星爆');
+  await p.click('#special');
+  assert.ok(await p.isHidden('#again'));
+  await p.clock.runFor(1400);
   await p.click('#again');
   assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
   assert.equal(await p.locator('#toggle').innerText(),'开始');
@@ -1148,4 +1153,59 @@ test('galaxy launches, particle bursts, keyboard controls and motion preference'
     await p.setViewportSize({width,height:760});
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
+});
+
+test('a long press makes a cat firework and a clean photo survives immersive mode',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
+  await p.clock.install();
+  await p.goto(url+'play/particles/');
+  const canvas=p.locator('.stage canvas');
+  const rect=await canvas.boundingBox();
+  await p.mouse.move(rect.x+rect.width*.5,rect.y+rect.height*.42);
+  await p.mouse.down();
+  await p.clock.runFor(760);
+  await p.mouse.up();
+  await p.clock.runFor(740);
+  await p.click('#toggle');
+  assert.equal(await p.getAttribute('[data-toy]','data-count'),'256');
+  await p.tap('#wide');
+  assert.equal(await p.getAttribute('#wide','aria-pressed'),'true');
+  assert.equal((await canvas.boundingBox()).width,390);
+  const [photo]=await Promise.all([p.waitForEvent('download'),p.tap('#photo')]);
+  assert.match(photo.suggestedFilename(),/^粒子沙盒-\d+\.png$/);
+  const png=sharp(await photo.path());
+  const {width,height}=await png.metadata();
+  assert.deepEqual([width,height],await canvas.evaluate(el=>[el.width,el.height]));
+  assert.ok((await png.stats()).channels[0].stdev>10);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.getAttribute('#wide','aria-pressed'),'false');
+  assert.equal(await p.getAttribute('[data-toy]','data-count'),'256');
+  await p.click('#restart');
+  assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
+});
+
+test('surprise links exhaust all six destinations and skip motion on request',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  // Stop at the destination URL so a shuffle never starts the game or the radio.
+  await p.route('**/*',r=>{
+    const path=new URL(r.request().url()).pathname;
+    if(!r.request().isNavigationRequest()||path==='/play/')return r.continue();
+    return r.fulfill({contentType:'text/html',body:'<p>Arrived</p>'});
+  });
+  const stops=new Set();
+  for(let i=0;i<6;i++){
+    await p.goto(url+'play/');
+    const next=await p.locator('.portal').evaluate(link=>link.href);
+    await p.click('.portal');
+    await p.waitForURL(next);
+    stops.add(next);
+  }
+  assert.equal(stops.size,6);
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.goto(url+'play/');
+  const next=await p.locator('.portal').evaluate(link=>link.href);
+  await p.click('.portal');
+  await p.waitForSelector('#warp:visible');
+  assert.ok((await p.locator('#warp strong').textContent()).length>0);
+  await p.waitForURL(next);
 });
