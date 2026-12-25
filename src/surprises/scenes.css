@@ -1,0 +1,97 @@
+#flyby {
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:12;contain:strict;
+  --shine:drop-shadow(0 0 5px #90edff) drop-shadow(0 0 15px #71aaff8a);
+  & *,& *::before,& *::after{pointer-events:none}
+  & > div{position:absolute}
+  & svg{display:block;width:100%;height:auto}
+  &[data-event=blackout]{background:linear-gradient(130deg,#010619cf,#020522a6);animation:power-cut 5.9s both}
+  .rescuer{animation:rescue 5.9s both}
+  .helmet{animation:look-around 5.9s ease-in-out both;transform-origin:130px 151px}
+  .torch{animation:light-sweep 5.9s ease-in-out both;transform-origin:76px 186px}
+  .blink{animation:lantern-blink 5.9s both;transform-origin:120px 100px}
+  .rescuer span{
+    position:absolute;bottom:106%;right:22%;color:#182245;background:#fff7db;
+    border:2px solid #17244a;border-radius:20px;padding:8px 15px;white-space:nowrap;
+    font-weight:800;font-size:clamp(13px,1.45vw,18px);animation:cat-question 5.9s both;
+  }
+  .rescuer span:after{content:'';position:absolute;bottom:-10px;right:22%;border-left:14px solid transparent;border-top:14px solid #fff7db}
+
+  &[data-event=whales]{background:linear-gradient(transparent,#252d7438 36%,transparent 73%);animation:soft-sky 10.3s both}
+  .swimmer{animation:swim-across 8.4s linear both;filter:var(--shine)}
+  .swimmer>svg{overflow:visible;animation:swim-dip var(--beat) ease-in-out infinite alternate}
+  .flukes{transform-origin:81px 126px;animation:fin-stroke var(--beat) ease-in-out infinite}
+  .flipper{transform-origin:193px 130px;animation:fin-stroke var(--beat) ease-in-out infinite reverse}
+  .spout{animation:spout 2.3s ease-out infinite}
+  .wake-spark{animation:whale-light 1.9s both;filter:var(--shine)}
+
+  .orbit-speck{animation:icon-orbit 3.1s ease-in-out both;filter:drop-shadow(0 0 6px #ffd564)}
+  .float-star{animation:drift-up 4s ease-in-out both}
+  .float-star:nth-child(even) svg{fill:#89f5de}
+  .float-star:nth-child(3n) svg{fill:#ff935a}
+
+  .saucer{animation:visit-earth 6.7s both;filter:drop-shadow(0 4px 7px #1714536b)}
+  .saucer>svg{position:relative;z-index:2;animation:hovercraft 1.7s ease-in-out infinite alternate}
+  .lights{animation:blinkers .68s linear infinite alternate}
+  .pilot{animation:peek 2.9s ease-in-out infinite alternate;transform-origin:115px 87px}
+  .tractor{
+    position:absolute;top:90%;left:8%;width:84%;height:calc(var(--distance) + 30px);
+    clip-path:polygon(36% 0,64% 0,100% 100%,0 100%);
+    background:linear-gradient(#efffff,#4bffdebd 10%,#71f6ed5c 78%,#52f7ff00);
+    transform-origin:top;animation:tractor-beam 6.7s both
+  }
+  .tractor i{position:absolute;top:0;left:4%;width:92%;height:11%;border-radius:50%;border:2px solid #dbfff8;animation:lift-ring 1.32s infinite linear}
+  .tractor i+i{animation-delay:-.44s}
+  .tractor i+i+i{animation-delay:-.88s}
+  .loot{animation:abduct 6.7s both;filter:drop-shadow(0 0 10px #fffa91)}
+
+  &[data-event=snow]{animation:soft-sky 9.7s both;background:linear-gradient(#458ee324,transparent)}
+  .flake{animation:flake-fall var(--time) ease-in-out var(--wait) both;color:white;filter:drop-shadow(0 1px 2px #416fbcac)}
+  .flake svg:first-child{animation:star-melt var(--time) var(--wait) both}
+  .flake svg+svg{position:absolute;inset:0;animation:freeze-star var(--time) var(--wait) both}
+  .powder{animation:snow-bank 5.6s ease-in-out both;transform-origin:bottom}
+  .powder svg{height:19px;filter:drop-shadow(0 1px 3px #72caff8a)}
+}
+@keyframes power-cut{0%,100%{opacity:0}7%,84%{opacity:1}}
+@keyframes rescue{0%,7%,100%{transform:translateY(120%)}19%,85%{transform:translateY(0)}}
+@keyframes look-around{0%,55%,95%{transform:rotate(-8deg)}35%,74%{transform:rotate(8deg)}}
+@keyframes light-sweep{0%,65%{transform:rotate(-14deg)}32%{transform:rotate(22deg)}48%,100%{transform:rotate(5deg)}80%{transform:rotate(18deg)}}
+@keyframes lantern-blink{0%,30%,34%,67%,71%,100%{transform:scaleY(1)}32%,69%{transform:scaleY(.08)}}
+@keyframes cat-question{0%,30%,88%,100%{opacity:0;transform:scale(.75) translateY(12px)}37%,81%{opacity:1;transform:rotate(-4deg)}}
+@keyframes soft-sky{0%,100%{opacity:0}9%,89%{opacity:1}}
+@keyframes swim-across{from{transform:translateX(-118%)}to{transform:translateX(calc(100vw + 14%))}}
+@keyframes swim-dip{from{transform:translateY(12%) rotate(-6deg)}to{transform:translateY(-20%) rotate(6deg)}}
+@keyframes fin-stroke{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(20deg)}}
+@keyframes spout{0%{transform:translateY(14px);opacity:0}35%{opacity:1}100%{transform:translate(-22px,-33px);opacity:0}}
+@keyframes whale-light{0%,100%{opacity:0;transform:scale(.2)}34%{opacity:1;transform:translateY(-13px)}90%{transform:translate(23px,-47px) scale(.3)}}
+@keyframes icon-orbit{0%,100%{opacity:0;transform:scale(.1)}32%{opacity:1;transform:translate(-11px,3px) rotate(-22deg)}70%{transform:translate(12px,-7px) rotate(42deg)}}
+@keyframes drift-up{0%{opacity:0;transform:translateY(8px) scale(.1)}30%,65%{opacity:1}100%{opacity:0;transform:translate(20px,-19vh) rotate(204deg) scale(.4)}}
+@keyframes visit-earth{
+  0%{transform:translate(64vw,-33vh) rotate(-28deg) scale(.58)}
+  18%{transform:translate(-14px,6px) rotate(7deg)}
+  25%,76%{transform:none}
+  81%{transform:translate(18px,9px) rotate(7deg)}
+  97%,100%{transform:translate(-112vw,-42vh) rotate(22deg) scale(.63)}
+}
+@keyframes hovercraft{from{transform:translateY(-4%) rotate(-3deg)}to{transform:translateY(4%) rotate(3deg)}}
+@keyframes peek{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
+@keyframes blinkers{to{fill:#6af5ff}}
+@keyframes tractor-beam{0%,25%,71%,100%{opacity:0;transform:scaleY(0)}31%,63%{opacity:1;transform:scaleY(1)}}
+@keyframes lift-ring{0%{transform:translateY(var(--distance));opacity:0}34%{opacity:.9}100%{transform:scale(.22);opacity:0}}
+@keyframes abduct{
+  0%{opacity:0;transform:translate(var(--from-x),var(--from-y)) scale(.52)}
+  8%{opacity:1;transform:translate(var(--from-x),var(--from-y)) scale(.8)}
+  19%{transform:translate(calc(var(--from-x)*.48),calc(var(--distance)*.83)) rotate(135deg)}
+  30%,36%{opacity:1;transform:translateY(var(--distance)) rotate(8deg)}
+  52%{opacity:1;transform:translate(-10%,calc(var(--distance)*.52)) rotate(-25deg)}
+  63%,100%{transform:translateY(-34%) rotate(173deg) scale(.05);opacity:0}
+}
+@keyframes flake-fall{
+  0%{transform:translate(var(--drift),0) rotate(0)}
+  58%{transform:translate(calc(var(--drift)*-.42),calc(var(--fall)*.7)) rotate(125deg)}
+  94%{transform:translateY(var(--fall)) rotate(236deg);opacity:1}
+  100%{transform:translateY(var(--fall)) rotate(240deg) scale(.42);opacity:0}
+}
+@keyframes star-melt{0%,28%{opacity:1}45%,100%{opacity:0}}
+@keyframes freeze-star{0%,28%{opacity:0;transform:scale(.2)}45%,100%{opacity:1;transform:scale(1)}}
+@keyframes snow-bank{0%,100%{transform:scaleY(0);opacity:0}45%,81%{opacity:1;transform:scaleY(1)}}
+@media print,(prefers-reduced-motion:reduce){#flyby{display:none}}

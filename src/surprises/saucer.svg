@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 142" fill="none" stroke="#17234b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="saucer-dome" x2=".3" y2="1"><stop stop-color="#b4fafa"/><stop offset="1" stop-color="#5288e5"/></linearGradient>
+  </defs>
+  <path d="M17 90Q40 142 120 138Q204 142 223 90Z" fill="#7359c2"/>
+  <ellipse cx="120" cy="131" rx="37" ry="8" fill="#7ffff5"/>
+  <ellipse cx="120" cy="87" rx="111" ry="34" fill="#ff9143"/>
+  <ellipse cx="120" cy="80" rx="103" ry="27" fill="#ffdf71"/>
+  <path d="M53 79C52-15 188-15 187 79Q125 105 53 79Z" fill="url(#saucer-dome)"/>
+  <g class="pilot">
+    <path d="M124 48L140 25"/><circle cx="140" cy="24" r="6" fill="#ff7778" stroke-width="3"/>
+    <path d="M87 88Q71 47 115 40Q154 37 157 89Q125 96 87 88Z" fill="#97f4a3" stroke-width="3"/>
+    <path d="M100 61q-4 5 2 10M134 60q6 4 0 10" stroke-width="6"/>
+    <path d="M112 74Q119 81 125 74" stroke-width="2.7"/>
+    <path d="M92 74h6M137 74h6" stroke="#fe9f86" stroke-width="4"/>
+  </g>
+  <path d="M73 51Q79 32 102 25M66 69L67 64" stroke="#fffddc" stroke-width="6"/>
+  <path d="M12 86Q58 117 146 106M192 100L208 95" stroke="#fff3ae" stroke-width="3"/>
+  <g class="lights" fill="#fffacc" stroke-width="3">
+    <circle cx="41" cy="109" r="6"/><circle cx="77" cy="117" r="6"/><circle cx="120" cy="120" r="7"/>
+    <circle cx="161" cy="117" r="6"/><circle cx="199" cy="109" r="6"/>
+  </g>
+</svg>

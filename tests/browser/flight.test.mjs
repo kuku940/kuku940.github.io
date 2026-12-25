@@ -1151,6 +1151,76 @@ test('home keeps three picks and one surprise link that skips the last stop',asy
   }
 });
 
+test('five surprises play without blocking taps, changing the page layout or consuming the random draw',async t=>{
+  const p=await open(t,{viewport:{width:375,height:812},reducedMotion:'no-preference'});
+  await p.clock.install();
+  for(const [name,selector,count] of [
+    ['blackout','.torch',1],['whales','.swimmer',3],['ufo','.tractor',1],['gravity','.orbit-speck',3],['snow','.powder',3]
+  ]){
+    await p.goto(url+(name==='snow'?'games/':'')+'?event='+name);
+    const top=await p.locator('main').boundingBox();
+    await p.clock.fastForward(600);
+    const scene=p.locator('#flyby[data-event='+name+']');
+    await scene.waitFor();
+    assert.ok(await scene.locator(selector).count()>=count,name);
+    assert.ok(await scene.evaluate(el=>el.inert&&el.getAnimations({subtree:true}).length>0));
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375);
+    assert.deepEqual(await p.locator('main').boundingBox(),top);
+    assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:surprise:v1')),null);
+    if(name==='gravity'){
+      assert.ok(await p.locator('.brand img').evaluate(el=>el.getAnimations().length));
+      await p.click('#open');
+      assert.ok(await p.isVisible('dialog[data-index]'));
+      assert.equal(await p.locator('.brand img').evaluate(el=>el.getAnimations().length),0);
+    }else if(name==='whales')await p.clock.fastForward(11000);
+    else if(name==='blackout')await p.emulateMedia({reducedMotion:'reduce'});
+    else await p.keyboard.press('Escape');
+    await scene.waitFor({state:'detached'});
+    await p.emulateMedia({reducedMotion:'no-preference'});
+  }
+});
+
+test('natural surprises respect the cooldown across pages, motion settings and protected activities',async t=>{
+  const p=await open(t,{reducedMotion:'no-preference'});
+  await p.clock.install();
+  await p.addInitScript(()=>{Math.random=()=>.04});
+  await p.goto(url+'journal/');
+  await p.clock.fastForward(5400);
+  await p.evaluate(()=>window.dispatchEvent(new Event('scroll')));
+  await p.clock.fastForward(1900);
+  assert.equal(await p.locator('#flyby').count(),0);
+  await p.clock.fastForward(2400);
+  await p.waitForSelector('#flyby');
+  const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bubu:surprise:v1')));
+  const first=await read();
+  assert.equal(first.name,'blackout');
+  await p.goto(url+'games/');
+  await p.clock.fastForward(15000);
+  assert.equal(await p.locator('#flyby').count(),0);
+  assert.deepEqual(await read(),first);
+  await p.clock.fastForward(1800000);
+  await p.goto(url+'journal/');
+  await p.clock.fastForward(14000);
+  await p.waitForSelector('#flyby[data-event=whales]');
+  await p.evaluate(()=>{localStorage.setItem('bubu-motion','off');document.documentElement.dataset.motion='off'});
+  await p.locator('#flyby').waitFor({state:'detached'});
+  await p.goto(url+'games/?event=ufo');
+  await p.clock.fastForward(3000);
+  assert.equal(await p.locator('#flyby').count(),0);
+  await p.evaluate(()=>localStorage.removeItem('bubu-motion'));
+  const q=await open(t,{reducedMotion:'reduce'});
+  await q.clock.install();
+  await q.goto(url+'?event=whales');
+  await q.clock.fastForward(4000);
+  assert.equal(await q.locator('#flyby').count(),0);
+  await q.emulateMedia({reducedMotion:'no-preference'});
+  for(const route of ['play/black-hole/','2026/12/12/relaunch/','editor/']){
+    await q.goto(url+route+'?event=blackout');
+    await q.clock.fastForward(3000);
+    assert.equal(await q.locator('#flyby').count(),0,route);
+  }
+});
+
 test('old lab bookmarks lead to the park and individual toy addresses stay playable',async t=>{
   const p=await open(t,{reducedMotion:'reduce'});
   await p.goto(url+'play/?favorite#arcade');
