@@ -1,11 +1,13 @@
 ---
 import {Shuffle} from '@lucide/astro';
+const {label} = Astro.props;
 const ray='M0 -7Q1 -1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7';
 const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
 ---
-<a class="portal" data-surprise href="/play/" aria-label="随机传送门，前往随机游戏、电台或互动玩具">
-  <div class="copy"><b>随机传送门</b><p>下一站，交给运气。</p></div>
+<a class={label ? 'portal-link' : 'portal'} data-surprise href="/play/" aria-label={label ? label+'，进入随机传送门' : '随机传送门，前往随机游戏、电台或互动玩具'}>
+  {label ? <><Shuffle size={18}/>{label}</> : <div class="copy"><b>随机传送门</b><p>下一站，交给运气。</p></div>}
   <svg class="gate" viewBox="0 0 530 164" aria-hidden="true">
+    {!label && <>
     <defs>
       <radialGradient id="vortex">
         <stop stop-color="#fffed2"/><stop offset=".05" stop-color="#73ffef"/>
@@ -33,6 +35,9 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
         <path d={ray} transform="scale(3.3)" fill="#fffcd0"/>
       </g>
       {Array.from({length:26},(_,i)=><path d={ray} transform={'translate('+(i*241%520)+' '+(i*i*19%153+6)+') scale('+(.36+i%4*.31)+')'} fill={inks[i%4]}/>)}
+    </g>
+    </>}
+    <g stroke-linecap="round">
       <g class="ship">
         <g id="gate-ship" transform="translate(177 94) rotate(-17)" stroke="#111e43" stroke-width="3.4" stroke-linejoin="round">
           <path d="M-39-7L-129 1L-39 9Z" fill="#ff9924" stroke="#ff804e"/>
@@ -47,7 +52,7 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
       </g>
     </g>
   </svg>
-  <span>出发 <Shuffle size={18}/></span>
+  {!label && <span>出发 <Shuffle size={18}/></span>}
 </a>
 <div id="warp" hidden aria-hidden="true">
   <div class="tunnel"></div>
@@ -101,6 +106,7 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
   addEventListener('pagehide',clear);
 </script>
 <style>
+  .portal-link .gate{display:none}
   .portal{position:relative;display:flex;gap:14px;align-items:center;margin:28px 0 6px;padding:0 4%;height:128px;overflow:hidden;isolation:isolate;border-radius:20px;color:#fffcf2;
     background:radial-gradient(ellipse at 60% 20%,#7041c1,transparent 58%),linear-gradient(122deg,#101334,#251b71 54%,#11204e)}
   .portal:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(#ffd784 1px,transparent 1.4px) 11px 0/97px 73px,radial-gradient(#eeeaffb3 .7px,transparent 1px) 0 6px/43px 51px}

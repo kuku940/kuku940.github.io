@@ -186,19 +186,12 @@ knob.onkeydown=e=>{
   e.preventDefault();
   move(position+delta);
 };
-function studio(){
-  $('#radio').focus({preventScroll:true});
-  $('#radio').scrollIntoView({block:'start'});
-}
-$('#fm-studio').onclick=studio;
-function shared(){if(location.hash.startsWith('#v1-'))studio()}
-window.addEventListener('hashchange',shared);
 window.addEventListener('storage',()=>newsButton(latest()));
 window.addEventListener('pageshow',e=>{if(e.persisted)newsButton(latest())});
 select(888);
 const report=Object.hasOwn(reports,param)?param:latest();
 newsButton(report);
-if(report&&!location.hash&&(Object.hasOwn(reports,param)||unread())){
+if(report&&(Object.hasOwn(reports,param)||unread())){
   showReport(report);
   if(param){
     const url=new URL(location.href);
@@ -206,4 +199,3 @@ if(report&&!location.hash&&(Object.hasOwn(reports,param)||unread())){
     history.replaceState(history.state,'',url);
   }
 }
-shared();

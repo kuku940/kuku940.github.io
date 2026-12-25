@@ -1,18 +1,15 @@
 ---
-import { Download, Radio, AudioLines, ChevronLeft, ChevronRight, Orbit, RadioTower, RefreshCw } from '@lucide/astro';
+import { Download, Radio, ChevronLeft, ChevronRight, Orbit, RadioTower, RefreshCw } from '@lucide/astro';
 import {presets} from './programs.mjs';
 import './receiver.css';
 ---
 <section class="wrap" id="receiver" aria-labelledby="fm-title">
-  <div class="fm-titlebar radio-header">
+  <div class="fm-titlebar">
     <div>
       <div class="frequency"><Radio size={17}/> ORBIT FM</div>
       <h1 id="fm-title">星际电台</h1>
     </div>
-    <div class="fm-links">
-      <button id="fm-news" hidden><RadioTower size={17}/>银河快讯</button>
-      <button id="fm-studio"><AudioLines size={17}/>旋律工作台</button>
-    </div>
+    <button id="fm-news" hidden><RadioTower size={17}/>银河快讯</button>
   </div>
   <div class="fm-case">
     <div class="fm-screen">

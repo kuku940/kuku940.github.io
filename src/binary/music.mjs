@@ -1,6 +1,7 @@
-import {decode,chord} from '../radio/score.mjs';
 import {randomFor} from './system.mjs';
-const heart=decode('v1-96-1-00003048848442212142848448300000');
+// Each bit selects a pitch, from the highest note to the lowest.
+const notes=['E5','D5','C5','A4','G4','E4','D4','C4'];
+const heart={bpm:96,steps:[0,0,48,72,132,132,66,33,33,66,132,132,72,48,0,0]};
 let audio,timer,motif,beat=0;
 function ring(note,when){
   const pitch={C:0,D:2,E:4,G:7,A:9}[note[0]]+12*(Number(note[1])-4);
@@ -18,7 +19,7 @@ function play(){
   if(!audio)return;
   const score=beat<0?heart:motif;
   const mask=score.steps[(beat+16)%16];
-  for(const note of chord(mask))ring(note,audio.currentTime);
+  for(const [i,note] of notes.entries())if(mask&(128>>i))ring(note,audio.currentTime);
   beat=(beat+1)%16;
   timer=setTimeout(play,30000/score.bpm);
 }

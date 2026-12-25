@@ -393,49 +393,19 @@ test('binary: moving stars, personalized link, orbit, music and PNG card',async 
   assert.ok((await card.stats()).channels[0].stdev>10);
 });
 
-test('radio: audio, pause, undo and a shared score isolated from local edits',async t=>{
-  const p=await open(t);
-  await p.addInitScript(()=>{
-    const connect=AudioNode.prototype.connect;
-    AudioNode.prototype.connect=function(dest,...args){
-      if(!window.meter&&dest===this.context.destination&&this.context instanceof AudioContext){
-        window.meter=this.context.createAnalyser();
-        connect.call(this,window.meter);
-      }
-      return connect.call(this,dest,...args);
-    };
-    window.peak=()=>{
-      const samples=new Float32Array(2048);
-      window.meter?.getFloatTimeDomainData(samples);
-      return Math.max(...samples);
-    };
-  });
+test('radio: the receiver stands alone and the dial still works',async t=>{
+  const p=await open(t,{viewport:{width:360,height:740}});
   await p.goto(url+'radio/');
-  assert.equal(await p.locator('.sounding').count(),0);
-  await p.click('#toggle-song');
-  await p.waitForFunction(()=>window.peak()>.001);
-  await p.waitForSelector('[data-step="1"].sounding');
-  await p.click('#toggle-song');
-  await p.waitForFunction(()=>window.peak()===0);
-  await p.click('#erase');
-  const lit='.beat button[aria-pressed=true]';
-  assert.equal(await p.locator(lit).count(),0);
-  await p.click('#rewind');
-  assert.ok(await p.locator(lit).count()>0);
-  const local=()=>p.evaluate(()=>localStorage.getItem('xiaoyu:radio:v1'));
-  const saved=await local();
-  const link=url+'radio/#v1-96-1-00003048848442212142848448300000';
-  await p.goto(link);
-  await p.waitForSelector('#own-score:visible');
-  assert.equal(await p.inputValue('#tempo'),'96');
-  assert.equal(await p.inputValue('#voice'),'1');
-  assert.equal(await p.locator(lit).count(),24);
-  await p.click('#erase');
-  assert.equal(await local(),saved);
-  await p.setViewportSize({width:360,height:740});
-  await p.click('[data-step="15"] button[data-pitch="7"]');
-  assert.equal(await p.locator(lit).count(),1);
-  assert.equal(await p.evaluate(()=>document.body.scrollWidth),360);
+  assert.equal(await p.locator('#fm-studio,#sequence,#toggle-song').count(),0);
+  assert.equal(await p.getByText('旋律工作台').count(),0);
+  const frequency=await p.locator('#fm-value').textContent();
+  await p.locator('.fm-keys [data-fm]').nth(1).click();
+  assert.notEqual(await p.locator('#fm-value').textContent(),frequency);
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  await p.goto(url+'radio/?news=mail');
+  assert.equal(await p.locator('#fm-station').textContent(),'银河快讯');
+  await p.getByRole('button',{name:'接通 233.3'}).click();
+  assert.equal(await p.locator('#fm-slot').textContent(),'隐藏频道');
 });
 
 test('retired tools have no route, navigation, atlas sector or search results',async t=>{
@@ -784,11 +754,30 @@ test('cat banner follows motion preferences and retains the original still',asyn
   await p.check('#motion');
   await playing();
   loops.length=0;
-  for(const path of ['about/','404.html']){
-    await p.goto(url+path);
-    assert.equal(await p.getAttribute('.chapter-art','src'),'/orbits/takeoff.webp');
-  }
+  await p.goto(url+'about/');
+  assert.equal(await p.getAttribute('.chapter-art','src'),'/orbits/takeoff.webp');
+  await p.goto(url+'404.html');
+  await p.locator('#navigator-cat img').evaluate(img=>img.decode());
   assert.deepEqual(loops,[]);
+});
+
+test('lost cat turns the map and offers two routes from a nested 404',async t=>{
+  const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce'});
+  const response=await p.goto(url+'missing/constellation/');
+  assert.equal(response.status(),404);
+  const cat=p.getByRole('button',{name:'帮太空猫转动星图'});
+  const frame=()=>cat.locator('img').evaluate(img=>getComputedStyle(img).objectPosition);
+  const lost=await frame();
+  await cat.press('Enter');
+  assert.equal(await cat.getAttribute('aria-pressed'),'true');
+  assert.notEqual(await frame(),lost);
+  assert.match(await p.locator('#directions').innerText(),/家在这边/);
+  await cat.press('Space');
+  assert.equal(await frame(),lost);
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  assert.notEqual(await p.getAttribute('[data-surprise]','href'),'/play/');
+  await p.getByRole('link',{name:'带我回家'}).click();
+  await p.waitForURL(url);
 });
 
 test('data saving skips animation and media errors leave the original cover usable',async t=>{

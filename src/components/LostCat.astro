@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import poses from '../assets/lost-cat.png';
+---
+<button type="button" id="navigator-cat" disabled aria-label="帮太空猫转动星图" aria-pressed="false" aria-describedby="directions">
+  <span class="pilot" aria-hidden="true">
+    <Image src={poses} alt="" loading="eager" fetchpriority="high" format="webp" quality={90}/>
+    <svg class="thought" viewBox="0 0 90 100" fill="none" stroke="#10234a" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 67C-32 6 75-25 84 29Q91 78 38 77L8 94Z" fill="#fff4d6" stroke-width="3"/>
+      <path class="puzzle" d="M28 29C28 10 57 10 55 29C54 38 40 37 40 47M40 60v.1" stroke-width="8"/>
+      <path class="aha" d="M41 16V46M41 59v.1" stroke="#e64a13" stroke-width="9"/>
+    </svg>
+    <svg class="turn" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 60a48 48 0 1 1 87 28L88 101m-2-20 2 20 20-1" pathLength="1"/>
+    </svg>
+    <span class="hint">点我翻星图</span>
+  </span>
+</button>
+<style>
+  button {
+    position:relative;grid-area:cat;width:100%;height:auto;max-width:540px;align-self:center;
+    border-radius:45%;outline-color:#ffdc67;touch-action:manipulation;
+  }
+  button:disabled {cursor:default}
+  .pilot {position:relative;display:block;width:100%;aspect-ratio:1}
+  /* The sheet has three equal square frames. Keep the whole illustration in a single request. */
+  img {display:block;width:100%;height:100%;object-fit:cover;object-position:left}
+  [aria-pressed=true] img {object-position:center}
+  .thought {position:absolute;width:14%;left:72%;top:10%;transform:rotate(12deg)}
+  .turn {
+    position:absolute;left:17%;top:39%;width:32%;stroke:#fff9b5;stroke-width:4;
+    filter:drop-shadow(0 1px 3px #b85519);opacity:0;
+  }
+  .hint {
+    position:absolute;top:95%;left:52%;font-weight:650;font-size:clamp(12px,1.2vw,15px);
+    transform:translateX(-30%) rotate(-4deg);color:#ffefc2;text-shadow:0 1px 3px #061536;
+  }
+  .hint::before {
+    content:'';position:absolute;right:109%;bottom:50%;width:30%;height:80%;
+    border:2px solid currentColor;border-width:0 0 2px 2px;border-radius:0 0 0 100%;
+  }
+  .hint::after {
+    content:'';position:absolute;right:calc(139% - 4px);bottom:calc(130% - 7px);
+    width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(-59deg);
+  }
+  button:disabled .hint,.aha,[aria-pressed=true] .puzzle {display:none}
+  button:is(:hover,:focus-visible) .hint {color:white}
+  [aria-pressed=true] .aha {display:inline}
+  @media (prefers-reduced-motion:no-preference) {
+    :global(html:not([data-motion=off])) #navigator-cat {
+      .pilot {animation:drift 3s ease-in-out infinite alternate}
+      img {transition:object-position .18s step-end}
+      .thought {transition:transform .25s}
+      &:is(:hover,:focus-visible) .thought {transform:rotate(19deg) translateY(-6px)}
+      &[aria-pressed=true] .turn {animation:turn .55s both}
+      &[aria-pressed=true] .thought {animation:found .52s both}
+    }
+    :global(html:not([data-motion=off]) [data-lifting]) #navigator-cat {
+      .pilot {animation:takeoff .85s both}
+      img {transition:none;object-position:right}
+      .thought,.hint,.turn {display:none}
+    }
+  }
+  @keyframes drift {from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+  @keyframes turn {
+    from{stroke-dasharray:0 1;opacity:0}
+    45%{stroke-dasharray:1 1;opacity:1}
+    to{stroke-dasharray:1 1;opacity:0;transform:rotate(50deg)}
+  }
+  @keyframes found {
+    0%,30%{transform:translateY(8px) scale(.6);opacity:0}
+    68%{transform:rotate(16deg) scale(1.15)}
+    to{transform:rotate(12deg)}
+  }
+  @keyframes takeoff {
+    28%{transform:translate(5%,5%)}
+    50%{transform:translate(-3%,-5%)}
+    100%{transform:translate(-82%,-105%) scale(.45)}
+  }
+</style>

@@ -31,7 +31,7 @@ try {
     }));
     count++;
   }
-  checked(await index.addCustomRecord({language:'zh-cn',url:'/radio/',meta:{title:'星际电台 · Orbit FM'},content:'星际电台 音乐 旋律 音序器 作曲 Orbit FM radio'}));
+  checked(await index.addCustomRecord({language:'zh-cn',url:'/radio/',meta:{title:'星际电台 · Orbit FM'},content:'星际电台 调频 隐藏频道 宇宙来信 银河快讯 明信片 Orbit FM radio'}));
   checked(await index.addCustomRecord({language:'zh-cn',url:'/binary/',meta:{title:'引力之间 · 双星系统'},content:'引力之间 双星系统 双星 纪念日 星愿 许愿 星空 纪念卡 Binary Stars'}));
   checked(await index.writeFiles({ outputPath: 'dist/pagefind' }));
   console.log('Pagefind indexed ' + count + ' articles and ' + pages + ' additional pages');

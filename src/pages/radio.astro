@@ -1,67 +1,9 @@
 ---
 import Layout from '../Layout.astro';
-import { Play, Pause, SkipBack, Share2, Undo2, Redo2, Dices, Eraser, Radio, Volume2, VolumeX, Sparkle, AudioLines } from '@lucide/astro';
-import {notes,songs,sounds} from '../radio/score.mjs';
-import '../radio/radio.css';
 import Receiver from '../radio/Receiver.astro';
 ---
-<Layout title="星际电台" description="调到星际深夜电台，接听失联航天员的电话、拆开宇宙来信，或点亮星星分享旋律。" active="radio/">
+<Layout title="星际电台" description="转动调频旋钮，接听失联航天员的电话、拆开宇宙来信，或在星际电台寻找隐藏频道。" active="radio/">
   <div class="radio-sky">
     <Receiver/>
-    <div class="wrap" id="radio" tabindex="-1">
-      <div class="radio-header">
-        <div>
-          <div class="frequency"><Radio size={18}/> STUDIO</div>
-          <h2>旋律工作台</h2>
-        </div>
-        <button id="broadcast"><Share2 size={17}/>分享旋律</button>
-      </div>
-      <div class="radio-bar">
-        <div class="presets" role="group" aria-label="预设曲目">
-          {songs.map((song,i)=><button data-song={i} aria-pressed={i===0?'true':'false'}>{song.name}</button>)}
-        </div>
-        <div class="radio-actions">
-          <button id="vary" title="随机变奏" aria-label="随机变奏"><Dices size={20}/></button>
-          <button id="rewind" disabled title="撤销" aria-label="撤销"><Undo2 size={18}/></button>
-          <button id="forward" disabled title="重做" aria-label="重做"><Redo2 size={18}/></button>
-          <button id="erase" title="清空音符" aria-label="清空音符"><Eraser size={19}/></button>
-        </div>
-      </div>
-      <div id="sequence" role="group" aria-label="星空音序器">
-        <canvas aria-hidden="true"></canvas>
-        {[0,8].map(start=><div class="phrase">
-          <div class="pitches" aria-hidden="true">
-            {notes.map(note=><span>{note}</span>)}
-          </div>
-          {Array.from({length:8},(_,n)=>n+start).map(step=>
-            <div class="beat" data-step={step}>
-              {notes.map((note,pitch)=><button type="button" aria-label={note+' · 第 '+(step+1)+' 步'} data-pitch={pitch}
-                aria-pressed={songs[0].steps[step]&(128>>pitch)?'true':'false'} tabindex={step===0&&pitch===0?'0':'-1'}>
-                <Sparkle size={18} fill="currentColor"/>
-              </button>)}
-              <span>{String(step+1).padStart(2,'0')}</span>
-            </div>)}
-        </div>)}
-      </div>
-      <div class="transport">
-        <button id="toggle-song" title="播放" aria-label="播放" aria-pressed="false"><Play fill="currentColor"/><Pause fill="currentColor"/></button>
-        <button id="restart" title="回到开头" aria-label="回到开头"><SkipBack size={18}/></button>
-        <label class="voice"><AudioLines size={18}/><select id="voice" aria-label="音色">{sounds.map((s,i)=><option value={i}>{s}</option>)}</select></label>
-        <label class="tempo"><input type="range" id="tempo" min="50" max="160" value="84" aria-label="速度"/><span><output for="tempo">84</output> BPM</span></label>
-        <div class="gain">
-          <button id="mute" title="静音" aria-label="静音" aria-pressed="false"><Volume2 size={19}/><VolumeX size={19}/></button>
-          <input type="range" id="gain" aria-label="音量" min="0" max="100" value="65"/>
-        </div>
-      </div>
-      <div class="radio-info">
-        <span id="score-state" role="status"></span>
-        <a id="own-score" hidden href="/radio/">返回我的旋律</a>
-      </div>
-      <input id="share-url" aria-label="旋律链接" hidden readonly/>
-      <noscript>电台需要启用 JavaScript。</noscript>
-    </div>
   </div>
 </Layout>
-<script>
-  import '../radio/player.mjs';
-</script>

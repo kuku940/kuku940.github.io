@@ -1,13 +1,164 @@
 ---
 import Layout from '../Layout.astro';
-import Banner from '../Banner.astro';
+import LostCat from '../components/LostCat.astro';
 import Portal from '../play/Portal.astro';
-import { ArrowLeft } from '@lucide/astro';
+import { Rocket } from '@lucide/astro';
+const question = '等等……这张地图是不是拿反了？喵？';
 ---
-<Layout title="404" active="404" description="这个地址没有对应页面。回到不卜首页继续浏览文章、实验与游戏。">
-  <Banner title="404" label="LOST IN SPACE"/>
-  <div class="wrap intro-page"><h2>偏离航线了</h2><p>这个页面已移走，或地址有误。</p>
-    <a class="cta" href="/"><ArrowLeft size={18}/> 回到首页</a>
-  </div>
-  <div class="wrap"><Portal/></div>
+<Layout title="404" active="404" description="这个地址没有对应页面。跟着太空猫回到不卜首页，或搭乘随机传送门。">
+  <section class="wrap lost">
+    <div class="space" aria-hidden="true">
+      <svg class="lights" viewBox="0 0 1120 570" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <path id="twinkle" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15"/>
+          <linearGradient id="streak" x2="1" y2="0">
+            <stop stop-color="#ffdc79"/><stop offset="1" stop-color="#ffdc79" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g fill="#fff1bb">
+          {Array.from({length:126},(_,i)=><circle cx={(i*547+67)%1120} cy={(i*i*103+i*227+7)%569} r={.6+i%4*.26} opacity={.15+i%5*.12}/>)}
+        </g>
+        <g fill="#ffdd77">
+          {[[110,88,.8],[362,54,.56],[504,244,.94],[114,493,.7],[605,368,.52],[495,464,.54],[652,85,.85],[1022,172,.63],[980,462,1],[915,48,.48]].map(([x,y,s])=>
+            <use href="#twinkle" transform={'translate('+x+' '+y+') scale('+s+')'}/>)}
+        </g>
+        <path class="comets" fill="url(#streak)" d="M504 141Q553 94 683 15Q548 102 504 141M548 151Q592 111 656 78Q590 117 548 151"/>
+        <path fill="none" stroke="#96cbee" stroke-width="1.8" opacity=".6" stroke-dasharray="6 10" stroke-linecap="round"
+          d="M-30 485C47 469 22 386 64 432S-37 524 68 549M431 605C421 551 562 539 576 454C591 362 470 442 570 453S965 360 1177 127"/>
+      </svg>
+      <svg class="horizon" viewBox="0 0 1120 140" preserveAspectRatio="none">
+        <defs><path id="cloud-bank" d="M0 32Q15 24 30 53Q58 45 65 74Q93 58 111 86Q151 79 159 112Q173 105 193 123Q214 115 236 138L709 161Q746 133 777 149Q832 105 851 124Q863 103 891 113Q919 82 948 92Q969 63 990 72Q996 42 1025 53Q1044 20 1075 40Q1086 6 1120 2V168H0Z"/></defs>
+        <use href="#cloud-bank" fill="#ffe0ae"/>
+        <use href="#cloud-bank" y="6" fill="#ffefd2"/>
+        <path fill="#9bdfdf" d="M0 42Q22 44 21 71Q46 58 56 88Q91 73 96 109Q128 85 145 124Q162 124 168 142H850Q892 118 913 125Q936 88 962 105Q983 82 995 88Q1003 58 1033 69Q1039 46 1062 53Q1093 52 1094 30Q1102 17 1120 18V146H0"/>
+        <path fill="#58acc8" d="M0 85Q12 77 21 97Q48 73 61 113Q93 109 100 126Q115 125 126 142H926Q963 110 984 127Q1015 90 1040 108Q1043 81 1079 86Q1088 51 1120 58V150H0"/>
+      </svg>
+    </div>
+    <div class="message">
+      <h1>
+        <svg class="code" viewBox="0 0 354 150" role="img" aria-label="404">
+          <defs>
+            <path id="four" fill="none" stroke="currentColor" stroke-width="27" stroke-linejoin="round" stroke-linecap="round" d="M66 24L17 91H94M76 24V124"/>
+            <clipPath id="globe"><circle cx="177" cy="76" r="53"/></clipPath>
+          </defs>
+          <g transform="rotate(-5 55 76)">
+            <use href="#four" y="7" color="#f48544"/><use href="#four" color="#fff1cb"/>
+          </g>
+          <g transform="translate(243 0) rotate(6 55 76)">
+            <use href="#four" y="7" color="#f48544"/><use href="#four" color="#fff1cb"/>
+          </g>
+          <g transform="rotate(-22 177 76)">
+            <g clip-path="url(#globe)">
+              <circle cx="177" cy="76" r="53" fill="#ffce51"/>
+              <path d="M115 28Q164 58 247 48V62Q173 74 115 33ZM115 80Q140 120 245 95L238 134H129Z" fill="#ff943d"/>
+              <path d="M115 45Q128 63 166 65Q137 66 115 54ZM133 87Q183 112 235 87Q190 122 133 87" fill="#ffe27d"/>
+              <path d="M145 46Q158 33 178 32" stroke="#fff4bc" stroke-width="7" fill="none" stroke-linecap="round"/>
+            </g>
+            <path d="M126 62C76 85 267 85 228 62C303 89 58 99 126 62Z" fill="#fff0ae" stroke="#fff0ae" stroke-width="2"/>
+          </g>
+        </svg>
+        糟糕，我们好像迷路了
+      </h1>
+      <p id="directions" aria-live="polite" data-question={question}>{question}</p>
+    </div>
+    <LostCat/>
+    <div class="choices">
+      <a id="fly-home" href="/"><Rocket size={19}/>带我回家</a>
+      <Portal label="将错就错"/>
+    </div>
+  </section>
 </Layout>
+<script>
+  const scene = document.querySelector<HTMLElement>('.lost')!;
+  const cat = document.querySelector<HTMLButtonElement>('#navigator-cat')!;
+  const lines = document.querySelector<HTMLElement>('#directions')!;
+  const home = document.querySelector<HTMLAnchorElement>('#fly-home')!;
+  let flight = 0;
+  cat.disabled = false;
+  cat.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
+    const found = cat.getAttribute('aria-pressed') !== 'true';
+    cat.setAttribute('aria-pressed', String(found));
+    lines.textContent = found ? '啊，果然拿反了！家在这边，跟我来喵！' : lines.dataset.question!;
+  });
+
+  scene.addEventListener('click', event => {
+    if (flight || document.querySelector('#warp:not([hidden])')) event.preventDefault();
+  }, true);
+  home.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    if (document.documentElement.dataset.motion === 'off' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    event.preventDefault();
+    scene.dataset.lifting = '';
+    flight = window.setTimeout(() => location.assign(home.href), 850);
+  });
+  addEventListener('pagehide', () => {
+    clearTimeout(flight);
+    flight = 0;
+    delete scene.dataset.lifting;
+  });
+</script>
+<style>
+  .lost {
+    --deep:#071431;--blue:#133d75;--glow:#2e6a9d;
+    position:relative;overflow:hidden;border-radius:28px;margin-top:clamp(22px,3vw,42px);
+    display:grid;grid-template-columns:45% 55%;grid-template-rows:1fr auto auto 1fr;
+    grid-template-areas:". cat" "words cat" "links cat" ". cat";
+    padding:min(3vw,40px) min(3.5vw,48px) min(4vw,52px) min(7vw,94px);color:#fff6dc;
+  }
+  :global([data-theme=mars]) .lost {--deep:#2a1032;--blue:#702f55;--glow:#c85e53}
+  :global([data-theme=night]) .lost {--deep:#040921;--blue:#172b66;--glow:#305990}
+  .space {
+    position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 55% 85% at 77% 60%,var(--glow),var(--blue) 53%,transparent 97%),
+               linear-gradient(145deg,var(--deep) 24%,var(--blue));
+  }
+  .space svg {width:100%;position:absolute;left:0;bottom:0}
+  .lights {height:100%}
+  .horizon {height:22%}
+  .message,.choices {position:relative}
+  .message {grid-area:words;align-self:end}
+  h1 {font-size:clamp(24px,2.65vw,35px);font-weight:900;letter-spacing:.015em}
+  .code {display:block;width:76%;max-width:346px;margin:0 0 22px -3px}
+  p {font-size:clamp(14px,1.35vw,18px);color:#d5e9ff;margin-top:8px}
+  .choices {grid-area:links;display:flex;gap:14px;align-self:start;margin-top:30px}
+  .choices :global(a) {
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:800;
+    font-size:clamp(14px,1.3vw,17px);padding:10px clamp(15px,1.9vw,26px);border-radius:99px;
+    background:#172d5cd9;color:#fff7de;border:1.5px solid #b9d8ff9c;
+  }
+  .choices :global(a:hover) {background:#294e85;transform:translateY(-2px)}
+  .choices :global(a:focus-visible) {outline-color:#fff7cb}
+  .choices #fly-home {color:#102044;background:#ffda51;border-color:#ffe885;box-shadow:0 4px #f18440}
+  .choices #fly-home:hover {background:#ffea89}
+  .choices :global(a:active) {transform:translateY(2px)}
+  @media(max-width:960px) {
+    .lost {padding-inline:5% 2%;grid-template-columns:46% 54%}
+    .choices {gap:9px;margin-top:22px}
+    .choices :global(a) {padding:9px 14px;gap:6px}
+    .code {margin-bottom:14px}
+  }
+  @media(max-width:780px) {
+    .lost {
+      grid-template-columns:100%;grid-template-rows:auto auto auto;grid-template-areas:"words" "cat" "links";
+      justify-items:center;text-align:center;padding:26px 12px 55px;margin-top:18px;border-radius:22px;
+    }
+    .space {background:radial-gradient(ellipse 90% 48% at 56% 56%,var(--glow),var(--blue) 49%,var(--deep))}
+    .comets {display:none}
+    .horizon {height:10%}
+    .code {width:clamp(135px,25svh,212px);margin:0 auto 12px}
+    .lost :global(#navigator-cat) {width:min(100%,45svh,410px);margin:8px 0}
+    .choices {margin-top:16px;gap:13px}
+    .choices :global(a) {padding:10px 18px}
+    p {margin-top:5px}
+  }
+  @media(max-width:380px),(max-height:650px) and (max-width:780px) {
+    h1 {font-size:21px}
+    .lost {padding:18px 8px 36px;margin-top:12px}
+    p {font-size:13px}
+    .choices {gap:8px;margin-top:9px}
+    .choices :global(a) {padding-inline:12px}
+    .code {width:135px;margin-bottom:8px}
+    .lost :global(#navigator-cat) {width:min(100%,40svh)}
+  }
+</style>
