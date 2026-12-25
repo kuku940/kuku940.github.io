@@ -1,0 +1,126 @@
+@media(max-width:510px),(max-height:500px){
+  .dedication div{gap:6px}
+  .dedication button{padding-inline:13px;gap:6px;font-size:14px}
+}
+@media(max-width:375px){.dedication button{padding-inline:10px}.dedication #wish svg{display:none}}
+@media(max-height:500px) and (min-width:600px){.dedication p{width:40%}}
+html:has(#gravity[open]){overflow:hidden}
+#gravity{
+  inset:0;margin:0;border:0;border-radius:0;padding:0;width:100%;height:100dvh;overflow:hidden;
+  max-width:none;max-height:none;background:#031537;isolation:isolate;
+}
+#gravity[open]{display:grid;grid-template-rows:auto minmax(265px,1fr) auto}
+#gravity :is(button,a){gap:7px;font-size:14px;font-weight:700;border-radius:25px}
+#gravity svg{width:18px;height:18px}
+#gravity [aria-pressed]>svg{display:block}
+.g-head,.g-tools,.g-time,.g-stats,.g-stats span{display:flex;align-items:center}
+.g-head,.g-stats{justify-content:space-between}
+.g-head{padding:max(env(safe-area-inset-top),22px) 3% 0}
+.g-head h2{position:absolute;inset-inline:0;width:max-content;margin-inline:auto;font-size:25px;transform:skew(-7deg);color:#fff8d9}
+#g-news{color:#9ef3e6}
+#g-news.fresh{background:#ffdb60;color:#162146;padding-inline:14px;box-shadow:0 3px #c26431}
+.g-field{position:relative;overflow:hidden}
+.g-stats{position:absolute;inset:14px 4% auto;pointer-events:none;font:600 13px ui-monospace,monospace;color:#d5e9ff;z-index:1;text-shadow:0 2px 2px #091435}
+.g-stats span{gap:7px}
+.g-stats b,.g-stats svg{color:#ffdf73}
+#g-universe{z-index:0;cursor:crosshair;touch-action:none}
+#g-universe:focus-visible{outline-offset:-3px}
+.g-notice{position:absolute;bottom:10px;inset-inline:0;width:max-content;margin-inline:auto;width:max-content;max-width:94%;padding:9px 15px;background:#06102eea;border:1px solid #ffe29661;border-radius:18px;color:#ffe296;text-align:center;font-weight:650;font-size:14px;pointer-events:none}
+.g-notice:empty{display:none}
+.g-console{text-align:center;padding:0 10px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#060b2070)}
+#g-hint{margin:0 0 15px;color:#e8f1ff;font-size:15px;line-height:1.55;text-wrap:balance}
+.g-tools{width:fit-content;margin:auto;gap:8px;padding:8px;background:#0e1737d9;border:1px solid #a0caff66;border-radius:32px;box-shadow:0 6px 30px #0005}
+.g-tools>button{padding:0 18px;border:1px solid #b6ccff40}
+.g-tools>button[aria-pressed=true]{background:var(--gold);color:#111e43}
+.g-tools #g-nova{color:#ffb797;background:#ee765322;border-color:#ff946b66}
+.g-tools #g-nova:hover{background:#ff946b44}
+.g-tools button:disabled{opacity:.45;cursor:default}
+.g-time{border-left:1px solid #cde0ff45;padding-left:8px;gap:4px}
+#g-speed{font-family:ui-monospace,monospace;color:#99e8ff}
+@media(max-width:650px){
+  .g-head h2{font-size:19px}
+  #gravity .g-head :is(a,button){font-size:12px;gap:3px}
+  #gravity #g-news.fresh{padding-inline:9px;height:35px}
+  .g-head{padding-top:16px}
+  .g-stats{top:9px;font-size:12px}
+  #g-hint{font-size:13px;margin:0 0 10px}
+  .g-tools{flex-wrap:wrap;justify-content:center;max-width:360px;padding:0 2px;background:none;border:0;box-shadow:none;gap:6px}
+  .g-tools>button{padding-inline:10px;background:#172246}
+  .g-time{border:0;padding:0;width:100%;justify-content:center;gap:20px}
+  .g-console{padding:0 4px max(5px,env(safe-area-inset-bottom))}
+}
+@media(max-width:359px){#gravity .g-tools button{font-size:13px;gap:3px}.g-head h2{font-size:16px}}
+@media(max-height:520px) and (min-width:460px){
+  #gravity[open]{grid-template-rows:auto minmax(180px,1fr) auto}
+  .g-head{padding-top:0}.g-console{padding-bottom:4px}
+  #g-hint{margin-bottom:3px;font-size:12px}
+  .g-tools{padding:0;max-width:none}.g-time{width:auto;gap:4px}
+}
+#gravity [hidden]{display:none}
+.g-paint{width:100%;aspect-ratio:1672/941;background:url('/post/sky.webp') center/cover;position:absolute;pointer-events:none;top:50%;left:50%;translate:-50% -50%;z-index:-1}
+@media(max-aspect-ratio:16/9){
+  .g-paint{mask-image:linear-gradient(transparent,black 13%,black 87%,transparent)}
+}
+@media(max-aspect-ratio:5/6){
+  .g-paint{width:min(100%,65dvh);aspect-ratio:862/1824;background-image:url('/post/sky-tall.webp')}
+}
+@media(min-aspect-ratio:65/100) and (max-aspect-ratio:5/6){
+  .g-paint{mask-image:linear-gradient(to right,transparent,black 9%,black 91%,transparent)}
+}
+.g-head h2{font-size:clamp(29px,4.5vh,46px);text-align:center;letter-spacing:.08em;text-shadow:0 3px 0 #102045,0 4px 24px #081633;line-height:1.18}
+.g-head h2 small{display:block;font:italic 900 12px/1.8 system-ui;letter-spacing:.14em;color:#ffdc78}
+#gravity .g-head :is(a,button){background:#0615319c;backdrop-filter:blur(8px);border:1px solid #b9ddff55;padding:0 15px}
+#gravity .g-head .fresh{background:#ffdb60;color:#101c40}
+.g-stats{inset-inline:calc(3% + 9px)}
+#g-hint{width:fit-content;margin-inline:auto;padding:5px 14px;border-radius:20px;background:#05183799;text-shadow:0 1px 4px #020827}
+.g-tools{border:1px solid #ffe7ac8c;background:#0b1b38ee;box-shadow:0 4px 0 #071331,0 12px 35px #0006,inset 0 2px #d6ebff12}
+.g-tools>button[aria-pressed=true]{background:linear-gradient(#ffe88b,#ffc04a);box-shadow:inset 0 2px #fff2b5,0 3px #a44a24}
+#gravity #g-flight{position:absolute;width:51px;height:51px;transform:translate(-50%,-50%);border:1.5px dashed #ffeb98;color:#fff4b3;box-shadow:0 0 16px #ffbe4c55}
+#g-flight::before{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid #ffeb98}
+#gravity #g-flight svg{display:none}
+#g-flight span{position:absolute;left:calc(100% + 4px);background:#082144bf;border-radius:14px;white-space:nowrap;font-size:13px;color:#ffe59b;padding:4px 10px}
+#gravity #g-flight:hover{background:#ffeebb40}
+#gravity #g-letter{position:absolute;bottom:9px;inset-inline:0;width:max-content;margin-inline:auto;transform:rotate(-2deg);height:78px;gap:12px;border-radius:7px;background:#fff3d6;
+  background-image:repeating-linear-gradient(125deg,#fa7548 0 8px,transparent 8px 16px,#5085b3 16px 24px,transparent 24px 32px);
+  box-shadow:0 5px 22px #03092177;color:#233256;padding:10px 25px 10px 11px;white-space:nowrap}
+#g-letter::before{content:'';position:absolute;inset:5px 0;background:#fff4da;z-index:-1}
+#g-letter i{height:56px;width:56px;border:3px dashed white;outline:1px solid #885d34;background:url('/post/on-air.webp') left bottom/304% 204%;transform:rotate(-4deg)}
+#g-letter span{font-size:16px;line-height:1.6}
+#g-letter b{display:block;color:#ba4229;font-size:13px;font-weight:800}
+#gravity #g-letter:hover{transform:rotate(0deg) translateY(-4px)}
+#gravity #g-again{background:#162345ed;color:#ffe19e;margin:-7px auto 10px;padding:0 15px;border:1px solid #ffda7180;height:33px}
+@media(prefers-reduced-motion:no-preference){
+  #gravity:not(.still) #g-flight::before{animation:g-ping 2s ease-out infinite}
+}
+@keyframes g-ping{to{transform:scale(1.75);opacity:0}}
+@media(max-width:650px){
+  .g-head h2{font-size:23px}.g-head h2 small{font-size:8px}
+  #gravity .g-head :is(a,button){padding-inline:8px;height:35px}
+  .g-tools{background:none;border:0;box-shadow:none}
+  .g-time{background:#091837ce;border:1px solid #e4f1ff66;border-radius:26px;width:auto;padding-inline:13px}
+  #g-hint{margin-bottom:7px;font-size:13px}
+  #gravity #g-flight{width:38px;height:38px}
+  #g-flight span{font-size:12px}
+  #gravity #g-letter{bottom:14%;inset-inline:25% 0;height:65px;padding:7px 14px 7px 8px;gap:6px}
+  #g-letter i{width:42px;height:42px}#g-letter span{font-size:14px}
+}
+@media(max-width:360px){.g-head h2{font-size:19px}.g-head h2 small{font-size:6px}#gravity .g-head :is(a,button){padding-inline:6px;gap:2px;font-size:11px}}
+@media(max-height:520px) and (min-width:460px){
+  .g-head h2{font-size:20px}.g-head h2 small{display:none}
+  #gravity #g-flight{width:34px;height:34px}#g-flight span{font-size:11px}
+  #gravity #g-letter{bottom:22%;inset-inline:40% 0}
+  #g-hint{margin-bottom:3px;padding:2px 8px}
+}
+
+#gravity-title:focus{outline:none}
+#g-flight::after{content:'';position:absolute;inset:-4px 0 -13px -32px}
+#gravity #g-nova{background:#602f33e6;color:#ffccad}
+#gravity #g-nova:hover:not(:disabled){background:#963c2d}
+#gravity:not(.still) #g-letter{transition:transform .2s}
+@media(max-height:520px) and (min-width:460px) and (max-width:650px){
+  .g-head{padding-top:3px}
+  .g-tools{flex-wrap:nowrap;max-width:none;gap:5px}.g-time{width:auto;gap:2px;padding:0}
+  .g-tools>button{padding-inline:9px}
+  #gravity .g-tools button{font-size:13px;gap:4px}
+}
+@media(max-height:340px),(max-height:460px) and (max-width:459px){#gravity{overflow-y:auto}}

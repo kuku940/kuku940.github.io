@@ -3,14 +3,16 @@ import Layout from '../Layout.astro';
 import { Play, Pause, SkipBack, Share2, Undo2, Redo2, Dices, Eraser, Radio, Volume2, VolumeX, Sparkle, AudioLines } from '@lucide/astro';
 import {notes,songs,sounds} from '../radio/score.mjs';
 import '../radio/radio.css';
+import Receiver from '../radio/Receiver.astro';
 ---
-<Layout title="星际电台" description="点亮星星，创作和分享一段属于自己的太空旋律。" active="radio/">
+<Layout title="星际电台" description="调到星际深夜电台，接听失联航天员的电话、拆开宇宙来信，或点亮星星分享旋律。" active="radio/">
   <div class="radio-sky">
-    <div class="wrap" id="radio">
+    <Receiver/>
+    <div class="wrap" id="radio" tabindex="-1">
       <div class="radio-header">
         <div>
-          <div class="frequency"><Radio size={18}/> ORBIT FM</div>
-          <h1>星际电台</h1>
+          <div class="frequency"><Radio size={18}/> STUDIO</div>
+          <h2>旋律工作台</h2>
         </div>
         <button id="broadcast"><Share2 size={17}/>分享旋律</button>
       </div>

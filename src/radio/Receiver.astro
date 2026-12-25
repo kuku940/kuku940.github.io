@@ -1,0 +1,78 @@
+---
+import { Download, Radio, AudioLines, ChevronLeft, ChevronRight, Orbit, RadioTower, RefreshCw } from '@lucide/astro';
+import {presets} from './programs.mjs';
+import './receiver.css';
+---
+<section class="wrap" id="receiver" aria-labelledby="fm-title">
+  <div class="fm-titlebar radio-header">
+    <div>
+      <div class="frequency"><Radio size={17}/> ORBIT FM</div>
+      <h1 id="fm-title">星际电台</h1>
+    </div>
+    <div class="fm-links">
+      <button id="fm-news" hidden><RadioTower size={17}/>银河快讯</button>
+      <button id="fm-studio"><AudioLines size={17}/>旋律工作台</button>
+    </div>
+  </div>
+  <div class="fm-case">
+    <div class="fm-screen">
+      <div class="fm-art" aria-hidden="true"><i></i></div>
+      <div class="fm-scope" aria-hidden="true">
+        {Array.from({length:48},(_,i)=><i style={'--n:'+i+';--height:'+(14+Math.sin(i*.33)**2*45+Math.sin(i*.76)**2*40)+'%'}/>)}
+      </div>
+      <div class="fm-status">
+        <span class="fm-readout">FM <strong id="fm-value">88.8</strong></span>
+        <span class="fm-bars" aria-hidden="true">{Array.from({length:5},()=> <i/>)}</span>
+        <span id="fm-station"></span>
+        <span class="fm-tag" id="fm-slot"></span>
+        <div class="fm-envelope">
+          <button id="fm-save" title="保存这段回音" hidden><Download size={15}/><span>存明信片</span></button>
+        </div>
+      </div>
+      <div class="fm-story" aria-live="polite" aria-atomic="true">
+        <h2 id="fm-heading">正在接收信号…</h2>
+        <p id="fm-copy"></p>
+      </div>
+      <div class="fm-actions">
+        <div id="fm-options"></div>
+        <button id="fm-next" title="换一条节目"><RefreshCw size={15}/>换一条</button>
+      </div>
+    </div>
+    <div class="fm-side">
+      <div class="fm-speaker" aria-hidden="true">
+        <div class="fm-sticker">
+          <img src="/orbits/cat.png" width="72" height="72" alt=""/>
+          <span>ON AIR</span>
+        </div>
+      </div>
+      <div class="fm-tuning">
+        <div class="fm-scale">
+          <div class="fm-ticks" aria-hidden="true">
+            {presets.map(s=><span style={'left:'+s.mark/10+'%'}>{(s.fm/10).toFixed(1)}</span>)}
+            <span id="fm-unknown">?</span>
+            <i id="fm-needle"></i>
+          </div>
+          <input id="fm-range" aria-label="调节频率" type="range" min="0" max="1000" step="1" value="90"/>
+        </div>
+        <div class="fm-wheel">
+          <button id="fm-prev" aria-label="上一个常规频道"><ChevronLeft/></button>
+          <div id="fm-knob" tabindex="0" role="slider" aria-label="调频旋钮" aria-valuemin="80" aria-valuemax="550" aria-valuenow="88.8"><i></i></div>
+          <button id="fm-seek" aria-label="下一个常规频道"><ChevronRight/></button>
+        </div>
+      </div>
+    </div>
+    <div class="fm-keys" role="group" aria-label="常规频道">
+      {presets.map(s=><button data-fm={s.fm} style={'--key:'+s.color}>
+        <span>{(s.fm/10).toFixed(1)}</span><b>{s.title}</b>
+      </button>)}
+    </div>
+  </div>
+  <div class="fm-foot">
+    <p>拖动旋钮或滑动刻度，对准问号，看看谁在等你。</p>
+    <a href="/binary/?play"><Orbit size={16}/>去双星寄信</a>
+  </div>
+  <noscript>请启用 JavaScript 调频。</noscript>
+</section>
+<script>
+  import './receiver.mjs';
+</script>

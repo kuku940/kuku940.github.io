@@ -1,0 +1,38 @@
+---
+import { ChevronLeft, RotateCcw, Pause, Play, Eclipse, Radio, Mail, Zap, Send } from '@lucide/astro';
+import './sandbox.css';
+---
+<dialog id="gravity" aria-labelledby="gravity-title">
+  <div class="g-paint" aria-hidden="true"></div>
+  <div class="g-head">
+    <button id="leave-gravity"><ChevronLeft/>双星纪念卡</button>
+    <h2 id="gravity-title" tabindex="-1" autofocus><small>✦　BINARY POST　✦</small>双星邮局</h2>
+    <a id="g-news" href="/radio/"><Radio/><span>星际电台</span></a>
+  </div>
+  <div class="g-field">
+    <div class="g-stats"><span><Mail/> 已送达 <b id="g-mail">0</b></span><span id="g-age">0 年</span></div>
+    <canvas id="g-universe" tabindex="0" aria-label="引力沙盒。方向键移动发射点，回车放置，按住空格再用方向键瞄准，松开发射。"></canvas>
+    <button id="g-flight" aria-label="让小猫试飞纸飞机"><Send size={23}/><span>点我试飞</span></button>
+    <a id="g-letter" href="/radio/?news=mail" hidden><i aria-hidden="true"></i><span>收到一封回信<b>去电台拆信　→</b></span></a>
+    <div class="g-notice" role="status"></div>
+  </div>
+  <div class="g-console">
+    <p id="g-hint"></p>
+    <button id="g-again" hidden>再看一次归航</button>
+    <div class="g-tools">
+      <button id="g-planet" aria-pressed="true"><Send/>发射行星</button>
+      <button id="g-hole" aria-pressed="false"><Eclipse/>放黑洞</button>
+      <button id="g-nova"><Zap/>超新星</button>
+      <div class="g-time">
+        <button id="g-paused" aria-label="暂停"><Pause/></button>
+        <button id="g-speed" title="切换时间流速">1×</button>
+        <button id="g-reset" title="重置星系" aria-label="重置星系"><RotateCcw/></button>
+      </div>
+    </div>
+    <template id="g-play-icon"><Play/></template>
+    <template id="g-pause-icon"><Pause/></template>
+  </div>
+</dialog>
+<script>
+  import './sandbox.mjs';
+</script>

@@ -6,6 +6,7 @@ const $=q=>document.querySelector(q);
 const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false}),sky=$('#sky');
 const buttons=[...document.querySelectorAll('.star')];
 const dialog=$('dialog'),form=$('form'),phase=$('#phase'),sound=$('#sound');
+const sandbox=$('#gravity');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let playing=!reduced;
 try{playing &&= localStorage.getItem('bubu-motion')!=='off';}catch{}
@@ -59,14 +60,14 @@ function orbit(){
   start();
 }
 function start(){
-  if(!frame&&!document.hidden&&!dialog.open){
+  if(!frame&&!document.hidden&&!dialog.open&&!sandbox.open){
     last=performance.now();
     frame=requestAnimationFrame(tick);
   }
 }
 function tick(now){
   frame=0;
-  if(document.hidden||dialog.open)return;
+  if(document.hidden||dialog.open||sandbox.open)return;
   const dt=Math.min(.25,(now-last)/1000);
   if(dt>=.032){
     last=now;
@@ -157,6 +158,7 @@ $('#wish').onclick=()=>editor('wish','许个愿','发送星愿');
 $('#share').onclick=()=>editor('share','分享双星','复制链接');
 $('#close').onclick=()=>dialog.close();
 dialog.onclose=start;
+sandbox.addEventListener('close',start);
 form.onsubmit=async event=>{
   event.preventDefault();
   if(form.dataset.mode==='share'){

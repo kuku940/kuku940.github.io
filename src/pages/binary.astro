@@ -1,6 +1,7 @@
 ---
 import {ChevronLeft, Music2, VolumeX, Download, Share2, Sparkles, WandSparkles, Pause, Play, X, Orbit, Stars, ChevronsRight} from '@lucide/astro';
 import '../binary/binary.css';
+import Sandbox from '../binary/Sandbox.astro';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -9,7 +10,7 @@ import '../binary/binary.css';
   <style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>引力之间 · 双星系统 | 不卜</title>
-  <meta name="description" content="两颗恒星，一个共同的引力中心。用名字和纪念日生成一片可以听见的星空。"/>
+  <meta name="description" content="两颗恒星，一个共同的引力中心。借双星引力投递星际邮件、引爆超新星，或用名字和纪念日定制星空。"/>
   <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
   <link rel="apple-touch-icon" href="/orbits/cat.png"/>
   <link rel="canonical" href={new URL('/binary/', Astro.site)}/>
@@ -36,7 +37,8 @@ import '../binary/binary.css';
   <section class="dedication">
     <p id="verse" aria-live="polite"></p>
     <div>
-      <button id="create" class="primary"><WandSparkles/>定制双星</button>
+      <button id="open-gravity" class="primary" aria-haspopup="dialog"><Orbit/>引力沙盒</button>
+      <button id="create"><WandSparkles/>定制双星</button>
       <button id="wish"><Sparkles/>许愿</button>
     </div>
   </section>
@@ -67,6 +69,7 @@ import '../binary/binary.css';
     <button class="primary" type="submit"></button>
   </form>
 </dialog>
+<Sandbox/>
 <script>
   import '../binary/app.mjs';
 </script>
