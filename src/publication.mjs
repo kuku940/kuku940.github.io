@@ -24,5 +24,6 @@ const architecturePaths = new Set([
 
 export function isUnlisted(href) {
   const path = href.split(/[?#]/, 1)[0].replace(/\/?$/, '/');
+  if (path === '/play/') return true; // Legacy index only. Individual games still live under /play/.
   return !listArchitecture && (path.startsWith('/labs/') || architecturePaths.has(path));
 }

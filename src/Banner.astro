@@ -8,16 +8,15 @@ import Dream from './components/Dream.astro';
 import Visitor from './components/Visitor.astro';
 import Margins from './components/Margins.astro';
 import Planet from './components/Planet.astro';
-import Race from './assets/Arcade.astro';
 import Systems from './assets/Systems.astro';
 import Stars from './assets/Orbits.astro';
 const { title, home=false, label, planet } = Astro.props;
 const designs:Record<string,string>={
-  'PIXEL PORT':'race','JOURNAL':'log','SYSTEMS LAB':'systems','ABOUT':'portrait','LOST IN SPACE':'portrait',
+  'JOURNAL':'log','SYSTEMS LAB':'systems','ABOUT':'portrait','LOST IN SPACE':'portrait',
   'FLIGHT LOG':'log','TAGS':'tags','CATEGORIES':'folders','BOOKMARKS':'saved','STATISTICS':'stats'
 };
 const section=designs[label]??'stars';
-const illustrations:Record<string,typeof Stars>={race:Race,systems:Systems,stars:Stars};
+const illustrations:Record<string,typeof Stars>={systems:Systems,stars:Stars};
 const Illustration=illustrations[section];
 const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
 ---
@@ -40,8 +39,8 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
         <h1>{title}</h1>
         <p>宇宙游乐园</p>
         <div class="home-links">
-          <a class="cta" data-surprise href="/play/">随便玩玩 <Shuffle size={18}/></a>
-          <a href="#universe">探索宇宙 <ArrowUpRight size={18}/></a>
+          <a class="cta" data-surprise href="/games/">随便玩玩 <Shuffle size={18}/></a>
+          <a href="#haven">我的小宇宙 <ArrowUpRight size={18}/></a>
         </div>
       </div>
     </div>

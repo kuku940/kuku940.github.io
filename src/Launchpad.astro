@@ -5,7 +5,7 @@ import Stars from './assets/Orbits.astro';
 import Radio from './assets/Tuner.astro';
 const features = [
   {name:'霓虹超车',label:'Arcade',route:'/games/neon-overpass/',action:'开始游戏',art:Arcade,style:'race'},
-  {name:'引力之间',label:'Binary Stars',route:'/binary/?play',action:'双星寄信',art:Stars,style:'stars'},
+  {name:'双星邮局',label:'Binary Post',route:'/binary/?play',action:'寄封星际信',art:Stars,style:'stars'},
   {name:'星际电台',label:'Orbit FM',route:'/radio/',action:'转动旋钮',art:Radio,style:'systems tuner'}
 ];
 ---
@@ -88,7 +88,7 @@ const features = [
         },i*360);
       }
     },{threshold:.7});
-    document.querySelectorAll('.launchpad a,#universe .deck a').forEach(a=>observer.observe(a));
+    document.querySelectorAll('.launchpad a').forEach(a=>observer.observe(a));
   }
 </script>
 <style>

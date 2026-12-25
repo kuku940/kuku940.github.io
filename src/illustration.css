@@ -246,7 +246,7 @@ html[data-scene=cat] .banner.home .wrap {
 }
 /* Let the illustrations respond without moving their links or hit targets. */
 @media(prefers-reduced-motion:no-preference){
-  .launchpad a:is(:hover,:focus-visible,.peek){
+  :is(.launchpad a,#arcade .tile):is(:hover,:focus-within,.peek){
     .rev{animation:take-off 1.45s ease-in-out}
     .drift{animation:blue-pass 2.6s ease-in-out infinite}
     .rise{animation:gold-pass 2.6s ease-in-out infinite}
@@ -256,8 +256,7 @@ html[data-scene=cat] .banner.home .wrap {
     .meter path:nth-child(3){animation-duration:.26s}
     .needle{animation:tune 1.3s ease-in-out infinite alternate}
     .broadcast{transform-origin:143px 56px;animation:transmit 1.16s ease-out infinite}
-  }
-  .deck a:is(:hover,:focus-visible,.peek){
+
     .infall{transform-origin:190px 108px;animation:sink 2.6s ease-in infinite}
     .accretion{animation:ring-spin .8s linear infinite}
     .event-horizon{animation:breathe-in 1.3s ease-in-out infinite alternate}

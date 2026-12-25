@@ -15,9 +15,9 @@ const modes={
 } as const;
 const [Icon,action]=modes[toy.id];
 ---
-<Layout title={toy.name} description={toy.hint} active="play/">
+<Layout title={toy.name} description={toy.hint} active="games/">
   <section class="wrap toy" data-toy={toy.id} style={'--tone:'+toy.color}>
-    <div class="rail"><a href="/play/"><ArrowLeft size={17}/>奇趣实验室</a><a class="next" href={playUrl(next)}>下一站 · {next.name}<ArrowRight size={16}/></a><Bookmark href={playUrl(toy)}/></div>
+    <div class="rail"><a href="/games/"><ArrowLeft size={17}/>游乐场</a><a class="next" href={playUrl(next)}>下一站 · {next.name}<ArrowRight size={16}/></a><Bookmark href={playUrl(toy)}/></div>
     <h1>{toy.name}<small>{toy.label}</small></h1>
     <p id="hint">{toy.hint}</p>
     <div class="player">

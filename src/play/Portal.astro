@@ -1,13 +1,16 @@
 ---
-import {Shuffle} from '@lucide/astro';
-const {label} = Astro.props;
+import {Shuffle,Sparkle} from '@lucide/astro';
+const {label,title} = Astro.props;
 const ray='M0 -7Q1 -1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7';
 const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
 ---
-<a class={label ? 'portal-link' : 'portal'} data-surprise href="/play/" aria-label={label ? label+'，进入随机传送门' : '随机传送门，前往随机游戏、电台或互动玩具'}>
-  {label ? <><Shuffle size={18}/>{label}</> : <div class="copy"><b>随机传送门</b><p>下一站，交给运气。</p></div>}
-  <svg class="gate" viewBox="0 0 530 164" aria-hidden="true">
-    {!label && <>
+{label && <a class="portal-link" data-surprise href="/games/" aria-label={label+'，进入随机传送门'}><Shuffle size={18}/>{label}</a>}
+{title && <header class="gateway">
+  <div class="copy">
+    <div class="kicker"><Sparkle size={17} fill="currentColor"/> Cosmic Playground</div>
+    <h1>{title}</h1>
+  </div>
+  <svg class="chapter-art gate" viewBox="0 0 530 164" aria-hidden="true">
     <defs>
       <radialGradient id="vortex">
         <stop stop-color="#fffed2"/><stop offset=".05" stop-color="#73ffef"/>
@@ -36,33 +39,31 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
       </g>
       {Array.from({length:26},(_,i)=><path d={ray} transform={'translate('+(i*241%520)+' '+(i*i*19%153+6)+') scale('+(.36+i%4*.31)+')'} fill={inks[i%4]}/>)}
     </g>
-    </>}
-    <g stroke-linecap="round">
-      <g class="ship">
-        <g id="gate-ship" transform="translate(177 94) rotate(-17)" stroke="#111e43" stroke-width="3.4" stroke-linejoin="round">
-          <path d="M-39-7L-129 1L-39 9Z" fill="#ff9924" stroke="#ff804e"/>
-          <path d="M-39-5L-95 1L-39 5Z" fill="#fffdaa" stroke="none"/>
-          <path fill="#ff713c" d="M-29-12Q-30-30-51-32Q-12-44 9-12V12Q-12 44-51 32Q-30 30-29 12Z"/>
-          <path fill="#fffbe9" d="M-38-14Q5-38 54 0Q5 38-38 14Z"/>
-          <path fill="#bebfe6" d="M-33 9Q-7 20 46-1L48 1Q7 31-33 13" stroke="none"/>
-          <path fill="#ff703c" d="M27-16Q43-10 54 0Q43 10 27 16Z"/>
-          <circle r="12" fill="#5bdcf1"/><path d="M-7-2L-2-6" stroke="#fff"/>
-          <path d="M-45-11H-37V11H-45Z" fill="#ffda50"/>
-        </g>
-      </g>
-    </g>
+    <g class="ship"><use href="#gate-ship"/></g>
   </svg>
-  {!label && <span>出发 <Shuffle size={18}/></span>}
-</a>
+  <a class="portal" data-surprise href="#arcade">随机传送门 <Shuffle size={18}/></a>
+</header>}
 <div id="warp" hidden aria-hidden="true">
   <div class="tunnel"></div>
-  <svg viewBox="32 12 225 168" aria-hidden="true"><use href="#gate-ship"/></svg>
+  <svg viewBox="32 12 225 168" aria-hidden="true" stroke-linecap="round">
+    <g id="gate-ship" transform="translate(177 94) rotate(-17)" stroke="#111e43" stroke-width="3.4" stroke-linejoin="round">
+      <path d="M-39-7L-129 1L-39 9Z" fill="#ff9924" stroke="#ff804e"/>
+      <path d="M-39-5L-95 1L-39 5Z" fill="#fffdaa" stroke="none"/>
+      <path fill="#ff713c" d="M-29-12Q-30-30-51-32Q-12-44 9-12V12Q-12 44-51 32Q-30 30-29 12Z"/>
+      <path fill="#fffbe9" d="M-38-14Q5-38 54 0Q5 38-38 14Z"/>
+      <path fill="#bebfe6" d="M-33 9Q-7 20 46-1L48 1Q7 31-33 13" stroke="none"/>
+      <path fill="#ff703c" d="M27-16Q43-10 54 0Q43 10 27 16Z"/>
+      <circle r="12" fill="#5bdcf1"/><path d="M-7-2L-2-6" stroke="#fff"/>
+      <path d="M-45-11H-37V11H-45Z" fill="#ffda50"/>
+    </g>
+  </svg>
   <strong></strong>
 </div>
 <script>
   import {transit} from './transit';
-  import {destinations,toys} from './catalog';
+  import {destinations,activities,launchUrl} from './catalog';
   const warp=document.getElementById('warp')!;
+  const link=document.querySelector<HTMLAnchorElement>('[data-surprise]')!;
   let leaving=0;
   const preload=document.createElement('link');
   preload.rel='prefetch';
@@ -76,51 +77,50 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
     clear();
     let last='',seen:string[]=[];
     try{
-      last=sessionStorage.getItem('bubu:last-stop')||'';
+      last=launchUrl(sessionStorage.getItem('bubu:last-stop')||'');
       const saved=JSON.parse(sessionStorage.getItem('bubu:stops')||'[]');
-      if(Array.isArray(saved))seen=saved.filter(x=>destinations.includes(x));
+      if(Array.isArray(saved))seen=saved.map(x=>launchUrl(x)).filter(x=>destinations.includes(x));
     }catch{}
     if(destinations.every(url=>seen.includes(url)))seen=[];
     const available=destinations.filter(url=>url!==last && url.split('?')[0]!==location.pathname);
     const remaining=available.filter(url=>!seen.includes(url));
-    const choices=remaining.length?remaining:[...available];
-    document.querySelectorAll<HTMLAnchorElement>('[data-surprise]').forEach(link=>{
-      const url=choices.length===1?choices[0]:choices.splice(Math.floor(Math.random()*choices.length),1)[0];
-      link.href=url;
-      link.onclick=event=>{
-        if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
-        if(leaving){event.preventDefault();return}
-        try{
-          sessionStorage.setItem('bubu:last-stop',url);
-          sessionStorage.setItem('bubu:stops',JSON.stringify([...seen,url]));
-        }catch{}
-        if(document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-        event.preventDefault();
-        warp.querySelector('strong')!.textContent=['霓虹超车','引力之间','星际电台',...toys.map(t=>t.name)][destinations.indexOf(url)];
-        if(!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData){
-          preload.href=url;
-          document.head.append(preload);
-        }
-        warp.hidden=false;
-        endTransit=transit(warp.querySelector<HTMLElement>('.tunnel')!,destinations.indexOf(url));
-        leaving=window.setTimeout(()=>{location.assign(url);setTimeout(clear,1400)},720);
-      };
-    });
+    const choices=remaining.length?remaining:available;
+    const url=choices[Math.floor(Math.random()*choices.length)];
+    const stop=destinations.indexOf(url);
+    link.href=url;
+    link.onclick=event=>{
+      if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+      if(leaving){event.preventDefault();return}
+      try{
+        sessionStorage.setItem('bubu:last-stop',url);
+        sessionStorage.setItem('bubu:stops',JSON.stringify([...seen,url]));
+      }catch{}
+      if(document.documentElement.dataset.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      event.preventDefault();
+      warp.querySelector('strong')!.textContent=stop===0?'霓虹超车':activities[stop-1].name;
+      if(!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData){
+        preload.href=url;
+        document.head.append(preload);
+      }
+      warp.hidden=false;
+      endTransit=transit(warp.querySelector<HTMLElement>('.tunnel')!,stop);
+      leaving=window.setTimeout(()=>{location.assign(url);setTimeout(clear,1400)},720);
+    };
   }
   prepare();
   addEventListener('pageshow',e=>{if(e.persisted)prepare()});
   addEventListener('pagehide',clear);
 </script>
 <style>
-  .portal-link .gate{display:none}
-  .portal{position:relative;display:flex;gap:14px;align-items:center;margin:28px 0 6px;padding:0 4%;height:128px;overflow:hidden;isolation:isolate;border-radius:20px;color:#fffcf2;
+  .gateway{position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:24px;padding:0 4%;height:166px;overflow:hidden;isolation:isolate;border-radius:22px;color:#fffcf2;
     background:radial-gradient(ellipse at 60% 20%,#7041c1,transparent 58%),linear-gradient(122deg,#101334,#251b71 54%,#11204e)}
-  .portal:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(#ffd784 1px,transparent 1.4px) 11px 0/97px 73px,radial-gradient(#eeeaffb3 .7px,transparent 1px) 0 6px/43px 51px}
-  .gate{position:absolute;left:55%;top:50%;width:53%;transform:translate(-50%,-50%);z-index:-1}
-  b{font-size:25px;letter-spacing:.04em;font-weight:900;display:inline-block;transform:rotate(-3deg)}
-  p{font-size:14px;font-weight:600;margin-top:3px;color:#d5d4ff}
-  span{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:800;background:#ffdf62;color:#111e43;border-radius:40px;padding:9px 22px;box-shadow:0 3px #fb8849}
-  .portal:hover span{background:#ffed93}
+  .gateway:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(#ffd784 1px,transparent 1.4px) 11px 0/97px 73px,radial-gradient(#eeeaffb3 .7px,transparent 1px) 0 6px/43px 51px}
+  .gate{overflow:visible;inset:50% auto auto 55%;width:53%;transform:translate(-50%,-50%)}
+  .kicker{color:#ffdc69;font:italic 900 14px/1.2 "Avenir Next",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+  h1{margin-top:8px;font-size:clamp(32px,4vw,52px);letter-spacing:.025em;line-height:1.25;font-weight:900;transform:rotate(-2deg) skew(-5deg)}
+  h1:after{content:'';position:absolute;left:0;bottom:-.14em;height:.14em;width:96%;background:#ffdc69;clip-path:polygon(0 66%,13% 31%,45% 6%,68% 0,88% 10%,100% 40%,75% 34%,57% 40%,20% 77%,4% 100%)}
+  .portal{display:flex;align-items:center;gap:10px;font-weight:800;background:#ffdf62;color:#111e43;border-radius:40px;padding:10px 20px;box-shadow:0 3px #fb8849}
+  .portal:is(:hover,:focus-visible){color:#111e43;background:#ffed93;outline-color:#fff}
   #warp:not([hidden]){position:fixed;z-index:999;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#79f7ef 0,#382173 6%,#120e39 28%,#050921 87%);animation:enter .12s both}
   .tunnel{position:absolute;width:100%;height:100%;inset:0}
   #warp>svg{position:absolute;width:clamp(110px,25vw,250px);animation:depart .72s both}
@@ -130,24 +130,30 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
   @keyframes land{0%,12%{transform:scale(.15);opacity:0}52%,100%{transform:rotate(-5deg);opacity:1}}
   @media(prefers-reduced-motion:no-preference){
     :global(html:not([data-motion=off])) .ship{transition:transform .52s cubic-bezier(.2,.8,.4,1)}
-    :global(html:not([data-motion=off])) .portal:is(:hover,:focus-visible) .ship{transform:translate(87px,-9px) scale(.74);transform-origin:177px 94px}
-    :global(html:not([data-motion=off])) .portal:is(:hover,:focus-visible) .spiral{animation:spin 5s linear infinite}
+    :global(html:not([data-motion=off])) .gateway:has(.portal:is(:hover,:focus-visible)) .ship{transform:translate(87px,-9px) scale(.74);transform-origin:177px 94px}
+    :global(html:not([data-motion=off])) .gateway:has(.portal:is(:hover,:focus-visible)) .spiral{animation:spin 5s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
   }
-  @media(max-width:850px){
-    .portal{height:102px;padding-inline:3%}
-    .gate{left:53%;width:57%}
-    b{font-size:21px}
-    span{padding:7px 13px;font-size:14px}
+  @media(max-width:960px){
+    .gateway{height:136px;padding-inline:3%}
+    .kicker{font-size:11px;gap:5px}
+    .gate{left:54%;width:57%}
+    .portal{padding:8px 14px;font-size:14px}
   }
-  @media(max-width:620px){
-    .portal{height:124px;margin-top:16px;padding:14px 18px;align-items:flex-start;flex-direction:column;justify-content:center;gap:9px}
-    .gate{left:76%;height:100%;width:auto}
-    .portal:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#131439 1%,#131439c7 30%,transparent 57%);z-index:-1}
-    .copy,span{z-index:1}
-    span{margin:0;padding:4px 13px;gap:8px;font-size:13px}
-    span svg{width:15px}
-    b{font-size:19px}p{margin:0;font-size:12px}
+  @media(max-width:700px){
+    .gateway{height:148px;margin-top:16px;padding:14px 5%;align-items:flex-start;flex-direction:column;justify-content:center;gap:16px;border-radius:16px}
+    h1{font-size:clamp(23px,7vw,32px);margin-top:3px}
+    .gate{left:74%;height:103%;width:auto}
+    .gateway:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#131439 1%,#131439cc 33%,transparent 60%);z-index:-1}
+    .portal{padding:7px 14px;gap:8px;font-size:13px}
+    .portal svg{width:15px}
   }
-  @media(max-width:420px){.gate{left:69%;height:89%}.ship{transform:translate(50px,27px) scale(.77);transform-origin:177px 94px}}
+  @media(max-width:480px){
+    .gate{left:72%;height:85%}
+    .ship{transform:translate(55px,36px) scale(.75);transform-origin:177px 94px}
+    .kicker{font-size:9px}
+  }
+  @media(max-width:360px){
+    .ship{transform:translate(84px,36px) scale(.67)}
+  }
 </style>

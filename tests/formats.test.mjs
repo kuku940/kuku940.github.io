@@ -65,6 +65,11 @@ test('a mixed build preserves standalone HTML and lists all formats', t => {
   for(const route of ['editor','archives','notes/publishing']){
     assert.equal(load(read(route+'/index.html'))('.flight').length,0);
   }
+  const legacy=load(read('play/index.html'));
+  assert.equal(legacy('link[rel=canonical]').attr('href'),'https://kuku940.github.io/games/');
+  assert.equal(legacy('meta[name=robots]').attr('content'),'noindex');
+  const map=read('sitemap-0.xml');
+  assert.ok(!map.includes('/play/</loc>') && map.includes('/games/</loc>') && map.includes('/play/galaxy/</loc>'));
   const threads=JSON.parse(read('threads.json'));
   assert.ok(threads.some(p=>p.href==='/notes/publishing/'));
   assert.ok(threads.every(p=>!p.href.includes('draft') && !p.href.includes('delayed')));

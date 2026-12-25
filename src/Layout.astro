@@ -12,7 +12,7 @@ const {title,cover,article=false,active='',description='不卜的宇宙游乐园
 const pageTitle=title ? title+' | 不卜' : '不卜 · 宇宙游乐园';
 const canonical=new URL(Astro.url.pathname,Astro.site);
 const image=new URL(cover && cover!=='stack'?cover:'/orbits/takeoff.webp',Astro.site);
-const nav = [['','首页'],['games/','游乐场'],['play/','奇趣实验室'],['radio/','星际电台'],['journal/','随笔'],['about/','关于']];
+const nav = [['','首页'],['games/','游乐场'],['radio/','星际电台'],['journal/','随笔'],['about/','关于我']];
 const selected=article||['tags/','categories/','archives/','labs/'].includes(active)?'journal/':active;
 const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空巡航']];
 ---
@@ -84,7 +84,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     : <link rel="canonical" href={canonical} />}
   <link rel="alternate" type="application/rss+xml" title="不卜" href={link('rss.xml')}/>
   <noscript><style>
-    .tools, #latest .browse, .port .browse, #latest #more-links, [data-bookmark], [data-toy] :is(button,.counter,#keys) { display:none!important }
+    .tools, #latest .browse, .port .browse, .home-links a[href="#haven"], .port .portal, #latest #more-links, [data-bookmark], [data-toy] :is(button,.counter,#keys) { display:none!important }
     #latest #shortcuts { display:flex;position:static;padding:0;border:0;box-shadow:none;background:none }
     .bar { height:auto;flex-wrap:wrap;padding:10px 0 }
     #nav { display:flex;gap:16px;flex-wrap:wrap }
@@ -130,10 +130,9 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     <h2>快速导航</h2>
     {([
       ['archives','探索星图',BookOpen,'归档 时间归档 文章列表'],
-      ['games','游乐场',Gamepad2,'像素星港 游戏 小游戏 电玩'],
+      ['games','宇宙游乐场',Gamepad2,'游乐场 奇趣实验室 像素星港 游戏 小游戏 电玩 宇宙 互动 玩具 随机传送门'],
       ['games/?recent','最近玩过',Gamepad2,'继续上次 游玩记录'],
       ['#haven','我的小宇宙',Stars,'星球 信箱 明信片 回信'],
-      ['play','奇趣实验室',Stars,'宇宙 互动 玩具'],
       ...toys.map(t=>['play/'+t.id,t.name,Stars,t.label+' '+t.text+(t.id==='particles'?' 光带 明信片':'')] as const),
       ['journal','随笔',PenLine,'博客 最近写的'],
       ['labs','架构实验室',BookOpen,'看得见的架构 交互实验'],

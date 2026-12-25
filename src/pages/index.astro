@@ -1,5 +1,5 @@
 ---
-import {ArrowRight, Gamepad2, Orbit, PenLine, Mail, History, Play} from '@lucide/astro';
+import {ArrowRight, Gamepad2, PenLine, Mail, History, Play} from '@lucide/astro';
 import Banner from '../Banner.astro';
 import Layout from '../Layout.astro';
 import Launchpad from '../Launchpad.astro';
@@ -11,7 +11,6 @@ import {destination} from '../kinds.mjs';
 import {catalogCover} from '../components/posters';
 import Haven from '../haven/Haven.astro';
 import {stops} from '../haven/world.mjs';
-import Deck from '../play/Deck.astro';
 import Portal from '../play/Portal.astro';
 import Weather from '../components/Weather.astro';
 const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
@@ -41,13 +40,6 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
       <Launchpad/>
     </section>
     <Haven/>
-    <section id="universe" aria-labelledby="cosmos">
-      <div class="section">
-        <h2 id="cosmos"><Orbit size={27}/>奇妙的宇宙</h2>
-        <a href="/play/">奇趣实验室 <ArrowRight size={17}/></a>
-      </div>
-      <Deck/>
-    </section>
     <Portal/>
     <section id="articles" aria-labelledby="notes">
       <div class="section">
@@ -71,7 +63,6 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
 </Layout>
 <style>
   :global([data-scene=cat]) .latest section[aria-labelledby=today] .section{margin-top:clamp(10px,1.25vw,17px)}
-  #universe{scroll-margin:25px}
   /* Reserve the weather and planet slots while their scripts load. */
   @media(scripting:enabled){
     #latest :global(.forecast[hidden]){display:flex;visibility:hidden}
@@ -93,7 +84,6 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
   .section a{color:var(--muted)}
   .section a:hover{color:var(--accent)}
   h2 :global(svg){color:var(--navy);background:var(--gold);padding:4px;border-radius:10px;width:34px;height:34px;transform:rotate(-8deg)}
-  #cosmos :global(svg){background:var(--lilac);transform:rotate(8deg)}
   #notes :global(svg){background:var(--mint)}
   #articles .row.note{position:relative;display:flex;align-items:center;gap:17px;margin:0;padding:17px 2px;border-radius:0;border:0;border-bottom:1px dashed var(--line);background:none}
   .note img{border-radius:11px;object-fit:cover}
