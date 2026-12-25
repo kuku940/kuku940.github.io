@@ -1517,3 +1517,23 @@ test('post office defers card assets and shares bookmarks and history with the r
   await p.goto(url+'games/?recent');
   assert.equal(await p.locator('.row:visible h3').first().innerText(),'星际电台');
 });
+
+test('mobile launchpad and planet stay in place while scripts load on a return visit',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.addInitScript(()=>localStorage.setItem('bubu:recent:/play/galaxy/','1'));
+  let release;
+  const ready=new Promise(resolve=>{release=resolve});
+  await p.route('**/*.js',async route=>{await ready;await route.continue()});
+  const tops=()=>p.evaluate(()=>['.launchpad','#globe'].map(selector=>document.querySelector(selector).getBoundingClientRect().top));
+  let before;
+  try{
+    await p.goto(url,{waitUntil:'commit'});
+    await p.waitForSelector('#articles',{state:'attached'});
+    await p.waitForFunction(()=>Array.from(document.querySelectorAll('link[rel=stylesheet]')).every(link=>link.sheet)
+      &&getComputedStyle(document.querySelector('.launchpad')).display==='grid');
+    before=await tops();
+  }finally{release()}
+  await p.waitForSelector('#continue-play[href]');
+  await p.waitForSelector('#globe');
+  assert.deepEqual(await tops(),before);
+});
