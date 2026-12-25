@@ -1,4 +1,4 @@
-import {readerPosts} from '../../posts';
+import {articlePages} from '../../posts';
 
 const topics = [
   ['redis-avalanche','Redis 雪崩','redis-lab','burst','把命中率降到零再开启限流。超时消失后，还有多少请求能成功？','增加应用实例，观察进程内合并何时挡不住热点回源。'],
@@ -14,7 +14,7 @@ const topics = [
 ] as const;
 
 export const labs=topics.flatMap(([slug,title,primary,secondary,first,second],index)=>{
-  const post=readerPosts.find(p=>p.category==='看得见的架构' && p.path.split('/').at(-1)===slug);
+  const post=articlePages.find(p=>p.category==='看得见的架构' && p.path.split('/').at(-1)===slug);
   if(!post)return [];
   return [{slug,title,primary,secondary,first,second,post,number:String(index+1).padStart(2,'0'),href:'/labs/'+slug+'/'}];
 });

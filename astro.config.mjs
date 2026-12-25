@@ -6,7 +6,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { unlinkSync } from 'node:fs';
 import { htmlFiles, readHtmlPost } from './src/html-posts.mjs';
-import { buildTime, releaseTime } from './src/publication.mjs';
+import { buildTime, releaseTime, isUnlisted } from './src/publication.mjs';
 
 const site = 'https://kuku940.github.io';
 process.env.BLOG_BUILD_TIME = String(buildTime);
@@ -23,7 +23,10 @@ export default defineConfig({
   },
   integrations: [
     mdx(),
-    sitemap({ customPages: visible.map(post => site + post.href) }),
+    sitemap({
+      customPages: visible.map(post => site + post.href),
+      filter: url => !isUnlisted(new URL(url).pathname),
+    }),
     {
       name: 'filter-standalone-articles',
       hooks: {

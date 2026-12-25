@@ -191,6 +191,31 @@ test('atlas: no JavaScript retains the chronological archive and taxonomy links'
   assert.ok(await p.isVisible('.browse a[href="/tags/"]'));
 });
 
+test('architecture articles and labs stay accessible by link only',async t=>{
+  const p=await open(t);
+  const article='/2026/12/16/thread-pool/';
+  await p.goto(url);
+  await p.evaluate(path=>localStorage.setItem('bubu:reading:v1',JSON.stringify({path,ratio:0.5})),article);
+  for(const path of ['','journal/','archives/','stats/','favorites/','log/','tags/','categories/','2026/12/12/relaunch/']){
+    await p.goto(url+path,{waitUntil:'domcontentloaded'});
+    assert.equal(await p.locator('a[href^="/labs/"], a[href^="/2026/12/16/"]').count(),0,path);
+    assert.equal(await p.locator('#resume-reading:visible').count(),0,path);
+    assert.equal(await p.locator('meta[name=robots][content*=noindex]').count(),0,path);
+  }
+  for(const file of ['rss.xml','sitemap-0.xml','threads.json']){
+    const response=await p.request.get(url+file);
+    assert.ok(response.ok(),file);
+    const content=await response.text();
+    assert.ok(content.includes('/2026/12/12/relaunch/'),file);
+    assert.doesNotMatch(content,/\/(labs|2026\/12\/16)\//,file);
+  }
+  for(const path of [article,'/labs/','/labs/thread-pool/']){
+    const response=await p.goto(new URL(path,url).href);
+    assert.ok(response.ok(),path);
+    assert.match(await p.locator('meta[name=robots]').getAttribute('content'),/noindex/,path);
+  }
+});
+
 test('architecture series: every experiment opens, changes and resets on mobile',async t=>{
   const p=await open(t,{viewport:{width:360,height:780}});
   await p.goto(url+'2026/12/16/redis-avalanche/');
@@ -532,23 +557,29 @@ test('journal view choice persists and keyboard search navigates to games',async
   await p.waitForURL(url+'games/',{waitUntil:'domcontentloaded'});
 });
 
-test('mobile homepage links to the journal which restores the expanded list on return',async t=>{
+test('mobile homepage links to the journal which restores the selected filter on return',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
   await p.goto(url);
-  assert.equal(await p.locator('#articles h3 a').count(),3);
+  assert.ok(await p.locator('#articles h3 a[href="/2026/12/12/relaunch/"]').isVisible());
   const games=await p.locator('.launchpad').boundingBox();
   assert.ok(games.y+games.height<844);
   await p.click('#articles a[href="/journal/"]');
   await p.waitForURL(url+'journal/');
   const articles=p.locator('#stream .row[data-kind=article]:visible h3 a');
-  assert.equal(await articles.count(),10);
+  assert.ok(await articles.count()>0);
+  assert.equal(await p.getAttribute('[data-filter=""]','aria-pressed'),'true');
   const title=await articles.first().boundingBox();
   assert.ok(title.y+title.height<=844);
   await p.click('[data-filter=game]');
   await p.click('[data-filter=article]');
   assert.equal(await p.getAttribute('[data-filter=article]','aria-pressed'),'true');
-  await p.click('#more');
-  assert.ok(await articles.count()>10);
+  const count=await p.locator('#stream .row[data-kind=article]').count();
+  assert.equal(await articles.count(),Math.min(10,count));
+  assert.equal(await p.isVisible('#more'),count>10);
+  if(count>10){
+    await p.click('#more');
+    assert.equal(await articles.count(),Math.min(20,count));
+  }
   const href=await articles.last().getAttribute('href');
   await articles.last().click();
   await p.waitForURL(new URL(href,url).href);
@@ -568,7 +599,7 @@ test('search finds named pages, aliases and content without duplicate destinatio
   await p.click('#open');
   const entries=p.locator('[data-index] section a');
   for(const [term,path] of [['像素星港','/games/'],['游戏','/games/'],['关于我','/about/'],['我的收藏','/favorites/'],
-    ['访问统计','/stats/'],['标签','/tags/'],['分类','/categories/'],['架构实验室','/labs/'],['星际电台','/radio/'],
+    ['访问统计','/stats/'],['标签','/tags/'],['分类','/categories/'],['星际电台','/radio/'],
     ['奇趣实验室','/play/'],['创造星系','/play/galaxy/'],['随笔','/journal/']]){
     await p.fill('[data-index] input',term);
     await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
@@ -576,8 +607,16 @@ test('search finds named pages, aliases and content without duplicate destinatio
     assert.equal(urls[0],path,term);
     assert.equal(new Set(urls).size,urls.length);
   }
-  await p.fill('[data-index] input','线程池');
-  await p.waitForSelector('[data-index] section a[href="/2026/12/16/thread-pool/"]');
+  await p.fill('[data-index] input','静态站');
+  await p.waitForSelector('[data-index] section a[href="/2026/12/12/relaunch/"]');
+  for(const term of ['线程池','架构实验室','Redis 雪崩']){
+    await p.fill('[data-index] input',term);
+    await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
+    // Pagefind can return partial matches, including the separate 轨道实验室 tools.
+    const urls=await entries.evaluateAll(nodes=>nodes.map(n=>n.pathname));
+    assert.ok(urls.every(path=>!path.startsWith('/labs/') && !path.startsWith('/2026/12/16/')),term);
+    assert.doesNotMatch(await p.locator('[data-index] section').textContent(),/全文搜索暂不可用|架构实验室|Java 线程池|Redis 雪崩/);
+  }
   await p.fill('[data-index] input','探索星图');
   await p.keyboard.press('Enter');
   await p.waitForURL(url+'archives/');
@@ -661,16 +700,16 @@ test('category and tag planets match the selected destination',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
   await p.goto(url+'categories/');
   const planets=await p.locator('.categories .planet').evaluateAll(els=>els.map(e=>e.innerHTML));
-  assert.ok(planets.length>=3);
+  assert.ok(planets.length>=2);
   assert.equal(new Set(planets).size,planets.length);
   await p.locator('.categories a').first().click();
   assert.equal(await p.locator('.chapter-art.planet').innerHTML(),planets[0]);
   await p.goto(url+'tags/');
   const icons=await p.locator('.tag-cloud a').evaluateAll(links=>links.map(a=>a.querySelector('.planet').innerHTML));
   assert.equal(new Set(icons).size,icons.length);
-  const java=p.locator('.tag-cloud a[href="/tags/Java/"]');
-  const tilt=await java.locator('.planet>g').first().getAttribute('transform');
-  await java.click();
+  const astro=p.locator('.tag-cloud a[href="/tags/Astro/"]');
+  const tilt=await astro.locator('.planet>g').first().getAttribute('transform');
+  await astro.click();
   assert.equal(await p.locator('.chapter-art.planet>g[transform]').first().getAttribute('transform'),tilt);
 });
 
@@ -840,10 +879,10 @@ test('illustrated indexes share covers, link to filtered lists and fit small scr
   assert.equal(new Set(covers).size,10);
   assert.ok(covers.every(path=>path.startsWith('/orbits/')&&path.endsWith('.svg')));
   await p.goto(url+'tags/');
-  await p.locator('.tag-cloud a[href="/tags/Java/"]').click();
-  const thread=p.locator('.cover[href$="/thread-pool/"] img');
-  await thread.waitFor();
-  assert.ok(covers.includes(await thread.getAttribute('src')));
+  await p.locator('.tag-cloud a[href="/tags/Astro/"]').click();
+  const cover=p.locator('.cover[href$="/relaunch/"] img');
+  await cover.waitFor();
+  assert.equal(await cover.getAttribute('src'),'/orbits/takeoff.webp');
   await p.locator('.browse a[href="/categories/"]').click();
   await p.locator('.categories a').filter({hasText:'小游戏'}).click();
   await p.locator('.row[data-kind=game]').first().waitFor();
@@ -1024,7 +1063,7 @@ test('independent lab panels, mobile layout, shared parameters and original arti
 
 test('continue reading restores progress, respects ordinary links and clears on completion',async t=>{
   const p=await open(t);
-  const article=url+'2026/12/16/thread-pool/';
+  const article=url+'2026/12/12/relaunch/';
   await p.goto(article);
   const halfway=await p.evaluate(()=>Math.round((document.querySelector('.prose .content').getBoundingClientRect().bottom-innerHeight)/2));
   await p.evaluate(y=>scrollTo(0,y),halfway);
@@ -1190,7 +1229,8 @@ test('surprise links exhaust all six destinations and skip motion on request',as
   await p.route('**/*',r=>{
     const path=new URL(r.request().url()).pathname;
     if(!r.request().isNavigationRequest()||path==='/play/')return r.continue();
-    return r.fulfill({contentType:'text/html',body:'<p>Arrived</p>'});
+    // Match the transition opt-in of all six destinations so Chrome can complete navigation.
+    return r.fulfill({contentType:'text/html',body:'<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style><p>Arrived</p>'});
   });
   const stops=new Set();
   for(let i=0;i<6;i++){

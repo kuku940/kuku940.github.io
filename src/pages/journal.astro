@@ -4,11 +4,12 @@ import Layout from '../Layout.astro';
 import Banner from '../Banner.astro';
 import List from '../List.astro';
 import { posts, latest } from '../posts';
+import { listArchitecture } from '../publication.mjs';
 import { kinds } from '../kinds.mjs';
 import { History, Wrench, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lucide/astro';
 
 ---
-<Layout title="随笔" active="journal/" description="不卜的随笔、技术文章和作品更新，随时接着上次读到的地方。">
+<Layout title="随笔" active="journal/" description="不卜的随笔、小游戏和小站近况。">
   <Banner title="随笔" label="JOURNAL"/>
   <div class="wrap latest" id="latest">
     <section id="articles" aria-label="随笔和作品更新">
@@ -17,7 +18,7 @@ import { History, Wrench, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lu
         <div class="entry-links">
           <button id="more-links" aria-expanded="false" aria-controls="shortcuts">更多入口 <ChevronDown size={16}/></button>
           <div class="shortcuts" id="shortcuts">
-            <a href="/labs/"><Orbit size={17}/>架构实验室</a>
+            {listArchitecture && <a href="/labs/"><Orbit size={17}/>架构实验室</a>}
             <a href="/tools/"><Wrench size={17}/>开发工具</a>
             <a href="/log/"><History size={17}/>航行日志</a>
             <a href="/archives/"><Orbit size={17}/>探索星图</a>
@@ -67,7 +68,7 @@ import { History, Wrench, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lu
     if(e.key==='Escape'){showMenu(false);menu.focus()}
   });
 
-  const initial=document.querySelector('[data-filter="article"]') && !document.querySelector('[data-filter="note"],[data-filter="report"]')?'article':'';
+  const initial='';
   let filter=initial,limit=10;
   function save(){
     history.replaceState({...history.state,feed:{filter,limit}},'');

@@ -1,6 +1,7 @@
 ---
 import { Check, Copy, ArrowUp, ArrowUpRight, ArrowLeft, ArrowRight, Clock3, MessageCircle } from '@lucide/astro';
-import { link, posts, readerPosts } from './posts';
+import { link, posts, articlePages, published } from './posts';
+import { isUnlisted } from './publication.mjs';
 import { destination } from './kinds.mjs';
 import {labs} from './components/labs/topics';
 import Media from './Media.astro';
@@ -11,17 +12,19 @@ import Bookmark from './Bookmark.astro';
 import PostTitle from './components/PostTitle.astro';
 import Journey from './components/Journey.astro';
 import 'katex/dist/katex.min.css';
-interface Props { post: typeof readerPosts[number] }
+interface Props { post: typeof articlePages[number] }
 const {post} = Astro.props;
 const lab=labs.find(item=>item.post.href===post.href);
 const { Content } = post;
 const headings = post.getHeadings().filter(h=>h.depth === 2);
-const index = posts.findIndex(p=>p.href === post.href);
-const older = posts[index + 1];
-const newer = posts[index - 1];
+const unlisted = isUnlisted(post.href);
+const pool = unlisted ? published : posts;
+const index = pool.findIndex(p=>p.href === post.href);
+const older = pool[index + 1];
+const newer = pool[index - 1];
 const series = post.category==='看得见的架构'
-  ? posts.filter(p=>p.category===post.category).reverse() : [];
-const related = posts.filter(p=>p.href !== post.href)
+  ? pool.filter(p=>p.category===post.category).reverse() : [];
+const related = pool.filter(p=>p.href !== post.href)
   .map(p=>({ p, score: Number(p.category === post.category) + 2 * p.tags.filter(tag=>post.tags.includes(tag)).length }))
   .filter(item=>item.score > 0)
   .sort((a,b)=>b.score - a.score).slice(0,3);
@@ -31,7 +34,8 @@ const related = posts.filter(p=>p.href !== post.href)
   <div class="article-title">
     <div class="trail">
       <a class="back" href="/archives/" data-pagefind-ignore><ArrowLeft size={16}/> 归档</a>
-      <a class="category" href={link('categories/'+post.category+'/')}>{post.category}</a>
+      {unlisted ? <span class="category">{post.category}</span>
+        : <a class="category" href={link('categories/'+post.category+'/')}>{post.category}</a>}
       {lab && <a class="demo-link" href={lab.href} aria-label={'动手实验 · '+lab.title} data-pagefind-ignore>
         动手实验 <ArrowUpRight size={16}/>
       </a>}
@@ -41,8 +45,10 @@ const related = posts.filter(p=>p.href !== post.href)
       <time datetime={post.date}>{post.date.slice(0,10)}</time>
       <span><Clock3 size={16}/> {post.minutes} 分钟</span>
       <Views/>
-      <a href="#discussion" data-pagefind-ignore><MessageCircle size={16}/> 评论</a>
-      <Bookmark href={post.href}/>
+      {!unlisted && <>
+        <a href="#discussion" data-pagefind-ignore><MessageCircle size={16}/> 评论</a>
+        <Bookmark href={post.href}/>
+      </>}
     </div>
   </div>
   <aside data-pagefind-ignore>
@@ -61,8 +67,10 @@ const related = posts.filter(p=>p.href !== post.href)
   </aside>
   <div class="prose">
     <div class="content"><Content/></div>
-    <div class="tags">{post.tags.map(tag=><a href={link('tags/'+tag+'/')}>#{tag}</a>)}</div>
-    <Discussion href={post.href}/>
+    {!unlisted && <>
+      <div class="tags">{post.tags.map(tag=><a href={link('tags/'+tag+'/')}>#{tag}</a>)}</div>
+      <Discussion href={post.href}/>
+    </>}
     <div class="reading-links" data-pagefind-ignore>
       {(older || newer) && <div class="siblings">
         {older && <a href={destination(older)} rel="prev"><span><ArrowLeft size={15}/> 上一篇</span>{older.title}</a>}

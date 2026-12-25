@@ -2,6 +2,7 @@
 import { Search, Rss, X, Palette, Check, ArrowUpRight, Menu, Bookmark, Gamepad2, FlaskConical, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
 import {toys} from './play/catalog';
 import { link } from './posts';
+import { isUnlisted, listArchitecture } from './publication.mjs';
 import Views from './Views.astro';
 import { Radio, Stars, Tags, Folder, UserRound, Home } from '@lucide/astro';
 import './style.css';
@@ -75,6 +76,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
     <meta property="og:image" content={image.href}/>
     <meta name="twitter:card" content="summary_large_image"/>
   </>}
+  {isUnlisted(Astro.url.pathname) && <meta name="robots" content="noindex" />}
   {active==='404'
     ? <meta name="robots" content="noindex" />
     : <link rel="canonical" href={canonical} />}
@@ -114,7 +116,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
 </header>
 <main><slot /></main>
 <footer class="wrap"><span><img src="/orbits/cat.png" width="28" height="28" alt=""/>© {new Date().getFullYear()} 不卜</span>
-  <a href="/archives/">探索星图</a><a href="/labs/">架构实验室</a><a href="/tools/">开发工具</a>
+  <a href="/archives/">探索星图</a>{listArchitecture && <a href="/labs/">架构实验室</a>}<a href="/tools/">开发工具</a>
   <a href="/editor/">创作中心</a><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></footer>
 {!['editor/','tools/'].includes(active) && <span hidden id="track-page"><Views global/></span>}
 <dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
@@ -139,7 +141,7 @@ const themes = [['sky','晴空漫游'],['mars','赤星远征'],['night','深空�
       ['tags','标签',Tags,'文章标签'],
       ['about','关于我',UserRound,'作者 GitHub'],
       ['','首页',Home,'不卜 太空猫']
-    ] as const).map(([path,name,Icon,aliases])=>
+    ] as const).filter(([path])=>!isUnlisted('/'+path+'/')).map(([path,name,Icon,aliases])=>
       <a href={link(path?path+'/':'')} data-aliases={aliases}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
   </div>
   <section aria-live="polite"></section>

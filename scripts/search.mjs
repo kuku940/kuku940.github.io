@@ -2,6 +2,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import * as pagefind from 'pagefind';
 import { htmlFiles, readHtmlPost } from '../src/html-posts.mjs';
 import { destination, kinds } from '../src/kinds.mjs';
+import { isUnlisted } from '../src/publication.mjs';
 import { catalog } from '../src/lab/catalog.mjs';
 
 function checked(result) {
@@ -13,7 +14,7 @@ try {
   const { index } = checked(await pagefind.createIndex());
   let count = 0, pages = 0;
   for (const path of globSync('**/index.html', { cwd: 'dist' })) {
-    if (path.startsWith('articles/')) continue;
+    if (path.startsWith('articles/') || isUnlisted('/' + path.slice(0, -'index.html'.length))) continue;
     const content = readFileSync('dist/' + path, 'utf8');
     if (!content.includes('data-pagefind-body')) continue;
     checked(await index.addHTMLFile({ sourcePath: path, content }));
