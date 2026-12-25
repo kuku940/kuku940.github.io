@@ -2,14 +2,14 @@
 import { Shuffle, Sparkle, ArrowUpRight } from '@lucide/astro';
 import Flight from './flight/Flight.astro';
 import ChapterArt from './components/ChapterArt.astro';
-import Greeting from './assets/greeting.svg';
+import Greeting from './assets/Greeting.astro';
 import CatWave from './components/CatWave.astro';
 import Dream from './components/Dream.astro';
 import Visitor from './components/Visitor.astro';
 import Planet from './components/Planet.astro';
-import Race from './assets/arcade.svg';
-import Systems from './assets/systems.svg';
-import Stars from './assets/orbits.svg';
+import Race from './assets/Arcade.astro';
+import Systems from './assets/Systems.astro';
+import Stars from './assets/Orbits.astro';
 const { title, home=false, label, planet } = Astro.props;
 const designs:Record<string,string>={
   'PIXEL PORT':'race','JOURNAL':'log','SYSTEMS LAB':'systems','ABOUT':'portrait','LOST IN SPACE':'portrait',

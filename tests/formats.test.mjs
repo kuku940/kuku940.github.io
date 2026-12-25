@@ -28,7 +28,7 @@ test('HTML metadata excludes scripts and hidden text', () => {
 test('a mixed build preserves standalone HTML and lists all formats', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'bubu-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const entry of ['src', 'public', 'scripts', 'examples', 'astro.config.mjs', 'package.json', 'orbit.png']) {
+  for (const entry of ['src', 'public', 'scripts', 'examples', 'astro.config.mjs', 'package.json']) {
     // Keep the Dec 15 release fixture independent of newer posts on the real site.
     cpSync(entry, join(cwd, entry), { recursive: true,
       filter: file => !resolve(file).startsWith(resolve('src/posts') + '/') || resolve(file) === resolve('src/posts/relaunch.md')
