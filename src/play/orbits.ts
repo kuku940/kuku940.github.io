@@ -1,7 +1,7 @@
 import type {Point} from './universe';
 
 export type Kind='ocean'|'rings'|'comet';
-export type Orb=Point & {vx:number,vy:number,r:number,color:string,trail:Point[],orbit?:number,kind?:Kind,mass?:number};
+export type Orb=Point & {vx:number,vy:number,r:number,color:string,trail:Point[],orbit?:number,kind?:Kind,mass?:number,name?:string};
 type Impact=(at:Point,color:string,merged:boolean)=>void;
 export const sunMass=1270000;
 
@@ -41,6 +41,7 @@ export function evolve(objects:Orb[],dt:number,edge:number,impact?:Impact){
       for(const k of ['x','y','vx','vy'] as const)b[k]+=(a[k]-b[k])*ratio;
       b.mass=m;b.r=Math.min(35,Math.cbrt(b.r**3+a.r**3));
       if(ratio>.5)b.color=a.color;
+      if(a.name&&(!b.name||ratio>.5))b.name=a.name;
       b.kind=b.r>=18?'rings':'ocean';
       b.trail=[];b.orbit=undefined;
       objects.splice(i,1);

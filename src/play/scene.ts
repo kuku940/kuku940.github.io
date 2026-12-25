@@ -6,16 +6,20 @@ import {aurora,curtain,reflect} from './lake';
 import {Skywriting,wishText} from './wish';
 import type {Kind} from './orbits';
 import {createLens} from './horizon';
+import {registry,seedFrom} from './registry';
+import {postcard} from './postcard';
 
 export function mount(root:HTMLElement){
   const toy=toys.find(t=>t.id===root.dataset.toy)!;
   const world=new Universe(toy.id);
+  if(toy.id==='galaxy')world.originSeed=seedFrom(location.hash);
   const canvas=root.querySelector('canvas')!;
   const backdrop=document.createElement('canvas');
   const c=canvas.getContext('2d',{alpha:false})!;
   const stars=backdrop.getContext('2d',{alpha:false})!;
   const button=(id:string)=>root.querySelector<HTMLButtonElement>('#'+id)!;
   const toggle=button('toggle'),again=button('again'),special=button('special');
+  const follow=root.querySelector<HTMLAnchorElement>('#follow');
   const score=root.querySelector('#score')!;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const quiet=()=>reduced.matches||document.documentElement.dataset.motion==='off';
@@ -101,6 +105,10 @@ export function mount(root:HTMLElement){
     render();
   }
   if(words){
+    button('postcard').onclick=()=>{
+      const text=wishText(words.value)||'今夜好梦';
+      download(postcard(text,world.dust.palette),'湖畔来信','已生成烟花明信片');
+    };
     words.form!.onsubmit=e=>{
       e.preventDefault();
       words.value=wishText(words.value)||'万事胜意';
@@ -129,20 +137,21 @@ export function mount(root:HTMLElement){
   }
   wide.onclick=()=>immersive(!player.classList.contains('expanded'));
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&player.classList.contains('expanded'))immersive(false);
+    if(e.key==='Escape'&&!root.querySelector('dialog[open]')&&player.classList.contains('expanded'))immersive(false);
   });
-  button('photo').onclick=()=>{
-    canvas.toBlob(blob=>{
+  function download(source:HTMLCanvasElement,name:string,success:string){
+    source.toBlob(blob=>{
       if(blob){
         const link=document.createElement('a');
         link.href=URL.createObjectURL(blob);
-        link.download=toy.name+'-'+Date.now()+'.png';
+        link.download=name+'-'+Date.now()+'.png';
         link.click();
         setTimeout(()=>URL.revokeObjectURL(link.href),30000);
       }
-      notice(blob?'已生成星空照片':'生成失败，请再试一次');
+      notice(blob?success:'生成失败，请再试一次');
     });
-  };
+  }
+  button('photo').onclick=()=>download(canvas,toy.name,'已生成星空照片');
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
@@ -181,7 +190,13 @@ export function mount(root:HTMLElement){
     if(score.textContent!==world.label)score.textContent=world.label;
     if(root.dataset.count!==String(world.count))root.dataset.count=String(world.count);
     const show=world.finished&&world.finale>1.18;
-    if(again.hidden===show)again.hidden=!show;
+    if(again.hidden===show){
+      again.hidden=!show;
+      if(follow){
+        follow.hidden=!show;
+        follow.href='/play/galaxy/#seed='+world.seed;
+      }
+    }
     if(isHole){
       seek!.max=String(world.history.length-1);
       seek!.disabled=world.history.length<2||!!reverse;
@@ -271,12 +286,19 @@ export function mount(root:HTMLElement){
     const rect=canvas.getBoundingClientRect();
     return world.limit({x:(e.clientX-rect.left)/rect.width*world.w*2-world.w,y:(e.clientY-rect.top)/rect.height*world.h*2-world.h});
   }
+  let wasPaused=false;
+  const pick=toy.id==='galaxy'?registry(root,world,()=>{
+    const resume=!(pointer===null?paused:wasPaused);
+    pause(true);
+    return ()=>{if(resume&&!quiet())pause(false)};
+  },render,notice):undefined;
   canvas.onpointerdown=e=>{
     if(reverse||pointer!==null||e.button!==0||world.finished)return;
     pointer=e.pointerId;canvas.setPointerCapture(pointer);
     keyboard=false;
     if(waiting&&isDust)world.dust.reset(world.w,world.h,false);
     world.aimKey='';
+    wasPaused=paused;
     interact();
     start=cursor=point(e);
     if(isHole)world.target=world.limit(cursor,22);
@@ -297,7 +319,10 @@ export function mount(root:HTMLElement){
   };
   canvas.onpointerup=e=>{
     if(pointer!==e.pointerId||!start)return;
-    if(toy.id==='galaxy')world.launch(start,point(e));
+    if(pick){
+      const end=point(e);
+      if(Math.hypot(start.x-end.x,start.y-end.y)>7||!pick(start))world.launch(start,end);
+    }
     if(isDust){
       const cat=world.time-pressed>=.55;
       const center=cat&&!painting?world.limit(cursor,140):cursor;

@@ -4,6 +4,8 @@ import Flight from './flight/Flight.astro';
 import ChapterArt from './components/ChapterArt.astro';
 import Greeting from './assets/greeting.svg';
 import CatWave from './components/CatWave.astro';
+import Dream from './components/Dream.astro';
+import Visitor from './components/Visitor.astro';
 import Planet from './components/Planet.astro';
 import Race from './assets/arcade.svg';
 import Systems from './assets/systems.svg';
@@ -25,9 +27,11 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
         <img {...cat} fetchpriority="high"/>
         <video muted loop playsinline preload="none" aria-hidden="true" disablepictureinpicture tabindex="-1" width="1272" height="480"></video>
         <CatWave/>
+        <Dream/>
       </div>
     </div>
     <Flight/>
+    <Visitor/>
     <div class="wrap">
       <div class="intro">
         <Greeting class="hello" aria-hidden="true"/>

@@ -1,0 +1,77 @@
+---
+import {ArrowUpRight,X} from '@lucide/astro';
+const visitors=[
+  ['晚安星','这里的夜晚有两个月亮。一个值班，一个陪你睡觉。','送它一场好梦','好梦成双','#bba6ff','#7a76e4'],
+  ['橘子汽水星','刚拧开瓶盖，三万颗小气泡就跑上了天。趁它们还没散，快来看。','去看气泡烟花','干杯呀','#ffb456','#fa6249'],
+  ['鲸鱼座小岛','每晚八点，岛会翻个身。记得扶好栏杆，今晚它要游过银河。','给鲸鱼打个招呼','鲸晚好','#89f2de','#299cc4']
+];
+---
+<button id="visitor" aria-label="发现了一颗陌生星球" hidden>
+  <svg viewBox="0 0 112 100" aria-hidden="true">
+    <g stroke="#101e45" stroke-width="3" stroke-linecap="round" transform="rotate(-22 56 50)">
+      <ellipse cx="56" cy="53" rx="52" ry="12.5" fill="#ffca64"/>
+      <circle cx="56" cy="50" r="34" fill="var(--shade)"/>
+      <path d="M22 49a34 34 0 0 1 62-18Q84 65 25 61Z" fill="var(--peel)" stroke="none"/>
+      <path d="M32 37Q39 23 55 23" stroke="#fff9d6" stroke-width="5" fill="none"/>
+      <path d="M4 52C6 61 105 61 108 52C109 73 3 74 4 52Z" fill="#ffe08b"/>
+    </g>
+    <path d="M17 6Q17 17 27 18Q18 18 17 29Q16 18 6 18Q16 17 17 6M87 71Q88 81 98 82Q88 82 87 92Q86 82 76 82Q86 81 87 71" fill="#fff3af"/>
+    <path d="M48 38a8 8 0 1 1 12 7q-4 2-4 6M56 58v1" stroke="#101e45" fill="none" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+</button>
+<dialog id="island" aria-labelledby="island-title" data-visitors={JSON.stringify(visitors)}>
+  <button type="button" aria-label="收起星球"><X size={20}/></button>
+  <div class="porthole" aria-hidden="true"></div>
+  <small>来自远方的信号</small>
+  <h2 id="island-title"></h2><p></p>
+  <a href="/play/particles/"><span></span><ArrowUpRight size={17}/></a>
+</dialog>
+<style>
+  #visitor[hidden]{display:none}
+  #visitor:not([hidden]){display:block;position:absolute;z-index:1;left:35%;top:23%;width:clamp(52px,8%,86px);height:auto;filter:drop-shadow(0 0 12px #c0d6ff50)}
+  #visitor svg{display:block;width:100%}
+  #visitor:hover{transform:scale(1.15) rotate(10deg)}
+  :global([data-scene=flight]) #visitor:not([hidden]){display:none}
+  #island{background:radial-gradient(100% 65% at 50% 0,#383a87,transparent),#091536;color:#fff9dc;border:1px solid #dfd6ff50;margin:auto;width:min(90vw,350px);border-radius:25px;text-align:center;padding:22px 28px 30px}
+  #island button{position:absolute;top:8px;right:8px}
+  .porthole{margin:auto;width:130px}
+  #island small{letter-spacing:.28em;color:#bfc6ec}
+  #island h2{margin:4px 0 10px}
+  #island p{font-size:15px;color:#e1e8ff;text-wrap:pretty}
+  #island a{display:inline-flex;gap:7px;align-items:center;border-radius:30px;color:#081432;background:var(--peel);padding:10px 16px;font-weight:700;font-size:14px;margin-top:22px}
+  @media(max-width:620px){#visitor:not([hidden]){left:39%;top:9%;width:45px}}
+  @media(max-width:390px){#visitor:not([hidden]){left:48%;top:6%}}
+  @media(prefers-reduced-motion:no-preference){
+    :global(html:not([data-motion=off])) #visitor svg{animation:drift-in 1.8s ease-out,bob 4s ease-in-out 1.8s infinite alternate}
+    @keyframes drift-in{0%{opacity:0;transform:translate(80%,-50%) scale(.3)}}
+    @keyframes bob{to{transform:translateY(8%) rotate(12deg)}}
+  }
+</style>
+<script>
+  const visitor=document.querySelector<HTMLButtonElement>('#visitor')!;
+  const island=document.querySelector<HTMLDialogElement>('#island')!;
+  const planets=JSON.parse(island.dataset.visitors!) as string[][];
+  let index=Math.floor(Math.random()*planets.length);
+  function arrive(){
+    const [name,message,action,wish,peel,shade]=planets[index];
+    for(const el of [island,visitor]){
+      el.style.setProperty('--peel',peel);
+      el.style.setProperty('--shade',shade);
+    }
+    island.querySelector('.porthole')!.replaceChildren(visitor.firstElementChild!.cloneNode(true));
+    island.querySelector('h2')!.textContent=name;
+    island.querySelector('p')!.textContent=message;
+    island.querySelector('a')!.href='/play/particles/#'+new URLSearchParams({wish});
+    island.querySelector('span')!.textContent=action;
+    visitor.hidden=false;
+  }
+  window.setTimeout(arrive,6500+Math.random()*12000);
+  visitor.onclick=()=>island.showModal();
+  island.querySelector('button')!.onclick=()=>island.close();
+  island.onclose=()=>{
+    if(visitor.matches(':focus-visible'))document.querySelector<HTMLAnchorElement>('.home-links a')?.focus({preventScroll:true});
+    visitor.hidden=true;
+    index=(index+1+Math.floor(Math.random()*(planets.length-1)))%planets.length;
+    window.setTimeout(arrive,90000);
+  };
+</script>

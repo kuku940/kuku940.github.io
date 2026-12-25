@@ -6,7 +6,7 @@
   <g transform="rotate(-11 122 94)">
     <path d="M158 74L112 10" stroke-width="6"/><path d="M157 72L112 10" stroke="#fff8d8" stroke-width="2"/>
     <circle cx="111" cy="10" r="6" fill="#ff6437"/>
-    <path d="M151 29Q170 33 174 53M153 16Q183 21 189 50" stroke-width="5"/>
+    <path class="broadcast" d="M151 29Q170 33 174 53M153 16Q183 21 189 50" stroke-width="5"/>
     <rect x="73" y="45" width="22" height="17" rx="5" fill="#fd734c"/>
     <path d="M64 56H184L197 64Q204 68 204 80V142Q204 156 189 156H74L53 145Z" fill="#ef643c"/>
     <rect x="45" y="54" width="143" height="94" rx="13" fill="#ffce43"/>
@@ -16,7 +16,10 @@
     <path d="M74 102Q76 90 87 89" stroke="#89eaff" stroke-width="3"/>
     <rect x="130" y="76" width="46" height="22" rx="4" fill="#fff7ce"/>
     <path d="M137 80V85M145 80V85M153 80V85M161 80V85M169 80V85" stroke-width="2.5"/>
-    <path d="M151 82V95" stroke="#ff5935"/>
+    <path class="needle" d="M151 82V95" stroke="#ff5935"/>
+    <g class="meter" stroke="#12214a" stroke-width="4.5" opacity="0">
+      <path d="M8 96v9"/><path d="M15 88v25"/><path d="M22 79v43"/><path d="M29 89v23"/><path d="M36 94v13"/>
+    </g>
     <circle cx="140" cy="119" r="9" fill="#ff7543"/><circle cx="165" cy="119" r="9" fill="#fff7ce"/>
     <path d="M140 119L137 113M165 119L168 113" stroke-width="2.5"/>
   </g>

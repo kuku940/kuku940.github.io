@@ -39,6 +39,7 @@ export class Universe{
   total=48;
   finale=0;
   seed=0;
+  originSeed?:number;
   history:Moment[]=[];
   lens?:ReturnType<typeof createLens>;
   remember(){
@@ -63,7 +64,7 @@ export class Universe{
   get count(){return this.mode==='particles'?this.dust.count:this.mode==='galaxy'?this.bodies.length:this.total-this.bodies.length}
   get label(){
     if(this.mode==='black-hole')return this.finished?'星系重生':'吞噬 '+this.count+' / '+this.total;
-    if(this.mode==='galaxy')return this.count+' 颗天体';
+    if(this.mode==='galaxy')return (this.originSeed===undefined?'':'星系 '+this.originSeed+' · ')+this.count+' 颗天体';
     return names[this.dust.palette];
   }
   limit({x,y}:Point,pad=8){
@@ -92,7 +93,7 @@ export class Universe{
       this.remember();
     }else if(this.mode==='galaxy'){
       for(const [i,r] of [80,133,190].entries()){
-        const a=[1.14,3.48,6.08][i];
+        const a=[1.14,3.48,6.08][i]+(this.originSeed??0);
         this.orbit({x:r*Math.cos(a),y:r*Math.sin(a)});
         const b=this.bodies[i];b.r=[12,21,27][i];
         b.kind=i===2?'rings':'ocean';b.mass=[20,84,143][i];
@@ -239,6 +240,13 @@ export class Universe{
     c.globalAlpha=1;
   }
   system(c:Ink){
+    if(this.originSeed!==undefined){
+      c.save();
+      c.globalAlpha=.42;
+      c.rotate(-.24);c.scale(1,Math.min(.9,this.h/this.w*1.2));
+      spiral(c,this.w,1+this.time*.14,this.originSeed);
+      c.restore();
+    }
     c.save();c.rotate(this.tilt);c.scale(this.sx,this.sy);
     for(const {a,d,r} of rocks){
       const angle=a+this.time*.39;
@@ -266,6 +274,25 @@ export class Universe{
       c.restore();
     }
     if(!lit)sun(c,this.time);
+    const labels:{x:number,y:number,w:number}[]=[];
+    for(const b of ordered){
+      if(!b.name)continue;
+      const pos=this.project(b);
+      if(Math.abs(pos.x)>this.w||Math.abs(pos.y)>this.h)continue;
+      c.save();c.font='bold 16px system-ui,sans-serif';c.textAlign='center';
+      const w=Math.min(c.measureText(b.name).width,144)/2+11;
+      const x=clamp(pos.x,this.w-w-6);
+      let y=pos.y-b.r-20;
+      if(y<-this.h+20)y=pos.y+b.r+20;
+      while(labels.some(l=>Math.abs(l.x-x)<l.w+w&&Math.abs(l.y-y)<28))y+=29;
+      if(y<this.h-14){
+        labels.push({x,y,w});
+        c.fillStyle='#071536df';c.beginPath();c.roundRect(x-w,y-13,w*2,26,13);c.fill();
+        c.strokeStyle='#90eee099';c.lineWidth=1;c.stroke();
+        c.fillStyle='#faffee';c.fillText(b.name,x,y+5,144);
+      }
+      c.restore();
+    }
   }
   vortex(c:Ink){
     const {x,y}=this.position;

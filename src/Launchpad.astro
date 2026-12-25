@@ -18,3 +18,20 @@ const features = [
       <span>{action} <ArrowUpRight size={17} stroke-width={2.6}/></span>
     </a>)}
 </section>
+<script>
+  // A single staggered preview as each card scrolls into view on touchscreens.
+  if(matchMedia('(hover: none) and (prefers-reduced-motion: no-preference)').matches){
+    const observer=new IntersectionObserver(entries=>{
+      for(const [i,entry] of entries.entries()){
+        if(entry.intersectionRatio<.7)continue;
+        observer.unobserve(entry.target);
+        const card=entry.target;
+        setTimeout(()=>{
+          card.classList.add('peek');
+          setTimeout(()=>card.classList.remove('peek'),2650);
+        },i*360);
+      }
+    },{threshold:.7});
+    document.querySelectorAll('.launchpad a,#universe .deck a').forEach(a=>observer.observe(a));
+  }
+</script>

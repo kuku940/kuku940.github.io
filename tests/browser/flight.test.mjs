@@ -1207,12 +1207,83 @@ test('repeated gravity bursts clear the whole field and the next round waits for
   assert.equal(await p.getAttribute('[data-toy]','data-count'),'48');
   await p.clock.runFor(1400);
   assert.equal(await p.locator('#special').innerText(),'重放星爆');
+  assert.match(await p.getAttribute('#follow','href'),/^\/play\/galaxy\/#seed=\d+$/);
   await p.click('#special');
   assert.ok(await p.isHidden('#again'));
   await p.clock.runFor(1400);
   await p.click('#again');
   assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
   assert.equal(await p.locator('#toggle').innerText(),'开始');
+});
+
+test('a galaxy keeps the black hole seed, names, and a downloadable letter from the lake',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url+'play/galaxy/#seed=0');
+  assert.match(await p.innerText('#score'),/星系 0/);
+  await p.click('#wide');
+  await p.click('#name-star');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.getAttribute('#wide','aria-pressed'),'true');
+  await p.click('#wide');
+  await p.click('#name-star');
+  await p.fill('#star-name','晚风号 🐾');
+  await p.click('#save-star');
+  await p.goto(url+'play/galaxy/#seed=65521');
+  await p.reload();
+  assert.doesNotMatch(await p.innerText('#score'),/星系/);
+  await p.click('#my-stars');
+  assert.match(await p.innerText('#score'),/星系 0/);
+  await p.click('#name-star');
+  assert.equal(await p.inputValue('#star-name'),'晚风号 🐾');
+  await p.click('#celebrate');
+  await p.waitForSelector('.toy[data-wish]');
+  assert.equal(await p.inputValue('#words'),'晚风号 🐾');
+  const ready=p.waitForEvent('download');
+  await p.click('#postcard');
+  const png=await ready;
+  const {width,height,format}=await sharp(await png.path()).metadata();
+  assert.deepEqual([width,height,format],[1800,1260,'png']);
+});
+
+test('the home sky responds to idle time, waking, weather, visitors and reduced motion',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844}});
+  await p.clock.install();
+  await p.goto(url);
+  await p.waitForSelector('#cat-wave');
+  const thought=await p.innerText('#murmur span');
+  await p.click('#murmur');
+  assert.notEqual(await p.innerText('#murmur span'),thought);
+  await p.click('#weather');
+  await p.waitForSelector('.home[data-rain] .rain');
+  await p.clock.fastForward(62000);
+  await p.waitForSelector('#wake');
+  assert.ok(await p.locator('.cat-frame video').evaluate(v=>v.paused));
+  await p.click('#wake');
+  await p.waitForSelector('#cat-wave');
+  await p.waitForSelector('.wave-art.active');
+  await p.click('#visitor');
+  await p.waitForSelector('#island[open]');
+  await p.keyboard.press('Escape');
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.waitForSelector('#cat-wave',{state:'hidden'});
+  assert.equal(await p.evaluate(()=>document.querySelector('.dream').getAnimations({subtree:true}).length),0);
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+});
+
+test('a delivered postmark reaches the station only once, then becomes fireworks',async t=>{
+  const p=await open(t,{viewport:{width:320,height:780},reducedMotion:'reduce'});
+  await p.goto(url+'binary/?play');
+  await p.click('#g-flight');
+  await p.click('#g-letter');
+  await p.waitForSelector('#fm-news');
+  assert.equal(await p.innerText('#fm-heading'),'橘围巾湾的回信');
+  assert.match(await p.innerText('#fm-copy'),/第 1 封信/);
+  await p.getByText('用烟花回信').click();
+  await p.waitForSelector('.toy[data-wish]');
+  assert.equal(await p.inputValue('#words'),'等你回家');
+  await p.goto(url+'radio/?news=mail');
+  await p.waitForSelector('#fm-news');
+  assert.equal(await p.innerText('#fm-heading'),'一封绕过双星的信');
 });
 
 test('galaxy launches, particle bursts, keyboard controls and motion preference',async t=>{

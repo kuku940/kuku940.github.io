@@ -1,7 +1,7 @@
 import {recordTuning} from '../haven/world.mjs';
 import {postcard} from './postcard.mjs';
 import {stations,presets,secret,slotFor,lockAt,frequencyAt} from './programs.mjs';
-import {reports,latest,unread,markRead} from './bulletin.mjs';
+import {reports,latest,unread,markRead,takeLetter} from './bulletin.mjs';
 
 const $=s=>document.querySelector(s);
 const receiver=$('#receiver'),range=$('#fm-range'),knob=$('#fm-knob'),screen=$('.fm-screen');
@@ -13,6 +13,7 @@ const timeLabel=['早间','午后','深夜'][slot];
 const episodes=new Map(stations.map(s=>[s.fm,s.fm===secret?0:(now.getDate()+slot)%s.shows.length]));
 const param=new URLSearchParams(location.search).get('news');
 let channel,position,story,bulletin,drag;
+let letter;
 const save=$('#fm-save'),portrait=$('.fm-art');
 const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motion!=='off';
 let panel=0;
@@ -133,9 +134,14 @@ function showReport(code){
   $('#fm-slot').textContent='双星插播';
   next.hidden=true;
   scene(code==='mail'?3:5);
-  title(...reports[code]);
+  if(code==='mail')letter??=takeLetter();
+  if(code==='mail'&&letter)title(letter.title,letter.line);
+  else title(...reports[code]);
   keep();
-  if(code==='mail')action('接通 233.3',()=>select(secret));
+  if(code==='mail'){
+    action('接通 233.3',()=>select(secret));
+    if(letter)action('用烟花回信',()=>location.assign('/play/particles/#'+new URLSearchParams({wish:letter.wish})));
+  }
   else action('回到双星',()=>location.assign('/binary/?play'));
   action('继续收听',()=>select(channel?.fm??888));
 }

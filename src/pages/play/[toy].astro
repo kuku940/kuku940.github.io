@@ -2,7 +2,7 @@
 import {ArrowLeft,ArrowRight,Pause,Play,RotateCcw,Sparkles,Orbit,Palette,Camera,Maximize,Minimize} from '@lucide/astro';
 import Layout from '../../Layout.astro';
 import Bookmark from '../../Bookmark.astro';
-import {Rewind,Send,Link2,Globe2,Satellite} from '@lucide/astro';
+import {Rewind,Send,Link2,Globe2,Satellite,Mail,PenLine,X} from '@lucide/astro';
 import {toys,playUrl} from '../../play/catalog';
 export function getStaticPaths(){
   return toys.map((toy,i)=>({params:{toy:toy.id},props:{toy,next:toys[(i+1)%toys.length]}}));
@@ -29,7 +29,17 @@ const [Icon,action]=modes[toy.id];
           <button id="wide" aria-pressed="false" aria-label="沉浸模式" title="沉浸模式"><Maximize size={18}/><Minimize size={18}/></button>
         </div>
         <span role="status" id="capture" hidden></span>
-        <button id="again" hidden>再造一片星空 <RotateCcw size={18}/></button>
+        <div class="finale">
+          {toy.id==='black-hole'&&<a id="follow" href="/play/galaxy/" hidden>飞进这片星系 <ArrowRight size={16}/></a>}
+          <button id="again" hidden>再造一片星空 <RotateCcw size={16}/></button>
+        </div>
+        {toy.id==='galaxy'&&<div class="registry">
+          <button id="name-star"><PenLine size={15}/>取名</button>
+          <button id="my-stars" hidden><Orbit size={15}/>我的星系</button>
+        </div>}
+        {toy.id==='particles'&&<div class="registry">
+          <button id="postcard" title="保存烟花明信片"><Mail size={16}/>存明信片</button>
+        </div>}
         <noscript>开启 JavaScript 就能玩这个小实验了。</noscript>
       </div>
       <div class="console">
@@ -56,6 +66,17 @@ const [Icon,action]=modes[toy.id];
         <button id="restart"><RotateCcw size={16}/>{toy.id==='particles'?'清空':'重来'}</button>
       </div>
       </div>
+      {toy.id==='galaxy'&&<dialog id="christen" aria-labelledby="star-title">
+        <form>
+          <button id="dismiss" type="button" aria-label="取消命名"><X size={20}/></button>
+          <Orbit size={42} color={toy.color}/>
+          <h2 id="star-title">这颗星叫什么？</h2>
+          <label>天体<select id="which-star"></select></label>
+          <label>名字<input id="star-name" autocomplete="off" maxlength="48" placeholder="最多 8 个字" required autofocus/></label>
+          <p>取名时，这片星系会替换本机上次保存的星系。</p>
+          <div><button id="save-star">保存</button><button id="celebrate" value="fire">保存，去放烟花 <Sparkles size={16}/></button></div>
+        </form>
+      </dialog>}
     </div>
     <p id="keys">选中星空后，用方向键{toy.id==='black-hole'?'移动黑洞，回车释放引力':toy.id==='galaxy'?'移动光标，回车放入行星':'移动光标，回车点亮烟花，Shift + 回车放猫咪烟花'}，空格暂停或继续。</p>
   </section>
@@ -77,11 +98,33 @@ const [Icon,action]=modes[toy.id];
   .counter{position:absolute;top:14px;left:14px;border-radius:20px;background:#060b23bd;pointer-events:none;font-size:14px;padding:6px 13px;font-variant-numeric:tabular-nums}
   i{background:var(--tone);width:8px;height:8px;border-radius:50%;box-shadow:0 0 10px var(--tone)}
   .toy button{border-radius:24px;padding:0 19px;width:auto;min-height:44px;font-weight:700;background:var(--wash)}
-  #special,#again{background:var(--tone);color:var(--navy)}
+  #special,#follow{background:var(--tone);color:var(--navy)}
   .toy button:hover{box-shadow:0 0 0 2px var(--ink)}
-  #again,noscript{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
-  #again{top:auto;bottom:3%;transform:translateX(-50%)}
-  #again[hidden],#toggle[data-paused=true] svg:first-child,#toggle:not([data-paused=true]) svg:nth-child(2),#wide[aria-pressed=true] svg:first-child,#wide[aria-pressed=false] svg:last-child{display:none}
+  noscript{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+  .finale,.registry{display:flex;position:absolute;bottom:12px;gap:8px}
+  .finale{inset-inline:0;justify-content:center;pointer-events:none}
+  .registry{right:12px}
+  .registry button,#again,#follow{border-radius:24px;padding:0 14px;min-height:42px;font-size:14px;font-weight:700;pointer-events:auto}
+  .registry button,#again{background:#07102ecd;color:white;border:1px solid #ffffff50}
+  .registry button:hover,#again:hover,#follow:hover{box-shadow:0 0 0 2px white}
+  #christen{position:fixed;width:min(370px,94vw);max-height:94dvh;box-sizing:border-box;border:1px solid #b4eaff55;border-radius:22px;background:radial-gradient(circle at 8% 0,#165565,transparent 45%),#0e1836;color:#fff7dd;padding:24px;margin:auto}
+  #christen::backdrop{background:#010823ac}
+  #christen form{display:block;color:#fff7dd}
+  #christen h2{margin:8px 0 16px;font-size:22px}
+  #christen input:focus,#christen select:focus{border-color:var(--tone);box-shadow:0 0 0 2px #70e6ce47}
+  #christen label{margin:9px 0;padding:0;font-size:14px}
+  #christen input,select{width:100%;min-width:0;background:#060d26;border:1px solid #96bbd361;padding:8px 11px;color:white;border-radius:10px;height:44px;font-size:16px}
+  #christen p{font-size:13px;color:#b4c5dd;margin:14px 0 18px}
+  #christen form>div{display:flex;gap:10px}
+  #christen button{padding:0 14px;color:white;background:#ffffff19;font-size:14px}
+  #christen #dismiss{position:absolute;right:11px;top:10px;background:none}
+  #christen #celebrate{background:var(--tone);color:#0a1530;flex:1;justify-content:center}
+  @media(max-width:480px){
+    .registry{right:8px;bottom:8px}
+    .registry button,#again,#follow{font-size:12px;padding:0 10px;gap:4px;min-height:38px}
+    #christen{padding:18px}
+  }
+  .player [hidden],#toggle[data-paused=true] svg:first-child,#toggle:not([data-paused=true]) svg:nth-child(2),#wide[aria-pressed=true] svg:first-child,#wide[aria-pressed=false] svg:last-child{display:none}
   .lens{display:flex;position:absolute;right:12px;top:12px;gap:6px}
   .lens button{background:#07102e99;border:1px solid #ffffff44;color:white;padding:0;justify-content:center;width:42px;min-height:42px}
   .lens button:hover{background:var(--tone);color:#0c1534}

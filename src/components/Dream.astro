@@ -1,0 +1,64 @@
+---
+const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.86],[1211,244,1.15],[1317,196,.5],[1476,149,.86],[1539,198,.8],[1561,245,1.25],[1421,285,.63],[1254,308,.9],[1506,300,.85],[1377,138,.6]];
+---
+<svg class="dream" viewBox="0 0 2041 770" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="cream"><stop offset=".8" stop-color="#ffe3b9"/><stop offset="1" stop-color="#ffe3b9" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bead" x2=".4" y2="1">
+      <stop stop-color="#71b4ed" stop-opacity=".85"/><stop offset=".63" stop-color="#3d6d9a" stop-opacity=".16"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <g id="dew"><path d="M0-20C3-13 12-4 12 3A12 12 0 1 1-12 3C-12-4-3-13 0-20" fill="url(#bead)" stroke="#95e5ff" stroke-width="1.6"/><path d="M-2-9Q-9-1-6 3" stroke="#fff" stroke-linecap="round" stroke-width="4" fill="none"/></g>
+    <linearGradient id="tail"><stop stop-color="#fff5ae"/><stop offset="1" stop-color="#7be3ff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g class="nap">
+    <g fill="url(#cream)">
+      <ellipse cx="1292" cy="264" rx="42" ry="49"/>
+      <ellipse cx="1417" cy="220" rx="55" ry="47"/>
+      <ellipse cx="1356" cy="318" rx="58" ry="62"/>
+    </g>
+    <g fill="#17223f">
+      <path d="M1263 270Q1290 281 1313 247Q1296 293 1263 270"/>
+      <path d="M1380 222Q1412 239 1446 203Q1422 250 1380 222"/>
+      <path d="M1310 289Q1333 307 1343 274Q1366 289 1391 268Q1374 297 1344 282Q1328 310 1310 289"/>
+    </g>
+    <g class="zzz" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#ffdf72" stroke-width="10">
+      <path d="M1106 208l29 -7 -20 37 30 -8"/>
+      <path d="M1049 150l40 -8 -32 52 43 -10"/>
+      <path d="M962 84l56 -14 -37 76 60 -16"/>
+    </g>
+  </g>
+  <g class="meteors" transform="rotate(-34 830 205)">
+    {[0,1,2].map((i)=><g transform={'translate('+(752+i*95)+' '+(135+i*90)+')'}>
+      <g class="meteor" style={'animation-delay:'+i*5+'s'}><path d="M0 0L350-5V3Z" fill="url(#tail)"/><circle r="4" fill="#ffeda0"/></g>
+    </g>)}
+  </g>
+  <g class="rain">
+    <path fill="#183567" opacity=".15" d="M0 0H2041V770H0Z"/>
+    {Array.from({length:3},(_,i)=>
+      <path class="shower" stroke="#b1e4ff" stroke-width={i+2} stroke-linecap="round" opacity={.24+i*.08}
+        style={'animation-duration:'+(1.3-i*.21)+'s'}
+        d={Array.from({length:90},(_,j)=>'M'+((j*157+i*109)%2350)+' '+(j*471%1920-1050)+'l-7 '+(21+i*7)).join('')}/>)}
+    {drops.map(([x,y,s],i)=><g transform={'translate('+x+' '+y+') scale('+s+')'}>
+      <use href="#dew" class="bead" style={'animation-delay:-'+(i*.98)+'s'}/>
+    </g>)}
+  </g>
+</svg>
+<button id="wake" type="button" aria-label="叫醒太空猫" hidden></button>
+<style>
+  .dream{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+  .rain,.nap,.meteors{display:none}
+  :global(.home[data-rain]) .rain,:global(.cat-frame[data-nap]) .nap{display:block}
+  #wake:not([hidden]){position:absolute;left:58%;top:9%;width:21%;height:43%;border-radius:50%;pointer-events:auto}
+  .meteor{opacity:0}
+  @media(prefers-reduced-motion:no-preference){
+    :global(html:not([data-motion=off]) .home[data-night]:not([data-rain])) .meteors{display:block}
+    :global(html:not([data-motion=off])) .meteor{animation:shoot 19s linear infinite}
+    :global(html:not([data-motion=off])) .shower{animation:fall 1s linear infinite}
+    :global(html:not([data-motion=off])) .bead{animation:slide 5.6s ease-in infinite;transform-origin:0 0}
+    .zzz{animation:doze 3.2s ease-in-out infinite}
+    @keyframes shoot{0%{opacity:0;transform:translateX(350px)}1%{opacity:1}5%,100%{opacity:0;transform:translateX(-595px)}}
+    @keyframes doze{0%,100%{opacity:.4;transform:translate(0,8px)}50%{transform:translate(-24px,-32px);opacity:1}}
+    @keyframes fall{from{transform:translate(0,-120px)}to{transform:translate(-245px,970px)}}
+    @keyframes slide{0%,100%{opacity:0;transform:scale(.2)}20%{opacity:1}74%{opacity:1;transform:translate(1px,13px) scale(.92)}93%{opacity:.7;transform:translate(-8px,65px) scale(.65,1.2)}99%{opacity:0;transform:translate(-12px,82px) scale(.6)}}
+  }
+</style>

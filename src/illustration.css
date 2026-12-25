@@ -287,3 +287,51 @@ footer.wrap {border-top:2px dashed var(--line)}
 @media(max-width:700px){
   .launchpad .tuner>svg{width:39%;height:100%;right:4%}
 }
+
+/* Let the illustrations respond without moving their links or hit targets. */
+@media(prefers-reduced-motion:no-preference){
+  .launchpad a:is(:hover,:focus-visible,.peek){
+    .rev{animation:take-off 1.45s ease-in-out}
+    .drift{animation:blue-pass 2.6s ease-in-out infinite}
+    .rise{animation:gold-pass 2.6s ease-in-out infinite}
+    .meter{opacity:1}
+    .meter path{transform-origin:center;transform-box:fill-box;animation:amplitude .4s ease-in-out infinite alternate}
+    .meter path:nth-child(even){animation-delay:-.4s}
+    .meter path:nth-child(3){animation-duration:.26s}
+    .needle{animation:tune 1.3s ease-in-out infinite alternate}
+    .broadcast{transform-origin:143px 56px;animation:transmit 1.16s ease-out infinite}
+  }
+  .deck a:is(:hover,:focus-visible,.peek){
+    .infall{transform-origin:190px 108px;animation:sink 2.6s ease-in infinite}
+    .accretion{animation:ring-spin .8s linear infinite}
+    .event-horizon{animation:breathe-in 1.3s ease-in-out infinite alternate}
+    .outer-moon{animation:outer-pass 5s linear infinite}
+    .inner-moon{animation:inner-pass 3.2s linear infinite}
+    .bloom{animation:flare 1.85s ease-out infinite}
+  }
+  @keyframes take-off{
+    16%{transform:translateX(-18px)}
+    48%{transform:translate(284px,-9px);opacity:1}
+    49%{opacity:0}
+    51%{transform:translate(-66px,11px);opacity:0}
+    74%{opacity:1;transform:translateX(12px)}
+    100%{transform:none}
+  }
+  @keyframes blue-pass{25%{transform:translate(36px,-68px) scale(.8)}50%{transform:translate(103px,-58px)}75%{transform:translate(68px,15px) scale(1.04)}}
+  @keyframes gold-pass{25%{transform:translate(-35px,73px) scale(1.12)}50%{transform:translate(-103px,58px)}75%{transform:translate(-67px,-10px) scale(.82)}}
+  @keyframes tune{0%{transform:translateX(-14px)}65%{transform:translateX(14px)}100%{transform:translateX(6px)}}
+  @keyframes transmit{0%{transform:scale(.7)}70%{opacity:1}100%{transform:scale(1.24);opacity:.15}}
+  @keyframes amplitude{0%{transform:scaleY(.24)}100%{transform:scaleY(1.13)}}
+  @keyframes sink{55%{transform:rotate(-40deg) scale(1,.76)}88%{transform:rotate(-180deg) scale(.06);opacity:1}89%{opacity:0}90%{transform:scale(1.1);opacity:0}}
+  @keyframes ring-spin{to{stroke-dashoffset:-142}}
+  @keyframes breathe-in{to{transform:scale(1.19)}}
+  @keyframes outer-pass{
+    12.5%{transform:translate(40px,39px)}25%{transform:translate(0,78px)}37.5%{transform:translate(-100px,95px)}
+    50%{transform:translate(-200px,78px)}62.5%{transform:translate(-240px,39px)}75%{transform:translate(-200px,0)}87.5%{transform:translate(-100px,-17px)}
+  }
+  @keyframes inner-pass{
+    12.5%{transform:translate(-6px,-31px)}25%{transform:translate(43px,-53px)}37.5%{transform:translate(119px,-56px)}
+    50%{transform:translate(176px,-36px)}62.5%{transform:translate(182px,-5px)}75%{transform:translate(133px,17px)}87.5%{transform:translate(57px,20px)}
+  }
+  @keyframes flare{0%{transform:scale(.07);opacity:.5}25%{transform:scale(.96);opacity:1}67%{transform:scale(1.18) translateY(4px);opacity:.81}100%{transform:translateY(22px) scale(1.22);opacity:0}}
+}

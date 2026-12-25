@@ -40,7 +40,7 @@ function event(type,b,eaten){
       letter.hidden=false;
       if(!reduced)letter.animate([{opacity:0,transform:'translateY(24px) rotate(6deg)'},{opacity:1,transform:'rotate(-2deg)'}],{duration:620,easing:'ease-out'});
     }else letter.hidden=true;
-    publish(type);
+    publish(type,world.delivered,Math.floor(world.age*100));
     news.classList.add('fresh');
     news.href='/radio/?news='+type;
     $('#g-news span').textContent='银河快讯';
