@@ -1,0 +1,16 @@
+<svg viewBox="0 0 2041 770" fill="none" stroke-linejoin="round" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg">
+  <g class="curious">
+    <path d="M1251 259Q1273 207 1321 219L1361 239L1381 180Q1431 164 1460 222L1431 246L1355 257L1314 287L1274 295Z" fill="#ffe5bc"/>
+    <g fill="#112148" stroke="#111d44" stroke-width="4">
+      <ellipse cx="1293" cy="253" rx="18" ry="26" transform="rotate(16 1293 253)"/>
+      <ellipse cx="1396" cy="213" rx="23" ry="29" transform="rotate(14 1396 213)"/>
+      <path d="M1265 275Q1276 213 1311 232M1376 199Q1415 156 1444 209" fill="none"/>
+    </g>
+    <path d="M1282 265Q1296 277 1304 252M1379 223Q1391 248 1413 212" stroke="#2f6595" stroke-width="7"/>
+    <g class="reflection" fill="#fff3a4">
+      <path d="M1289 231Q1291 244 1300 246Q1292 248 1288 260Q1287 249 1277 246Q1287 243 1289 231M1393 186Q1395 203 1408 206Q1395 209 1392 227Q1391 210 1377 207Q1390 204 1393 186"/>
+      <circle cx="1406" cy="221" r="4"/><circle cx="1298" cy="259" r="3"/>
+    </g>
+    <path d="M1115 167L1067 148M1155 97L1129 55M1098 225L1065 224" stroke="#ffde77" stroke-width="10"/>
+  </g>
+</svg>

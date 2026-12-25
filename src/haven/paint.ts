@@ -177,7 +177,7 @@ function extra(c:Brush,id:string,t:number){
       shape(c,'M0 3V-35','',ink,3);shape(c,'M0 -36L24 -30L0 -21Z',orange);break;
   }
 }
-function globe(c:Brush,s:Scene,t:number,angle:number){
+export function globe(c:Brush,s:Scene,t:number,angle:number){
   const rand=random(s.seed),base=['#34b6ca','#46bec4','#669ae2','#5ecfbb'][s.seed%4];
   haze(c,0,0,147,'#fff8c7aa');
   // A miniature world turns as a unit. The atmosphere and reflected light stay in place.
@@ -242,6 +242,32 @@ function globe(c:Brush,s:Scene,t:number,angle:number){
     shape(c,'M-29 1Q-27 -23 -4 -15Q8 -10 17 -2Q20 -13 33 -11Q33 -2 24 1Q35 3 34 11Q22 13 16 6Q-19 28 -29 1','#85d7ff');
     shape(c,'M-26 4Q-6 12 15 4Q-16 25 -26 4',ivory,'');dot(c,-16,-3,2,ink);
     shape(c,'M-8 -16Q-11 -27 -20 -23M-7 -17Q-8 -30 1 -33','',ivory,2);
+  });
+  // Keepsakes occupy a separate orbit; they never count as plays or replace the black-hole calf.
+  if(s.seen.has('gift-whales'))at(c,138+Math.cos(t*.46)*8,-48+Math.sin(t*.82)*10,.91,.13*Math.sin(t),()=>{
+    haze(c,0,0,52,'#56f8ff8c');
+    shape(c,'M-35 -4C-30 -26 -1 -15 8 -6Q22 3 28 -5Q29 -14 42 -14Q40 -5 35 -2Q43 -3 46 6Q34 11 26 3C17 17 -37 25 -35 -4','#7583ed','#96fcff',1.6);
+    shape(c,'M-34 -1Q-19 11 18 6Q-23 26 -34 -1',ivory,'');
+    shape(c,'M-7 3Q4 22 17 16Q4 2 -2 0','#68dddd',ink,1);
+    dot(c,-23,-4,2,ink);star(c,-9,-8,3);star(c,1,-3,2,gold);star(c,26,-20,3,mint);
+  });
+  if(s.seen.has('gift-snow'))at(c,-72,81,.82,.25,()=>{
+    dot(c,0,0,13,ivory,13,ink);dot(c,0,-17,10,ivory,10,ink);
+    dot(c,-3,-19,1.3,ink);dot(c,3,-19,1.3,ink);dot(c,0,-15,2,orange);
+    shape(c,'M-11 -10H11L14 -6L12 4L7 4L6 -5H-11Z',orange);
+  });
+  if(s.seen.has('gift-gravity'))at(c,-122,-80+Math.sin(t)*3,1,-.3,()=>{
+    haze(c,0,0,22,'#ffb1a9ca');dot(c,0,0,10,'#15103b',10,gold);
+    shape(c,'M-19 -1Q-19 8 19 -1Q13 9 -19 2Z',orange,gold,1);
+  });
+  if(s.seen.has('gift-ufo'))at(c,120,68+Math.cos(t*1.3)*4,1,-.14,()=>{
+    dot(c,0,-4,10,mint,9,ink);dot(c,0,0,18,orange,5,ink);
+    for(const x of [-10,0,10])dot(c,x,0,2,ivory);
+  });
+  if(s.seen.has('gift-blackout'))at(c,51,90,1,0,()=>{
+    haze(c,0,0,24,'#ffde63ee');
+    shape(c,'M-6 -6Q-9 -17 0 -17Q9 -17 6 -6M-7 -6H7V8H-7Z',gold);
+    star(c,0,1,5);dot(c,0,9,8,ink,2);
   });
 }
 export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,print=false){

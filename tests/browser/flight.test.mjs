@@ -1025,7 +1025,7 @@ test('five surprises play without blocking taps, changing the page layout or con
   const p=await open(t,{viewport:{width:375,height:812},reducedMotion:'no-preference'});
   await p.clock.install();
   for(const [name,selector,count] of [
-    ['blackout','.torch',1],['whales','.swimmer',3],['ufo','.tractor',1],['gravity','.orbit-speck',3],['snow','.powder',3]
+    ['blackout','.torch',1],['whales','canvas',1],['ufo','.tractor',1],['gravity','.orbit-speck',3],['snow','.powder',3]
   ]){
     await p.goto(url+(name==='snow'?'games/':'')+'?event='+name);
     const top=await p.locator('main').boundingBox();
@@ -1046,7 +1046,69 @@ test('five surprises play without blocking taps, changing the page layout or con
     else if(name==='blackout')await p.emulateMedia({reducedMotion:'reduce'});
     else await p.keyboard.press('Escape');
     await scene.waitFor({state:'detached'});
+    assert.equal(await p.locator('#reconnect,html[data-encounter]').count(),0);
+    const gift=await p.evaluate(id=>localStorage.getItem('bubu:keepsake:v1:'+id),name);
+    assert.equal(gift,name==='whales'?'1':null);
     await p.emulateMedia({reducedMotion:'no-preference'});
+  }
+});
+
+test('completed surprises add five keepsakes to the planet without changing the mailbox or games',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'no-preference'});
+  await p.clock.install();
+  const world=()=>p.evaluate(()=>localStorage.getItem('bubu:haven:v1'));
+  let saved;
+  for(const [id,selector] of [
+    ['blackout','#reconnect'],['whales','.upturn img'],['gravity','#flyby canvas'],['ufo','.stolen'],['snow','.wool']
+  ]){
+    await p.goto(url+'?event='+id);
+    await p.clock.fastForward(650);
+    await p.waitForSelector(selector,{state:'attached'});
+    saved??=await world();
+    assert.ok(saved);
+    if(id==='blackout'){
+      await p.tap('#reconnect');
+      assert.equal(await p.innerText('.rescuer span'),'来电啦！');
+      await p.clock.fastForward(1600);
+    }else{
+      await p.clock.fastForward(2100);
+      if(id==='whales'){
+        assert.ok(await p.locator('.cat-frame video').evaluate(el=>el.paused));
+        assert.equal(await p.locator('.upturn img').evaluate(el=>el.clientHeight===el.parentElement.clientHeight),true);
+      }
+      if(id==='snow'){
+        const n=await p.locator('.snow-print').count();
+        await p.touchscreen.tap(8,320);
+        assert.equal(await p.locator('.snow-print').count(),n+1);
+      }
+      if(id==='ufo')assert.equal(await p.innerText('.stolen'),'卜');
+      await p.clock.fastForward(9300);
+    }
+    await p.locator('#flyby').waitFor({state:'detached'});
+    assert.equal(await p.evaluate(id=>localStorage.getItem('bubu:keepsake:v1:'+id),id),'1');
+    assert.equal(await p.innerText('.intro h1'),'不卜');
+    assert.equal(await world(),saved);
+  }
+  await p.goto(url+'#haven');
+  const keys=await p.evaluate(()=>Object.keys(localStorage));
+  assert.equal(keys.filter(key=>key.startsWith('bubu:keepsake:v1:')).length,5);
+  assert.equal(keys.some(key=>key.startsWith('bubu:recent:')||key==='bubu:surprise:v1'),false);
+  const [photo]=await Promise.all([p.waitForEvent('download'),p.tap('#souvenir')]);
+  const png=await sharp(await photo.path()).metadata();
+  assert.deepEqual([png.width,png.height],[1600,1120]);
+});
+
+test('surprises return the cat to its scheduled pose on exit',async t=>{
+  const p=await open(t,{timezoneId:'Asia/Shanghai',reducedMotion:'no-preference'});
+  await p.clock.install({time:new Date('2026-12-25T02:25:00+08:00')});
+  for(const [name,pose] of [['whales','game'],['snow','nap']]){
+    await p.goto(url+'?event='+name);
+    await p.clock.fastForward(720);
+    await p.waitForSelector('#flyby');
+    assert.ok(await p.isHidden('#wake'));
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.cat-frame[data-'+pose+'] #wake');
+    await p.clock.fastForward(10*3600000);
   }
 });
 

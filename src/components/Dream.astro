@@ -112,6 +112,12 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
         dismissed=false;
         awake();
       }
+      if(root.dataset.encounter==='whales'||root.dataset.encounter==='snow'){
+        awake();
+        cat.pause();
+        cat.classList.remove('playing');
+        return;
+      }
       if(!dismissed&&(routine==='nap'||routine==='game')){
         pose(routine);
         return;
@@ -130,7 +136,7 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
       if(cat.paused&&!cat.error)cat.play().catch(()=>cat.classList.remove('playing'));
     }
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncCat()}).observe(host);
-    new MutationObserver(syncCat).observe(root,{attributes:true,attributeFilter:['data-motion','data-routine']});
+    new MutationObserver(syncCat).observe(root,{attributes:true,attributeFilter:['data-motion','data-routine','data-encounter']});
     document.addEventListener('visibilitychange',syncCat);
     reduce.addEventListener('change',syncCat);
     window.addEventListener('pagehide',()=>{onPage=false;syncCat()});

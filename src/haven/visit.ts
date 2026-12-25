@@ -1,6 +1,7 @@
 import {dayOf,skyNames,skyOf,skyIds,stops,restore,key,reply,post,openLetter,gifts} from './world.mjs';
 import {activities,launchUrl,race,galaxyKey} from '../play/catalog';
-import {draw,type Scene} from './paint';
+import {scenes,keepsakeKey} from '../surprises/chance.mjs';
+import {draw,globe,type Scene} from './paint';
 
 const root=document.querySelector<HTMLElement>('#haven')!;
 const get=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
@@ -78,6 +79,9 @@ function update(){
   const visits=stops.map(stop=>({stop,at:recent(stop[1])})).sort((a,b)=>b.at-a.at);
   const visited=visits.filter(v=>v.at>0);
   const seen=new Set(visited.map(v=>v.stop[0]));
+  try{
+    for(const id of scenes)if(localStorage.getItem(keepsakeKey+id)==='1')seen.add('gift-'+id);
+  }catch{}
   const targets=stops.filter(stop=>!seen.has(stop[0]));
   const trip=targets.length?targets[(day+world.seed)%targets.length]:stops[day%stops.length];
   const ready=!!world.pending&&world.pending.day<day;
@@ -247,6 +251,15 @@ reduced.addEventListener('change',()=>{scene.dawn=morning();schedule()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();schedule()});
 addEventListener('pageshow',()=>{refresh();schedule()});
 addEventListener('pagehide',()=>{cancelAnimationFrame(frame);frame=0;clearTimeout(timer)});
+document.addEventListener('bubu:planet',event=>{
+  const brush=(event as CustomEvent<CanvasRenderingContext2D>).detail;
+  brush.lineJoin='round';brush.lineCap='round';
+  globe(brush,scene,time,angle);
+});
+document.addEventListener('bubu:keepsake',event=>{
+  scene.seen.add('gift-'+(event as CustomEvent).detail);
+  paint();
+});
 addEventListener('storage',event=>{
-  if(!event.key||event.key===key||event.key.startsWith('bubu:recent:'))refresh();
+  if(!event.key||event.key===key||event.key.startsWith(keepsakeKey)||event.key.startsWith('bubu:recent:'))refresh();
 });

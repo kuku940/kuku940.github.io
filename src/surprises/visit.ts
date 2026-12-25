@@ -1,4 +1,4 @@
-import {choose, scenes} from './chance.mjs';
+import {choose, scenes, keepsakeKey} from './chance.mjs';
 
 // Only browsing surfaces. No articles, editors, live games or other immersive views.
 const places = ['/', '/games/', '/journal/', '/about/', '/favorites/', '/log/', '/archives/', '/tags/', '/categories/', '/stats/'];
@@ -28,6 +28,7 @@ function schedule(){
 
   const controller = new AbortController();
   const {signal} = controller;
+  let tap: ((x:number,y:number)=>boolean) | undefined;
   let stop: (() => void) | undefined;
   let idleAfter = 0;
   let loading = false;
@@ -43,16 +44,29 @@ function schedule(){
     try {
       const {play} = await import('./scenes');
       if (signal.aborted || busy() || (!preview && last()?.at !== previous?.at)) return cancel();
-      const scene = play(name);
+      const finish=()=>{
+        if(signal.aborted)return;
+        cancel();
+        // Preview links can bring a keepsake home too. They leave the next random draw intact.
+        try { localStorage.setItem(keepsakeKey+name,'1') } catch {}
+        document.dispatchEvent(new CustomEvent('bubu:keepsake',{detail:name}));
+      };
+      const scene = play(name,finish);
+      tap = scene.tap;
       stop = scene.remove;
-      timer = window.setTimeout(cancel, scene.duration);
+      timer = window.setTimeout(finish, scene.duration);
       if (!preview) {
         try { localStorage.setItem(key, JSON.stringify({name, at:Date.now()})) } catch {}
       }
     } catch { cancel() } // Optional art should never block navigation, even when offline.
   };
   let timer = window.setTimeout(start, preview ? 450 : 6500 + Math.random() * 6500);
-  function interact(){
+  function interact(event:Event){
+    const target=event.target;
+    if(target instanceof Element && target.closest('#reconnect') &&
+        (event instanceof PointerEvent || event instanceof KeyboardEvent && ['Enter',' '].includes(event.key)))return;
+    if(event instanceof PointerEvent && event.isPrimary && event.button===0 && target instanceof Element &&
+       !target.closest('button,a,input,textarea,select,[contenteditable]') && tap?.(event.clientX,event.clientY))return;
     if (loading || preview) cancel();
     else idleAfter = Date.now() + 3000;
   }

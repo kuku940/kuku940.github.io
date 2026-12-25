@@ -6,10 +6,11 @@ test('exactly one eighth of uniform draws qualify and all five events are reacha
   const draws=Array.from({length:800},(_,i)=>choose(null,500,()=>i/800));
   assert.equal(draws.filter(Boolean).length,100);
   assert.equal(scenes.length,5);
-  for (const id of scenes){
-    const rolls=[.01,(scenes.indexOf(id)+.5)/scenes.length];
-    assert.equal(choose(null,500,()=>rolls.shift()),id);
-  }
+  const names=Array.from({length:19},(_,i)=>{
+    const rolls=[.01,(i+.5)/19];
+    return choose(null,500,()=>rolls.shift());
+  });
+  assert.deepEqual(scenes.map(id=>names.filter(name=>name===id).length),[3,1,6,3,6]);
 });
 
 test('surprises share a thirty-minute cooldown and never repeat the previous scene',()=>{
