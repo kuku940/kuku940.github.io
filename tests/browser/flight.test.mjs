@@ -1571,3 +1571,80 @@ test('mobile launchpad and planet stay in place while scripts load on a return v
   await p.waitForSelector('#globe');
   assert.deepEqual(await tops(),before);
 });
+
+test('borrowed skies follow visitors, respect rain, expire and leave no layout shift',async t=>{
+  const p=await open(t,{viewport:{width:320,height:800},timezoneId:'Asia/Shanghai',reducedMotion:'reduce'});
+  await p.clock.install({time:new Date('2026-12-25T16:20:00+08:00')});
+  await p.goto(url);
+  const top=async()=>Math.round((await p.locator('#today').boundingBox()).y);
+  const before=await top();
+  for(const [sky,label] of [['eclipse','猫眼日环食'],['comet','蓝莓彗星'],['honey','蜂蜜流星雨'],['aurora','鲸尾极光']]){
+    await p.click('#look-up');
+    assert.ok(await p.isVisible('.sky-art .'+sky));
+    assert.equal(await p.innerText('.sky-badge b'),label);
+    assert.equal(await p.innerText('.skyline span'),label);
+    assert.equal(await top(),before);
+    assert.equal(await p.locator('.skylight').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+  }
+  await p.goto(url+'journal/');
+  assert.ok(await p.isVisible('.shore .aurora'));
+  await p.clock.fastForward(121000);
+  assert.equal(await p.getAttribute('html','data-preview'),null);
+  assert.equal(await p.innerText('.sky-badge b'),'蜂蜜流星雨');
+  await p.goto(url);
+  await p.click('#look-up');
+  await p.click('#weather');
+  assert.ok(await p.isVisible('.shore .drizzle'));
+  assert.ok(await p.isHidden('.skylight'));
+  await p.click('#look-up');
+  assert.equal(await p.getAttribute('html','data-shower'),null);
+  await p.click('#live-sky');
+  assert.equal(await p.getAttribute('html','data-preview'),null);
+});
+
+test('local sky changes at an hour boundary and seasonal letters open matching fireworks',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},timezoneId:'Asia/Shanghai',reducedMotion:'reduce'});
+  await p.clock.install({time:new Date('2026-10-31T12:00:00+08:00')});
+  for(const [date,season,wish] of [['2026-10-31','pumpkin','不给糖就捣蛋'],['2026-12-24','winter','圣诞快乐'],['2026-12-31','newyear','新年快乐']]){
+    await p.clock.setFixedTime(new Date(date+'T12:00:00+08:00'));
+    await p.goto(url);
+    await p.clock.fastForward(2600);
+    await p.waitForSelector('#visitor.gift .'+season);
+    assert.ok(await p.isVisible('.shore .festive .'+season));
+    await p.click('#visitor');
+    assert.equal(new URLSearchParams(new URL(await p.getAttribute('#island a','href'),url).hash.slice(1)).get('wish'),wish);
+    await p.click('#island a');
+    await p.waitForSelector('.toy[data-wish]');
+    assert.equal(await p.inputValue('#words'),wish);
+  }
+  const q=await open(t,{timezoneId:'Asia/Shanghai',reducedMotion:'reduce'});
+  await q.clock.install({time:new Date('2026-12-27T13:59:40+08:00')});
+  await q.goto(url);
+  await q.clock.fastForward(22000);
+  assert.equal(await q.getAttribute('html','data-phenomenon'),'eclipse');
+  assert.ok(await q.isVisible('.shore .eclipse'));
+  assert.equal(await q.innerText('.skyline span'),'猫眼日环食');
+});
+
+test('a hiding cat travels with its clue and stays clear of navigation',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url+'games/');
+  for(const route of ['journal','favorites','log','games']){
+    await p.waitForSelector('#peeker');
+    for(const width of [320,390,701,960,1024,1440]){
+      await p.setViewportSize({width,height:880});
+      assert.ok(await p.evaluate(()=>{
+        const cat=document.querySelector('#peeker').getBoundingClientRect();
+        return [...document.querySelectorAll('.gateway h1,.gateway .portal,.chapter h1')].every(el=>{
+          const r=el.getBoundingClientRect();
+          return r.right<=cat.left||r.left>=cat.right||r.top>=cat.bottom||r.bottom<=cat.top;
+        });
+      }),route+' '+width);
+    }
+    await p.click('#peeker');
+    await p.click('#paw-note a');
+    await p.waitForURL(url+route+'/');
+  }
+  await p.goto(url+'journal/');
+  assert.ok(await p.isHidden('#peeker'));
+});

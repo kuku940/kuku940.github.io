@@ -1,4 +1,5 @@
 ---
+import Wanderer from '../sky/Wanderer.astro';
 import {Shuffle,Sparkle} from '@lucide/astro';
 const {label,title} = Astro.props;
 const ray='M0 -7Q1 -1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7';
@@ -41,6 +42,7 @@ const inks=['#ffdb5c','#f8f2ff','#63efde','#af9bff'];
     </g>
     <g class="ship"><use href="#gate-ship"/></g>
   </svg>
+  <Wanderer/>
   <a class="portal" data-surprise href="#arcade">随机传送门 <Shuffle size={18}/></a>
 </header>}
 <div id="warp" hidden aria-hidden="true">

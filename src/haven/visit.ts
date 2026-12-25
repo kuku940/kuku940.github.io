@@ -1,4 +1,4 @@
-import {dayOf,skyNames,skyOf,stops,restore,key,reply,post,openLetter,gifts} from './world.mjs';
+import {dayOf,skyNames,skyOf,skyIds,stops,restore,key,reply,post,openLetter,gifts} from './world.mjs';
 import {activities,launchUrl,race,galaxyKey} from '../play/catalog';
 import {draw,type Scene} from './paint';
 
@@ -62,6 +62,10 @@ function resize(){
   ctx.setTransform(scale,0,0,scale,0,0);
   paint();
 }
+function currentSky(){
+  const index=skyIds.indexOf(document.documentElement.dataset.skyscape||'');
+  return index<0?skyOf(day):index;
+}
 function update(){
   const now=new Date();
   day=dayOf(now);
@@ -71,9 +75,9 @@ function update(){
   const targets=stops.filter(stop=>!seen.has(stop[0]));
   const trip=targets.length?targets[(day+world.seed)%targets.length]:stops[day%stops.length];
   const ready=!!world.pending&&world.pending.day<day;
-  scene={seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
+  scene={sky:currentSky(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
   get('time').textContent=(now.getMonth()+1)+' 月 '+now.getDate()+' 日';
-  get('.skyline span').textContent=skyNames[skyOf(day)];
+  get('.skyline span').textContent=skyNames[scene.sky];
   get('#rename b').textContent=world.name;
   get('#rename').setAttribute('aria-label',world.name+'，给星球改名');
   get('#mailbox span').textContent=ready?'拆开回信':world.pending?'查看信箱':'寄张明信片';
@@ -225,6 +229,13 @@ if(location.hash==='#haven')root.scrollIntoView();
 new ResizeObserver(resize).observe(canvas);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
 new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+new MutationObserver(()=>{
+  const sky=currentSky();
+  if(sky===scene.sky)return;
+  scene.sky=sky;
+  get('.skyline span').textContent=skyNames[sky];
+  paint();
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-skyscape']});
 reduced.addEventListener('change',schedule);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();schedule()});
 addEventListener('pageshow',()=>{refresh();schedule()});

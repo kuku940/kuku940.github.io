@@ -1,5 +1,5 @@
 ---
-import {CloudRain,Sun,RefreshCw} from '@lucide/astro';
+import {CloudRain,Sun,RefreshCw,Telescope,X} from '@lucide/astro';
 ---
 <div class="forecast" hidden>
   <button id="murmur" title="宇宙碎碎念，换一句">
@@ -11,6 +11,10 @@ import {CloudRain,Sun,RefreshCw} from '@lucide/astro';
     </svg>
     <b>宇宙碎碎念</b><span aria-live="polite">别催，月亮也在慢慢变圆。</span><RefreshCw size={13}/>
   </button>
+  <div class="sky-dial">
+    <button id="look-up"><Telescope size={17}/><span aria-live="polite">看天象</span></button>
+    <button id="live-sky" hidden aria-label="回到此刻的天空" title="回到此刻的天空"><X size={15}/></button>
+  </div>
   <button id="weather" aria-pressed="false"><CloudRain size={16}/><Sun size={16}/><span>下点雨</span></button>
 </div>
 <style>
@@ -19,7 +23,24 @@ import {CloudRain,Sun,RefreshCw} from '@lucide/astro';
   .forecast button{display:flex;width:auto;height:auto;min-height:40px;gap:7px;text-align:left;font-size:14px}
   b{color:var(--ink);font-size:13px;margin-right:5px;white-space:nowrap}
   #murmur svg:last-child{opacity:.7}
-  #weather{font-weight:650;white-space:nowrap}
+  .sky-dial{display:flex;align-items:center;margin-left:auto;margin-right:12px}
+  #weather,#look-up{font-weight:650;white-space:nowrap}
+  #live-sky[hidden]{display:none}
+  #live-sky{min-width:29px}
+  :global([data-phenomenon]:not([data-phenomenon=""])) #look-up,#look-up:hover,#live-sky:hover{color:var(--accent)}
+  @media(max-width:700px){
+    .sky-dial{margin-right:6px}
+    #murmur{min-width:0;line-height:1.38}
+    #murmur span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #murmur svg{flex:none}
+    #murmur span{text-wrap:pretty}
+    #weather,#look-up{flex-shrink:0}
+  }
+  @media(max-width:410px){#murmur svg:last-child{display:none}}
+  @media(max-width:365px){#weather span{display:none}#weather{min-width:30px}.sky-dial{margin-right:0}
+    :global([data-preview]) #murmur svg{display:none}
+    :global([data-preview]) #look-up{gap:3px}
+  }
   #weather[aria-pressed=true]{color:var(--accent)}
   #weather[aria-pressed=false] svg:nth-child(2),#weather[aria-pressed=true] svg:first-child{display:none}
   @media(max-width:700px){
@@ -28,10 +49,8 @@ import {CloudRain,Sun,RefreshCw} from '@lucide/astro';
     .forecast button{font-size:12px;gap:4px}
     #murmur svg:first-child{width:22px}
   }
-  @media(max-width:375px){#murmur svg:last-child{display:none}}
 </style>
 <script>
-  const banner=document.querySelector<HTMLElement>('.home')!;
   const words=document.querySelector<HTMLButtonElement>('#murmur')!;
   words.parentElement!.hidden=false;
   const thoughts=[
@@ -52,10 +71,4 @@ import {CloudRain,Sun,RefreshCw} from '@lucide/astro';
   }
   nextThought();words.onclick=nextThought;
   window.addEventListener('pageshow',e=>{if(e.persisted)nextThought()});
-  function night(){
-    const hour=new Date().getHours();
-    banner.toggleAttribute('data-night',hour>=19||hour<6||document.documentElement.dataset.theme==='night');
-  }
-  night();setInterval(night,60000);
-  new MutationObserver(night).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 </script>

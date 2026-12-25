@@ -1,14 +1,15 @@
 // One illustration for both the responsive front page and the printed postcard.
-import {skyOf,skyNames} from './world.mjs';
+import {skyNames} from './world.mjs';
 type Brush=CanvasRenderingContext2D;
-export type Scene={seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
+export type Scene={sky:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
 const ink='#182353',ivory='#fff5cf',gold='#ffcf55',orange='#ff7045',pink='#ff9ba1',mint='#75f0cf';
 const colors=[
   ['#0d1745','#15668a','#61d7bc','#ffe4ad'],
   ['#21164c','#614490','#f98a86','#ffda84'],
   ['#061b47','#1972a1','#99e6d7','#ffe5af'],
   ['#281b5b','#805aaf','#ffafbf','#ffe9ce'],
-  ['#121543','#363a96','#9688e8','#ffcaa6']
+  ['#121543','#363a96','#9688e8','#ffcaa6'],
+  ['#090b32','#4a275d','#ea8365','#ffce84']
 ];
 const shapes=new Map<string,Path2D>();
 function shape(c:Brush,d:string,fill:string,edge=ink,size=1.6){
@@ -36,7 +37,7 @@ function random(seed:number){
   return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 }
 function sky(c:Brush,w:number,h:number,s:Scene,t:number){
-  const k=skyOf(s.day),palette=colors[k],rand=random(s.day*711);
+  const k=s.sky,palette=colors[k],rand=random(s.day*711);
   const g=c.createLinearGradient(0,0,0,h);
   palette.forEach((color,i)=>g.addColorStop([0,.47,.83,1][i],color));
   c.fillStyle=g;c.fillRect(0,0,w,h);
@@ -60,12 +61,20 @@ function sky(c:Brush,w:number,h:number,s:Scene,t:number){
   }
   c.globalAlpha=1;
   const moonX=w*(w>h*2?.91:.87),moonY=h*.22;
-  haze(c,moonX,moonY,62,'#ffdc9077');
-  at(c,moonX,moonY,k===3?1.55:1,-.36,()=>{
-    dot(c,0,0,16,k===3?'#ffe7e4':gold);
-    shape(c,'M-16 1Q0 6 16 -4Q16 14 3 16Q-13 18 -16 1',k===3?'#ffadab':'#ff9251','');
-    if(k!==3)shape(c,'M-15 -3C-70 7 65 8 15 -3','',ivory,2.8);
-  });
+  if(k===5){
+    const r=Math.min(30,w*.08);
+    haze(c,moonX,moonY,r*2.4,'#ff9b30dd');
+    dot(c,moonX,moonY,r+2,'#ffe481');
+    dot(c,moonX,moonY,r,'#171137');
+    star(c,moonX+r*.72,moonY-r*.72,8+1.2*Math.sin(t*2));
+  }else{
+    haze(c,moonX,moonY,62,'#ffdc9077');
+    at(c,moonX,moonY,k===3?1.55:1,-.36,()=>{
+      dot(c,0,0,16,k===3?'#ffe7e4':gold);
+      shape(c,'M-16 1Q0 6 16 -4Q16 14 3 16Q-13 18 -16 1',k===3?'#ffadab':'#ff9251','');
+      if(k!==3)shape(c,'M-15 -3C-70 7 65 8 15 -3','',ivory,2.8);
+    });
+  }
   if(k===1||k===4){
     for(let i=0;i<(k===1?6:1);i++){
       const phase=(i*.337+t*(k===1?.17:.036))%1;
@@ -243,6 +252,6 @@ export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,pri
   at(c,cx,cy,scale,0,()=>globe(c,s,t,angle));
   if(print){
     c.fillStyle=ink;c.textAlign='center';c.font='bold 15px system-ui';
-    c.fillText(skyNames[skyOf(s.day)],w/2,h-13);
+    c.fillText(skyNames[s.sky],w/2,h-13);
   }
 }

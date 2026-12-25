@@ -1,4 +1,5 @@
 ---
+import Present from '../sky/Present.astro';
 import {ArrowUpRight,X} from '@lucide/astro';
 const visitors=[
   ['晚安星','这里的夜晚有两个月亮。一个值班，一个陪你睡觉。','送它一场好梦','好梦成双','#bba6ff','#7a76e4'],
@@ -18,6 +19,7 @@ const visitors=[
     <path d="M17 6Q17 17 27 18Q18 18 17 29Q16 18 6 18Q16 17 17 6M87 71Q88 81 98 82Q88 82 87 92Q86 82 76 82Q86 81 87 71" fill="#fff3af"/>
     <path d="M48 38a8 8 0 1 1 12 7q-4 2-4 6M56 58v1" stroke="#101e45" fill="none" stroke-width="6" stroke-linecap="round"/>
   </svg>
+  <Present/>
 </button>
 <dialog id="island" aria-labelledby="island-title" data-visitors={JSON.stringify(visitors)}>
   <button type="button" aria-label="收起星球"><X size={20}/></button>
@@ -30,6 +32,12 @@ const visitors=[
   #visitor[hidden]{display:none}
   #visitor:not([hidden]){display:block;position:absolute;z-index:1;left:35%;top:23%;width:clamp(52px,8%,86px);height:auto;filter:drop-shadow(0 0 12px #c0d6ff50)}
   #visitor svg{display:block;width:100%}
+  #visitor:not(.gift) svg+svg,#visitor.gift svg:first-child,:global(html[data-preview]) #visitor:not([hidden]){display:none}
+  :global(html[data-phenomenon]:not([data-phenomenon=""])) #visitor{left:35%;top:51%}
+  @media(max-width:790px){
+    :global(html[data-phenomenon]:not([data-phenomenon=""])) #visitor:not([hidden]){left:auto;right:3%;top:7%}
+  }
+  :global(.home:not([data-onscreen])) #visitor svg{animation-play-state:paused}
   #visitor:hover{transform:scale(1.15) rotate(10deg)}
   :global([data-scene=flight]) #visitor:not([hidden]){display:none}
   #island{background:radial-gradient(100% 65% at 50% 0,#383a87,transparent),#091536;color:#fff9dc;border:1px solid #dfd6ff50;margin:auto;width:min(90vw,350px);border-radius:25px;text-align:center;padding:22px 28px 30px}
@@ -51,27 +59,48 @@ const visitors=[
   const visitor=document.querySelector<HTMLButtonElement>('#visitor')!;
   const island=document.querySelector<HTMLDialogElement>('#island')!;
   const planets=JSON.parse(island.dataset.visitors!) as string[][];
-  let index=Math.floor(Math.random()*planets.length);
+  const gifts:Record<string,string[]>={
+    winter:['橘围巾的圣诞包裹','盒子里有一场没融化的雪。小猫捂了一路，最后只剩下六角形的小星星。','拆开圣诞烟花','圣诞快乐','#ffde73','#ff6847'],
+    newyear:['寄给明天的红包','小猫把去年的最后一颗星藏了起来。听，倒数第三声的时候，它在敲信封。','点亮新年第一束光','新年快乐','#ffcd51','#ee543c'],
+    pumpkin:['一只会打呼噜的南瓜','糖都藏进了星星里。小猫说，轻轻碰一下，整片夜空就会有橘子味。','去放南瓜烟花','不给糖就捣蛋','#ffb04c','#f88037']
+  };
+  let index=Math.floor(Math.random()*planets.length),openedGift='';
   function arrive(){
-    const [name,message,action,wish,peel,shade]=planets[index];
+    const holiday=document.documentElement.dataset.holiday||'';
+    const gift=openedGift!==holiday&&gifts[holiday];
+    const [name,message,action,wish,peel,shade]=gift||planets[index];
+    visitor.classList.toggle('gift',!!gift);
+    visitor.setAttribute('aria-label',gift?'拆开'+name:'发现了一颗陌生星球');
+    visitor.title=gift?name:'发现了一颗陌生星球';
+    island.querySelector('small')!.textContent=gift?'太空猫的节日来信':'来自远方的信号';
     for(const el of [island,visitor]){
       el.style.setProperty('--peel',peel);
       el.style.setProperty('--shade',shade);
     }
-    island.querySelector('.porthole')!.replaceChildren(visitor.firstElementChild!.cloneNode(true));
+    island.querySelector('.porthole')!.replaceChildren(visitor.children[gift?1:0].cloneNode(true));
     island.querySelector('h2')!.textContent=name;
     island.querySelector('p')!.textContent=message;
     island.querySelector('a')!.href='/play/particles/#'+new URLSearchParams({wish});
     island.querySelector('span')!.textContent=action;
     visitor.hidden=false;
   }
-  window.setTimeout(arrive,6500+Math.random()*12000);
+  const root=document.documentElement;
+  let arrival=0;
+  function schedule(){
+    if(island.open)return;
+    clearTimeout(arrival);
+    if(!visitor.hidden)arrive();
+    else arrival=window.setTimeout(arrive,root.dataset.holiday?2200:6500+Math.random()*12000);
+  }
+  schedule();
+  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['data-holiday']});
   visitor.onclick=()=>island.showModal();
   island.querySelector('button')!.onclick=()=>island.close();
   island.onclose=()=>{
     if(visitor.matches(':focus-visible'))document.querySelector<HTMLAnchorElement>('.home-links a')?.focus({preventScroll:true});
+    if(visitor.classList.contains('gift'))openedGift=root.dataset.holiday||'';
     visitor.hidden=true;
     index=(index+1+Math.floor(Math.random()*(planets.length-1)))%planets.length;
-    window.setTimeout(arrive,90000);
+    arrival=window.setTimeout(arrive,90000);
   };
 </script>

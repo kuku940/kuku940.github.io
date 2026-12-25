@@ -1,0 +1,183 @@
+---
+const bulbs=['#ff6965','#ffe870','#74ffe1','#ffc274'];
+const stars=[[3,12,3],[18,8,5],[34,31,3],[51,9,2],[69,16,6],[77,7,4],[91,37,3],[15,65,2],[87,72,5],[64,90,3],[36,82,5],[3,88,4]];
+---
+<div class="skylight" aria-hidden="true">
+  <svg class="sky-art" viewBox="0 0 240 180" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <radialGradient id="dawn-glow">
+        <stop stop-color="#ffce76"/><stop offset=".4" stop-color="#ff8b3d" stop-opacity=".68"/>
+        <stop offset="1" stop-color="#ff9554" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="head-glow">
+        <stop stop-color="#b0f4ff"/><stop offset=".24" stop-color="#22c4ff" stop-opacity=".66"/>
+        <stop offset="1" stop-color="#5689ff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="silk" x2="0" y2="1">
+        <stop stop-color="#563bfd" stop-opacity="0"/><stop offset=".47" stop-color="#37f9ec" stop-opacity=".13"/>
+        <stop offset=".9" stop-color="#58ffc1" stop-opacity=".83"/><stop offset="1" stop-color="#fff493"/>
+      </linearGradient>
+      <linearGradient id="comet-tail">
+        <stop stop-color="#fff4b9"/><stop offset=".28" stop-color="#70eaff"/><stop offset=".78" stop-color="#58adff" stop-opacity=".46"/><stop offset="1" stop-color="#b0daff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="streak">
+        <stop stop-color="#ffffde"/><stop offset=".25" stop-color="#ffcd68"/><stop offset="1" stop-color="#fc6b46" stop-opacity="0"/>
+      </linearGradient>
+      <path id="glint" d="M0 -13Q1 -1 10 0Q1 1 0 13Q-1 1 -10 0Q-1 -1 0 -13"/>
+      <g id="shooting"><path d="M0 0Q54 -6 168 0Q84 0 0 2Z" fill="url(#streak)"/>
+        <circle r="19" fill="url(#dawn-glow)"/><use href="#glint" fill="#fffdca"/></g>
+      <g id="spill">
+        <path d="M-200 14C-70 48 -8 -85 89 -20C173 41 213 -80 342 -41L335 96C184 41 163 172 67 102C-11 47 -93 192 -180 125Z" fill="url(#silk)"/>
+        <path d="M-180 125C-93 192 -11 47 67 102C163 172 184 41 335 96" fill="none" stroke="#9bffe4" stroke-width="1.7" opacity=".6"/>
+      </g>
+      <linearGradient id="veil-ends" gradientUnits="userSpaceOnUse" x1="-109" x2="249">
+        <stop stop-color="white" stop-opacity="0"/><stop offset=".37" stop-color="white"/>
+        <stop offset=".8" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="veil-fade" maskUnits="userSpaceOnUse" x="-210" y="-120" width="640" height="360">
+        <rect x="-210" y="-120" width="640" height="360" fill="url(#veil-ends)"/>
+      </mask>
+    </defs>
+    <g class="daystar">
+      <circle cx="118" cy="87" r="103" fill="url(#dawn-glow)" opacity=".58"/>
+      <circle cx="118" cy="87" r="33" fill="var(--disc)"/>
+      <path fill="#fff5b5" d="M86 82A33 33 0 0 1 150 78L105 79L114 82Z"/>
+      <path fill="#ff7a46" d="M86 95Q121 104 151 86A33 33 0 0 1 86 95" opacity=".64"/>
+      <g class="air">
+        <path d="M24 107Q22 102 41 101Q44 91 61 93Q72 80 88 97Q100 95 104 103L131 105Z M132 93L165 89Q178 72 192 87Q204 84 207 90L228 92Z" fill="#ffdea4"/>
+        <path d="M45 112H84M164 97H196M102 116H128" stroke="#ffb98e" stroke-width="2.6"/>
+      </g>
+    </g>
+    <g class="moon">
+      <circle cx="113" cy="88" r="84" fill="url(#head-glow)" opacity=".45"/>
+      <path d="M117 52A36 36 0 1 0 148 101C118 115 92 76 117 52" fill="#fff3bf"/>
+      <path d="M78 89Q94 128 148 101Q108 154 78 89" fill="#ffc064"/>
+      <use href="#glint" transform="translate(143 73) scale(1.1)" fill="#ffe075"/>
+    </g>
+    <g class="eclipse">
+      <circle cx="116" cy="92" r="129" fill="url(#dawn-glow)"/>
+      <g transform="translate(116 92)">
+        <g class="corona" stroke="#ffb15f">
+          {Array.from({length:32},(_,i)=><path transform={'rotate('+i*11.25+')'} d={'M0 -48L1 -'+(51+i*37%27)+'L-1 -48Z'} fill="#ffce82" opacity={.4+i%4*.13}/>)}
+        </g>
+        <circle r="45" fill="#ff9146"/><circle r="42" fill="#fff4bc"/>
+        <circle r="39" fill="#0b102c" class="shadow"/>
+        <g class="diamond" transform="translate(31 -26)">
+          <circle r="32" fill="url(#dawn-glow)"/>
+          <path d="M0 -33L2 -5L23 -17L6 -2L36 0L5 3L13 13L2 5L0 29L-3 4L-22 17L-5 1L-30 0L-4 -3L-15 -13L-3 -5Z" fill="#fffef3"/>
+        </g>
+      </g>
+    </g>
+    <g class="aurora">
+      <g transform="rotate(-13 120 82)" mask="url(#veil-fade)">
+        <use href="#spill" opacity=".7" transform="translate(-31 -12)"/>
+        <use href="#spill"/>
+      </g>
+      <g class="traveller">
+        <path d="M31 112Q20 99 3 102Q9 114 19 117Q12 121 12 132Q24 131 32 120C62 126 118 116 116 83Q114 67 90 72Q70 77 58 97Q45 114 31 112" fill="#132c5c" stroke="#9cfff1" stroke-width="2"/>
+        <path d="M57 119Q99 110 116 85C117 103 96 119 57 119M60 110Q72 107 76 102Q66 119 49 122Z" fill="#a7eee8"/>
+        <circle cx="96" cy="85" r="2" fill="#ffeb81"/>
+        <path d="M78 73Q70 63 62 69M79 70Q73 51 85 53" stroke="#b9fffb" stroke-width="2.5" fill="none"/>
+      </g>
+    </g>
+    <g class="comet">
+      <g transform="rotate(-29 95 86)">
+        <g class="sail">
+          <path d="M63 73Q168 60 353 20L215 67L327 57L82 104Q36 109 63 73Z" fill="url(#comet-tail)"/>
+          <path d="M70 80L300 39L87 83M62 99L278 88L77 107" fill="url(#comet-tail)"/>
+          <circle cx="69" cy="90" r="78" fill="url(#head-glow)"/>
+          <circle cx="69" cy="90" r="20" fill="#f9fff9"/>
+          <path d="M52 88Q60 71 81 78Q73 104 52 99" fill="#c6faff"/>
+          <use href="#glint" transform="translate(50 95)" fill="#fff5b6"/>
+          {Array.from({length:20},(_,i)=><circle cx={87+i*11} cy={87+(i*23%44)-27} r={i%4*.6+.5} fill="#80eaff"/>)}
+        </g>
+      </g>
+    </g>
+    <g class="honey">
+      {[[16,63,.66],[93,96,1.14],[51,161,.86],[196,99,.71],[154,12,.56],[123,154,.48]].map(([x,y,s],i)=>
+        <g transform={'translate('+x+' '+y+') rotate(-35) scale('+s+')'}>
+          <g class="dash" style={'animation-delay:-'+(.93*i)+'s'}><use href="#shooting"/></g>
+        </g>)}
+    </g>
+    <g fill="#fff8bf">
+      {stars.map(([x,y,r])=><use href="#glint" transform={'translate('+2.4*x+' '+1.8*y+') scale('+r/10+')'}/>)}
+    </g>
+  </svg>
+  <svg class="garland" viewBox="0 0 555 62" fill="none">
+    <path d="M-15 -8Q116 87 270 -5Q383 67 565 -6" stroke="#a47b5a" stroke-width="2"/>
+    {Array.from({length:18},(_,i)=>{
+      const t=(i%9+.5)/9, y=t*(1-t)*(i<9?183:142)-6;
+      return <g transform={'translate('+(i<9?-15+262*t+23*t*t:270+226*t+69*t*t)+' '+y+')'}>
+        <path d="M0 -1V6" stroke="#cc9760" stroke-width="3"/>
+        <circle cy="11" r="13" fill={bulbs[i%4]} opacity=".13"/>
+        <ellipse cy="11" rx="4" ry="6" fill={bulbs[i%4]}/>
+        <circle cy="10" cx="-1" r="1.6" fill="#fff4d9"/>
+      </g>
+    })}
+  </svg>
+  <svg class="frost" viewBox="0 0 800 350" preserveAspectRatio="xMidYMid slice" fill="#fff9e3">
+    {Array.from({length:42},(_,i)=><circle cx={i*229%800} cy={i*57%361-44} r={.6+(i%5)*.38} opacity={.28+i%4*.15}/>)}
+  </svg>
+  <svg class="firecracker" viewBox="0 0 300 120" fill="none" stroke-linecap="round">
+    {[[57,63,1],[145,31,.54],[218,62,.86]].map(([x,y,s],i)=>
+      <g transform={'translate('+x+' '+y+') scale('+s+')'} stroke={['#ffe57a','#ff9184','#76fde4'][i]}>
+        <g class="burst" style={'animation-delay:-'+1.4*i+'s'}>
+          {Array.from({length:14},(_,j)=><path d="M0 -12L2 -38M4 -47L5 -51" transform={'rotate('+j*360/14+')'} stroke-width={j%2?2.5:4}/>)}
+        </g>
+      </g>)}
+  </svg>
+  <svg class="bats" viewBox="0 0 260 85">
+    {[0,1,2].map(i=><path d="M-35 -16Q-7 -17 -4 -3L-3 -10L1 -7L5 -10L4 -3Q12 -17 35 -16Q23 -12 23 1Q17 -2 12 6Q6 4 0 13Q-4 4 -12 6Q-17 -2 -23 1Q-23 -11 -35 -16Z" fill="#170f38" stroke="#ffb539" stroke-width="1.5" transform={'translate('+(49+i*84)+' '+(i===1?53:24)+') rotate('+(16-i*18)+') scale('+(1-i*.14)+')'}/>)}
+  </svg>
+</div>
+<style>
+  .skylight{pointer-events:none;position:absolute;inset:0;--disc:#fff6bb}
+  .skylight>svg{position:absolute}
+  .garland,.frost,.firecracker,.bats{display:none}
+  .skylight .sky-art{display:block;width:24%;left:29%;top:4%;overflow:visible}
+  :global([data-scene=flight]) .skylight,:global([data-shower]) .skylight,.daystar,.moon,.comet,.aurora,.eclipse,.honey{display:none}
+  :global([data-daylight=sunrise]) .skylight{
+    background:radial-gradient(ellipse 51% 100% at 20% 119%,#ffd787cf,#ff996337 53%,transparent 94%),linear-gradient(72deg,#5074b044,transparent 63%)}
+  :global([data-daylight=day]) .skylight{background:radial-gradient(ellipse 48% 97% at 33% 120%,#5dffff55,transparent)}
+  :global([data-daylight=sunset]) .skylight{
+    --disc:#ffa259;background:radial-gradient(ellipse 62% 68% at 21% 107%,#ff9951bf,#ff665a46 59%,transparent),linear-gradient(43deg,#723e8e7a,transparent 62%)}
+  :global([data-daylight=night]) .skylight{background:radial-gradient(ellipse 52% 86% at 27% 100%,#3449bd55,transparent)}
+  :global(html[data-phenomenon=""]:is([data-daylight=sunrise],[data-daylight=sunset])) .daystar,
+  :global([data-phenomenon=""][data-daylight=night]) .moon,
+  :global([data-phenomenon=aurora]) .aurora,:global([data-phenomenon=comet]) .comet,
+  :global([data-phenomenon=honey]) .honey,:global([data-phenomenon=eclipse]) .eclipse{display:block}
+  :global([data-phenomenon=eclipse]) .skylight{background:radial-gradient(ellipse at 41% 25%,#ff884314,#15092147 44%,#0d104529)}
+  :global([data-phenomenon=aurora]) .skylight{background:radial-gradient(ellipse at 37% 0,#1dd7bf5c,transparent 52%)}
+  :global([data-phenomenon=honey]) .skylight{background:radial-gradient(ellipse at 40% 30%,#9f48744a,transparent 52%)}
+  :global([data-phenomenon=comet]) .skylight{background:radial-gradient(ellipse at 38% 33%,#2259a469,transparent 45%)}
+  :global(.home:has(#visitor:not([hidden]))) :is(.daystar,.moon){opacity:0}
+  :global([data-holiday=winter]) .garland{display:block;left:0;top:-4%;width:52%}
+  :global([data-holiday=winter]) .frost{display:block;inset:0;width:100%;height:100%}
+  :global([data-holiday=newyear]) .firecracker,:global([data-holiday=pumpkin]) .bats{display:block;left:3%;top:0;width:23%}
+  @media(max-width:700px){
+    .skylight .sky-art{left:30%;top:8%;width:31%}
+    :global([data-holiday=winter]) .garland{width:68%}
+  }
+  @media(max-width:390px){
+    .skylight .sky-art{left:35%;width:36%;top:6%}
+    :global([data-holiday=winter]) .garland{width:84%;top:-3%}
+    :global([data-holiday=newyear]) .firecracker,:global([data-holiday=pumpkin]) .bats{left:auto;right:0;width:30%}
+  }
+  :global([data-phenomenon]:not([data-phenomenon=""])) :is(.frost,.garland,.bats,.firecracker){display:none}
+  @media(prefers-reduced-motion:no-preference){
+    .traveller,.sail{animation:sail 5s ease-in-out alternate infinite}
+    .dash{animation:dash 3.9s ease-in-out infinite}
+    .shadow{animation:cross 2s cubic-bezier(.05,.59,.19,1) both}
+    .corona{animation:wheel 48s linear infinite}
+    .air{animation:sail 8s ease-in-out infinite alternate}
+    .frost{animation:flurry 9s linear infinite}
+    .burst{animation:blast 4.2s ease-out infinite}
+    :global(.home:not([data-onscreen])) .skylight *{animation-play-state:paused}
+    @keyframes sail{to{transform:translate(-14px,6px)}}
+    @keyframes dash{0%{opacity:0;transform:translateX(79px)}22%,51%{opacity:1}72%,100%{opacity:0;transform:translateX(-80px)}}
+    @keyframes cross{from{transform:translate(-49px,-6px)}}
+    @keyframes wheel{to{transform:rotate(360deg)}}
+    @keyframes flurry{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0;transform:translate(-1%,18%)}}
+    @keyframes blast{0%,53%,100%{transform:scale(.1);opacity:0}15%{transform:scale(.75);opacity:1}52%{transform:scale(1.05);opacity:0}}
+  }
+</style>

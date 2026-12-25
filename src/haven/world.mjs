@@ -2,8 +2,10 @@
 export const dayOf = (now = new Date()) =>
   Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
 
-export const skyNames = ['鲸尾极光','蜂蜜流星雨','薄荷星环','粉雪月升','蓝莓彗星'];
-export const skyOf = day => (day * 3) % skyNames.length;
+export const skyIds = ['aurora','honey','halo','snow','comet','eclipse'];
+export const skyNames = ['鲸尾极光','蜂蜜流星雨','薄荷星环','粉雪月升','蓝莓彗星','猫眼日环食'];
+// The ring of fire is an occasional visitor outside the five-day rotation.
+export const skyOf = day => ((day * 3) % 5 + 5) % 5;
 export const key = 'bubu:haven:v1';
 export const stops = [
   ['particles', '/play/particles/', '放场烟花', '湖边的烟花会在这里长成花。', '昨夜的烟花，在草地上开了第二次。'],

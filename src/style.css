@@ -254,6 +254,10 @@ html[data-scene=flight][data-theme=night] .banner.home {--orbit:url('/orbits/nig
 [data-daylight=day] {--mist:#ffda5140;--glow:#9ddfe942}
 [data-daylight=sunset] {--mist:#ffad7447;--glow:#f5a2bb33}
 [data-daylight=night] {--mist:#433a9057;--glow:#144d7563}
+[data-phenomenon=aurora] {--mist:#38dfb836;--glow:#92a3ff45}
+[data-phenomenon=eclipse] {--mist:#fd934347;--glow:#866ad13b}
+[data-phenomenon=comet] {--mist:#747eff3b;--glow:#70cef745}
+[data-phenomenon=honey] {--mist:#ffb63352;--glow:#f0847e35}
 [data-shower] {--mist:#82b8e640;--glow:#86bad537}
 
 #theme{position:relative;overflow:hidden}

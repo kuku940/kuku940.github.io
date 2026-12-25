@@ -38,6 +38,11 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
     <g class="moon"><circle cx="842" cy="115" r="43" fill="#ffe5e3"/><path d="M807 140Q856 144 877 90A43 43 0 0 1 807 140" fill="#ffb2ae"/>
       <path d="M812 101Q821 86 837 86" stroke="#fff" stroke-width="6" fill="none"/>
     </g>
+    <g class="eclipse" transform="translate(842 104)">
+      <circle r="62" fill="url(#embers)"/>
+      <circle r="36" fill="#ff9e5b"/><circle r="33" fill="#fff1b4"/><circle r="30" fill="#110e30"/>
+      <use href="#camp-star" transform="translate(24 -21) scale(1.4)" fill="#fffdda"/>
+    </g>
     <g class="clouds">
       <use href="#picnic-cloud" transform="translate(148 103) scale(.75)"/>
       <use href="#picnic-cloud" transform="translate(439 139) scale(1.04)"/>
@@ -100,6 +105,22 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
       <path d="M-4 -32Q-1 -36 2 -32M10 -33Q13 -37 15 -33M5 -29L8 -28L6 -26" fill="none"/>
       <path d="M10 -12L49 -30" fill="none"/><rect x="40" y="-34" width="12" height="10" rx="3" fill="#fff" transform="rotate(-23 46 -29)"/>
     </g>
+    <g class="festive" transform="translate(743 222)" stroke="#17254c" stroke-width="2.5">
+      <g class="winter">
+        <path d="M-13 -23H13V0H-13Z" fill="#ee5252"/><path d="M-16 -25H16V-17H-16Z" fill="#ff954f"/>
+        <path d="M0 -24Q-20 -29 -11 -35Q-6 -38 0 -24Q9 -40 13 -32Q16 -26 0 -24M-3 -25V0H3V-25" fill="#ffde69"/>
+      </g>
+      <g class="pumpkin">
+        <path d="M-2 -19L1 -31H6L4 -18" fill="#9de388"/>
+        <ellipse rx="17" ry="13" cy="-12" fill="#ff8c3b"/>
+        <path d="M-11 -13L-8 -18L-5 -13ZM4 -13L8 -18L10 -13ZM-8 -9Q0 -3 8 -9" fill="#302140"/>
+      </g>
+      <g class="newyear">
+        <path d="M-8 -28H8V-6H-8Z" fill="#ffda5c"/>
+        <rect x="-13" y="-25" width="26" height="17" rx="7" fill="#ff6456"/>
+        <path d="M0 -6V1M-3 -17H3" stroke="#ffe775" stroke-width="4"/>
+      </g>
+    </g>
     <g transform="translate(853 213)">
       <circle r="55" cy="-10" fill="url(#embers)"/>
       <g class="flame"><path d="M-15 -8C-23 -21 -7 -23 -9 -33L-2 -24Q7 -34 2 -47C24 -29 24 -7 8 -4Z" fill="#ff753b" stroke="#972f38" stroke-width="2"/>
@@ -123,39 +144,7 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
   </div>
 </div>
 <script>
-  import {dayOf,skyOf,skyNames} from '../haven/world.mjs';
-  const html=document.documentElement;
-  const badge=document.querySelector<HTMLElement>('.sky-badge b')!;
-  const rainButton=document.querySelector<HTMLButtonElement>('#weather');
-  const banner=document.querySelector('.banner.home');
-  let rain=false, timer=0;
-  function update(){
-    const now=new Date(), hour=now.getHours(), sky=skyOf(dayOf(now));
-    html.dataset.daylight=html.dataset.theme==='night'?'night':html.dataset.theme==='mars'?'sunset':hour<10?'sunrise':hour>=16?'sunset':'day';
-    html.dataset.skyscape=['aurora','honey','halo','snow','comet'][sky];
-    badge.textContent=skyNames[sky];
-    html.toggleAttribute('data-shower',rain);
-    banner?.toggleAttribute('data-rain',rain);
-    if(rainButton){
-      rainButton.setAttribute('aria-pressed',String(rain));
-      rainButton.querySelector('span')!.textContent=rain?'放晴':'下点雨';
-    }
-    clearTimeout(timer);
-    if(!document.hidden)timer=window.setTimeout(update,new Date(now.getFullYear(),now.getMonth(),now.getDate(),hour+1).getTime()-now.getTime()+50);
-  }
-  function restore(){
-    try{rain=sessionStorage.getItem('bubu:shower')==='yes'}catch{}
-    update();
-  }
-  rainButton?.addEventListener('click',()=>{
-    rain=!rain;
-    try{if(rain)sessionStorage.setItem('bubu:shower','yes');else sessionStorage.removeItem('bubu:shower')}catch{}
-    update();
-  });
-  restore();
-  addEventListener('pageshow',restore);
-  document.addEventListener('visibilitychange',update);
-  new MutationObserver(update).observe(html,{attributes:true,attributeFilter:['data-theme']});
+  import '../sky/station';
 </script>
 <style>
   .shore{position:relative;height:clamp(176px,19.44vw,345px);isolation:isolate;overflow:hidden;--high:#c9edfa;--low:#ffe5b5;--far:#92bfd0;--middle:#5d9bb9;--pine:#2b5b78;--leaf:#498e92;--lake:#a2e0e2}
@@ -165,11 +154,18 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
   :global([data-shower]) .shore{--high:#9cb5cf;--low:#bbd4db;--far:#85a5bc;--middle:#557a9a}
   :global([data-theme=night][data-shower]) .shore{--high:#223356;--low:#364d75;--far:#353d71;--middle:#303669}
   .land{display:block;height:calc(100% + 1px);width:100%;position:absolute;inset:0;z-index:-1}
-  .aurora,.honey,.halo,.snow,.moon,.comet,.drizzle{display:none}
+  .aurora,.honey,.halo,.snow,.moon,.comet,.drizzle,.eclipse,.winter,.pumpkin,.newyear{display:none}
+  :global([data-skyscape=eclipse]:not([data-shower])) .eclipse,
+  :global([data-holiday=winter]) .winter,:global([data-holiday=pumpkin]) .pumpkin,:global([data-holiday=newyear]) .newyear{display:block}
+  :global([data-phenomenon=eclipse]) .shore{--high:#3f345e;--low:#ec9071;--far:#735475;--lake:#bd7f96}
+  :global([data-phenomenon=aurora]) .shore{--high:#20325e;--low:#478b9e;--lake:#5cb3b0}
+  :global([data-phenomenon=honey]) .shore{--high:#352450;--low:#995270;--lake:#b48996}
+  :global([data-phenomenon=comet]) .shore{--high:#233b80;--low:#a795ef;--lake:#807cdc}
   :global([data-skyscape=aurora]) .aurora,:global([data-skyscape=honey]) .honey,:global([data-skyscape=halo]) .halo,
   :global([data-skyscape=snow]) :is(.moon,.snow),:global([data-skyscape=comet]) .comet,:global([data-theme=night]) .moon,
   :global([data-shower]) .drizzle{display:block}
   :global([data-theme=night]) .sun,:global([data-skyscape=snow]) .sun,:global([data-shower]) :is(.moon,.sun,.honey,.snow,.aurora,.halo,.comet){display:none}
+  :global([data-skyscape=eclipse]) .shore :is(.sun,.moon){display:none}
   :global([data-theme=night]) .clouds{opacity:.32}
   :global(body:has(.radio-sky)) .shore{--paper:#080e27;--high:#162953;--low:#58598d;--far:#494d88;--middle:#323d77;--pine:#1d3058;--leaf:#335781;--lake:#828bbe}
   :global(body:has(.radio-sky)) .sky-badge{color:#fff5ce}
@@ -189,6 +185,7 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
   }
   @media(max-width:355px){.whale{transform:translate(625px,108px) scale(.65)}}
   @media(prefers-reduced-motion:no-preference){
+    .shore:not([data-onscreen]) .land *{animation-play-state:paused}
     .float{animation:swim 6s ease-in-out infinite alternate;transform-origin:0 0}
     .flame{animation:crackle .5s ease-in-out infinite alternate;transform-origin:0 0}
     .sparks{animation:upward 2.35s infinite ease-out}

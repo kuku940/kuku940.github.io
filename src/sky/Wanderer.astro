@@ -1,0 +1,105 @@
+---
+import {X,ArrowUpRight} from '@lucide/astro';
+const hiding=[
+  ['/games/','游乐场','赛车太快啦，围巾还在上一条弯道。','我要钻进纸飞机，去找一篇没写完的随笔。'],
+  ['/journal/','随笔','嘘，我在给句号画猫耳朵。','借我一个书签好不好？我要把今天夹进收藏里。'],
+  ['/favorites/','我的收藏','这里藏着好多喜欢的东西。','刚刚偷吃了半颗星星，得去航行日志里补一笔。'],
+  ['/log/','航行日志','日志写好了。今天，晴，捡到一个你。','要不要再去游乐场跑一圈？这次换我开车。']
+];
+const slot=hiding.findIndex(([path])=>Astro.url.pathname===path);
+const next=hiding[(slot+1)%hiding.length];
+---
+{slot>=0&&<>
+  <button id="peeker" type="button" aria-label="发现躲起来的太空猫" title="嘘，别告诉别人！" aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 168 139" aria-hidden="true">
+      <g id="stowaway" stroke="#112046" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M62 111Q26 134 5 112Q12 134 47 135Z" fill="#ff6b32"/>
+        <path d="M40 107Q12 104 15 133H60M85 120Q117 131 124 105L148 111Q145 149 85 151Z" fill="#fff1c8"/>
+        <g class="paw">
+          <path d="M119 115L117 90Q109 81 114 75Q118 71 122 75Q120 60 128 61Q132 51 139 57Q150 51 154 63Q164 62 160 78Q159 95 145 114Z" fill="#fff3cd"/>
+          <path d="M127 90Q122 83 132 79Q137 74 142 81Q151 92 139 89Q133 88 127 90" fill="#ff9276" stroke="none"/>
+          <g stroke="none" fill="#ff9276"><ellipse cx="128" cy="70" rx="3" ry="4"/><ellipse cx="138" cy="65" rx="3" ry="4"/><ellipse cx="149" cy="69" rx="3" ry="4"/></g>
+          <path d="M115 105L150 111L148 121L116 113Z" fill="#fb833e"/>
+        </g>
+        <path d="M35 142L41 113Q61 90 107 110L122 142" fill="#fff3ce"/>
+        <g transform="rotate(-9 72 80)">
+          <rect x="16" y="68" width="120" height="34" rx="16" fill="#97b8cb"/>
+          <circle cx="75" cy="70" r="55" fill="#356499" stroke="#101c3d" stroke-width="6"/>
+          <circle cx="75" cy="70" r="53" fill="#112653" stroke="#ffe39b" stroke-width="3"/>
+          <path d="M31 51Q35 35 57 27" stroke="#8ae5ff" stroke-width="7" fill="none"/>
+          <path d="M34 44L46 33" stroke="white" stroke-width="5"/>
+          <path d="M30 89L34 78L29 80Q31 71 39 62L43 37Q45 32 62 51Q71 45 83 49L82 45L91 49Q108 31 110 37L115 65Q124 72 122 85L119 82L121 91Q113 119 76 119Q40 118 30 89Z" fill="#fff0c5"/>
+          <path d="M43 59L46 43L56 54ZM96 53L107 42L111 59Z" fill="#ffae89" stroke="none"/>
+          <g fill="#102151" stroke="none">
+            <ellipse cx="58" cy="78" rx="7" ry="10"/><ellipse cx="93" cy="78" rx="7" ry="10"/>
+            <circle cx="55" cy="75" r="3" fill="white"/><circle cx="90" cy="75" r="3" fill="white"/>
+            <path d="M73 84H79L76 87Z"/>
+          </g>
+          <path d="M68 89Q72 94 76 88Q80 94 84 89M44 82L30 78M45 87L32 89M106 81L119 78M106 87L119 89" fill="none" stroke-width="2"/>
+          <path d="M49 86L45 90M54 87L51 91M99 87L96 91M104 86L101 90" stroke="#ff9474" stroke-width="2.5"/>
+          <path d="M37 104Q76 115 111 102L114 118Q76 131 38 117Z" fill="#ff6c26"/>
+          <path d="M56 111Q70 114 87 111" stroke="#ffb346" stroke-width="4"/>
+        </g>
+        <path d="M18 144C15 112 57 111 57 143" fill="#fff0c5"/>
+        <path d="M29 138L30 132M41 138L42 132" stroke-width="2"/>
+        <path d="M140 14Q142 30 155 31Q142 33 140 49Q138 33 125 31Q138 30 140 14" stroke-width="2.5" fill="#ffde55"/>
+      </g>
+    </svg>
+  </button>
+  <dialog id="paw-note" aria-labelledby="paw-title">
+    <button type="button" aria-label="收起小猫的纸条"><X size={20}/></button>
+    <div class="peek"><svg viewBox="0 0 168 139" aria-hidden="true"><use href="#stowaway"/></svg></div>
+    <div class="note">
+      <h2 id="paw-title">{hiding[slot][2]}</h2>
+      <p>{hiding[slot][3]}</p>
+      <a href={next[0]}>去{next[1]}找它 <ArrowUpRight size={17}/></a>
+    </div>
+  </dialog>
+</>}
+<style>
+  #peeker[hidden]{display:none}
+  #peeker{position:absolute;bottom:-2px;left:48%;transform:translateX(-50%);width:clamp(68px,9vw,108px);height:auto;display:block;z-index:1;outline-offset:-2px;border-radius:40%}
+  #peeker svg{display:block;width:100%;pointer-events:none}
+  :global(.gateway) #peeker{left:71%;width:clamp(67px,8vw,100px)}
+  @media(min-width:701px) and (max-width:960px){:global(.gateway) #peeker{left:69%;width:66px}}
+  @media(max-width:700px){:global(.gateway) #peeker{left:86%;width:78px}}
+  @media(max-width:420px){#peeker{width:59px;left:50%}:global(.gateway) #peeker{width:67px}}
+  #paw-note{position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:24px;background:#fff5d9;width:min(89vw,340px);text-align:center;color:#12224a}
+  #paw-note::backdrop{background:#05122ab3}
+  #paw-note button{position:absolute;right:9px;top:9px;color:#fff9de;z-index:1}
+  .peek{background:#182955 url('/orbits/stardust.svg');padding-top:14px}
+  .peek svg{display:block;margin:auto;width:138px}
+  .note{padding:22px}
+  .note h2{font-size:20px;line-height:1.48;text-wrap:balance}
+  .note p{margin:10px auto 20px;font-size:15px;text-wrap:pretty}
+  .note a{display:inline-flex;align-items:center;gap:5px;border-radius:26px;background:#ffda50;padding:9px 19px;color:#111e43;font-size:15px;font-weight:800;box-shadow:0 3px 0 #e78e37}
+  @media(prefers-reduced-motion:no-preference){
+    #peeker svg{animation:peek-out 1.3s both}
+    .paw{transform-origin:131px 110px;animation:wave 480ms ease-in-out 1s 4 alternate}
+    #peeker:hover .paw{animation-name:wave-back;animation-delay:0s}
+    @keyframes peek-out{0%{transform:translateY(95%)}52%{transform:translateY(40%)}78%{transform:translateY(9%)}}
+    @keyframes wave{to{transform:rotate(18deg)}}
+    @keyframes wave-back{to{transform:rotate(-15deg)}}
+  }
+</style>
+<script>
+  const cat=document.querySelector<HTMLButtonElement>('#peeker');
+  const note=document.querySelector<HTMLDialogElement>('#paw-note');
+  if(cat&&note){
+    const key='bubu:hiding-place';
+    const next=note.querySelector('a')!;
+    function find(){
+      let place='/games/';
+      try{place=sessionStorage.getItem(key)||place}catch{}
+      cat!.hidden=location.pathname!==place&&location.hash!=='#find-cat';
+    }
+    cat.onclick=()=>note.showModal();
+    note.querySelector('button')!.onclick=()=>note.close();
+    next.onclick=()=>{
+      try{sessionStorage.setItem(key,next.pathname)}catch{next.hash='find-cat'}
+      note.close();
+    };
+    addEventListener('pageshow',find);
+    find();
+  }
+</script>

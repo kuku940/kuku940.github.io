@@ -8,6 +8,11 @@
           <path d="M51 84L37 107L62 87" stroke="none" fill="#fff0a7"/>
           <circle cx="67" cy="69" r="19" fill="#99acff"/><path d="M56 67Q59 59 67 58" fill="none" stroke="white" stroke-width="4"/>
         </g>
+        <g class="eclipse">
+          <circle cx="60" cy="72" r="29" fill="#ffac50"/>
+          <circle cx="60" cy="72" r="24" fill="#171337" stroke="#ffebaf" stroke-width="3"/>
+          <path d="M79 30Q81 52 99 53Q81 55 79 75Q77 55 58 53Q76 51 79 30Z" fill="#fff1a2"/>
+        </g>
         <g class="honey">
           <path d="M46 75L21 105L45 96L39 109L70 88" fill="#ff793e"/>
           <path d="M67 47L71 63L87 69L72 77L70 94L58 83L42 87L49 72L41 57L58 60Z" fill="#ffda52"/>
@@ -58,6 +63,7 @@
   .plane{right:0;top:28%;transform:translateX(91%)}
   .twinkle{right:0;top:0;width:clamp(48px,5.3vw,80px);transform:translateX(54%) rotate(12deg)}
   .object>g,:global(html:not([data-skyscape])) .track{display:none}
+  :global([data-skyscape=eclipse]:not([data-shower])) .eclipse,
   :global([data-skyscape=honey]:not([data-shower])) .honey,:global([data-skyscape=comet]:not([data-shower])) .comet,
   :global([data-skyscape=aurora]:not([data-shower])) .aurora,:global([data-skyscape=halo]:not([data-shower])) .halo,
   :global([data-skyscape=snow]:not([data-shower])) .snow,:global([data-shower]) .shower{display:block}
@@ -72,7 +78,7 @@
   }
   @media(max-width:620px){.twinkle{width:31px;top:4px}}
   @media(prefers-reduced-motion:no-preference){
-    .object{animation:float-up 4s ease-in-out infinite alternate}
+    .margins[data-onscreen] .object{animation:float-up 4s ease-in-out infinite alternate}
     @keyframes float-up{to{transform:translateY(-7px)}}
   }
 </style>

@@ -1,5 +1,7 @@
 ---
 import { Shuffle, Sparkle, ArrowUpRight } from '@lucide/astro';
+import Wanderer from './sky/Wanderer.astro';
+import Horizon from './sky/Horizon.astro';
 import Flight from './flight/Flight.astro';
 import ChapterArt from './components/ChapterArt.astro';
 import Greeting from './assets/Greeting.astro';
@@ -31,6 +33,7 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
         <Dream/>
       </div>
     </div>
+    <Horizon/>
     <Flight/>
     <Visitor/>
     <div class="wrap">
@@ -52,5 +55,6 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
       <ChapterArt design={section}/>}
     <div class="kicker"><Sparkle size={18} fill="currentColor"/>{label}</div>
     <h1>{title}</h1>
+    {['JOURNAL','BOOKMARKS','FLIGHT LOG'].includes(label)&&<Wanderer/>}
   </section>
 }
