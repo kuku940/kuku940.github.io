@@ -1,0 +1,120 @@
+.vm-fx{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none;transition:background-color .3s}
+.vm-fx:empty{display:none}
+.vm-fx canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vm-flight,.vm-spark{position:absolute;left:0;top:0;filter:drop-shadow(0 0 7px #ffcd5a99)}
+.vm-opening{background-color:#091139a6;backdrop-filter:blur(5px);background-image:radial-gradient(circle at 50% 46%,#ffdb6da6,transparent 42%)}
+.vm-spark{width:20px;height:20px;background:#ffe169;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.vm-spark:nth-child(3n){background:#65ffea}
+.vm-spark:nth-child(3n+1){background:white}
+
+/* The train texture has a separate cab and carriage side in orthographic projection. */
+.vm-front,.vm-side{position:absolute;inset:0 auto auto 0;width:1000px;height:500px;transform-origin:0 0;backface-visibility:hidden;background:var(--coach) no-repeat}
+.vm-front{background-size:525% 189%;background-position:1.65% 54%}
+.vm-side{background-size:128.5% 200%;background-position:97% 57.5%}
+.vm-beam{position:absolute;width:180%;height:62%;left:-40%;top:-21%;background:radial-gradient(closest-side,#fffece 3%,#ffc54ac2 18%,#ff973539 50%,transparent)}
+.vm-passenger{position:absolute;top:21%;width:8%;height:25%;background:var(--keeper) 100% 0/200% 200%;clip-path:inset(0 0 14% 0 round 10%);filter:sepia(.23)}
+.vm-passenger:nth-child(even){scale:-1 1;background-position:100% 100%}
+.vm-car-door{position:absolute;left:6.4%;top:21%;width:5.2%;height:51%;background:linear-gradient(#2e153d,#d67241);border-radius:10px;overflow:hidden;visibility:hidden}
+.vm-car-door::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#221632 1%,transparent 10%),linear-gradient(#ffbf66 38%,#104355 40%);transition:translate .6s}
+.vm-arrived .vm-car-door{visibility:visible}
+.vm-arrived .vm-car-door::before{translate:-100% 0}
+[data-effect=sunset] .vm-evening{opacity:1;transition:opacity 2.3s .25s}
+[data-effect=sunset] .vm-dipper{opacity:.55}
+#vend:is([data-effect=sunset],[data-effect=cats]) .vm-railway::after{
+  content:"";position:absolute;left:52.76%;top:26.4%;width:1.4%;aspect-ratio:1;
+  border-radius:50%;translate:-50% -50%;background:#c1ffeb;box-shadow:0 0 .75cqw #00ffb7,0 0 2cqw #00ff8d;
+}
+#vend:is([data-effect=sunset],[data-effect=cats]) .vm-clerk i{animation:vm-awake .45s ease-out both}
+@keyframes vm-awake{from{translate:0 3%;opacity:.2}}
+#vend[data-effect=float] .vm-fx i{
+  position:absolute;top:var(--y);left:var(--x);width:calc(44px * var(--size));aspect-ratio:1;
+  border:.8px solid #9bfbff66;border-radius:50%;box-shadow:inset 0 -4px 6px #a8eff66b;
+  background:radial-gradient(circle at 29% 22%,#fff 3%,#e1ffff77 6%,transparent 14%);
+  animation:vm-bubble 9s linear infinite;animation-delay:calc(-9s * var(--lag));
+}
+@keyframes vm-float{0%,100%{transform:translate(-3px,2px) rotate(-2deg)}50%{transform:translate(4px,-13px) rotate(2deg)}}
+@keyframes vm-bubble{from{transform:translate(20px,calc(103vh - var(--start)))}to{transform:translate(-50px,calc(-8vh - var(--start)))}}
+#vend[data-effect=rain] .vm-fx{background:linear-gradient(#3076b624 30%,#84cfff15 75%,#66b5dc38)}
+@media(pointer:fine){body:has(#vend[data-effect=moon]):not(:has(dialog[open])),body:has(#vend[data-effect=moon]):not(:has(dialog[open])) *{cursor:none!important}}
+
+/* Each runner alternates between two hand-drawn strides. */
+#vend[data-effect=cats] .vm-fx>i{
+  display:block;position:absolute;top:var(--y);left:-180px;width:calc(clamp(110px,16vw,190px) * var(--size));aspect-ratio:1;
+  pointer-events:none;
+}
+#vend[data-effect=cats] .vm-fx>i:nth-child(even){scale:-1 1}
+#vend[data-effect=cats] .vm-fx i i{display:block;width:100%;height:100%;background:var(--vm-cat) 0 100%/200% 200%;animation:vm-stride .22s steps(1,end) infinite,vm-hop .34s ease-in-out alternate infinite}
+@keyframes vm-stride{50%{background-position:100% 100%}}
+@keyframes vm-hop{to{translate:0 -18px}}
+#vend[data-effect=coins] .vm-fx i{position:absolute;left:var(--x);top:var(--y);width:calc(64px * var(--size));animation:vm-coins calc(2.5s + 2s * var(--size)) linear infinite;animation-delay:calc(-4s * var(--lag))}
+@keyframes vm-coins{0%{transform:translateY(calc(-12vh - var(--start))) rotateY(0deg)}100%{transform:translateY(calc(110vh - var(--start))) rotateY(720deg)}}
+@media(prefers-reduced-motion:reduce){#vend[data-effect=cats] .vm-fx>i{left:0}#vend[data-effect=cats] .vm-fx>i:nth-child(even){left:auto;right:0}}
+:root[data-motion=off] #vend[data-effect=cats] .vm-fx>i{left:0}
+:root[data-motion=off] #vend[data-effect=cats] .vm-fx>i:nth-child(even){left:auto;right:0}
+/* A whole station adrift, with the keeper, can and the distant bridge on different trajectories. */
+#vend[data-effect=float] .vm-world{animation:vm-orbit 9s ease-in-out alternate infinite;scale:1.07}
+#vend[data-effect=float] .vm-clerk{translate:0 -40%}
+#vend[data-effect=float] .vm-clerk::before{display:none}
+#vend[data-effect=float] .vm-clerk i{background-position:100% 100%;animation:vm-drift 4s ease-in-out alternate infinite}
+#vend[data-effect=float] .vm-leftover{translate:0 -130%;rotate:-30deg;animation:vm-drift 3.5s ease-in-out alternate-reverse infinite}
+#vend[data-effect=float] .vm-railway{animation:vm-float 6s ease-in-out infinite}
+#vend[data-effect=float] .vm-platform{animation:vm-rise 5s ease-in-out infinite}
+#vend[data-effect=float] .vm-machine{animation:vm-rise 5s ease-in-out infinite}
+@keyframes vm-orbit{from{rotate:-1.7deg;translate:0 1%}to{rotate:1.5deg;translate:0 -1%}}
+@keyframes vm-drift{from{transform:translate(-6%,10%) rotate(-9deg)}to{transform:translate(1%,-36%) rotate(12deg)}}
+@keyframes vm-rise{50%{transform:translateY(-1.5vh)}}
+
+/* A second plane of drops moves slowly down the glass. */
+#vend[data-effect=rain] .vm-scene{filter:hue-rotate(-10deg) saturate(.85) brightness(.84)}
+#vend[data-effect=rain] .vm-fx i{
+  position:absolute;top:var(--y);left:var(--x);width:calc(12px * var(--size));aspect-ratio:.8;border-radius:70% 40% 60% 60%;rotate:14deg;
+  background:radial-gradient(ellipse at 28% 30%,#ffffff8a 0 8%,transparent 20%);box-shadow:inset 0 -2px 2px #c4fbff8a,0 1px 4px #0e203c66;backdrop-filter:blur(1.5px);animation:vm-glass calc(5s + 6s * var(--lag)) ease-in infinite;animation-delay:calc(-7s * var(--size))
+}
+@keyframes vm-glass{0%{translate:0 -6vh;opacity:0}10%,40%{translate:-.2vw -4vh;opacity:.8}90%,100%{translate:-3vw 29vh;opacity:0}}
+#vend[data-effect=moon]{touch-action:none}
+#vend[data-effect=moon] .vm-railway{transform:translateY(var(--tide,0%));scale:1.08;transition:transform 1s ease-out;filter:hue-rotate(15deg) saturate(1.3)}
+#vend[data-effect=moon] .vm-railway::before{content:"";position:absolute;inset:33% 0 18%;background:linear-gradient(transparent,#76f8fc55,transparent);z-index:1;animation:vm-float 5s ease-in-out infinite}
+
+/* When the doors open, the first passengers jump onto the platform. */
+@media(prefers-reduced-motion:no-preference){
+  :root:not([data-motion=off]) #vend[data-effect=cats] .vm-fx:not(.vm-arrivals)>i{visibility:hidden}
+  #vend[data-effect=cats] .vm-fx.vm-arrivals>i{
+    top:var(--door-y);left:var(--door-x);translate:-50% -50%;scale:1;
+    animation:vm-alight 6s ease-in-out infinite backwards;animation-delay:calc(var(--n) * .32s)
+  }
+  #vend[data-effect=cats] .vm-fx.vm-arrivals>i:nth-child(even) i{scale:-1 1}
+  #vend[data-effect=cats] .vm-fx.vm-arrivals>i:nth-child(even){--direction:-1}
+}
+@keyframes vm-alight{
+  0%{transform:scale(.12);opacity:0}
+  8%{opacity:1}
+  24%{transform:translate(calc(11vw * var(--direction,1)),-12vh) scale(.56)}
+  55%{transform:translate(calc(41vw * var(--direction,1)),calc(var(--lag) * 30vh)) scale(1)}
+  100%{transform:translate(calc(115vw * var(--direction,1)),calc(var(--lag) * 25vh)) scale(1.22)}
+}
+
+/* Yesterday */
+#vend[data-effect=crt] .vm-world{filter:sepia(.76) saturate(.66) contrast(1.27);animation:vm-tune .6s steps(6)}
+#vend[data-effect=crt] .vm-fx{display:block;background:repeating-linear-gradient(#0b112a48 0 1px,transparent 1px 4px),radial-gradient(ellipse,#87e8e910 44%,#10031f99 105%);box-shadow:inset 0 0 5vw #081020bf}
+#vend[data-effect=crt] .vm-fx::after{content:"PLAY  ▶   SP   1998";position:absolute;bottom:8%;left:5%;font:bold clamp(15px,2vw,32px) monospace;color:white;text-shadow:2px 0 #ff3071,-2px 0 #12d2e0}
+#vend[data-effect=crt] .vm-fx::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 44%,#f3f5fd26 48%,transparent 49%);animation:vm-scan 7s linear infinite}
+@keyframes vm-scan{from{translate:0 -90%}to{translate:0 90%}}
+@keyframes vm-tune{0%{filter:grayscale(1);translate:0 12%}38%{translate:0 -4%}65%{translate:0 2%}100%{translate:0 0}}
+@media(max-aspect-ratio:5/4){#vend[data-effect=crt] .vm-fx::after{bottom:auto;top:10%}}
+
+/* Unexpected deliveries */
+#vend[data-effect=clones] .vm-good i{inset:4% 0 17%;background:var(--keeper) 100% 0/200% 200% no-repeat,#fff0ba;border-radius:15%;box-shadow:0 0 2cqw #ffdd9f}
+#vend[data-effect=clones] .vm-good:nth-child(even) i{background-position:0 100%}
+#vend[data-effect=clones] .vm-good:nth-child(3n) i{background-position:100% 100%}
+#vend[data-effect=eclipse] .vm-railway::after{
+  content:"";position:absolute;top:29%;left:32%;translate:-50% -50%;width:19%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(ellipse 4% 10% at 41% 52%,#fffde1 60%,transparent 80%),radial-gradient(ellipse 4% 10% at 59% 52%,#fffde1 60%,transparent 80%),radial-gradient(circle at 50% 55%,#221335,#02021b 48%);
+  box-shadow:0 0 0 .25cqw #fffde1,0 0 1.5cqw .7cqw #ffbb4d,0 0 6cqw 2cqw #ac5dfd;animation:vm-look 6s ease-in-out infinite
+}
+#vend[data-effect=eclipse] .vm-railway::before{
+  content:"";position:absolute;z-index:1;top:29%;left:32%;translate:-50% -50%;width:35%;height:8%;border-radius:50%;rotate:-16deg;
+  border-bottom:.45cqw solid #ffe1ac;filter:drop-shadow(0 .2cqw .5cqw #ff984a)
+}
+#vend[data-effect=eclipse] .vm-dipper{transform-origin:32% 29%;animation:vm-spin 12s linear infinite}
+@keyframes vm-look{0%,100%{rotate:-10deg}55%{rotate:12deg}60%{rotate:6deg}}
+@keyframes vm-spin{to{rotate:360deg}}

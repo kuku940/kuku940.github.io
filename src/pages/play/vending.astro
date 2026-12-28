@@ -1,0 +1,68 @@
+---
+import {getImage} from 'astro:assets';
+import {ArrowLeft, RotateCcw, Volume2, VolumeX} from '@lucide/astro';
+import Layout from '../../Layout.astro';
+import {products} from '../../vending/products';
+import station from '../../vending/station.png';
+import sunset from '../../vending/dusk.png';
+import keeper from '../../vending/keeper.png';
+import coach from '../../vending/train.png';
+import clerk from '../../vending/clerk.png';
+import goods from '../../vending/goods.png';
+import '../../vending/machine.css';
+import '../../vending/effects.css';
+
+const [night,day,cat,items,kitten,train]=await Promise.all([
+  getImage({src:station,format:'webp',quality:91}),
+  getImage({src:sunset,format:'webp',quality:90}),
+  getImage({src:clerk,width:700,format:'webp',quality:86}),
+  getImage({src:goods,width:1000,format:'webp',quality:90}),
+  getImage({src:keeper,width:1060,format:'webp',quality:92}),
+  getImage({src:coach,format:'webp',quality:89})
+]);
+const art=(img:{src:string})=>'url('+img.src+')';
+---
+<Layout title="月背末班车 · 星际自动贩卖机" active="games/" cover={night.src}
+  description="这座车站没有时刻表。你打开什么，下一班车就带来什么。">
+  <section id="vend" data-phase="idle" aria-label="星际自动贩卖机"
+    style={{'--station':art(night),'--sunset':art(day),'--vm-cat':art(cat),'--vm-items':art(items),'--keeper':art(kitten),'--coach':art(train)}}>
+    <h1 class="vm-sr">月背末班车 · 星际自动贩卖机</h1>
+    <div class="vm-tools">
+      <a href="/games/" aria-label="返回游乐场"><ArrowLeft size={18}/>游乐场</a>
+      <button class="vm-undo" hidden><RotateCcw size={16}/>恢复原样</button>
+      <button class="vm-sound" aria-label="音效" aria-pressed="false" title="切换音效"><VolumeX size={19}/><Volume2 size={19}/></button>
+    </div>
+    <div class="vm-world">
+      <div class="vm-railway" aria-hidden="true">
+        <div class="vm-scene"><div class="vm-evening"></div></div>
+        <div class="vm-dipper">{Array.from({length:32},(_,n)=><i style={{left:3+(n*31%48)+'%',top:4+(n*13%35)+'%',animationDelay:-n*.41+'s'}}></i>)}</div>
+        <div class="vm-track"></div>
+      </div>
+      <div class="vm-stage">
+        <div class="vm-platform vm-scene" aria-hidden="true"><div class="vm-evening"></div></div>
+        <div class="vm-machine" role="group" aria-label="贩卖机">
+          <div class="vm-glass" aria-hidden="true"></div>
+          {products.map(({name},i)=><button class="vm-good" data-index={i} aria-label={name}
+            style={{'--x':[20.7,38.1,55.4,72.6,25.1,47,69.2][i]+'%','--slope':(i<4?1.2-i*.45:0)+'%'}}>
+            <i aria-hidden="true"></i><span>{name}</span><b aria-hidden="true"></b>
+          </button>)}
+          <div class="vm-led vm-sr" aria-hidden="true">请投币</div>
+          <button class="vm-action"><i class="vm-item" data-art="7" aria-hidden="true"></i><span>投一枚星币</span></button>
+          <button class="vm-slot" aria-label="投币口"></button>
+          <button class="vm-tray" aria-label="取物口" disabled><i class="vm-item" aria-hidden="true"></i></button>
+          <button class="vm-knock" hidden><span>拍两下机身</span></button>
+        </div>
+        <i class="vm-leftover vm-item" aria-hidden="true"></i>
+        <button class="vm-clerk" aria-label="摸摸值班的太空猫">
+          <i aria-hidden="true"></i><span aria-hidden="true">z ᶻ ᶻ</span><b role="status" hidden></b>
+        </button>
+      </div>
+    </div>
+    <p class="vm-message" role="status" aria-live="polite" aria-atomic="true">星币免费，想玩几次都行</p>
+    <div class="vm-fx" aria-hidden="true"></div>
+    <noscript>打开 JavaScript 就可以投币啦。</noscript>
+  </section>
+</Layout>
+<script>
+  import '../../vending/machine';
+</script>

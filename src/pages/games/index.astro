@@ -1,6 +1,7 @@
 ---
 import Layout from '../../Layout.astro';
 import Portal from '../../play/Portal.astro';
+import Kiosk from '../../vending/Kiosk.astro';
 import {destination} from '../../kinds.mjs';
 import PlayRow from '../../play/PlayRow.astro';
 import {activities,race,launchUrl} from '../../play/catalog';
@@ -20,6 +21,7 @@ const moods=[
 <Layout title="宇宙游乐场" active="games/" description="开一圈夜车、寄一架纸飞机，或在湖边放烟花。找回最近玩过和收藏的星际旅行。">
   <div class="wrap port">
     <Portal title="宇宙游乐场"/>
+    <Kiosk/>
     <div class="browse" role="group" aria-label="玩法筛选">
       <button data-games="all" aria-pressed="true">全部 <small>{entries.length}</small></button>
       <button data-games="recent" aria-pressed="false"><History size={16}/>最近玩过</button>

@@ -1,0 +1,28 @@
+---
+import {getImage} from 'astro:assets';
+import {ArrowRight} from '@lucide/astro';
+import goods from './goods.png';
+import sky from './night.png';
+const small=await getImage({src:goods,width:512,format:'webp',quality:88});
+const stars=await getImage({src:sky,width:960,format:'webp',quality:80});
+---
+<a class="stall" href="/play/vending/" style={{'--items':'url('+small.src+')','--view':'url('+stars.src+')'}}>
+  <span aria-hidden="true"><i></i><i></i><i></i></span>
+  <strong>星际自动贩卖机</strong>
+  <span>月背末班车 · 你打开什么，下一班车就带来什么。</span>
+  <b>免费投币 <ArrowRight size={17}/></b>
+</a>
+<style>
+.stall{display:flex;align-items:center;gap:20px;padding:0 24px 0 20px;margin:18px 0 0;overflow:hidden;border:2px solid var(--navy);border-radius:18px;background:radial-gradient(ellipse 185px 120% at 10% 100%,#ea673b,#922d41 44%,transparent),linear-gradient(110deg,#74254a77,#10154855 52%,#19285088),var(--view) center 20%/cover #172548;color:#ffeac0;box-shadow:0 3px var(--navy);font-size:14px}
+.stall strong{font-size:21px;color:#fff9db;font-style:italic;font-weight:950}
+.stall b{display:flex;align-items:center;gap:8px;color:#ffda62;margin-left:auto;font-size:16px}
+.stall span:first-child{display:flex;align-items:center;justify-content:center;width:126px;height:76px}
+.stall i{flex:none;width:62px;height:62px;background:var(--items) 0 0/400% 200%;margin:0 -12px;transform:rotate(-14deg) translateY(11px);transition:transform .3s}
+.stall i:nth-child(2){background-position:33.333% 0;transform:translateY(3px);z-index:1}
+.stall i:last-child{background-position:66.667% 100%;transform:rotate(14deg) translateY(11px)}
+.stall:hover i:nth-child(2){transform:translateY(-3px)}
+.stall:hover b{color:white}
+@media(max-width:990px){.stall span:nth-of-type(2){display:none}}
+@media(max-width:530px){.stall{gap:9px;padding:0 10px 0 5px}.stall strong{font-size:16px}.stall b{font-size:13px;gap:3px}.stall span:first-child{width:70px;height:64px}.stall i{width:48px;height:48px}.stall i:first-child{display:none}}
+@media(max-width:370px){.stall i:last-child{display:none}.stall span:first-child{width:40px}}
+</style>

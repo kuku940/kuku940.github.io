@@ -1,0 +1,136 @@
+/* A single room with its own exit. The clocks, platforms and controls share one frame. */
+body:has(#vend)>:is(header,footer){display:none}
+body:has(#vend),body:has(#vend)>main{background:#040c20}
+#vend{--cream:#fff6ce;position:relative;isolation:isolate;overflow:clip;color:var(--cream);height:100svh;min-height:min(420px,48vw);font-weight:750;background:#06112a;line-height:1.35}
+#vend [hidden]{display:none!important}
+#vend button{position:absolute;display:block;width:auto;height:auto;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#vend button:disabled{cursor:default}
+#vend :focus-visible{outline:3px solid #ffef81;outline-offset:3px}
+#vend .vm-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.vm-tools{position:absolute;inset:max(16px,env(safe-area-inset-top)) 20px auto;display:flex;align-items:center;gap:12px;z-index:10;pointer-events:none}
+#vend .vm-tools>*{pointer-events:auto;position:static;display:flex;justify-content:center;align-items:center;gap:7px;height:42px;padding:0 15px;background:#091431ae;color:#fff7df;border:1px solid #ffe9be78;border-radius:25px;font-size:14px;backdrop-filter:blur(10px);box-shadow:0 2px 8px #02092244}
+#vend .vm-tools>*:hover{background:#282a50;border-color:var(--cream)}
+#vend .vm-tools .vm-sound{width:42px;padding:0;margin-left:auto}
+.vm-sound[aria-pressed=false] svg:last-child,.vm-sound[aria-pressed=true] svg:first-child{display:none}
+.vm-world{position:absolute;inset:0;overflow:hidden;container-type:size}
+.vm-railway,.vm-stage{position:absolute;right:0;width:100%;height:100%;top:0;container-type:inline-size}
+.vm-scene{position:absolute;inset:0;background:var(--station) center/100% 100% no-repeat}
+.vm-evening{position:absolute;inset:0;background:var(--sunset) center/100% 100% no-repeat;opacity:0;transition:opacity .45s}
+.vm-platform{clip-path:polygon(44% 0,100% 0,100% 100%,0 100%,0 98%,15% 85%,33% 78%,52% 76%,52% 62%,55% 61%,55% 51%,57% 48%,57% 0)}
+.vm-dipper,.vm-track{position:absolute;inset:0;pointer-events:none}
+.vm-dipper i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px #7ddaff;animation:vm-twinkle 4s ease-in-out infinite}
+.vm-dipper i:nth-child(3n){width:2px;height:2px}
+.vm-dipper i:nth-child(5n){box-shadow:0 0 8px 2px #ffcd7f}
+@keyframes vm-twinkle{0%,100%{opacity:0}48%{opacity:1}}
+.vm-stage{pointer-events:none}
+#vend .vm-stage button{pointer-events:auto}
+.vm-stage::before,.vm-stage::after{content:"";position:absolute;pointer-events:none;background:radial-gradient(closest-side,#ffe78fb8,#ffa91e48 44%,transparent);mix-blend-mode:screen}
+.vm-stage::after{inset:1% 29% auto 58%;height:18%;animation:vm-lamp 5s infinite}
+.vm-stage::before{inset:76% 21% 0 30%;opacity:.4;z-index:1}
+@keyframes vm-lamp{0%,45%,50%,100%{opacity:.55}47%{opacity:.25}75%{opacity:.85}}
+
+/* The front panel occupies a fixed region on the painted set, in both camera layouts. */
+.vm-machine{position:absolute;left:61%;width:33%;top:6%;height:86%;container-type:inline-size;user-select:none;transform-origin:50% 90%}
+.vm-glass{position:absolute;inset:19% 15% 37% 8%;clip-path:polygon(0 9%,99% 0,100% 98%,0 100%);overflow:hidden}
+.vm-glass::after{content:"";position:absolute;inset:0;background:linear-gradient(113deg,transparent 43%,#fff4 45%,#fff1 54%,transparent 55%);translate:-100% 0;animation:vm-gleam 8s ease-in-out infinite}
+@keyframes vm-gleam{0%,66%{translate:-100% 0}84%,100%{translate:100% 0}}
+#vend .vm-good{left:var(--x);translate:-50% 0;top:calc(24% + var(--slope));width:17.5%;height:19%;border-radius:3cqw}
+#vend .vm-good:nth-of-type(n+5){top:44%;width:21%;height:19%}
+.vm-good i{display:block;position:absolute;inset:0 0 13%}
+.vm-good span,.vm-clerk b,.vm-knock span{white-space:nowrap;background:#fff2bf;color:#302340;border:2px solid;border-radius:24px;padding:6px 13px;font-size:clamp(13px,3.6cqw,18px);font-weight:850;box-shadow:0 3px #58252a54;pointer-events:none}
+.vm-good span{position:absolute;bottom:93%;left:50%;translate:-50% 0;opacity:0;transition:opacity .14s;z-index:2}
+.vm-good span::after{content:"";position:absolute;top:100%;left:48%;border:5px solid transparent;border-top-color:#302340}
+#vend .vm-good:enabled:is(:hover,:focus-visible) span{opacity:1}
+#vend .vm-good:enabled:is(:hover,:focus-visible){background:#fff5a431;box-shadow:inset 0 0 8px #fffcc4cc,0 0 12px #ffc544b0;z-index:2}
+.vm-good b{position:absolute;bottom:4.5%;left:42%;transform:translateX(-50%);width:8cqw;height:1.8cqw;background:#a1fffd;box-shadow:0 0 2cqw #19fffa;opacity:0;border-radius:8px}
+.vm-good:nth-of-type(n+5) b{bottom:9%}
+[data-phase=ready] .vm-good b{animation:vm-led 1.2s infinite;opacity:1}
+@keyframes vm-led{50%{box-shadow:0 0 4cqw 2cqw #1fffe984}}
+.vm-picked b{background:#ffb641;opacity:1;box-shadow:0 0 5cqw 2cqw #fd750b}
+#vend .vm-slot{left:59%;top:64%;width:24%;height:9%;border-radius:6cqw}
+#vend .vm-slot:enabled:hover{box-shadow:0 0 5cqw #ffe89f,inset 0 0 2cqw #fff3ae}
+#vend .vm-action{left:22%;width:39%;top:63%;height:17%;font-weight:900;rotate:-3deg;z-index:1}
+.vm-action i{position:absolute;left:27%;width:46%;top:-5%;filter:drop-shadow(0 .7cqw .25cqw #6a1a14) drop-shadow(0 0 1.5cqw #ffbe36);animation:vm-hover 3s ease-in-out infinite}
+.vm-action::before,.vm-action::after{content:"✦";position:absolute;top:5%;left:16%;color:#fff398;font-size:6cqw;text-shadow:0 0 2cqw #ffcf43;animation:vm-twinkle 2.6s infinite}
+.vm-action::after{top:22%;left:77%;font-size:4cqw;animation-delay:-1s}
+@keyframes vm-hover{50%{translate:0 -1.4cqw}}
+.vm-action span{position:absolute;left:0;right:0;bottom:1%;padding:2% 0 2.8%;font-size:clamp(11px,6.2cqw,34px);line-height:1.18;letter-spacing:.02em;color:#311e28;background:linear-gradient(110deg,#ffcb70,#fff5b5 44%,#ffcf78);clip-path:polygon(1% 4%,97% 0,100% 88%,97% 96%,57% 94%,33% 100%,0 94%,2% 66%,0 44%);white-space:nowrap}
+.vm-action span::after{content:"➜";font-size:.84em;margin-left:.15em}
+.vm-action:enabled:hover{filter:brightness(1.13)}
+.vm-action:active{scale:.96}
+#vend .vm-action[aria-disabled=true]{cursor:wait}
+#vend :is([data-index],.vm-slot):active{scale:.97}
+#vend:is([data-phase=paying],[data-phase=opening],[data-phase=sending],[data-phase=drop]) .vm-action i{opacity:0}
+#vend:not([data-phase=idle],[data-phase=active]) .vm-action::before,#vend:not([data-phase=idle],[data-phase=active]) .vm-action::after{display:none}
+#vend[data-phase=ready] .vm-action i{background:none;animation:none;filter:none}
+#vend[data-phase=ready] .vm-action i::after{content:"选一件 ↑";font-size:5.5cqw;white-space:nowrap;position:absolute;top:22%;left:50%;translate:-50%;color:#fffcb2;text-shadow:0 1px 5px #8a2221}
+#vend .vm-tray{width:39%;height:8.3%;left:21%;top:80.8%;overflow:hidden;rotate:1.5deg;border-radius:2cqw}
+.vm-tray i{position:absolute;width:45%;bottom:-34%;left:28%;transform:rotate(90deg);visibility:hidden}
+#vend:is([data-phase=drop],[data-phase=delivered],[data-phase=jam]) .vm-tray{box-shadow:0 0 3cqw #ffde81,inset 0 0 2.5cqw #ffb454;background:#200e22bf}
+#vend:is([data-phase=drop],[data-phase=delivered],[data-phase=jam]) .vm-tray i{visibility:visible}
+[data-phase=jam] .vm-tray i{transform:translateY(-34%) rotate(46deg)}
+#vend .vm-knock{inset:0;z-index:3;cursor:grab}
+.vm-knock span{display:inline-block;font-size:clamp(14px,5cqw,22px);rotate:-7deg;background:#ffde6b}
+.vm-item{display:block;aspect-ratio:1;background:var(--vm-items) no-repeat 0 0/400% 200%;pointer-events:none}
+.vm-item[data-art="1"]{background-position:33.3333% 0}
+.vm-item[data-art="2"]{background-position:66.6667% 0}
+.vm-item[data-art="3"]{background-position:100% 0}
+.vm-item[data-art="4"]{background-position:0 100%}
+.vm-item[data-art="5"]{background-position:33.3333% 100%}
+.vm-item[data-art="6"]{background-position:66.6667% 100%}
+.vm-item[data-art="7"]{background-position:100% 100%}
+.vm-message{position:absolute;bottom:max(2.8%,env(safe-area-inset-bottom));left:50%;translate:-50% 0;border:1px solid #ffefc14a;border-radius:22px;background:#0c1432da;padding:8px 18px;color:#fff2d6;box-shadow:0 3px 12px #11122f30;font-size:clamp(13px,1.28vw,17px);text-align:center;width:max-content;max-width:95%;z-index:6;pointer-events:none;text-wrap:balance}
+[data-phase=idle]:not(.vm-tip) .vm-message{opacity:0}
+[data-phase=active]:not(.vm-tip) .vm-message{animation:vm-caption 8s forwards}
+@keyframes vm-caption{0%{opacity:0;translate:-50% 6px}10%,84%{opacity:1;translate:-50% 0}100%{opacity:0}}
+
+/* Station keeper. Feet remain on the same patch of light in every pose. */
+#vend .vm-clerk{left:33%;bottom:9%;width:27%;height:31%;z-index:2}
+.vm-clerk i{position:absolute;left:0;width:100%;bottom:-37%;aspect-ratio:1;background:var(--keeper) 0 0/200% 200% no-repeat;filter:drop-shadow(0 .6cqw .3cqw #220e28aa);pointer-events:none}
+.vm-clerk::before,.vm-leftover::before{content:"";position:absolute;bottom:-4%;left:8%;width:90%;height:17%;background:radial-gradient(ellipse,#2a1126a8 20%,transparent 70%)}
+.vm-clerk span{position:absolute;left:18%;top:-16%;rotate:-17deg;font:italic 750 clamp(14px,2.3cqw,42px)/1 system-ui;animation:vm-hover 3s infinite;color:#ffedbd;text-shadow:0 2px 3px #150c24}
+.vm-clerk b{position:absolute;left:40%;translate:-50%;bottom:96%;z-index:2}
+.vm-clerk:has(b:not([hidden])) span,[data-effect] .vm-clerk span{display:none}
+#vend[data-effect] .vm-clerk{width:23%;left:39%;height:36%}
+[data-effect] .vm-clerk i{background-position:100% 0;bottom:-17%}
+#vend[data-effect=rain] .vm-clerk{width:26%;left:35%}
+#vend[data-effect=rain] .vm-clerk i{background-position:0 100%;bottom:-12%}
+.vm-leftover{position:absolute;width:7.2%;left:34.8%;bottom:9%;display:none;filter:drop-shadow(.2cqw .5cqw .3cqw #140d2580)}
+[data-effect] .vm-leftover{display:block}
+[data-effect=rain] .vm-leftover{left:30.8%}
+@media(min-aspect-ratio:2/1){
+  .vm-stage,.vm-railway{height:49vw;top:50%;translate:0 -50%}
+  #vend{min-height:42vw}
+}
+@media(max-aspect-ratio:8/5){
+  .vm-stage,.vm-railway{width:min(160svh,122vw)}
+}
+@media(max-aspect-ratio:5/4){
+  #vend{min-height:min(135vw,760px)}
+  .vm-railway{width:180%;left:0;right:auto;height:71%}
+  .vm-railway .vm-scene::before,.vm-railway .vm-evening::before{content:"";position:absolute;inset:69% 0 -60%;background:var(--station) 19% 87%/190% 425%;mask-image:linear-gradient(transparent,#000 13%)}
+  .vm-railway .vm-evening::before{background-image:var(--sunset)}
+  .vm-stage{width:181vw;height:min(119vw,60%);right:-1%;top:auto;bottom:0}
+  .vm-platform{clip-path:polygon(49% 7%,82% 0,100% 0,100% 100%,0 100%,0 98%,15% 85%,33% 78%,52% 76%,52% 62%,55% 61%,55% 51%,57% 48%,57% 19%,54% 16%)}
+  .vm-stage::before{inset:1.2% 0 auto 49%;height:6%;width:48%;rotate:-5deg;mix-blend-mode:normal;background:linear-gradient(#efad71,#493035 18%,#93634b 45%,#261d2c 50%,transparent);clip-path:polygon(1% 19%,98% 0,100% 33%,3% 90%)}
+  #vend .vm-clerk{left:44%;width:22%;bottom:8%;height:23%}
+  #vend .vm-clerk i{bottom:-30%}
+  #vend[data-effect] .vm-clerk{left:43%;width:19%;bottom:9%;height:29%}
+  #vend[data-effect] .vm-clerk i{bottom:-15%}
+  #vend[data-effect=rain] .vm-clerk{width:21%}
+  #vend[data-effect=rain] .vm-clerk i{bottom:-9%}
+  .vm-leftover,[data-effect=rain] .vm-leftover{left:58%;width:6.4%;bottom:6%;z-index:3}
+  .vm-clerk b{left:63%;font-size:14px}
+  .vm-message{bottom:1%;padding:6px 12px}
+  .vm-tools{inset:12px 14px auto}
+}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:5/4){
+  .vm-stage{width:148vw;right:-1.5%}
+  .vm-railway{height:66%}
+  #vend .vm-clerk{left:39%;width:26%;height:35%}
+  .vm-action span{font-size:min(6.2cqw,3.2vh)}
+  .vm-action i{width:39%;left:30%}
+  #vend[data-effect] .vm-clerk{left:38%;width:24%;height:42%}
+  .vm-leftover,[data-effect=rain] .vm-leftover{left:36%;bottom:9%}
+}
+@media(prefers-reduced-motion:reduce){#vend *,#vend *::before,#vend *::after{animation:none!important;transition:none!important}}
