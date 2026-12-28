@@ -8,6 +8,7 @@ export const skyNames = ['鲸尾极光','蜂蜜流星雨','薄荷星环','粉雪
 export const skyOf = day => ((day * 3) % 5 + 5) % 5;
 export const key = 'bubu:haven:v1';
 export const stops = [
+  ['moon', '/play/moon/', '去钓月亮', '拍下你喜欢的光，去月海边钓月亮。', '月海边的那束光，还在等你。'],
   ['particles', '/play/particles/', '放场烟花', '湖边的烟花会在这里长成花。', '昨夜的烟花，在草地上开了第二次。'],
   ['radio', '/radio/', '去听电台', '转动电台旋钮，山顶就能收到信号。', '山顶的小电台亮了，今晚有人在听。'],
   ['galaxy', '/play/galaxy/', '发射行星', '发射一颗行星，带一颗小卫星回家。', '你的小卫星正绕着星球散步。'],

@@ -1,0 +1,68 @@
+---
+import {ChevronLeft} from '@lucide/astro';
+import Bookmark from '../../Bookmark.astro';
+import {moonTrip} from '../../play/catalog';
+import '../../moon/stage.css';
+const canonical=new URL(moonTrip.href, Astro.site);
+---
+<!doctype html>
+<html lang="zh-CN" data-page="0">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#07152d"/>
+  <title>{moonTrip.name} · 不卜星球</title>
+  <meta name="description" content={moonTrip.hint}/>
+  <meta property="og:title" content={moonTrip.name}/>
+  <meta property="og:description" content={moonTrip.hint}/>
+  <meta property="og:image" content={new URL('/moon/whale.webp',Astro.site)}/>
+  <meta property="og:url" content={canonical}/>
+  <link rel="canonical" href={canonical}/>
+  <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
+  <link rel="apple-touch-icon" href="/orbits/cat.png"/>
+  <script is:inline>
+    try {
+      if(localStorage.getItem('bubu-motion')==='off')document.documentElement.dataset.motion='off';
+    } catch {}
+    const scene = ['#camera','#lake','#home'].indexOf(location.hash);
+    const initial = document.createElement('link');
+    initial.rel='preload';
+    initial.as='image';
+    initial.href=['/moon/whale.webp','/moon/lake.webp','/moon/home.webp'][Math.max(0,scene)];
+    document.head.append(initial);
+  </script>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="/games/" aria-label="返回宇宙游乐场"><ChevronLeft size={17}/><svg viewBox="0 0 54 54" aria-hidden="true"><g transform="rotate(-25 26 27)"><circle cx="26" cy="27" r="17" fill="#ffdc80"/><path d="M13 22Q18 12 31 15" stroke="#fff9da" stroke-width="3"/><path d="M3 25Q20 37 49 25Q44 39 25 40Q8 39 3 25Z" fill="#ff9c54"/><ellipse cx="26" cy="28" rx="25" ry="6" stroke="#ffe4a3" stroke-width="2.4"/><path d="M10 26Q9 21 15 19L38 21L42 26Z" fill="#ffdc80"/></g><path d="M40 1L42 7L47 9L42 10L40 16L38 10L33 9L38 7Z" fill="#fff8dc"/></svg>游乐场</a>
+<nav aria-label="选择场景"><button data-tab="0"><b>01</b>星际拍立得</button><i></i><button data-tab="1"><b>02</b>月海夜钓</button><i></i><button data-tab="2"><b>03</b>星球小屋</button></nav>
+<div class="actions"><Bookmark href={moonTrip.href}/><button class="circle" id="sound" aria-pressed="false" title="打开音效" aria-label="打开音效"></button><button class="circle" id="expand" aria-label="切换全屏" title="切换全屏"></button></div>
+</header>
+<section id="stage">
+ <div class="port"><div id="world"><img id="art" alt="云鲸游过黄昏的湖面" width="1672" height="941" fetchpriority="high"/><canvas id="fx" tabindex="0" aria-describedby="story"></canvas></div></div>
+ <div class="frame"></div>
+ <div class="titles"><div class="episode"></div><h1>把<em>月亮</em>钓回家</h1><p class="sub" id="story" aria-live="polite"></p></div>
+ <div id="decor" aria-label="布置星球" hidden></div>
+ <div class="station">
+  <div class="info" aria-live="polite"><strong id="cue"></strong><div id="hint"></div></div>
+  <button id="action" disabled aria-label="加载中"><span></span><svg viewBox="0 0 105 105" class="ring"><circle cx="52.5" cy="52.5" r="48"/></svg></button>
+ </div>
+ <div id="help"><button id="retry" hidden>重新载入画面</button><div id="toast" role="status" hidden></div></div>
+</section>
+<footer>
+ <div class="buttons" id="spots"></div>
+ <div class="buttons" id="revise" hidden><button id="undo">撤回</button><button id="cycle">换月相</button><button id="clear">收起摆件</button></div>
+ <div id="note"></div>
+ <button id="album"></button>
+</footer>
+</main>
+<dialog id="print"><figure><canvas id="photo"></canvas></figure><div class="line"><button id="close"></button><button id="save"></button><button class="primary" id="next"></button></div></dialog>
+<div id="flash"></div>
+
+<noscript><p>请开启 JavaScript，用星光当鱼饵，钓一轮月亮回家。<a href="/games/">返回游乐场</a></p></noscript>
+<script>
+  import '../../moon/game.js';
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ export function transit(parent:HTMLElement,stop:number){
   const unit=Math.max(w,h);
   const scale=Math.min(devicePixelRatio,1.5,1740/unit);
   canvas.width=w*scale;canvas.height=h*scale;
-  const color=['#ff9054','#ffcfe5','#89ffe5','#ff9d5b','#65eaff','#fb93fa'][stop];
+  const color=['#ff9054','#ffcfe5','#89ffe5','#ff9d5b','#65eaff','#fb93fa','#ffda82'][stop];
   const start=performance.now(),bend=stop%2?1:-1;
   let handle=0;
   function draw(ctx:CanvasRenderingContext2D,now:number){

@@ -1,3 +1,5 @@
+import {route as moonPath} from '../moon/state.mjs';
+export const moonTrip={id:'moon',mood:'story',name:'把月亮钓回家',href:moonPath,hint:'拍下云鲸、营火或晚霞，用星光钓一轮月亮，带回自己的小星球。'} as const;
 export const toys = [
   {id:'black-hole',mood:'rush', name:'黑洞吞噬', label:'Black Hole', text:'倒转时间，再造一片不同的星系。', hint:'拖动黑洞吞星。换个顺序，看看会诞生怎样的星系。', color:'#ff9769'},
   {id:'galaxy',mood:'create', name:'创造星系', label:'Galaxy Maker', text:'发射一颗彗星，试试引力弹弓。', hint:'拖动预览轨道，松手发射。轻点一颗星，给它取个名字。', color:'#70e6ce'},
@@ -11,7 +13,7 @@ export const stations=[
   {id:'binary',mood:'relax',name:'双星邮局',href:'/binary/',hint:'借双星的引力，寄出一架纸飞机。'},
   {id:'radio',mood:'relax',name:'星际电台',href:'/radio/',hint:'转动旋钮，听听谁在银河那头。'}
 ] as const;
-export const activities=[...stations,...toys.map(toy=>({...toy,href:playUrl(toy)}))];
+export const activities=[...stations,...toys.map(toy=>({...toy,href:playUrl(toy)})),moonTrip];
 export const race='/articles/neon-overpass.html';
 export const destinations=[launchUrl(race),...activities.map(a=>launchUrl(a.href))];
 export const galaxyKey='bubu:my-galaxy:v1';

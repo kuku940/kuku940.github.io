@@ -1,7 +1,7 @@
 // One illustration for both the responsive front page and the printed postcard.
 import {skyNames} from './world.mjs';
 type Brush=CanvasRenderingContext2D;
-export type Scene={sky:number,dawn?:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
+export type Scene={moonColor?:string,sky:number,dawn?:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
 const ink='#182353',ivory='#fff5cf',gold='#ffcf55',orange='#ff7045',pink='#ff9ba1',mint='#75f0cf';
 const colors=[
   ['#0d1745','#15668a','#61d7bc','#ffe4ad'],
@@ -229,6 +229,14 @@ export function globe(c:Brush,s:Scene,t:number,angle:number){
     haze(c,0,0,24,'#ffec97ef');shape(c,'M-12 -7H12V8H-12ZM-12 -7L0 2L12 -7',ivory);dot(c,1,2,2.6,orange);
   }));
   c.restore();
+  if(s.moonColor){
+    const color=s.moonColor;
+    at(c,82+4*Math.sin(t*.4),-93+5*Math.cos(t*.83),1,-.15,()=>{
+      haze(c,0,0,34,color+'88');
+      shape(c,'M-3 -15A16 16 0 1 0 15 5A14 14 0 0 1 -3 -15Z',color,ivory,1.35);
+      star(c,8,-6,5,ivory);
+    });
+  }
   if(s.seen.has('galaxy')){
     at(c,0,0,1,-.27,()=>{
       c.setLineDash([2,5]);c.beginPath();c.ellipse(0,0,165,47,0,0,7);c.strokeStyle=ivory;c.lineWidth=1;c.stroke();c.setLineDash([]);

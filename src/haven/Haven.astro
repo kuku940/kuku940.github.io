@@ -1,11 +1,14 @@
 ---
-import {Globe2, Download, PencilLine, Mail, ArrowUpRight, MoveHorizontal, X, Cloud, Sunset, Droplets, Send, BookHeart} from '@lucide/astro';
+import {MoonStar,Globe2, Download, PencilLine, Mail, ArrowUpRight, MoveHorizontal, X, Cloud, Sunset, Droplets, Send, BookHeart} from '@lucide/astro';
 import {gifts} from './world.mjs';
 ---
 <section id="haven" aria-labelledby="my-universe" hidden>
   <div class="section">
     <h2 id="my-universe"><Globe2 size={27}/>我的小宇宙</h2>
-    <button id="souvenir"><Download size={16}/>存为明信片</button>
+    <div class="souvenirs-bar">
+      <a class="moon-route" href="/play/moon/"><MoonStar size={16}/>月海夜钓</a>
+      <button id="souvenir" aria-label="存为明信片"><Download size={16}/><span>存为明信片</span></button>
+    </div>
   </div>
   <div class="vista">
     <canvas id="globe" aria-hidden="true"></canvas>
@@ -59,6 +62,11 @@ import {gifts} from './world.mjs';
   #haven [hidden]{display:none}
   #my-universe svg{color:var(--navy);background:var(--mint);padding:4px;border-radius:10px;width:34px;height:34px;transform:rotate(-8deg)}
   button,#voyage,#spin span{display:inline-flex;gap:7px;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1.35;width:auto}
+  .souvenirs-bar{display:flex;gap:20px;align-items:center}
+  #haven .moon-route{display:inline-flex;gap:5px;align-items:center;color:var(--accent);min-height:34px}
+  #haven .moon-route:hover{text-decoration:underline}
+  @container(max-width:570px){.souvenirs-bar{gap:10px}#haven .moon-route{font-size:13px}}
+  @container(max-width:370px){#souvenir span{display:none}#souvenir{min-width:26px;height:34px}}
   #souvenir{color:var(--muted);order:2}
   #souvenir:hover{color:var(--accent)}
   .vista{position:relative;isolation:isolate;overflow:hidden;background:#101c48;color:#fff9e9;border-radius:23px;margin-top:15px;height:312px}

@@ -518,7 +518,7 @@ test('search finds named pages, aliases and content without duplicate destinatio
   for(const [term,path] of [['像素星港','/games/'],['游戏','/games/'],['关于我','/about/'],['我的收藏','/favorites/'],
     ['访问统计','/stats/'],['标签','/tags/'],['分类','/categories/'],['星际电台','/radio/'],
     ['奇趣实验室','/games/'],['宇宙游乐场','/games/'],['创造星系','/play/galaxy/'],['随笔','/journal/'],
-    ['我的小宇宙','/#haven'],['明信片','/#haven'],['最近玩过','/games/?recent'],['双星邮局','/binary/?play']]){
+    ['我的小宇宙','/#haven'],['明信片','/#haven'],['夜钓','/play/moon/'],['最近玩过','/games/?recent'],['双星邮局','/binary/?play']]){
     await p.fill('[data-index] input',term);
     await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
     const urls=await entries.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
@@ -856,7 +856,7 @@ test('no JavaScript: no inert controls and a usable article link',async t=>{
   assert.equal(await p.locator('.home-links a[href="#haven"]:visible').count(),0);
   await p.click('.cta');
   await p.waitForURL(url+'games/');
-  assert.equal(await p.locator('#arcade h3 a:visible').count(),6);
+  assert.equal(await p.locator('#arcade h3 a:visible').count(),7);
   assert.equal(await p.locator('.port :is(.portal,button):visible').count(),0);
   await p.goto(url+'play/');
   await p.waitForURL(url+'games/');
@@ -994,7 +994,7 @@ test('home keeps three picks and one surprise link that skips the last stop',asy
   assert.deepEqual(await p.locator('#nav a').allTextContents(),['首页','游乐场','星际电台','随笔','关于我']);
   assert.equal(await p.locator('.launchpad a').count(),3);
   assert.equal(await p.locator('#universe,.portal,a[href="/play/"]').count(),0);
-  const stops=['/games/neon-overpass/?play','/binary/?play','/radio/','/play/black-hole/','/play/galaxy/','/play/particles/'];
+  const stops=['/games/neon-overpass/?play','/binary/?play','/radio/','/play/black-hole/','/play/galaxy/','/play/particles/','/play/moon/'];
   for(const last of stops){
     await p.evaluate(last=>sessionStorage.setItem('bubu:last-stop',last),last);
     await p.reload();
@@ -1010,6 +1010,7 @@ test('home keeps three picks and one surprise link that skips the last stop',asy
   assert.equal(await p.locator('.portal[data-surprise]').count(),1);
   assert.ok(await p.isVisible('.gateway .ship use'));
   assert.deepEqual(await p.locator('#by-mood h2').allTextContents(),['来点刺激','随心创造','治愈一下']);
+  assert.equal(await p.getAttribute('#by-mood .feature h3 a','href'),stops[6]);
   const groups=()=>p.locator('#by-mood section').evaluateAll(groups=>groups.map(group=>
     [...group.querySelectorAll('h3 a')].map(a=>a.pathname+a.search)));
   const expected=[[stops[0],stops[3]],[stops[4],stops[5]],[stops[1],stops[2]]];
@@ -1407,24 +1408,24 @@ test('a long press makes a cat firework and a clean photo survives immersive mod
   assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
 });
 
-test('surprise links exhaust all six destinations and skip motion on request',async t=>{
+test('surprise links exhaust all seven destinations and skip motion on request',async t=>{
   const p=await open(t,{reducedMotion:'reduce'});
   // Stop at the destination URL so a shuffle never starts the game or the radio.
   await p.route('**/*',r=>{
     const path=new URL(r.request().url()).pathname;
     if(!r.request().isNavigationRequest()||path==='/games/'||path==='/')return r.continue();
-    // Match the transition opt-in of all six destinations so Chrome can complete navigation.
+    // Match the transition opt-in of all seven destinations so Chrome can complete navigation.
     return r.fulfill({contentType:'text/html',body:'<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style><p>Arrived</p>'});
   });
   const stops=new Set();
-  for(let i=0;i<6;i++){
+  for(let i=0;i<7;i++){
     await p.goto(i%2?url:url+'games/');
     const next=await p.locator('[data-surprise]').evaluate(link=>link.href);
     await p.click('[data-surprise]');
     await p.waitForURL(next);
     stops.add(next);
   }
-  assert.equal(stops.size,6);
+  assert.equal(stops.size,7);
   await p.emulateMedia({reducedMotion:'no-preference'});
   await p.goto(url+'games/');
   const next=await p.locator('.portal').evaluate(link=>link.href);
@@ -1500,13 +1501,13 @@ test('a short sky message round-trips through a fragment without executing marku
   assert.equal(await p.getAttribute('.toy','data-count'),'0');
 });
 
-test('all six activities, recent filter and saved star survive a round trip',async t=>{
+test('all seven activities, recent filter and saved star survive a round trip',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
   await p.goto(url);
   assert.equal(await p.isVisible('#continue-play'),false);
   await p.goto(url+'games/');
   const titles=()=>p.locator('#arcade .row:visible h3').allTextContents();
-  assert.deepEqual(await titles(),['霓虹超车','黑洞吞噬','创造星系','粒子沙盒','双星邮局','星际电台']);
+  assert.deepEqual(await titles(),['把月亮钓回家','霓虹超车','黑洞吞噬','创造星系','粒子沙盒','双星邮局','星际电台']);
   await p.goto(url+'play/galaxy/#seed=7');
   await p.click('#name-star');
   await p.fill('#star-name','一颗糖');
@@ -1732,4 +1733,92 @@ test('a hiding cat travels with its clue and stays clear of navigation',async t=
   }
   await p.goto(url+'journal/');
   assert.ok(await p.isHidden('#peeker'));
+});
+
+test('moon trip turns a photo into a catch, a furnished home and a downloadable postcard',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  const art=new Set();
+  p.on('request',req=>{if(req.url().includes('/moon/')&&req.resourceType()==='image')art.add(new URL(req.url()).pathname)});
+  const ready=n=>p.waitForSelector('[data-tab="'+n+'"][aria-current=true]');
+  const home=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bubu:moon:v1')));
+  await p.goto(url+'play/moon/');
+  await ready(0);
+  assert.deepEqual([...art],['/moon/whale.webp']);
+  await p.tap('#spots button:last-child');
+  await p.tap('#action');
+  await p.waitForSelector('#print[open]');
+  assert.equal((await home()).light,2);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:moon:room')),'#lake');
+  await p.tap('#next');
+  await ready(1);
+  assert.match(await p.innerText('#spots'),/湖上晚霞/);
+  await p.tap('#action');
+  await p.waitForSelector('#action.ready');
+  await p.keyboard.down('Space');
+  await p.waitForSelector('#action[aria-label^="带月亮"]');
+  await p.keyboard.up('Space');
+  assert.match(await p.innerText('#story'),/桃花月/);
+  await p.tap('#action');
+  await ready(2);
+  assert.equal(art.size,3);
+  const box=await p.locator('#fx').boundingBox();
+  const point=(x,y)=>[box.x+x*box.width/1672,box.y+y*box.height/941];
+  const {moon,caught}=await home();
+  assert.equal(caught,2);
+  await p.mouse.move(...point(moon.x,moon.y));
+  await p.mouse.down();
+  await p.mouse.move(...point(800,520),{steps:5});
+  await p.mouse.up();
+  assert.match(await p.innerText('#story'),/小鱼/);
+  for(const [i,tool] of ['lantern','print','bloom'].entries()){
+    await p.tap('[data-tool="'+tool+'"]');
+    await p.touchscreen.tap(...point(500+i*300,350));
+  }
+  await p.tap('#undo');
+  assert.deepEqual((await home()).items.map(i=>i.type),['lantern','print']);
+  await p.tap('#action');
+  const downloaded=p.waitForEvent('download');
+  await p.tap('#save');
+  const postcard=await downloaded;
+  assert.match(postcard.suggestedFilename(),/^月亮住在我家-.*\.png$/);
+  const {width,height}=await sharp(await postcard.path()).metadata();
+  assert.deepEqual([width,height],[1792,1204]);
+  await p.tap('#close');
+  await p.tap('header .bookmark');
+  await p.goto(url+'games/?recent');
+  assert.equal(await p.getAttribute('#arcade h3 a:visible','href'),'/play/moon/#home');
+  await p.goto(url);
+  assert.equal(await p.getAttribute('#continue-play','href'),'/play/moon/#home');
+  await p.click('#continue-play');
+  await ready(2);
+  assert.equal(await p.innerText('#album'),'我的相片');
+  await p.tap('#clear');
+  assert.deepEqual((await home()).items,[]);
+  await p.tap('#undo');
+  assert.equal((await home()).items.length,2);
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+});
+
+test('moon trip can retry a failed scene and play without local storage',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('unavailable')}}));
+  await p.route('**/moon/lake.webp',r=>r.abort());
+  await p.goto(url+'play/moon/#lake');
+  await p.waitForSelector('#retry');
+  await p.unroute('**/moon/lake.webp');
+  await p.click('#retry');
+  await p.waitForSelector('[data-tab="1"][aria-current=true]');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.click('#action');
+  await p.click('#action.ready');
+  assert.match(await p.innerText('#cue'),/再拉一点/);
+  await p.click('[data-tab="2"]');
+  await p.waitForSelector('[data-tab="2"][aria-current=true]');
+  await p.click('[data-tool=print]');
+  await p.click('#fx');
+  assert.match(await p.innerText('#toast'),/第一幕/);
+  await p.click('#album');
+  await p.waitForSelector('[data-tab="0"][aria-current=true]');
+  await p.click('#action');
+  await p.waitForSelector('#print[open]');
 });

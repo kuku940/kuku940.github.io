@@ -1,5 +1,6 @@
 import {dayOf,skyNames,skyOf,skyIds,stops,restore,key,reply,post,openLetter,gifts} from './world.mjs';
 import {activities,launchUrl,race,galaxyKey} from '../play/catalog';
+import {colors as moonColors,readHome,resumeMoon,homeKey} from '../moon/state.mjs';
 import {scenes,keepsakeKey} from '../surprises/chance.mjs';
 import {draw,globe,type Scene} from './paint';
 
@@ -85,7 +86,9 @@ function update(){
   const targets=stops.filter(stop=>!seen.has(stop[0]));
   const trip=targets.length?targets[(day+world.seed)%targets.length]:stops[day%stops.length];
   const ready=!!world.pending&&world.pending.day<day;
-  scene={sky:currentSky(),dawn:morning(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
+  const caught=readHome()?.caught;
+  const moonColor=caught==null?undefined:moonColors[caught];
+  scene={moonColor,sky:currentSky(),dawn:morning(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
   get('time').textContent=(now.getMonth()+1)+' 月 '+now.getDate()+' 日';
   get('.skyline span').textContent=skyNames[scene.sky];
   get('#rename b').textContent=world.name;
@@ -105,12 +108,13 @@ function update(){
     const resume=document.querySelector<HTMLAnchorElement>('#continue-play')!;
     let saved=false;
     try{saved=!!localStorage.getItem(galaxyKey)}catch{}
-    resume.href=launchUrl(path,saved);
+    resume.href=latest.stop[0]==='moon'?resumeMoon():launchUrl(path,saved);
     resume.querySelector('b')!.textContent=path===race?'霓虹超车':activities.find(a=>a.href===path)?.name??latest.stop[2];
   }
   const text=ready?'一封远方的回信，刚刚落在屋顶上。':
     world.pending?'明信片已经出发，明天记得来收信。':
-    latest&&dayOf(new Date(latest.at))===day?latest.stop[4]:
+    latest&&dayOf(new Date(latest.at))===day?
+      latest.stop[0]==='moon'&&moonColor?'你钓回来的月亮，今晚就住在这里。':latest.stop[4]:
     !targets.length?'小猫把望远镜擦亮了。今天想去哪里？':trip[3];
   greeting.textContent=persistent?text:'浏览器未开启本地存储，暂时无法保存小星球和回信。';
   get('#souvenir').title='保存「'+world.name+'」今天的风景';
@@ -261,5 +265,5 @@ document.addEventListener('bubu:keepsake',event=>{
   paint();
 });
 addEventListener('storage',event=>{
-  if(!event.key||event.key===key||event.key.startsWith(keepsakeKey)||event.key.startsWith('bubu:recent:'))refresh();
+  if(!event.key||event.key===key||event.key===homeKey||event.key.startsWith(keepsakeKey)||event.key.startsWith('bubu:recent:'))refresh();
 });
