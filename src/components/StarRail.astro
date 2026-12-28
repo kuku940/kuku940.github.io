@@ -1,0 +1,74 @@
+<div class="rail-line">
+  <svg viewBox="0 0 310 120" fill="none" aria-hidden="true">
+    <path class="journey" d="M12 116C7 61 156 92 116 50C79 11 134 0 222 48Q269 74 307 62" stroke="#ffe89c" stroke-dasharray="2 4" stroke-width="2"/>
+  </svg>
+  <a class="star-express" href="/play/star-rail/" aria-label="星轨特快，画条铁轨去旅行" title="星轨特快 · 检票上车">
+   <svg viewBox="-31 -47 62 50" aria-hidden="true">
+    <g class="engine" stroke="#381e36" stroke-width="2" stroke-linejoin="round">
+      <circle cx="-26" cy="-44" r="4" fill="#ffe9bd" stroke="none"/>
+      <circle cx="-13" cy="-42" r="5" fill="#fff9df" stroke="none"/>
+      <circle cx="0" cy="-38" r="3" fill="#ffe9bd" stroke="none"/>
+      <path d="M-22-29H-5V-6H-22zM5-30H16L14-18H7Z" fill="#fa7044"/>
+      <path d="M-26-28H-1L-5-33H-22ZM2-30H18V-34H2Z" fill="#ffcc57"/>
+      <rect x="-18" y="-24" width="9" height="10" rx="2" fill="#fff5c9"/>
+      <rect x="-6" y="-21" width="27" height="14" rx="4" fill="#f65833"/>
+      <path d="M1-20V-8M14-20V-8" stroke="#ffd777"/>
+      <circle cx="21" cy="-15" r="4" fill="#fffcc0"/>
+      <path d="M-27-10H23L29-4H-27Z" fill="#ffc755"/>
+      {[-16,0,15].map(x=><circle cx={x} cy="-4" r="5.5" fill="#f0843d" stroke="#ffdfa1"/>)}
+      <path d="M-16-4H15"/>
+    </g>
+  </svg>
+  <span>星轨特快　→</span>
+</a>
+</div>
+<style>
+ .rail-line{position:absolute;left:36%;bottom:17cqw;width:clamp(24%,48% - 140px,32%);aspect-ratio:310/120;pointer-events:none;z-index:1}
+ .rail-line svg{width:100%;overflow:visible;display:block}
+ .star-express{position:absolute;left:53%;top:19%;display:grid;align-items:end;min-height:44px;width:clamp(46px,5.3cqw,64px);pointer-events:auto;transform:translate(-50%,-94%);border-radius:12px}
+ .engine{pointer-events:none;filter:drop-shadow(0 1px 4px #ffb731aa)}
+ .star-express span{position:absolute;left:50%;bottom:106%;transform:translateX(-50%);border-radius:20px;font-size:13px;background:#fff3cf;color:#142047;padding:5px 12px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+ .star-express:is(:hover,:focus-visible) span{opacity:1}
+ .star-express:focus-visible{outline:2px solid #ffdfa1}
+ @media(min-width:701px){.journey{opacity:0}.changed .journey{opacity:.95}}
+ /* Leave the temporary visiting planet its own uninterrupted hit target. */
+ :global(.home:has(#visitor:not([hidden]))) .rail-line{left:57%;width:12%;bottom:21cqw}
+ :global(.home:has(#visitor:not([hidden]))) .journey{opacity:.8}
+ @media(max-width:700px){
+  :global(.home:has(#visitor:not([hidden]))) .rail-line{left:auto;right:6%;top:auto;bottom:6%;width:21%}
+  .rail-line{bottom:auto;top:23%;left:39%;width:20%}
+  .star-express span{bottom:auto;top:95%;font-size:10px}
+ }
+</style>
+<script>
+ for(const link of document.querySelectorAll<HTMLElement>('.star-express')){
+ const rail=link.parentElement!.querySelector<SVGPathElement>('.journey')!
+ try{
+   const points=JSON.parse(localStorage.getItem('bubu:railway:v1')||'null')?.line
+   if(Array.isArray(points)&&points.length===193&&points.every(p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)){
+     rail.setAttribute('d',points.map(({x,y},i)=>(i?'L':'M')+Math.round(14+x*282)+' '+Math.round(18+y*84)).join(''))
+     link.parentElement!.classList.add('changed')
+   }
+ }catch{}
+ const length=rail.getTotalLength()
+ function place(n:number){
+   const p=rail.getPointAtLength(length*n)
+   link.style.left=p.x/3.1+'%'
+   link.style.top=p.y/1.2+'%'
+ }
+ const still=matchMedia('(prefers-reduced-motion: reduce)')
+ let anim=0
+ function run(){
+   if(anim||still.matches||document.documentElement.dataset.motion==='off'){place(.55);return}
+   const start=performance.now()
+   const ride=(now:number)=>{
+     const u=Math.min(1,Math.max(0,(now-start)/3100))
+     place(.55*(1-(1-u)**3))
+     anim=u<1?requestAnimationFrame(ride):0
+   }
+   anim=requestAnimationFrame(ride)
+ }
+ run()
+ for(const event of ['pointerenter','focus'])link.addEventListener(event,()=>{cancelAnimationFrame(anim);anim=0})
+ }
+</script>

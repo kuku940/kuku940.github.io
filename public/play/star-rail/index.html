@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>星轨特快 · 开往宇宙之外 | 不卜</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071733">
+<meta name="description" content="在星空画下铁轨，带上太空猫，乘一趟穿越六个世界的列车。">
+<link rel="icon" href="../../orbits/cat.png">
+<link rel="preload" href="express.webp" as="image">
+<link rel="stylesheet" href="rail.css">
+</head>
+<body data-view="intro">
+<main>
+<canvas id="world" aria-label="星轨特快沿途风景与画轨道区域"></canvas>
+<header>
+ <a href="/" id="home" aria-label="返回不卜首页"><span aria-hidden="true">‹</span> 不卜星球</a>
+ <div class="tools">
+ <button id="sound" aria-pressed="false" aria-label="开启音效"></button>
+ <button id="stop" aria-label="暂停旅程" hidden></button>
+ <button id="full" aria-label="切换全屏"></button>
+ </div>
+</header>
+<section id="intro">
+ <div class="opening">
+ <div class="small">BUBU <i>✦</i> RAILWAY</div>
+ <h1>星轨特快</h1>
+ <p>开往宇宙之外</p>
+ </div>
+ <button id="board" class="ticket">
+   <span><small>不卜星际铁路局　·　单程</small><b>地球 <i>⟶</i> 宇宙尽头</b></span>
+   <strong>检票上车 <em>›</em></strong>
+ </button>
+</section>
+<section id="map" hidden>
+ <div class="top">
+ <div class="small" id="lineName">✦</div><h2>把夜空画成铁轨</h2>
+ <p>空白处画一笔，捏住金线还能改弯道</p>
+ </div>
+ <div class="foot">
+ <div class="routes"><button data-line="wave">波浪</button><button data-line="ring">虫洞</button><button data-line="spiral">螺旋</button><button data-line="heart">心形</button><button data-line="bolt">闪电</button></div>
+ <div class="buttons"><button id="undo">上一步</button><button id="go" class="gold">鸣笛出发　→</button></div>
+ </div>
+</section>
+<section id="ride" hidden>
+ <div class="top" id="place"><div class="small" id="stationNo"></div><h2 id="location" aria-live="polite"></h2></div>
+ <button id="edit" title="调整后续轨道"><canvas width="260" height="118" id="mini"></canvas><span>改轨道</span></button>
+ <div id="clock"></div>
+ <div class="foot">
+ <div id="talk" role="status"></div>
+ <div class="buttons"><button id="photo" aria-label="拍下沿途风景"></button>
+ <button id="act" class="gold"></button><button id="boost">加速</button>
+ <button id="next" aria-label="前往下一站">下一站</button></div>
+ <div id="miles" aria-hidden="true"><div id="measure"></div></div>
+ </div>
+</section>
+<section id="finish" hidden>
+ <div class="foot">
+ <h2>诶？你怎么跑到外面来了？</h2>
+ <p>原来，整个宇宙都在小猫的书桌上。</p>
+ <div class="buttons"><button id="print" class="gold">领取纪念车票　→</button></div>
+ </div>
+</section>
+<section id="receipt" class="veil" hidden>
+ <canvas id="paper" aria-label="本次旅行的纪念车票"></canvas>
+ <div class="buttons"><button id="replay">再坐一趟</button><button id="save" class="gold">保存车票 ↓</button><a id="return" href="/">回家</a></div>
+</section>
+<section id="pause" class="veil" hidden>
+ <div class="small">BUBU <i>✦</i> RAILWAY</div>
+ <h2>列车暂时靠站</h2>
+ <div class="buttons"><button id="restart">重新画轨</button><button id="play" class="gold">继续旅程　→</button></div>
+</section>
+<div id="tip" role="status" hidden></div>
+<div id="error" hidden>插画没有加载成功。<button id="retry">重新加载</button></div>
+<noscript>请启用 JavaScript 后上车。</noscript>
+</main>
+<script src="track.js"></script>
+<script src="train.js"></script>
+</body></html>
