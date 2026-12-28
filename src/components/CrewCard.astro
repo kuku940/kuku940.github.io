@@ -1,0 +1,270 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowUpRight, FlipHorizontal2, CircleHelp, PawPrint, Sparkle, Pointer } from '@lucide/astro';
+import portrait from '../assets/crew-portrait.png';
+
+const stats = [
+  {name:'好奇心', level:100, color:'#ffce40'},
+  {name:'折腾能力', level:95, color:'#62dbbb'},
+  {name:'方向感', level:20, color:'#fc865a', secret:true},
+  {name:'按时睡觉', level:10, color:'#ae98ff'},
+  {name:'摸鱼天赋', level:100, color:'#71c7fc'},
+];
+---
+<div class="pass" id="crew-pass">
+  <div class="tilt">
+    <div class="card">
+      <section class="side front" aria-label="宇航员证正面">
+        <div class="band">
+          <svg viewBox="0 0 54 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5">
+            <g transform="rotate(-26 27 20)">
+              <circle cx="27" cy="20" r="14" fill="#fff2cc"/>
+              <path d="M16 12C-27 23 83 27 38 12C70 31-19 31 16 12Z" stroke-linejoin="round"/>
+            </g>
+          </svg>
+          <h2>宇航员证</h2>
+          <span>ASTRONAUT ID</span>
+          <i aria-hidden="true"></i>
+        </div>
+        <div class="identity">
+          <button type="button" class="photo" aria-label="点一下证件照，和太空猫眨眨眼" disabled>
+            <Image src={portrait} width={896} height={448} alt="围着橙色围巾的不卜" loading="eager" format="webp" quality={91}/>
+            <span><Pointer size={14}/> 点我</span>
+          </button>
+          <div class="call">
+            <small>宇航员代号</small>
+            <div><b>不卜</b><span>BUBU</span><Sparkle size={17} fill="#ffcd42"/></div>
+            <strong>地球程序员，兼职宇航员</strong>
+          </div>
+          <dl>
+            <dt>首次升空</dt><dd>2015 年</dd>
+            <dt>当前坐标</dt><dd>银河系 · 太阳系 · 地球</dd>
+            <dt>随身物品</dt><dd>一台电脑、一条橙色围巾</dd>
+          </dl>
+        </div>
+        <div class="stub">
+          <div class="serial" aria-hidden="true"><i></i>BU · 2015 · 0940</div>
+          <button type="button" class="turn" hidden><FlipHorizontal2 size={17}/>翻看隐藏属性</button>
+        </div>
+      </section>
+      <section class="side reverse" inert aria-label="宇航员证背面">
+        <div class="band">
+          <PawPrint size={23} fill="currentColor"/>
+          <h2>隐藏属性</h2>
+          <span>CREW STATS</span>
+          <i aria-hidden="true"></i>
+        </div>
+        <div class="abilities">
+          <div class="levels">
+            {stats.map(stat=><div class="level">
+              {stat.secret ?
+                <button type="button" class="compass" aria-expanded="false" aria-controls="wrong-way">方向感<CircleHelp size={15}/></button> :
+                <span>{stat.name}</span>}
+              <span aria-hidden="true" class="meter"><i style={{width:stat.level+'%',background:stat.color}}></i></span>
+              <b>{stat.level}%</b>
+            </div>)}
+          </div>
+          <button class="seal" type="button" aria-label="盖一枚猫爪邮戳">
+            <span class="pad"><PawPrint size={50} fill="currentColor"/><small>不卜星际邮局</small></span>
+            <span class="stamp-word" role="status">按爪盖章</span>
+          </button>
+        </div>
+        <div class="stub">
+          <div aria-live="polite">
+            <span class="aside" id="clue">方向感只有 20%？</span>
+            <a class="aside" id="wrong-way" href="/404.html" hidden>怪不得我总在 404 页迷路<ArrowUpRight size={16}/></a>
+          </div>
+          <button type="button" class="turn"><FlipHorizontal2 size={17}/>翻回正面</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  const pass = document.querySelector<HTMLElement>('#crew-pass')!;
+  const front = pass.querySelector<HTMLElement>('.front')!;
+  const back = pass.querySelector<HTMLElement>('.reverse')!;
+  const photo = pass.querySelector<HTMLButtonElement>('.photo')!;
+  const seal = pass.querySelector<HTMLButtonElement>('.seal')!;
+  const direction = pass.querySelector<HTMLButtonElement>('.compass')!;
+  let blink = 0;
+  photo.disabled = false;
+  photo.addEventListener('click', () => {
+    clearTimeout(blink);
+    photo.classList.add('wink');
+    blink = window.setTimeout(() => photo.classList.remove('wink'), 720);
+  });
+
+  function flip(reverse:boolean) {
+    pass.classList.toggle('flipped', reverse);
+    front.inert = reverse;
+    back.inert = !reverse;
+    (reverse ? direction : front.querySelector<HTMLButtonElement>('.turn')!).focus({preventScroll:true});
+  }
+  front.querySelector<HTMLButtonElement>('.turn')!.hidden = false;
+  front.querySelector('.turn')!.addEventListener('click', () => flip(true));
+  back.querySelector('.turn')!.addEventListener('click', () => flip(false));
+  back.addEventListener('keydown', event => {
+    if (event.key === 'Escape') flip(false);
+  });
+
+  direction.addEventListener('click', () => {
+    const reveal = direction.getAttribute('aria-expanded') === 'false';
+    direction.setAttribute('aria-expanded', String(reveal));
+    document.getElementById('clue')!.hidden = reveal;
+    document.getElementById('wrong-way')!.hidden = !reveal;
+  });
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const canMove = () => !motion.matches && document.documentElement.dataset.motion !== 'off';
+  seal.addEventListener('click', () => {
+    seal.classList.add('inked');
+    seal.querySelector('.stamp-word')!.textContent = '已盖章 · 喵！';
+    if (canMove()) seal.querySelector('.pad')!.animate([
+      {scale:1.48,opacity:0},{scale:.88,opacity:1,offset:.6},{scale:1},
+    ], {duration:320,easing:'ease-out'});
+  });
+
+  // The hit area stays still while the card tilts underneath it.
+  function reset() {
+    pass.style.removeProperty('--x');
+    pass.style.removeProperty('--y');
+  }
+  pass.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !canMove()) return reset();
+    const box = pass.getBoundingClientRect();
+    pass.style.setProperty('--x', (100 * (e.clientX - box.left) / box.width).toFixed(1));
+    pass.style.setProperty('--y', (100 * (e.clientY - box.top) / box.height).toFixed(1));
+  });
+  pass.addEventListener('pointerleave', reset);
+  pass.addEventListener('pointercancel', reset);
+</script>
+<style>
+  .pass {
+    --pen:#122247;
+    position:relative;width:100%;container-type:inline-size;perspective:1200px;color:var(--pen);
+  }
+  .pass [hidden] {display:none}
+  .pass button {width:auto;height:auto;color:inherit}
+  .pass :focus-visible {outline:3px solid #2254da;outline-offset:3px}
+  .tilt,.card {transform-style:preserve-3d}
+  .tilt {transform:rotate(-3deg)}
+  .card {display:grid}
+  .side {
+    grid-area:1/1;position:relative;display:grid;grid-template-rows:auto 1fr auto;
+    backface-visibility:hidden;overflow:hidden;border:2.5px solid var(--pen);border-radius:4cqw;
+    background:repeating-linear-gradient(-46deg,#e2be6d12 0 1px,transparent 1px 6px),#fff7dd;
+    box-shadow:0 4px #cd9651,0 7px var(--pen),0 18px 32px #05092066;
+  }
+  .side::after {
+    content:'';position:absolute;inset:0;pointer-events:none;opacity:0;
+    background:linear-gradient(115deg,transparent 26%,#79ffe845 42%,#fff9 50%,#f88aff38 58%,transparent 73%);
+    background-size:290% 100%;background-position:calc((100 - var(--x,50)) * 1%) center;
+  }
+  .reverse,.flipped .card {transform:rotateY(180deg)}
+  .band,.stub,.turn,.call div,.photo span,.compass,.aside {display:flex;align-items:center}
+  .band {padding:2.2cqw 4.8cqw;gap:1.3cqw;background:#ffcf48;border-bottom:2px solid var(--pen)}
+  .reverse .band {background:#94e5d5}
+  .band svg {width:7.4cqw;height:5.5cqw}
+  .band h2 {font-size:4.1cqw;font-weight:950;letter-spacing:.06em;white-space:nowrap}
+  .band span {font:900 italic 2.25cqw/1 system-ui;letter-spacing:.12em;white-space:nowrap}
+  .band i {
+    margin-left:auto;width:16cqw;height:3.8cqw;transform:skewX(-33deg);
+    background:repeating-linear-gradient(to right,var(--pen) 0 1.5cqw,transparent 1.5cqw 2.8cqw);
+  }
+  .identity,.abilities {padding:4.8cqw;display:grid;align-content:center;align-items:center}
+  .identity {grid-template-columns:36% 1fr;grid-template-areas:"photo call" "photo info";column-gap:5.2cqw;row-gap:2.4cqw}
+  .photo {
+    grid-area:photo;position:relative;padding:0;background:#fffdf4;transform:rotate(-3deg);
+    border:1.6px solid var(--pen);border-radius:1.8cqw;box-shadow:0 .8cqw #d3c39a;
+  }
+  .photo img {display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:left;border-radius:inherit}
+  .photo.wink img {object-position:right}
+  .photo::before {
+    content:'';position:absolute;top:-1.7cqw;left:28%;width:44%;height:3.6cqw;transform:rotate(4deg);
+    background:repeating-linear-gradient(-52deg,#ffcc57df 0 1.3cqw,#ffdf8ad9 1.3cqw 2.6cqw);
+  }
+  .photo span {
+    position:absolute;bottom:-2.1cqw;right:-1.7cqw;padding:.2cqw 1.6cqw;gap:4px;border-radius:2em;
+    font-size:clamp(11px,2.2cqw,14px);font-weight:800;background:#fff8df;border:1.5px solid var(--pen);transform:rotate(7deg);
+  }
+  .photo:hover span {background:#ffda53}
+  .photo:disabled {cursor:default}
+  .photo:disabled span {display:none}
+  .call {grid-area:call;line-height:1.3}
+  .call small {display:block;font-size:clamp(11px,2.2cqw,14px);font-weight:750;letter-spacing:.11em;color:#5c6072}
+  .call div {gap:1.8cqw;margin:.35cqw 0 .85cqw}
+  .call b {font-size:6.65cqw;line-height:1.2;letter-spacing:.04em;font-weight:950}
+  .call span {font:900 3.2cqw system-ui;letter-spacing:.07em}
+  .call strong {font-size:clamp(13px,2.8cqw,18px);font-weight:800}
+  dl {
+    grid-area:info;display:grid;grid-template-columns:max-content 1fr;gap:.78cqw 3.2cqw;
+    margin:0;border-top:1px solid #2439643d;padding-top:1.8cqw;font-size:clamp(12px,2.63cqw,17px);font-weight:740;
+  }
+  dt {color:#5c6072;font-weight:600}
+  dd {margin:0}
+  .stub {justify-content:space-between;gap:2cqw;border-top:1.65px dashed #192d5363;padding:2.45cqw 4.8cqw}
+  .serial {font:700 2.04cqw/1 ui-monospace,monospace;letter-spacing:.5cqw;white-space:nowrap}
+  .serial i {
+    display:block;width:100%;height:3.6cqw;margin-bottom:.86cqw;
+    background:repeating-linear-gradient(90deg,var(--pen) 0 2px,transparent 2px 4px,var(--pen) 4px 5px,transparent 5px 7px,var(--pen) 7px 11px,transparent 11px 13px,var(--pen) 13px 15px,transparent 15px 16px);
+  }
+  .pass .turn {
+    background:var(--pen);color:#fffcf1;font-size:clamp(13px,2.65cqw,16px);padding:1.3cqw 3.2cqw;
+    min-height:40px;font-weight:780;border-radius:30px;gap:7px;white-space:nowrap;
+  }
+  .pass .turn:hover {background:#2d4282;color:#ffdb6c}
+  .abilities {grid-template-columns:1fr 24%;gap:4cqw}
+  .level {display:grid;grid-template-columns:5em 1fr 3em;align-items:center;gap:1cqw;font-size:clamp(13px,2.64cqw,16px);height:max(34px,7.2cqw);font-weight:750}
+  .level b {font-family:ui-monospace,monospace;text-align:right}
+  .meter {position:relative;height:2.9cqw;border:1.5px solid;border-radius:.6cqw;background:#e3dbbf;overflow:hidden}
+  .meter i {display:block;height:100%}
+  .meter::after {position:absolute;inset:0;content:'';background:linear-gradient(90deg,transparent calc(100% - 1px),#162649ad 0) 0/10% 100%}
+  .pass .compass {gap:4px;text-decoration:underline dotted;text-underline-offset:4px;height:100%;color:#a3391b}
+  .seal {justify-self:center;gap:2.2cqw;font-weight:800}
+  .pad {
+    position:relative;display:grid;place-content:center;justify-items:center;width:20cqw;aspect-ratio:1;
+    background:#f7edcf;color:#6d6471;transform:rotate(12deg);border-radius:50%;border:2px dashed currentColor;
+  }
+  .pad svg {width:8cqw;height:8cqw;transform:rotate(-14deg)}
+  .pad small {font-size:2.25cqw;margin-top:.4cqw}
+  .stamp-word,.aside {font-size:clamp(12px,2.48cqw,15px);font-weight:760}
+  .seal:hover .pad {color:#bc4934}
+  .inked .pad {color:#bf3c24;background:transparent;border:4px double currentColor;transform:rotate(-14deg)}
+  .inked .pad::after {content:'';position:absolute;inset:.55cqw;border:1px dotted;border-radius:50%}
+  .aside {color:#5a5970}
+  a.aside {color:#a53919;line-height:1.4}
+  a.aside:hover {text-decoration:underline}
+  @container (max-width:444px) {
+    .identity {grid-template-areas:"photo call" "info info";column-gap:4.2cqw;row-gap:4cqw}
+    .call b {font-size:8.4cqw}
+    .call span {font-size:3.9cqw}
+    dl {font-size:clamp(12px,4cqw,15px);column-gap:6cqw;padding-top:3cqw}
+    .serial {font-size:2.6cqw}
+    .serial i {height:4.5cqw}
+    .levels {width:100%}
+    .level {grid-template-columns:4.65em 1fr 2.7em;height:36px}
+    .meter {height:4cqw}
+    .abilities {grid-template-columns:1fr;gap:2.7cqw;padding-block:3cqw}
+    .seal {display:flex;align-items:center;gap:3cqw}
+    .pad {width:15.5cqw}
+    .pad small {display:none}
+    .pad svg {width:9cqw;height:9cqw}
+    .inked .pad {border-width:3px}
+    .stub {min-height:63px}
+    .band h2 {font-size:5cqw}
+    .band span {font-size:2.7cqw}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(html:not([data-motion=off])) .tilt {
+      transform:rotate(-3deg) rotateX(calc((50 - var(--y,50)) * .075deg)) rotateY(calc((var(--x,50) - 50) * .09deg));
+      transition:transform .18s ease-out;
+    }
+    :global(html:not([data-motion=off])) .card {transition:transform .62s cubic-bezier(.3,.04,.22,1.05)}
+    :global(html:not([data-motion=off])) .side::after {transition:opacity .23s}
+  }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    :global(html:not([data-motion=off])) .pass:hover .side::after {opacity:.33}
+  }
+</style>
