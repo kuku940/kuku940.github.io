@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>云鲸出逃记 · 不卜的玩法分镜</title>
+    <meta
+      name="description"
+      content="掀开首页的纸角，捏出一颗小星球，搭上小猫的环星列车。三幕手绘故事的互动设计预览。"
+    />
+    <meta name="theme-color" content="#fff9ed" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="./story.css" />
+    <link rel="modulepreload" href="./story.js" />
+    <script type="module" src="./reader.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <a href="/" aria-label="回到不卜首页"><img alt="" src="/favicon.svg" width="42" height="42" /></a>
+          云鲸出逃记<small>不卜 · 分镜预览</small>
+        </div>
+        <nav aria-label="选择章节">
+          <button><em>01</em>网页的背面</button>
+          <button><em>02</em>捏一个星球</button>
+          <button><em>03</em>相遇彩蛋</button>
+        </nav>
+      </header>
+      <noscript>请开启 JavaScript 阅读分镜，或<a href="/">返回不卜首页</a>。</noscript>
+      <div class="head">
+        <div class="title">
+          <h1></h1>
+          <p></p>
+        </div>
+        <button id="view">放大原画 ⤢</button>
+      </div>
+      <section class="board" aria-label="分镜阅读器">
+        <div class="picture">
+          <div class="art">
+            <div id="load" role="status">原画加载中…</div>
+            <button id="retry" hidden>重新加载插画</button>
+            <div id="pins" role="group" aria-label="画面上的互动细节"></div>
+            <div id="glow" aria-hidden="true">✦</div>
+          </div>
+        </div>
+        <div class="info">
+          <div class="slot"><span id="tag"></span><i class="dash"></i><span id="counter"></span></div>
+          <div class="words" aria-live="polite" aria-atomic="true">
+            <h2></h2>
+            <p id="story"></p>
+            <p class="hint"></p>
+          </div>
+          <div class="foot">
+            <button class="prev" aria-label="上一格">←</button>
+            <button class="next"><span>下一格</span><i aria-hidden="true">→</i></button>
+          </div>
+        </div>
+      </section>
+      <p class="fine"><b>点图中数字</b>看玩法，在图上左右滑动或按方向键翻格。复制地址即可分享当前分镜。</p>
+      <details open>
+        <summary>玩法设想</summary>
+        <div class="notes"></div>
+      </details>
+    </main>
+    <dialog aria-label="放大的原画">
+      <img alt="" />
+      <button aria-label="关闭原画">×</button>
+    </dialog>
+  </body>
+</html>
