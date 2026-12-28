@@ -1,0 +1,73 @@
+---
+import Bookmark from '../../Bookmark.astro'
+import {ChevronLeft, Sun, Camera, Hand, MountainSnow, Waves, Trees, CloudRain, Undo2, TrainFront, RotateCcw, Ticket, BellRing, CirclePause, ChevronDown, Star} from '@lucide/astro'
+import '../../whale/game.css'
+const tools=[['rotate','转动',Hand],['raise','捏山',MountainSnow],['sink','挖湖',Waves],['plant','种树',Trees],['rain','雨云',CloudRain]]
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<style is:inline>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>捏一个星球 · 云鲸出逃记 | 不卜</title>
+<meta name="description" content="把草地捏成雪山，让小火车穿过自己造的山谷。还记得那条被你放飞的云鲸吗？"/>
+<meta name="theme-color" content="#061539"/>
+<meta property="og:image" content={new URL('/preview/whale/planet.webp',Astro.site)}/>
+<link rel="icon" href="/favicon.svg"/>
+</head>
+<body data-mode="edit" data-time="0">
+<main>
+  <div id="sky"></div>
+  <div id="space">
+    <canvas id="orbit" tabindex="0" aria-label="立体小星球，拖动转动。方向键转动，回车键在中心使用选中的工具。" aria-describedby="hint"></canvas>
+    <div id="target" aria-hidden="true">＋</div>
+  </div>
+  <div id="window" aria-hidden="true"><i></i><i></i></div>
+  <header>
+    <a href="/#haven" aria-label="回到我的小宇宙" class="back"><ChevronLeft size={19}/><span>小宇宙</span></a>
+    <div class="title"><small><Star size={12} fill="currentColor"/> 云鲸出逃记</small><h1>捏一个星球</h1></div>
+    <div class="links">
+      <button id="day" aria-label="切换光照" title="切换光照"><Sun size={21}/><span>白昼</span></button>
+      <button id="camera" aria-label="保存风景明信片" title="保存风景明信片"><Camera size={21}/></button>
+      <button id="menu" aria-label="更多选项" aria-expanded="false" aria-controls="sheet"><ChevronDown size={20}/></button>
+      <div id="sheet" hidden>
+        <Bookmark href="/play/whale/"/>
+        <button id="keep">留在首页</button>
+        <button id="restore">恢复首页原貌</button>
+        <button id="reset"><RotateCcw size={15}/>重塑地形</button>
+        <a href="/#backstage">去网页背面</a>
+      </div>
+    </div>
+  </header>
+  <div id="badge"><img src="/orbits/cat.png" alt=""/><span id="name"></span><small>环星铁路</small></div>
+  <a id="meet" href="/#backstage"><Star size={15}/>去放飞云鲸</a>
+  <button id="cord" aria-label="拉红绳鸣笛"><i></i><BellRing size={25}/><span>拉响汽笛</span></button>
+  <div id="echo" aria-hidden="true">✦</div>
+  <footer>
+    <p id="hint" role="status">小猫正在铺设铁轨…</p>
+    <div id="editor" class="controls">
+      <div class="tray">
+        {tools.map(([id,label,Icon])=><button data-tool={id} aria-pressed={id==='rotate'}><Icon size={21}/>{label}</button>)}
+        <button id="undo" disabled><Undo2 size={21}/>撤回</button>
+      </div>
+      <div class="pair">
+        <button id="save"><Star size={18}/>留在首页</button>
+        <button class="sun" id="board"><TrainFront size={21}/>坐小火车</button>
+      </div>
+    </div>
+    <div id="riding" class="controls">
+      <button id="pause"><CirclePause size={18}/><span>停车</span></button>
+      <button id="faster">1 ×</button>
+      <button id="ticket"><Ticket size={19}/>留车票</button>
+      <button id="exit" class="sun">下车</button>
+    </div>
+    <p id="local" hidden>当前浏览器无法保存进度，离开前可以拍一张明信片。</p>
+  </footer>
+  <div id="loading">✦</div>
+  <section id="error" hidden><h2>小火车暂时没能发车</h2><p>三维星球需要 WebGL 2。请开启浏览器图形加速，或先去首页看看云鲸。</p><a href="/#backstage">打开网页背面</a><button onclick="location.reload()">重试</button></section>
+  <noscript>请启用 JavaScript 体验三维星球。<a href="/">回到首页</a></noscript>
+</main>
+<script>import '../../whale/game.js'</script>
+</body>
+</html>

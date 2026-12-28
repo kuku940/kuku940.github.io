@@ -1,0 +1,525 @@
+import { build } from './scene.js'
+import { restore, clamp, key, freeKey, portrait } from './world.mjs'
+import { restore as island, key as havenKey, dayOf } from '../haven/world.mjs'
+import { readHome, colors } from '../moon/state.mjs'
+const el = (id) => document.getElementById(id)
+const canvas = el('orbit')
+function play() {
+  const read = (k) => {
+    try {
+      return localStorage.getItem(k)
+    } catch {
+      return null
+    }
+  }
+  const home = island(read(havenKey)),
+    world = restore(read(key))
+  const free = read(freeKey) === '1' || location.hash === '#free'
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const quiet = () => motion.matches || read('bubu-motion') === 'off'
+  world.age = dayOf() - home.born
+  const islandName = home.name
+  el('name').textContent = islandName
+  const color = colors[readHome()?.caught]
+  const view = build(canvas, world, color)
+  try {
+    localStorage.setItem('bubu:recent:/play/whale/', String(Date.now()))
+    if (!localStorage.getItem(havenKey)) localStorage.setItem(havenKey, JSON.stringify(home))
+  } catch {}
+  const sky = new Image()
+  sky.src = '/whale/sky.webp'
+  const title = document.querySelector('h1')
+  const tools = [...document.querySelectorAll('[data-tool]')]
+  let tool = 'rotate',
+    drag,
+    ride = false,
+    hold = false,
+    speed = 1,
+    animation = 0,
+    prev = 0,
+    slow = 0,
+    frame,
+    echo,
+    clearSignal
+  let message = '',
+    lastKind = '',
+    lastSeen = false,
+    stepping = 0
+  function hint(text) {
+    if (message !== text) el('hint').textContent = message = text
+  }
+  const cues = {
+    rotate: '拖动转一转，按住草地往上捏、往下压。',
+    raise: '点一下长出山丘，向上拖能捏出雪峰。',
+    sink: '点一下挖湖，沿地面划过，连成河道。',
+    plant: '在草坡上点一点，种下小树林。',
+    rain: '把雨云放在山坡上，看溪水顺着地势流动。',
+  }
+  function save(k, value) {
+    try {
+      localStorage.setItem(k, value)
+      return true
+    } catch {
+      el('local').hidden = false
+      return false
+    }
+  }
+  function store() {
+    el('undo').disabled = !world.edits.length
+    save(key, JSON.stringify({ edits: world.edits, sun: world.sun, steps: world.steps }))
+  }
+  function update(dt = 0) {
+    const before = performance.now()
+    frame = view.render(dt, free)
+    if (frame.lamp) {
+      el('echo').style.left = (frame.lamp.x + 1) * 50 + '%'
+      el('echo').style.top = (1 - frame.lamp.y) * 50 + '%'
+    }
+    if (ride) {
+      if (frame.seen && !lastSeen) hint('是那条云鲸！敲敲红绳，听它回答。')
+      else if (!hold && !frame.seen && lastKind !== frame.kind) {
+        hint(
+          frame.kind === 'tunnel'
+            ? '前方山洞，数数头顶的灯。'
+            : frame.kind === 'bridge'
+              ? '过桥啦。往下看，你挖的湖就在脚下。'
+              : free
+                ? '车窗外好像有什么在跟着我们…'
+                : '想遇见云鲸？先去网页背面，借它一颗星。',
+        )
+      }
+      lastKind = frame.kind
+      lastSeen = frame.seen
+    }
+    if (performance.now() - before > 32 && ++slow >= 5) {
+      view.reduce()
+      slow = 0
+    }
+  }
+  function tick(now) {
+    animation = 0
+    if (document.hidden) return
+    const delta = now - prev
+    if (delta >= 31) {
+      const dt = Math.min(0.12, delta / 1000)
+      prev = now
+      update(dt)
+    }
+    if (frame.moving || (ride && !hold) || (!ride && !quietMode)) animation = requestAnimationFrame(tick)
+  }
+  let quietMode = quiet()
+  function wake() {
+    if (!animation && !document.hidden) {
+      prev = performance.now()
+      animation = requestAnimationFrame(tick)
+    }
+    update()
+  }
+  function sun() {
+    document.body.dataset.time = world.sun
+    el('day').querySelector('span').textContent = ['白昼', '晚霞', '月夜'][world.sun]
+    view.updateLight()
+  }
+  function select(t) {
+    tool = t
+    for (const node of tools) node.setAttribute('aria-pressed', node.dataset.tool === t)
+    canvas.style.cursor = tool === 'rotate' ? 'grab' : 'crosshair'
+    hint(cues[t])
+  }
+  function apply(edit) {
+    if (world.edits.length >= 160) {
+      view.refresh()
+      hint('星球已经满了。撤回几笔就能继续。')
+      wake()
+      return
+    }
+    world.steps.push(world.edits.length)
+    world.edits.push(edit)
+    view.land.apply(edit)
+    store()
+  }
+  function complete() {
+    view.refresh(false)
+    wake()
+  }
+  function stamp(point, action, amplitude) {
+    if (action === 'rain') return [...point, 0, 2]
+    const type = action === 'plant'
+    return [...point, type ? 0.13 : (amplitude ?? (action === 'sink' ? -0.68 : 0.74)), type ? 1 : 0]
+  }
+  function plantable(point) {
+    return Math.abs(point[1]) > 0.16 && view.land.height(Math.atan2(point[0], point[2]), Math.asin(point[1])) > 0.02
+  }
+  function place(point, action, amount) {
+    if (!point) return
+    if (action === 'rain') {
+      const h = view.land.height(Math.atan2(point[0], point[2]), Math.asin(point[1]))
+      if (h <= 0 || Math.abs(point[1]) < 0.24) {
+        hint('把云朵放到高一点的山坡上，避开铁轨。')
+        return
+      }
+      if (world.edits.filter((e) => e[4] === 2).length >= 8) {
+        hint('天上已经有八朵云啦。撤回一朵再试试。')
+        return
+      }
+    }
+    if (action === 'plant' && !plantable(point)) {
+      hint('选一块远离铁轨的草地，树苗怕水。')
+      return
+    }
+    apply(stamp(point, action, amount))
+    complete()
+  }
+  function ready() {
+    return !ride && !frame.moving
+  }
+  function finishGesture(cancel = false) {
+    if (!drag) return
+    clearTimeout(drag.timer)
+    const d = drag
+    drag = null
+    if (d.stream) {
+      complete()
+      return
+    }
+    if (cancel) {
+      view.refresh()
+      wake()
+      return
+    }
+    if (d.moved && tool === 'rain') {
+      place(view.focus(d.lastX, d.lastY), 'rain')
+      return
+    }
+    if (d.edit) {
+      view.land.reset(world.edits)
+      apply(d.edit)
+      view.refresh(false)
+      wake()
+    } else if (!d.moved && d.train) {
+      setRide(true)
+    } else if (!d.moved && tool !== 'rotate' && d.point) place(d.point, tool)
+    else if (!d.moved) hint('拖动能旋转，选下方的工具可以直接捏山或挖湖。')
+  }
+  canvas.onpointerdown = (e) => {
+    if (!ready() || e.button !== 0 || drag) return
+    const x = e.clientX,
+      y = e.clientY,
+      point = view.focus(x, y)
+    canvas.setPointerCapture(e.pointerId)
+    view.beginStroke()
+    drag = { id: e.pointerId, x, y, lastX: x, lastY: y, point, train: tool === 'rotate' && view.trainAt(x, y) }
+    if (point && tool === 'rotate' && !drag.train) {
+      drag.timer = setTimeout(() => {
+        if (!drag) return
+        drag.sculpt = true
+        hint('捏住了！向上拔起山峰，向下压出湖水。')
+      }, 300)
+    }
+  }
+  canvas.onpointermove = (e) => {
+    const d = drag
+    if (!d || d.id !== e.pointerId) return
+    const x = e.clientX,
+      y = e.clientY,
+      dx = x - d.lastX,
+      dy = y - d.lastY
+    if (!d.moved && Math.hypot(x - d.x, y - d.y) < 5) return
+    clearTimeout(d.timer)
+    d.moved = true
+    d.lastX = x
+    d.lastY = y
+    if (tool === 'rain') return
+    if (!d.point || (tool === 'rotate' && !d.sculpt)) {
+      view.rotate((-dx * 4) / Math.min(canvas.clientWidth, canvas.clientHeight), dy * 0.006)
+    } else if (tool === 'sink' || tool === 'plant') {
+      const point = view.focus(x, y)
+      if (!point || (tool === 'plant' && !plantable(point))) return
+      if (!d.last || Math.hypot(...point.map((a, i) => a - d.last[i])) > 0.11) {
+        if (world.edits.length >= 160) {
+          hint('星球已经满了。撤回几笔就能继续。')
+          return
+        }
+        if (!d.stream) world.steps.push(world.edits.length)
+        d.last = point
+        d.stream = true
+        const edit = stamp(point, tool, -0.52)
+        world.edits.push(edit)
+        view.land.apply(edit)
+        if (tool === 'plant') view.refresh(false)
+        else view.reshape()
+      }
+    } else {
+      const amount = clamp((d.y - y) * 0.017 + (tool === 'raise' ? 0.38 : 0), -1.65, 1.85)
+      d.edit = stamp(d.point, 'raise', amount)
+      view.preview(d.edit)
+    }
+    if (!stepping)
+      stepping = requestAnimationFrame(() => {
+        stepping = 0
+        update()
+      })
+  }
+  canvas.onpointerup = (e) => {
+    if (drag?.id === e.pointerId) {
+      const stream = drag.stream
+      finishGesture()
+      if (stream) store()
+    }
+  }
+  canvas.onlostpointercapture = (e) => {
+    if (drag?.id === e.pointerId) {
+      finishGesture(true)
+      store()
+    }
+  }
+  canvas.onwheel = (e) => {
+    if (ready()) {
+      e.preventDefault()
+      view.zoom(e.deltaY * 0.0006)
+      wake()
+    }
+  }
+  canvas.onkeydown = (e) => {
+    if (!ready()) return
+    const dir = { ArrowRight: [0.15, 0], ArrowLeft: [-0.15, 0], ArrowUp: [0, 0.13], ArrowDown: [0, -0.13] }[e.key]
+    if (dir) {
+      e.preventDefault()
+      view.rotate(...dir)
+      wake()
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      const b = canvas.getBoundingClientRect()
+      place(view.focus(b.left + b.width / 2, b.top + b.height / 2), tool === 'rotate' ? 'raise' : tool)
+    }
+  }
+  for (const button of tools) button.onclick = () => select(button.dataset.tool)
+  el('undo').onclick = () => {
+    if (!ready()) return
+    world.edits.length = world.steps.pop() ?? 0
+    view.refresh()
+    store()
+    wake()
+    hint('退回上一步。')
+  }
+  el('day').onclick = () => {
+    world.sun = (world.sun + 1) % 3
+    sun()
+    store()
+    wake()
+    hint(
+      ['阳光从山脊上越过来。', '晚风带着橘子味。', color ? '你钓回来的月亮，今晚跟着火车。' : '今晚的星星都亮了。'][
+        world.sun
+      ],
+    )
+  }
+  function pin() {
+    if (!ready()) return
+    const pic = view.snapshot(true)
+    const image = pic.toDataURL('image/webp', 0.85)
+    if (image.length > 600000) {
+      hint('星球照片太大了，请再试一次。')
+      return
+    }
+    if (save(portrait, image)) hint('已把这一面留在首页「我的小宇宙」。')
+  }
+  el('save').onclick = el('keep').onclick = pin
+  el('restore').onclick = () => {
+    try {
+      localStorage.removeItem(portrait)
+      hint('首页已恢复原貌，这里的山和湖还在。')
+    } catch {
+      el('local').hidden = false
+    }
+  }
+  el('reset').onclick = () => {
+    if (ready() && confirm('重新生成地形？首页照片、星球名和来信都会保留。')) {
+      world.edits = []
+      world.steps = []
+      view.refresh()
+      store()
+      wake()
+      hint('回到了最初的山谷。')
+    }
+  }
+  function menu(open) {
+    el('sheet').hidden = !open
+    el('menu').setAttribute('aria-expanded', open)
+  }
+  document.addEventListener('click', (e) => menu(!!e.target.closest('#menu') && el('sheet').hidden))
+  function setRide(next) {
+    if (drag || (frame.moving && next)) return
+    ride = next
+    hold = false
+    speed = 1
+    beats = []
+    lastKind = ''
+    lastSeen = false
+    clearTimeout(echo)
+    clearTimeout(clearSignal)
+    el('echo').className = ''
+    el('pause').querySelector('span').textContent = '停车'
+    el('faster').textContent = '1 ×'
+    document.body.dataset.mode = ride ? 'ride' : 'edit'
+    title.textContent = ride ? '环星列车' : '捏一个星球'
+    for (const id of ['reset', 'keep', 'restore']) el(id).hidden = ride
+    view.pause(false)
+    view.setSpeed(1)
+    view.start(ride, quietMode)
+    hint(ride ? '下一站，自己捏的山谷。' : cues[tool])
+    wake()
+  }
+  el('board').onclick = () => setRide(true)
+  el('exit').onclick = () => setRide(false)
+  el('pause').onclick = () => {
+    hold = !hold
+    view.pause(hold)
+    el('pause').querySelector('span').textContent = hold ? '继续' : '停车'
+    hint(hold ? '停在这里，拍下窗外的风景。' : '列车继续向前。')
+    wake()
+  }
+  el('faster').onclick = () => {
+    speed = speed === 1 ? 1.7 : speed === 1.7 ? 0.55 : 1
+    el('faster').textContent = speed + ' ×'
+    view.setSpeed(speed)
+  }
+  let sound
+  function call(reply = false) {
+    try {
+      sound ??= new AudioContext()
+      if (sound.state === 'suspended') sound.resume()
+      const t = sound.currentTime,
+        gain = sound.createGain(),
+        wave = sound.createOscillator()
+      wave.frequency.value = reply ? 243 : 502
+      wave.frequency.exponentialRampToValueAtTime(reply ? 397 : 455, t + 0.34)
+      gain.gain.setValueAtTime(0.00001, t)
+      gain.gain.exponentialRampToValueAtTime(0.055, t + 0.07)
+      gain.gain.exponentialRampToValueAtTime(0.00001, t + 0.42)
+      wave.connect(gain)
+      gain.connect(sound.destination)
+      wave.start()
+      wave.stop(t + 0.44)
+    } catch {}
+  }
+  let beats = []
+  const cord = el('cord')
+  let startY
+  cord.onpointerdown = (e) => {
+    if (e.button !== 0 || !e.isPrimary) return
+    startY = e.clientY
+    cord.setPointerCapture(e.pointerId)
+  }
+  cord.onpointermove = (e) => {
+    if (startY !== undefined && cord.hasPointerCapture(e.pointerId)) {
+      cord.style.translate = '0 ' + clamp(e.clientY - startY, 0, 46) + 'px'
+    }
+  }
+  cord.onlostpointercapture = () => {
+    startY = undefined
+    cord.style.translate = ''
+  }
+  cord.onclick = () => {
+    call()
+    if (!free) {
+      hint('汽笛惊动了纸角后的小猫。点右上角菜单，去网页背面。')
+      return
+    }
+    if (!frame.seen) {
+      hint('远处传来了回应。开到下一片开阔地，就能看见它。')
+      return
+    }
+    clearTimeout(echo)
+    beats.push(performance.now())
+    beats = beats.slice(-8)
+    hint('鸣笛 ' + beats.length + ' 下，等它回应。')
+    echo = setTimeout(() => {
+      const times = beats
+      beats = []
+      function answer(i) {
+        if (!ride || document.hidden) return
+        call(true)
+        el('echo').className = 'on'
+        clearTimeout(clearSignal)
+        clearSignal = setTimeout(() => (el('echo').className = ''), 175)
+        if (i + 1 < times.length) echo = setTimeout(() => answer(i + 1), times[i + 1] - times[i])
+        else hint('云鲸跟着你唱了 ' + times.length + ' 声。把这趟旅程印在车票上吧。')
+      }
+      answer(0)
+    }, 860)
+  }
+  function postcard() {
+    const photo = view.snapshot(false)
+    const card = document.createElement('canvas')
+    card.width = 1280
+    card.height = Math.round((1200 * photo.height) / photo.width) + 210
+    const c = card.getContext('2d')
+    c.fillStyle = '#fff5dc'
+    c.fillRect(0, 0, card.width, card.height)
+    c.fillStyle = '#062046'
+    c.fillRect(40, 40, 1200, card.height - 210)
+    if (sky.naturalWidth) {
+      c.save()
+      c.filter = ['none', 'hue-rotate(46deg) saturate(1.35)', 'brightness(.57)'][world.sun]
+      c.drawImage(sky, 40, 40, 1200, card.height - 210)
+      c.restore()
+    }
+    c.drawImage(photo, 40, 40, 1200, card.height - 210)
+    c.fillStyle = '#16254a'
+    c.font = '900 47px system-ui'
+    c.fillText(islandName + '  ·  ' + (ride ? '环星列车' : '掌心星球'), 60, card.height - 85, 855)
+    c.font = '600 25px system-ui'
+    c.fillText(
+      ride && frame.seen ? '云鲸陪我走过这一程。' : '不卜宇宙邮局  ✦  ' + new Date().toLocaleDateString(),
+      60,
+      card.height - 34,
+    )
+    c.fillStyle = '#b74724'
+    c.font = '700 29px system-ui'
+    c.textAlign = 'right'
+    c.fillText(ride ? '纪念车票  ✦  ' + Math.floor(frame.angle * 100) : '云鲸出逃记', 1210, card.height - 73)
+    const a = document.createElement('a')
+    a.download = islandName + (ride ? '·环星车票' : '·星球明信片') + '.png'
+    a.href = card.toDataURL()
+    a.click()
+    hint('画面已装进' + (ride ? '车票' : '明信片') + '。')
+  }
+  el('camera').onclick = el('ticket').onclick = postcard
+  el('meet').hidden = free
+  addEventListener('resize', () => {
+    view.resize()
+    wake()
+  })
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!el('sheet').hidden) menu(false)
+      else if (ride) setRide(false)
+    }
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) wake()
+    else {
+      clearTimeout(echo)
+      beats = []
+      sound?.suspend()
+    }
+  })
+  motion.onchange = () => {
+    quietMode = quiet()
+    wake()
+  }
+  canvas.addEventListener('webglcontextlost', () => (el('error').hidden = false))
+  sun()
+  select(tool)
+  store()
+  wake()
+  el('loading').hidden = true
+}
+try {
+  play()
+} catch (e) {
+  console.error(e)
+  el('loading').hidden = true
+  el('error').hidden = false
+}

@@ -856,7 +856,7 @@ test('no JavaScript: no inert controls and a usable article link',async t=>{
   assert.equal(await p.locator('.home-links a[href="#haven"]:visible').count(),0);
   await p.click('.cta');
   await p.waitForURL(url+'games/');
-  assert.equal(await p.locator('#arcade h3 a:visible').count(),7);
+  assert.equal(await p.locator('#arcade h3 a:visible').count(),8);
   assert.equal(await p.locator('.port :is(.portal,button):visible').count(),0);
   await p.goto(url+'play/');
   await p.waitForURL(url+'games/');
@@ -994,7 +994,7 @@ test('home keeps three picks and one surprise link that skips the last stop',asy
   assert.deepEqual(await p.locator('#nav a').allTextContents(),['首页','游乐场','星际电台','随笔','关于我']);
   assert.equal(await p.locator('.launchpad a').count(),3);
   assert.equal(await p.locator('#universe,.portal,a[href="/play/"]').count(),0);
-  const stops=['/games/neon-overpass/?play','/binary/?play','/radio/','/play/black-hole/','/play/galaxy/','/play/particles/','/play/moon/'];
+  const stops=['/games/neon-overpass/?play','/binary/?play','/radio/','/play/black-hole/','/play/galaxy/','/play/particles/','/play/moon/','/play/whale/'];
   for(const last of stops){
     await p.evaluate(last=>sessionStorage.setItem('bubu:last-stop',last),last);
     await p.reload();
@@ -1013,7 +1013,7 @@ test('home keeps three picks and one surprise link that skips the last stop',asy
   assert.equal(await p.getAttribute('#by-mood .feature h3 a','href'),stops[6]);
   const groups=()=>p.locator('#by-mood section').evaluateAll(groups=>groups.map(group=>
     [...group.querySelectorAll('h3 a')].map(a=>a.pathname+a.search)));
-  const expected=[[stops[0],stops[3]],[stops[4],stops[5]],[stops[1],stops[2]]];
+  const expected=[[stops[0],stops[3]],[stops[4],stops[5],stops[7]],[stops[1],stops[2]]];
   assert.deepEqual(await groups(),expected);
   await p.click('#relax ~ .row:last-child .bookmark');
   await p.click('#rush + .row .bookmark');
@@ -1408,24 +1408,24 @@ test('a long press makes a cat firework and a clean photo survives immersive mod
   assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
 });
 
-test('surprise links exhaust all seven destinations and skip motion on request',async t=>{
+test('surprise links exhaust all eight destinations and skip motion on request',async t=>{
   const p=await open(t,{reducedMotion:'reduce'});
   // Stop at the destination URL so a shuffle never starts the game or the radio.
   await p.route('**/*',r=>{
     const path=new URL(r.request().url()).pathname;
     if(!r.request().isNavigationRequest()||path==='/games/'||path==='/')return r.continue();
-    // Match the transition opt-in of all seven destinations so Chrome can complete navigation.
+    // Match the transition opt-in of all eight destinations so Chrome can complete navigation.
     return r.fulfill({contentType:'text/html',body:'<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style><p>Arrived</p>'});
   });
   const stops=new Set();
-  for(let i=0;i<7;i++){
+  for(let i=0;i<8;i++){
     await p.goto(i%2?url:url+'games/');
     const next=await p.locator('[data-surprise]').evaluate(link=>link.href);
     await p.click('[data-surprise]');
     await p.waitForURL(next);
     stops.add(next);
   }
-  assert.equal(stops.size,7);
+  assert.equal(stops.size,8);
   await p.emulateMedia({reducedMotion:'no-preference'});
   await p.goto(url+'games/');
   const next=await p.locator('.portal').evaluate(link=>link.href);
@@ -1501,13 +1501,13 @@ test('a short sky message round-trips through a fragment without executing marku
   assert.equal(await p.getAttribute('.toy','data-count'),'0');
 });
 
-test('all seven activities, recent filter and saved star survive a round trip',async t=>{
+test('all eight activities, recent filter and saved star survive a round trip',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
   await p.goto(url);
   assert.equal(await p.isVisible('#continue-play'),false);
   await p.goto(url+'games/');
   const titles=()=>p.locator('#arcade .row:visible h3').allTextContents();
-  assert.deepEqual(await titles(),['把月亮钓回家','霓虹超车','黑洞吞噬','创造星系','粒子沙盒','双星邮局','星际电台']);
+  assert.deepEqual(await titles(),['把月亮钓回家','霓虹超车','黑洞吞噬','创造星系','粒子沙盒','捏一个星球','双星邮局','星际电台']);
   await p.goto(url+'play/galaxy/#seed=7');
   await p.click('#name-star');
   await p.fill('#star-name','一颗糖');
@@ -1821,4 +1821,76 @@ test('moon trip can retry a failed scene and play without local storage',async t
   await p.waitForSelector('[data-tab="0"][aria-current=true]');
   await p.click('#action');
   await p.waitForSelector('#print[open]');
+});
+
+test('backstage releases a whale, rides through a saved planet and sends a keepsake home', async t => {
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  const loaded=[];
+  p.on('request',r=>loaded.push(new URL(r.url()).pathname));
+  await p.goto(url);
+  const old=await p.evaluate(()=>localStorage.getItem('bubu:haven:v1'));
+  assert.ok(old);
+  assert.ok(!loaded.some(path=>path.includes('/whale/')||path.includes('three.module')));
+  const tap=selector=>p.locator(selector).tap();
+  await tap('#paper-tab');
+  await tap('#letgo');
+  assert.match(await p.innerText('#stage-line'),/星灯/);
+  await tap('#windup');
+  await tap('#breeze');
+  assert.ok(await p.locator('#rig[data-wind]').count());
+  await tap('#bulb');
+  await tap('#letgo');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:whale:free')),'1');
+  await tap('#cue-strip a');
+  await p.waitForURL(url+'play/whale/#free');
+  await p.waitForSelector('#loading',{state:'hidden'});
+  assert.equal(await p.isVisible('#error'),false);
+  const edits=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1')).edits.length);
+  await tap('[data-tool=raise]');
+  await p.touchscreen.tap(197,413);
+  assert.equal(await edits(),1);
+  await tap('#undo');
+  assert.equal(await edits(),0);
+  await tap('[data-tool=sink]');
+  await p.touchscreen.tap(198,412);
+  await tap('#save');
+  assert.match(await p.innerText('#hint'),/留在首页/);
+  await p.reload();
+  await p.waitForSelector('#loading',{state:'hidden'});
+  assert.equal(await edits(),1);
+  await tap('#board');
+  await tap('#faster');
+  await p.getByText(/是那条云鲸/).waitFor({timeout:20000});
+  await tap('#cord');
+  await p.getByText(/云鲸跟着你唱了 1 声/).waitFor();
+  await tap('#pause');
+  const card=p.waitForEvent('download');
+  await tap('#ticket');
+  assert.match((await card).suggestedFilename(),/车票\.png$/);
+  await tap('#exit');
+  await tap('.back');
+  await p.waitForURL(url+'#haven');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:haven:v1')),old);
+  assert.equal(await p.getAttribute('#continue-play','href'),'/play/whale/');
+  assert.ok((await p.evaluate(()=>localStorage.getItem('bubu:whale:portrait'))).startsWith('data:image/'));
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});
+
+test('the backstage stays usable with storage disabled and WebGL unavailable',async t=>{
+  const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce'});
+  await p.addInitScript(()=>{
+    Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}});
+    const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(k,...args){return k==='webgl2'?null:get.call(this,k,...args)};
+  });
+  await p.goto(url+'#backstage');
+  await p.click('#bulb');
+  await p.click('#letgo');
+  await p.click('#cue-strip a');
+  await p.waitForSelector('#error');
+  assert.ok(await p.isVisible('#error a'));
+  await p.click('#error a');
+  await p.waitForSelector('#rig:visible');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.getAttribute('#paper-tab','aria-expanded'),'false');
 });

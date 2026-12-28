@@ -20,6 +20,8 @@
 
 想在星球上住一晚，就去[把月亮钓回家](https://kuku940.github.io/play/moon/)。拍下云鲸、营火或晚霞，用那束光当鱼饵。回家以后，把钓到的月亮放进池塘试试。
 
+在[首页右下角](https://kuku940.github.io/#backstage)把星灯拖到云鲸胸前，拉动红杆。再去[捏一个星球](https://kuku940.github.io/play/whale/)，让小火车穿过你造的山谷。看见熟悉的橙色帐篷时，试着拉响汽笛。
+
 **来点刺激**
 
 - [霓虹超车](https://kuku940.github.io/games/neon-overpass/)　开上落日大桥。第三段开始，试试先打掉领队，看看另一列的重装车会怎样。
@@ -80,6 +82,7 @@ npm run dev
 | 首页云鲸、太空猫与营地 | [横幅](src/Banner.astro)、[太空猫作息](src/components/Dream.astro)、[昼夜与天象](src/sky/calendar.mjs)、[页脚营地](src/components/Camp.astro) |
 | 首页推荐与游乐场 | [首页卡片](src/Launchpad.astro)、[玩法目录](src/play/catalog.ts)、[游乐场](src/pages/games/index.astro) |
 | 月背末班车 | [车站](src/pages/play/vending.astro)、[商品](src/vending/products.ts)、[演出](src/vending/effects.ts) |
+| 云鲸出逃记 | [幕后机关](src/whale/Backstage.astro)、[地形与水路](src/whale/world.mjs)、[车厢与相机](src/whale/scene.js)、[触控与存档](src/whale/game.js) |
 | 我的小宇宙 | [明信片与回礼](src/haven/world.mjs)、[星球绘制](src/haven/paint.ts)、[浏览器存档](src/haven/visit.ts) |
 | 宇宙奇遇 | [概率和冷却时间](src/surprises/chance.mjs)、[触发与退出](src/surprises/visit.ts)、[五场动画](src/surprises/scenes.ts) |
 | 关于我 | [航行轨迹](src/pages/about.astro)、[宇航员证](src/components/CrewCard.astro) |

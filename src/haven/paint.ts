@@ -1,7 +1,7 @@
 // One illustration for both the responsive front page and the printed postcard.
 import {skyNames} from './world.mjs';
 type Brush=CanvasRenderingContext2D;
-export type Scene={moonColor?:string,sky:number,dawn?:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
+export type Scene={model?:HTMLImageElement,moonColor?:string,sky:number,dawn?:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
 const ink='#182353',ivory='#fff5cf',gold='#ffcf55',orange='#ff7045',pink='#ff9ba1',mint='#75f0cf';
 const colors=[
   ['#0d1745','#15668a','#61d7bc','#ffe4ad'],
@@ -301,7 +301,10 @@ export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,pri
       }
     });
   }
-  at(c,cx,cy,scale,0,()=>globe(c,s,t,angle));
+  const model=s.model;
+  if(model?.naturalWidth){
+    at(c,cx,cy,scale,angle,()=>c.drawImage(model,-137,-137,274,274))
+  }else at(c,cx,cy,scale,0,()=>globe(c,s,t,angle));
   if(print){
     c.fillStyle=ink;c.textAlign='center';c.font='bold 15px system-ui';
     c.fillText(skyNames[s.sky],w/2,h-13);

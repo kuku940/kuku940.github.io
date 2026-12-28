@@ -13,7 +13,8 @@ export const stations=[
   {id:'binary',mood:'relax',name:'双星邮局',href:'/binary/',hint:'借双星的引力，寄出一架纸飞机。'},
   {id:'radio',mood:'relax',name:'星际电台',href:'/radio/',hint:'转动旋钮，听听谁在银河那头。'}
 ] as const;
-export const activities=[...stations,...toys.map(toy=>({...toy,href:playUrl(toy)})),moonTrip];
+export const whaleTrip={id:'whale',mood:'create',name:'捏一个星球',href:'/play/whale/',hint:'捏出山川和湖泊，再坐小猫的环星列车兜一圈。'} as const;
+export const activities=[...stations,...toys.map(toy=>({...toy,href:playUrl(toy)})),moonTrip,whaleTrip];
 export const race='/articles/neon-overpass.html';
 export const destinations=[launchUrl(race),...activities.map(a=>launchUrl(a.href))];
 export const galaxyKey='bubu:my-galaxy:v1';

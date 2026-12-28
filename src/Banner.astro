@@ -1,4 +1,5 @@
 ---
+import Backstage from './whale/Backstage.astro';
 import { Shuffle, Sparkle, ArrowUpRight } from '@lucide/astro';
 import Wanderer from './sky/Wanderer.astro';
 import Horizon from './sky/Horizon.astro';
@@ -25,6 +26,7 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
 <Margins/>
 {home ?
   <section class="wrap banner home">
+    <div class="home-front">
     <div class="scene-art">
       <div class="cat-frame">
         <img {...cat} fetchpriority="high"/>
@@ -64,6 +66,8 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
       </div>
       <a class="camp-link" href="#haven"><span>我的小宇宙 <ArrowUpRight size={15}/></span></a>
     </div>
+    </div>
+    <Backstage/>
   </section> :
   <section class:list={['wrap','chapter','art-'+section]}>
     {planet ? <Planet name={planet} banner/> :

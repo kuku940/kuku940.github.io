@@ -661,3 +661,12 @@ body:has(dialog[open]) {
     padding-inline: 4px;
   }
 }
+.fine a {
+  display: inline-block;
+  background:#142849;
+  color:#fff9df;
+  padding:10px 15px;
+  text-decoration:none;
+  border-radius:28px;
+  font-weight:700;
+}

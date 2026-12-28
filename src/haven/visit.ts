@@ -1,3 +1,4 @@
+import {portrait} from '../whale/world.mjs';
 import {dayOf,skyNames,skyOf,skyIds,stops,restore,key,reply,post,openLetter,gifts} from './world.mjs';
 import {activities,launchUrl,race,galaxyKey} from '../play/catalog';
 import {colors as moonColors,readHome,resumeMoon,homeKey} from '../moon/state.mjs';
@@ -16,6 +17,16 @@ let world=restore(null),day=dayOf(),scene:Scene,persistent=true;
 let width=0,height=0,angle=0,time=0,visible=false,last=0,frame=0,timer=0,dirty=true;
 let detail=2,slow=0,dragFrame=0;
 let page='',picked=-1;
+let model:HTMLImageElement|undefined;
+function loadModel(){
+  let url;
+  try{url=localStorage.getItem(portrait)}catch{}
+  if(!url || url.length>600000 || !/^data:image\/(webp|png);base64,/.test(url)){model=undefined;return}
+  if(model?.src===url)return;
+  const image=new Image();
+  image.onload=()=>{if(scene){scene.model=image;paint()}};
+  image.src=url;model=image;
+}
 function read(){
   if(!persistent)return;
   try{
@@ -88,7 +99,7 @@ function update(){
   const ready=!!world.pending&&world.pending.day<day;
   const caught=readHome()?.caught;
   const moonColor=caught==null?undefined:moonColors[caught];
-  scene={moonColor,sky:currentSky(),dawn:morning(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
+  scene={model,moonColor,sky:currentSky(),dawn:morning(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
   get('time').textContent=(now.getMonth()+1)+' 月 '+now.getDate()+' 日';
   get('.skyline span').textContent=skyNames[scene.sky];
   get('#rename b').textContent=world.name;
@@ -123,7 +134,7 @@ function update(){
   paint();
 }
 function refresh(){
-  read();update();
+  loadModel();read();update();
   if(dialog.open&&page!=='naming'&&page!=='letter')inbox();
 }
 function show(next:string,title:string){
@@ -216,7 +227,7 @@ spin.onlostpointercapture=()=>{
   if(detail!==2){detail=2;resize()}
 };
 spin.onclick=e=>{
-  if(e.detail===0||!moved){angle+=Math.PI/4;paint()}
+  if(e.detail===0||!moved)get<HTMLAnchorElement>('#sculpt').click();
 };
 spin.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
@@ -265,5 +276,5 @@ document.addEventListener('bubu:keepsake',event=>{
   paint();
 });
 addEventListener('storage',event=>{
-  if(!event.key||event.key===key||event.key===homeKey||event.key.startsWith(keepsakeKey)||event.key.startsWith('bubu:recent:'))refresh();
+  if(!event.key||event.key===portrait||event.key===key||event.key===homeKey||event.key.startsWith(keepsakeKey)||event.key.startsWith('bubu:recent:'))refresh();
 });

@@ -1,0 +1,99 @@
+<div id="rig" hidden>
+  <div id="ropes">
+    <i></i><i></i>
+    <img alt="背着帐篷的云鲸" width="896" height="300" draggable="false" />
+    <span id="heart">✦</span>
+  </div>
+  <div id="gust"></div>
+  <button id="breeze" aria-label="转动风扇，改变风速" title="风扇">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" stroke="#edb661" stroke-width="4" fill="#23182aba"/>
+      <g>{[0,90,180,270].map(a=><path transform={'rotate('+a+' 50 50)'} d="M49 51Q26 32 41 15Q52 4 75 22Q88 37 49 51" fill="#e39136" stroke="#ffda8b" stroke-width="2"/>)}</g>
+      <circle cx="50" cy="50" r="10" fill="#ffda8b" stroke="#90451f" stroke-width="3"/>
+    </svg>
+  </button>
+  <button id="windup" title="拖动摇柄" aria-label="转动黄铜摇柄，升降云鲸">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <circle cx="50" cy="50" r="35" stroke="#632c14" stroke-width="15" fill="#422719"/>
+      <circle cx="50" cy="50" r="36" stroke="#ffbc4f" stroke-dasharray="6 7" stroke-width="13"/>
+      <circle cx="50" cy="50" r="31" stroke="#fbdf79" stroke-width="3"/>
+      <path d="M50 50L80 19" stroke="#9c4a16" stroke-width="14"/><path d="M50 49L80 19" stroke="#ffc76d" stroke-width="9"/>
+      <circle cx="50" cy="50" r="9" stroke="#8e4c1c" stroke-width="3" fill="#fff3a8"/>
+      <circle cx="80" cy="19" r="12" fill="#f9742e" stroke="#ffe79f" stroke-width="3"/>
+    </svg>
+  </button>
+  <button id="bulb" title="把星灯借给鲸鱼" aria-label="把星灯放进云鲸胸口">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 5L65 32L96 38L74 61L78 92L50 78L21 92L26 61L4 38L35 32Z" stroke-linejoin="round" stroke="#fff6ce" stroke-width="5" fill="#ffb924"/>
+      <path d="M50 24L59 46L77 51L58 58L50 76L42 57L23 51L42 45Z" fill="#fffad3"/>
+    </svg>
+  </button>
+  <button id="letgo" title="放飞" aria-label="拉红杆放飞云鲸"><i></i></button>
+</div>
+<div id="curl" hidden></div>
+<button hidden id="paper-tab" title="掀开网页的背面" aria-label="掀开网页的背面" aria-controls="rig" aria-expanded="false"><span>✦</span></button>
+<div id="cue-strip" hidden>
+  <span id="stage-line" role="status"></span>
+  <a href="/play/whale/">捏个星球 <span>→</span></a>
+</div>
+<script>
+  import './backstage.js'
+</script>
+<style is:global>
+.home-front{border-radius:inherit;position:relative}
+.home :is(#paper-tab,#rig,#cue-strip,#curl)[hidden]{display:none}
+#paper-tab{position:absolute;bottom:0;right:0;width:clamp(49px,6.5cqw,74px);height:auto;aspect-ratio:1;touch-action:none;cursor:grab;z-index:6;background:linear-gradient(135deg,transparent 39%,#5a241455 49%,#ffe6a7 50%,#fff7d5 58%,#eb9742 72%,#452216 74%,#171629 88%);border-bottom-right-radius:inherit;filter:drop-shadow(0 -2px 4px #ffce7044)}
+#paper-tab span{position:absolute;left:54%;top:41%;font-size:clamp(18px,2.5cqw,28px);color:#97410d}
+#paper-tab:is(:focus-visible,:hover){transform:scale(1.08);transform-origin:bottom right}
+.home[data-peeled] #paper-tab{background:#192446de;color:#fff8dc;border-radius:100%;width:40px;bottom:auto;top:8px;right:9px;cursor:pointer;border:1px solid #ffdfa681}
+.home[data-peeled] #paper-tab span{position:static;color:inherit;font:26px/1 system-ui}
+#rig,#curl{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+#rig{z-index:-1;background-color:#0a2031;background-size:100% 100%;isolation:isolate}
+.home[data-fold] .home-front{pointer-events:none;clip-path:var(--edge-cut)}
+.home[data-fold] #curl{pointer-events:none;overflow:hidden}
+#curl:before{content:"";position:absolute;inset:0;clip-path:var(--edge-cut);background:linear-gradient(to right bottom,transparent calc(var(--q)*.5 - 3% - var(--curl-size)),#38211470 calc(var(--q)*.5 - 2% - var(--curl-size)),#ffe09a calc(var(--q)*.5 - 1.5% - var(--curl-size)),#fffae8 calc(var(--q)*.5 + 1%),#bd713d calc(var(--q)*.5 + 5% + var(--curl-size)),#512618 calc(var(--q)*.5 + 13% + var(--curl-size)))}
+#curl{filter:drop-shadow(6px 10px 9px #190906ab)}
+.home-front .cloud-whale{translate:0 var(--lift,0);rotate:var(--roll,0deg)}
+.home[data-fold] .home-front .scene-art{filter:brightness(var(--light,1))}
+#rig button{position:absolute;width:max(44px,8%);height:auto;aspect-ratio:1;touch-action:none;cursor:pointer;filter:drop-shadow(0 3px 3px #2d1304)}
+#rig button:is(:hover,:focus-visible){filter:drop-shadow(0 0 6px #ffcb52)}
+#rig svg{display:block;width:100%;overflow:visible;pointer-events:none}
+#rig i{position:absolute}
+#ropes{position:absolute;width:51%;top:23%;left:23%;transform-origin:48% 0;pointer-events:none}
+#ropes img{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 10px #0007)}
+#ropes i,#bulb:before{background:repeating-linear-gradient(45deg,#b8641c 0 2px,#ffd58a 2px 4px,#73401e 4px 6px);width:clamp(2px,.38cqw,5px);height:120cqw;left:34%;bottom:81%;box-shadow:1px 0 4px #361700}
+#ropes i+i{left:73%;bottom:66%}
+#ropes i:after{content:"";position:absolute;left:50%;bottom:0;translate:-50% 42%;width:1.7cqw;aspect-ratio:1;background:#734420;border:.4cqw solid #ffbf58;border-radius:100%}
+#heart{position:absolute;left:32%;top:49%;translate:-50% -50%;font:6cqw/1 Georgia;color:#f89a28;text-shadow:0 0 4px white,0 0 13px #ffb52c}
+#rig[data-lit] #heart{color:#fffede;text-shadow:0 0 5px #ff9f21,0 0 18px #ff9f21,0 0 46px orange}
+#rig[data-lit] #ropes img{filter:drop-shadow(0 0 1.4cqw #ffcb52)}
+#rig #bulb{left:77%;top:9%;width:max(44px,6.6%);filter:drop-shadow(0 0 10px #ffb212);cursor:grab}
+#bulb:before{content:"";position:absolute;bottom:95%;left:49%}
+#bulb.dragging:before,#rig[data-lit] #bulb,#rig[data-free] #bulb,#rig[data-free] #ropes i,#rig[data-free] #heart{display:none}
+#rig #breeze{left:12%;bottom:15%}
+#rig #letgo{left:48%;bottom:15%;background:linear-gradient(#f3b44e,#7a3b18) center bottom/95% 23% no-repeat}
+#letgo i{bottom:12%;left:45%;width:10%;height:68%;background:linear-gradient(to right,#e4892a,#ffe185,#713011);transform-origin:bottom;rotate:22deg;transition:rotate .27s}
+#letgo i:after{content:"";position:absolute;top:-20%;left:50%;translate:-50%;width:410%;aspect-ratio:1;background:radial-gradient(circle at 35% 23%,#fff,#ff8054 16%,#ff361d 40%,#9a1912 70%);border-radius:50%;border:1px solid #ffb579}
+#letgo:active i,#rig[data-free] #letgo i{rotate:-45deg}
+#rig #windup{left:62%;bottom:13%;touch-action:none;cursor:grab}
+#rig #windup svg{rotate:var(--turn,0deg)}
+.home:not([data-onscreen]) #rig *{animation-play-state:paused!important}
+#rig[data-wind] #breeze g{transform-origin:50% 50%;animation:fan-spin var(--period) linear infinite}
+#rig[data-wind] #gust{position:absolute;inset:9% 7% 10% 15%;background:repeating-radial-gradient(ellipse at 10% 60%,transparent 0 12%,#fff4af66 13% 13.4%,transparent 14% 20%);background-size:73px 15px;mask-image:linear-gradient(-25deg,#0000 32%,#000 38%,#0000 44%);animation:wind-drift var(--period) linear infinite}
+@keyframes wind-drift{to{background-position:73px 0}}
+@keyframes fan-spin{to{transform:rotate(360deg)}}
+#cue-strip{position:absolute;top:calc(100% + 5px);color:var(--ink);width:100%;font-size:clamp(12px,1.6cqw,16px);display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding-left:5px}
+#cue-strip a{border-radius:30px;padding:8px 15px;white-space:nowrap;background:#ffda60;color:#142041;font-weight:750}
+.home[data-peeled]{margin-bottom:max(0px,50px - 6.4vw)}
+@media(max-width:700px){
+ #ropes{top:30%;left:14%;width:55%}
+ #rig{background-size:135% 100%;background-position:85% 50%}
+ #rig #bulb{left:72%;top:10%}
+ #rig #breeze{left:9%}
+ #rig #windup{left:61%}
+ #rig #letgo{left:43%}
+ #cue-strip a{padding:8px}
+ .home[data-peeled]{margin-bottom:32px}
+}
+@media(prefers-reduced-motion:reduce){#rig[data-wind] :is(#gust,#breeze g){animation:none}}
+</style>
