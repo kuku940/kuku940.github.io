@@ -23,7 +23,7 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
 ---
 <Margins/>
 {home ?
-  <section class="banner home">
+  <section class="wrap banner home">
     <div class="scene-art">
       <div class="cat-frame">
         <img {...cat} fetchpriority="high"/>
@@ -31,19 +31,36 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
         <CatWave/>
         <Dream/>
       </div>
+      <svg class="camp-trail" viewBox="0 0 310 120" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="trail-light">
+            <stop stop-color="#ffae40" stop-opacity="0"/><stop offset=".28" stop-color="#ffe08c"/>
+            <stop offset=".68" stop-color="#ffca4d"/><stop offset="1" stop-color="#ffbd44" stop-opacity="0"/>
+          </linearGradient>
+          <path id="camp-route" d="M12 116C7 61 156 92 116 50C79 11 134 0 222 48Q269 74 307 62"/>
+        </defs>
+        <g stroke="url(#trail-light)">
+          <use href="#camp-route" stroke-width="5" opacity=".32" style="filter:blur(3px)"/>
+          <use href="#camp-route" stroke-width="1.7"/>
+          <use href="#camp-route" stroke-width=".8" transform="translate(3 -1) scale(.97 .96)"/>
+        </g>
+        <use class="ember" href="#camp-route" stroke="#fff4b0" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 380"/>
+      </svg>
+      <Horizon/>
     </div>
-    <Horizon/>
+    <img class="cloud-whale" src="/orbits/cloud-whale.webp" width="1792" height="601"
+      srcset="/orbits/cloud-whale-small.webp 896w, /orbits/cloud-whale.webp 1792w"
+      sizes="(max-width: 860px) 92vw, (max-width: 1300px) 86vw, 1120px"
+      fetchpriority="high" alt="一头闭着眼睛的白鲸游过云海，背上载着帐篷、篝火和小邮筒"/>
     <Visitor/>
-    <div class="wrap">
+    <div class="home-links">
       <div class="intro">
         <Greeting class="hello" aria-hidden="true"/>
         <h1>{title}</h1>
         <p>宇宙游乐园</p>
-        <div class="home-links">
-          <a class="cta" data-surprise href="/games/">随便玩玩 <Shuffle size={18}/></a>
-          <a href="#haven">我的小宇宙 <ArrowUpRight size={18}/></a>
-        </div>
+        <a class="cta" data-surprise href="/games/"><Shuffle size={18}/>随便玩玩</a>
       </div>
+      <a class="camp-link" href="#haven"><span>我的小宇宙 <ArrowUpRight size={15}/></span></a>
     </div>
   </section> :
   <section class:list={['wrap','chapter','art-'+section]}>

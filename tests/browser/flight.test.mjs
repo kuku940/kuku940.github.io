@@ -766,7 +766,7 @@ test('data saving skips animation and media errors leave the original cover usab
   assert.ok(await p.locator('.home-links .cta').isVisible());
 });
 
-test('cat cover, favicon and project links fit mobile and desktop',async t=>{
+test('cat, cloud whale, favicon and project links fit mobile and desktop',async t=>{
   const p=await open(t,{viewport:{width:390,height:844}});
   const requests=[];
   p.on('request',r=>{if(r.url().includes('/scene.'))requests.push(r.url())});
@@ -777,10 +777,17 @@ test('cat cover, favicon and project links fit mobile and desktop',async t=>{
   assert.ok(await p.locator('.scene-art img').evaluate(img=>img.naturalWidth>1000));
   assert.deepEqual(await p.locator('.launchpad a').evaluateAll(links=>links.map(a=>a.pathname)),
     ['/games/neon-overpass/','/binary/','/radio/']);
+  const whale=p.locator('.cloud-whale');
+  await whale.evaluate(img=>img.decode());
   for(const width of [320,390,620,701,820,1280]){
     await p.setViewportSize({width,height:800});
     assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),String(width));
     const hero=await p.locator('.banner').boundingBox();
+    const fin=await whale.boundingBox();
+    const title=await p.locator('#today').boundingBox();
+    assert.ok(fin.y+fin.height>hero.y+hero.height && fin.y+fin.height<title.y,String(width));
+    await p.locator('.camp-link').click({trial:true});
+    await p.locator('.home-links .cta').click({trial:true});
     const card=await p.locator('.launchpad a').nth(1).boundingBox();
     assert.ok(card.x+card.width<=hero.x+hero.width+1);
     assert.ok(hero.height<=hero.width);

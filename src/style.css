@@ -115,13 +115,8 @@ nav a[aria-current]::after {
 #choices label input:checked::before { transform:translateX(15px) }
 #choices input:focus-visible { outline:2px solid var(--accent)!important }
 #mobile { display:none }
-.banner .wrap { display:flex;align-items:center;min-height:248px }
-.intro { max-width:46%;padding-block:24px }
 .kicker { font:italic 900 15px/1.4 Arial,sans-serif;gap:9px }
 .kicker svg { color:var(--pop);stroke:var(--display);stroke-width:2.3px }
-.banner h1 { font-size:46px;margin-top:8px;line-height:1.25;font-weight:900 }
-.home h1 { font-size:86px; -webkit-text-stroke:2px; margin:12px 0 8px;text-shadow:0 5px 0 #04133844;transform:skew(-4deg) }
-.intro p { font-size:22px;font-weight:600 }
 .cta { width:fit-content;gap:20px; padding:10px 22px; font-size:16px; font-weight:750; margin-top:30px; border-radius:99px; background:var(--pop); border:2px solid var(--pop);color:var(--edge);box-shadow:0 3px #0002 }
 .cta:hover { transform:translate(-1px,-2px);color:var(--edge);box-shadow:0 4px #0003 }
 .section { justify-content:space-between; margin-top:40px }
@@ -197,7 +192,6 @@ dialog section a { display:block;padding:9px 0;overflow-wrap:anywhere }
 [data-index] form {position:sticky;top:0;background:var(--paper)}
 @media (max-width:1120px){
   .wrap { width:89% }
-  .home h1 { font-size:70px }
   .summary h3 { font-size:22px }
   nav { gap:28px }
 }
@@ -207,8 +201,6 @@ dialog section a { display:block;padding:9px 0;overflow-wrap:anywhere }
 }
 @media (max-width:860px){
   .wrap { width:92% }
-  .home h1 { font-size:58px }
-  .banner.home .wrap { min-height:335px }
   .row { grid-template-columns:34% 1fr }
   .no-cover { grid-template-columns:1fr }
   .summary p { font-size:15px }
@@ -229,12 +221,7 @@ dialog section a { display:block;padding:9px 0;overflow-wrap:anywhere }
   #mobile,#mobile[aria-expanded=true] svg:last-child { display:grid }
   #display-settings { margin:0 3px;width:35px;height:35px }
   nav.expanded { display:grid;position:absolute;top:58px;right:16px;width:176px;gap:2px;justify-items:start;padding:10px 22px;z-index:3 }
-  .banner .wrap { min-height:165px }
-  .banner h1 { font-size:28px }
-  .banner.home .wrap { min-height:282px }
-  .home h1 { font-size:44px; -webkit-text-stroke:1px;margin:8px 0 4px }
   .kicker { font-size:12px;gap:6px }
-  .intro p { font-size:17px }
   .cta { padding:8px 14px;gap:10px;font-size:14px;margin-top:20px }
   .browse>:is(button,a) {padding-inline:10px;font-size:14px}
   .section { margin-top:26px }
@@ -252,17 +239,8 @@ dialog section a { display:block;padding:9px 0;overflow-wrap:anywhere }
   .shore-links span {grid-column:1/-1;font-weight:700}
   .shore-links a {min-height:30px}
 }
-@media (max-width:520px){
-
-  .home .intro { max-width:100%;padding-top:26px }
-  .home h1 { font-size:46px }
-  .home .cta { margin-top:16px }
-}
 @media(max-width:360px){
   .tools .shelf,.tools #open { width:30px }
-  .home .intro { padding-top:18px }
-  .home h1 { font-size:40px }
-  .home .cta { padding:7px 9px;gap:5px;margin-top:10px }
 }
 @media (prefers-reduced-motion:no-preference){
   html { scroll-behavior:smooth }
