@@ -51,13 +51,13 @@ full.onclick=async()=>{
     if(document.fullscreenElement)await document.exitFullscreen();
     else {
       await stage.requestFullscreen();
-      await orientation?.lock?.('landscape').catch(()=>{});
+      if(!daily)await orientation?.lock?.('landscape').catch(()=>{});
     }
   }catch{full.hidden=true}
   stage.querySelector('iframe')?.focus();
 };
 document.addEventListener('fullscreenchange',()=>{
-  if(!document.fullscreenElement)orientation?.unlock?.();
+  if(!daily&&!document.fullscreenElement)orientation?.unlock?.();
 });
 quit.onclick=()=>{
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});

@@ -20,7 +20,7 @@ const versions=releases[game.href as keyof typeof releases] ?? [];
   <article class="wrap game" data-game={game.href}>
     <a href="/games/" class="back"><ArrowLeft size={16}/>游乐场</a>
     <h1>{game.title}</h1>
-    <div id="stage">
+    <div id="stage" class:list={{neon}}>
       <img src={art} alt={game.title}/>
       <a class="cta" href={game.href} id="play"><Play size={20} fill="currentColor"/>立即游玩</a>
       <div id="controls" hidden>
@@ -68,6 +68,10 @@ h1 { font-size:32px;margin:14px 0 20px }
 #stage:not(.running) {border-radius:19px}
 #stage img { width:100%;height:100%;position:absolute;object-fit:cover }
 #play { position:relative;margin-top:0;box-shadow:0 0 0 4px var(--edge),0 6px 0 2px var(--edge) }
+#stage.neon #play { position:absolute;left:24%;top:64%;transform:translate(-50%,-50%);white-space:nowrap }
+@media(max-width:600px){
+  #stage.neon #play { font-size:14px;padding:8px 12px;gap:5px }
+}
 #controls:not([hidden]) { display:flex;align-items:center;width:100%;padding-inline:14px 2px;color:white }
 #controls strong { flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
 #controls button:hover { color:#ffdc36 }
