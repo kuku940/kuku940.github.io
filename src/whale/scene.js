@@ -181,6 +181,7 @@ export function build(canvas, world, moonColor) {
     moon.rotateZ(0.39)
     moon.scale.setScalar(Math.min(1, aspect * 1.2))
     dust.rotation.y = time * 0.002
+    if (!free) seen = false
     if (free && zoomTo && !seen && angle > encounter && mix >= 0.98 && railKind(land.height(a), a) !== 'tunnel') {
       seen = true
       meetingAt = time
@@ -226,11 +227,11 @@ export function build(canvas, world, moonColor) {
       ctx.drawImage(canvas, 0, 0, side, side)
       moon.visible = dust.visible = true
       resize()
+      renderer.render(stage, camera)
     } else {
       renderer.render(stage, camera)
       ctx.drawImage(canvas, 0, 0, side, square.height)
     }
-    renderer.render(stage, camera)
     return square
   }
   resize()

@@ -23,19 +23,46 @@ let p = 0,
   loaded = false,
   free = false,
   flight,
+  glide,
   lit = false
-try {
-  free = localStorage.getItem(key) === '1'
-} catch {}
 const next = strip.querySelector('a')
-function release(value) {
+function endFlight() {
+  flight?.cancel()
+  glide?.cancel()
+  flight = glide = null
+  puppet.hidden = free
+}
+function showRelease(value, flying = false) {
   free = value
-  stage.toggleAttribute('data-free', value)
+  if (!flying) endFlight()
+  if (free) {
+    lit = false
+    stage.removeAttribute('data-lit')
+    home.style.removeProperty('--light')
+  }
+  stage.toggleAttribute('data-free', free)
+  lever.disabled = free
   next.href = '/play/whale/' + (free ? '#free' : '')
+}
+function release(value, flying) {
+  showRelease(value, flying)
   try {
     localStorage.setItem(key, free ? '1' : '0')
   } catch {}
 }
+function syncRelease() {
+  try {
+    const value = localStorage.getItem(key) === '1'
+    if (value !== free) {
+      showRelease(value)
+      hint.textContent = value ? '上车追云鲸，或转动摇柄叫它回来。' : '它回来啦，再借它一颗星吧。'
+    }
+  } catch {}
+}
+addEventListener('storage', (e) => {
+  if (e.key === key || e.key === null) syncRelease()
+})
+addEventListener('pageshow', syncRelease)
 function fold(amount) {
   p = Math.max(0, Math.min(1, amount))
   if (!loaded && p > 0) {
@@ -62,8 +89,7 @@ function fold(amount) {
   stage.inert = p < 1
   if (p === 0) {
     stage.removeAttribute('data-wind')
-    flight?.cancel()
-    flight = null
+    endFlight()
   } else if (speed) stage.setAttribute('data-wind', '')
 }
 function settle(open) {
@@ -80,10 +106,7 @@ function settle(open) {
   home.toggleAttribute('data-peeled', open)
   if (!open && location.hash === '#backstage') history.replaceState(null, '', location.pathname + location.search)
   if (open) {
-    try {
-      free = localStorage.getItem(key) === '1' || free
-    } catch {}
-    release(free)
+    syncRelease()
     hint.textContent = free
       ? '上车追云鲸，或转动摇柄叫它回来。'
       : lit
@@ -153,11 +176,6 @@ function turn(value) {
   puppet.style.translate = '0 ' + -lift * 19 + '%'
   puppet.style.rotate = lift * 4 + 'deg'
   if (free) {
-    flight?.cancel()
-    flight = null
-    lit = false
-    stage.removeAttribute('data-lit')
-    home.style.removeProperty('--light')
     release(false)
     hint.textContent = '它听到摇柄声，游回来啦。再借它一颗星吧。'
     return
@@ -235,15 +253,12 @@ function launch() {
     hint.textContent = '阿嚏！先把发光的星灯放到云鲸胸口。'
     return
   }
-  if (free) {
-    turn(angle + 45)
-    return
-  }
-  release(true)
-  home.style.removeProperty('--light')
+  if (free) return
+  const flying = motion()
+  release(true, flying)
+  next.focus({ preventScroll: true })
   hint.textContent = '快看，它自己飞起来了！去捏颗星球，坐火车追上它。'
-  if (motion()) {
-    flight?.cancel()
+  if (flying) {
     flight = puppet.animate(
       [
         { transform: 'translate(0,0)' },
@@ -254,14 +269,15 @@ function launch() {
       { duration: 2450, fill: 'forwards', easing: 'ease-in-out' },
     )
     flight.onfinish = () => {
-      if (!p) return
+      if (!p || !free) return
+      puppet.hidden = true
       const img = front.cloneNode(false)
       img.className = ''
       img.alt = ''
       img.style.cssText =
         'pointer-events:none;position:fixed;top:5vh;left:0;width:min(64vw,760px);height:auto;z-index:1000'
       document.body.append(img)
-      const glide = img.animate(
+      glide = img.animate(
         [
           { transform: 'translate(106vw,0) rotate(8deg)' },
           { transform: 'translate(25vw,22vh) rotate(-8deg)' },

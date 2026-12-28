@@ -1847,19 +1847,19 @@ test('backstage releases a whale, rides through a saved planet and sends a keeps
   await p.waitForURL(url+'play/whale/#free');
   await p.waitForSelector('#loading',{state:'hidden'});
   assert.equal(await p.isVisible('#error'),false);
-  const edits=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1')).edits.length);
+  const expectEdits=n=>p.waitForFunction(expected=>JSON.parse(localStorage.getItem('bubu:whale:world:v1'))?.edits.length===expected,n);
   await tap('[data-tool=raise]');
   await p.touchscreen.tap(197,413);
-  assert.equal(await edits(),1);
+  await expectEdits(1);
   await tap('#undo');
-  assert.equal(await edits(),0);
+  await expectEdits(0);
   await tap('[data-tool=sink]');
   await p.touchscreen.tap(198,412);
   await tap('#save');
   assert.match(await p.innerText('#hint'),/留在首页/);
   await p.reload();
   await p.waitForSelector('#loading',{state:'hidden'});
-  assert.equal(await edits(),1);
+  await expectEdits(1);
   await tap('#board');
   await tap('#faster');
   await p.getByText(/是那条云鲸/).waitFor({timeout:20000});
@@ -1895,4 +1895,148 @@ test('the backstage stays usable with storage disabled and WebGL unavailable',as
   await p.waitForSelector('#rig:visible');
   await p.keyboard.press('Escape');
   assert.equal(await p.getAttribute('#paper-tab','aria-expanded'),'false');
+});
+
+test('whale menu shows only controls in bounds on phone, landscape and desktop', async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url+'play/whale/');
+  await p.waitForSelector('#loading',{state:'hidden'});
+  for(const [width,height] of [[390,844],[844,390],[320,568],[1366,768]]){
+    await p.setViewportSize({width,height});
+    await p.click('#menu');
+    const report=await p.locator('#sheet').evaluate(sheet=>{
+      const b=sheet.getBoundingClientRect();
+      return {
+        fits:b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight,
+        visible:[...sheet.children].filter(el=>el.getClientRects().length).map(el=>el.tagName)
+      };
+    });
+    assert.deepEqual(report,{fits:true,visible:['BUTTON','BUTTON','BUTTON','BUTTON','A']});
+    await p.keyboard.press('Escape');
+  }
+  await p.click('#board');
+  await p.click('#menu');
+  assert.equal(await p.locator('#sheet > :visible').count(),2);
+  await p.click('#sheet a');
+  await p.waitForSelector('#rig:visible');
+});
+
+test('whale stays away until deliberately recalled, even after closing or restoring the stage',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url+'#backstage');
+  await p.click('#bulb');
+  await p.click('#letgo');
+  assert.equal(await p.isVisible('#ropes img'),false);
+  assert.ok(await p.isDisabled('#letgo'));
+  await p.click('#paper-tab');
+  await p.click('#paper-tab');
+  assert.equal(await p.isVisible('#ropes img'),false);
+  await p.reload();
+  await p.click('#paper-tab');
+  assert.equal(await p.isVisible('#ropes img'),false);
+  await p.click('#windup');
+  assert.ok(await p.isVisible('#ropes img'));
+  assert.ok(await p.isVisible('#bulb'));
+  assert.equal(await p.getAttribute('#cue-strip a','href'),'/play/whale/');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.click('#bulb');
+  await p.click('#letgo');
+  await p.click('#paper-tab');
+  await p.waitForSelector('#rig',{state:'hidden'});
+  await p.click('#paper-tab');
+  await p.waitForSelector('#rig:visible');
+  assert.equal(await p.isVisible('#ropes img'),false);
+});
+
+test('whale saves preserve another tab’s strokes, light and undo groups',async t=>{
+  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  t.after(()=>context.close());
+  context.setDefaultTimeout(9000);
+  const p=await context.newPage(),q=await context.newPage();
+  // Register before the game. The second tab must miss the storage event itself.
+  await q.addInitScript(()=>window.addEventListener('storage',e=>e.stopImmediatePropagation()));
+  for(const tab of [p,q]){
+    await tab.goto(url+'play/whale/');
+    await tab.waitForSelector('#loading',{state:'hidden'});
+    await tab.click('[data-tool=raise]');
+  }
+  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1')));
+  for(const x of [171,200,230])await p.mouse.click(x,420);
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1'))?.edits.length===3);
+  const original=await state();
+  await q.waitForFunction(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1'))?.edits.length===3);
+  assert.ok(await q.isDisabled('#undo'));
+  await q.click('#day');
+  await q.waitForFunction(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1')).sun===1);
+  assert.deepEqual((await state()).edits,original.edits);
+  await p.waitForFunction(()=>document.body.dataset.time==='1');
+  await q.mouse.click(185,410);
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1')).edits.length===4);
+  await p.click('#undo');
+  await q.waitForFunction(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1')).edits.length===3);
+  // q missed the undo. Its own stale undo must not remove another stroke.
+  await q.click('#undo');
+  await q.getByText(/另一页刚改过地形/).waitFor();
+  await q.reload();
+  await q.waitForSelector('#loading',{state:'hidden'});
+  assert.deepEqual(await state(),{...original,sun:1});
+  await q.click('[data-tool=raise]');
+  await Promise.all([p.mouse.click(170,412),q.mouse.click(216,397)]);
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1')).edits.length===5);
+  assert.deepEqual((await state()).steps,[0,1,2,3,4]);
+});
+
+test('whale drawing saves a river as one stroke and works without browser storage',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const river=async()=>{
+    await p.click('[data-tool=sink]');
+    await p.mouse.move(112,416);
+    await p.mouse.down();
+    await p.mouse.move(250,386,{steps:18});
+    await p.mouse.up();
+  };
+  await p.goto(url+'play/whale/');
+  await p.waitForSelector('#loading',{state:'hidden'});
+  await river();
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1'))?.edits.length>1);
+  await p.reload();
+  await p.waitForSelector('#loading',{state:'hidden'});
+  await p.click('#undo');
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('bubu:whale:world:v1')).edits.length===0);
+  await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}}));
+  await p.goto(url+'#backstage');
+  await p.click('#bulb');
+  await p.click('#letgo');
+  await p.click('#cue-strip a');
+  await p.waitForSelector('#loading',{state:'hidden'});
+  assert.ok(await p.isVisible('#local'));
+  assert.equal(await p.isVisible('#meet'),false);
+  await river();
+  await p.click('#undo');
+  assert.ok(await p.isDisabled('#undo'));
+});
+
+test('whale sculpting schedules only one scene render per animation frame',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'no-preference'});
+  await p.addInitScript(()=>{
+    const raf=window.requestAnimationFrame.bind(window);
+    let frame;
+    window.requestAnimationFrame=cb=>raf(t=>{frame=t;cb(t)});
+    const gl=WebGL2RenderingContext.prototype,clear=gl.clear;
+    gl.clear=function(...args){
+      if(this.canvas.id==='orbit'&&window.renderTimes)window.renderTimes.push(frame);
+      return clear.apply(this,args);
+    };
+  });
+  await p.goto(url+'play/whale/');
+  await p.waitForSelector('#loading',{state:'hidden'});
+  await p.click('[data-tool=raise]');
+  await p.mouse.move(190,420);
+  await p.mouse.down();
+  await p.evaluate(()=>{window.renderTimes=[]});
+  await p.mouse.move(190,350,{steps:24});
+  await p.mouse.up();
+  const times=await p.evaluate(()=>window.renderTimes);
+  assert.ok(times.length>0);
+  assert.equal(times.length,new Set(times).size);
 });

@@ -141,13 +141,15 @@ footer :is(a, button),
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
+  max-height: calc(100dvh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
   background: #0a1c3c;
   border: 1px solid #ffffff42;
   border-radius: 16px;
   padding: 6px;
   box-shadow: 0 10px 30px #00112780;
 }
-#sheet > * {
+#sheet > :is(a, button) {
   font-size: 14px;
   display: flex;
   background: none;

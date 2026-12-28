@@ -5,16 +5,26 @@ import { readHome, colors } from '../moon/state.mjs'
 const el = (id) => document.getElementById(id)
 const canvas = el('orbit')
 function play() {
+  let persistent = true
   const read = (k) => {
     try {
       return localStorage.getItem(k)
     } catch {
+      if (k === key) {
+        persistent = false
+        el('local').hidden = false
+      }
       return null
     }
   }
   const home = island(read(havenKey)),
     world = restore(read(key))
-  const free = read(freeKey) === '1' || location.hash === '#free'
+  let free = false
+  function syncRelease() {
+    const value = read(freeKey)
+    free = value === '1' || (value == null && location.hash === '#free')
+    el('meet').hidden = free
+  }
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const quiet = () => motion.matches || read('bubu-motion') === 'off'
   world.age = dayOf() - home.born
@@ -43,8 +53,7 @@ function play() {
     clearSignal
   let message = '',
     lastKind = '',
-    lastSeen = false,
-    stepping = 0
+    lastSeen = false
   function hint(text) {
     if (message !== text) el('hint').textContent = message = text
   }
@@ -64,12 +73,83 @@ function play() {
       return false
     }
   }
-  function store() {
+  // A tab may be suspended during a stroke or miss storage events entirely.
+  // Apply its operation to the latest save, never write a stale world snapshot.
+  let pending = 0
+  function syncWorld() {
+    if (!persistent || pending || drag) return
+    const latest = restore(read(key))
+    if (!persistent) return
+    const terrainChanged = JSON.stringify(latest.edits) !== JSON.stringify(world.edits)
+    const lightChanged = latest.sun !== world.sun
+    Object.assign(world, latest)
     el('undo').disabled = !world.edits.length
-    save(key, JSON.stringify({ edits: world.edits, sun: world.sun, steps: world.steps }))
+    if (terrainChanged) view.refresh()
+    if (lightChanged) sun()
+    if (terrainChanged || lightChanged) wake()
   }
+  function store(change = { stroke: world.edits.slice(world.steps.at(-1)) }) {
+    el('undo').disabled = !world.edits.length
+    if (!persistent) return
+    pending++
+    function commit() {
+      const latest = restore(read(key))
+      if (!persistent) return
+      if (change.sun !== undefined) latest.sun = change.sun
+      else if (change.stroke) {
+        const clouds = [...latest.edits, ...change.stroke].filter((e) => e[4] === 2).length
+        if (latest.edits.length + change.stroke.length > 160 || clouds > 8) {
+          hint('另一页刚填满了星球，这一笔没有保存。')
+          return
+        }
+        latest.steps.push(latest.edits.length)
+        latest.edits.push(...change.stroke)
+      } else {
+        // Undo and reset must only remove terrain the visitor actually saw.
+        if (JSON.stringify(latest.edits) !== change.before) {
+          hint('另一页刚改过地形，已同步。确认后再操作吧。')
+          return
+        }
+        if (change.reset) {
+          latest.steps = []
+          latest.edits = []
+        } else latest.edits.length = latest.steps.pop() ?? 0
+      }
+      persistent = save(key, JSON.stringify(latest))
+    }
+    function done() {
+      pending--
+      syncWorld()
+    }
+    if (navigator.locks) {
+      navigator.locks
+        .request(key, commit)
+        .catch(() => {
+          persistent = false
+          el('local').hidden = false
+        })
+        .finally(done)
+    } else {
+      commit()
+      done()
+    }
+  }
+  addEventListener('storage', (e) => {
+    if (e.key === key || e.key === null) syncWorld()
+    if (e.key === freeKey || e.key === null) syncRelease()
+  })
+  addEventListener('pageshow', () => {
+    syncRelease()
+    syncWorld()
+  })
   function update(dt = 0) {
     const before = performance.now()
+    if (drag?.dirty) {
+      if (drag.edit) view.preview(drag.edit)
+      else if (tool === 'plant') view.refresh(false)
+      else view.reshape()
+      drag.dirty = false
+    }
     frame = view.render(dt, free)
     if (frame.lamp) {
       el('echo').style.left = (frame.lamp.x + 1) * 50 + '%'
@@ -100,20 +180,15 @@ function play() {
     animation = 0
     if (document.hidden) return
     const delta = now - prev
-    if (delta >= 31) {
-      const dt = Math.min(0.12, delta / 1000)
-      prev = now
-      update(dt)
-    }
-    if (frame.moving || (ride && !hold) || (!ride && !quietMode)) animation = requestAnimationFrame(tick)
+    if (delta < 31) return wake()
+    prev = now
+    update(!ride && quietMode ? 0 : Math.min(0.12, delta / 1000))
+    if (frame.moving || (ride && !hold) || (!ride && !quietMode)) wake()
   }
   let quietMode = quiet()
   function wake() {
-    if (!animation && !document.hidden) {
-      prev = performance.now()
-      animation = requestAnimationFrame(tick)
-    }
-    update()
+    // Edits and the moving train share one render per frame.
+    if (!animation && !document.hidden) animation = requestAnimationFrame(tick)
   }
   function sun() {
     document.body.dataset.time = world.sun
@@ -246,33 +321,24 @@ function play() {
         const edit = stamp(point, tool, -0.52)
         world.edits.push(edit)
         view.land.apply(edit)
-        if (tool === 'plant') view.refresh(false)
-        else view.reshape()
+        d.dirty = true
       }
     } else {
       const amount = clamp((d.y - y) * 0.017 + (tool === 'raise' ? 0.38 : 0), -1.65, 1.85)
       d.edit = stamp(d.point, 'raise', amount)
-      view.preview(d.edit)
+      d.dirty = true
     }
-    if (!stepping)
-      stepping = requestAnimationFrame(() => {
-        stepping = 0
-        update()
-      })
+    wake()
   }
-  canvas.onpointerup = (e) => {
-    if (drag?.id === e.pointerId) {
-      const stream = drag.stream
-      finishGesture()
-      if (stream) store()
-    }
+  function endStroke(e, cancelled) {
+    if (drag?.id !== e.pointerId) return
+    const stream = drag.stream
+    finishGesture(cancelled)
+    if (stream) store()
+    else syncWorld()
   }
-  canvas.onlostpointercapture = (e) => {
-    if (drag?.id === e.pointerId) {
-      finishGesture(true)
-      store()
-    }
-  }
+  canvas.onpointerup = (e) => endStroke(e, false)
+  canvas.onlostpointercapture = (e) => endStroke(e, true)
   canvas.onwheel = (e) => {
     if (ready()) {
       e.preventDefault()
@@ -297,16 +363,17 @@ function play() {
   for (const button of tools) button.onclick = () => select(button.dataset.tool)
   el('undo').onclick = () => {
     if (!ready()) return
+    const before = JSON.stringify(world.edits)
     world.edits.length = world.steps.pop() ?? 0
     view.refresh()
-    store()
+    store({ before })
     wake()
     hint('退回上一步。')
   }
   el('day').onclick = () => {
     world.sun = (world.sun + 1) % 3
     sun()
-    store()
+    store({ sun: world.sun })
     wake()
     hint(
       ['阳光从山脊上越过来。', '晚风带着橘子味。', color ? '你钓回来的月亮，今晚跟着火车。' : '今晚的星星都亮了。'][
@@ -335,10 +402,11 @@ function play() {
   }
   el('reset').onclick = () => {
     if (ready() && confirm('重新生成地形？首页照片、星球名和来信都会保留。')) {
+      const before = JSON.stringify(world.edits)
       world.edits = []
       world.steps = []
       view.refresh()
-      store()
+      store({ before, reset: true })
       wake()
       hint('回到了最初的山谷。')
     }
@@ -486,7 +554,7 @@ function play() {
     hint('画面已装进' + (ride ? '车票' : '明信片') + '。')
   }
   el('camera').onclick = el('ticket').onclick = postcard
-  el('meet').hidden = free
+  syncRelease()
   addEventListener('resize', () => {
     view.resize()
     wake()
@@ -498,8 +566,11 @@ function play() {
     }
   })
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) wake()
-    else {
+    if (!document.hidden) {
+      syncRelease()
+      syncWorld()
+      wake()
+    } else {
       clearTimeout(echo)
       beats = []
       sound?.suspend()
@@ -512,8 +583,10 @@ function play() {
   canvas.addEventListener('webglcontextlost', () => (el('error').hidden = false))
   sun()
   select(tool)
-  store()
-  wake()
+  el('undo').disabled = !world.edits.length
+  update()
+  prev = performance.now()
+  if (!quietMode) wake()
   el('loading').hidden = true
 }
 try {
