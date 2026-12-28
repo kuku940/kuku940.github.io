@@ -16,6 +16,7 @@ export const stops = [
   ['race', '/articles/neon-overpass.html', '开一圈夜车', '跑一圈夜路，把赛车带回自己的星球。', '那辆小红车从霓虹公路开回来了。'],
   ['whale','/play/whale/','坐小火车','捏一座山，坐进环星列车。','环星列车捎来了山谷的风。'],
   ['hole', '/play/black-hole/', '去追黑洞', '去黑洞里找找，听说那里藏着一只小鲸鱼。', '黑洞打了个嗝，吐出一只会飞的鲸鱼。'],
+  ['star-rail', '/play/star-rail/', '坐星轨特快', '给太空猫画条铁轨，一起去宇宙尽头。', '星轨特快的汽笛声，飘到了营地。'],
 ];
 export const gifts = {
   cloud: {label:'一小片云', sender:'棉花港的裁缝', keepsake:'云朵树', lines:[

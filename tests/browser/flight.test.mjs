@@ -518,6 +518,7 @@ test('search finds named pages, aliases and content without duplicate destinatio
   for(const [term,path] of [['像素星港','/games/'],['游戏','/games/'],['关于我','/about/'],['我的收藏','/favorites/'],
     ['访问统计','/stats/'],['标签','/tags/'],['分类','/categories/'],['星际电台','/radio/'],
     ['奇趣实验室','/games/'],['宇宙游乐场','/games/'],['创造星系','/play/galaxy/'],['随笔','/journal/'],
+    ['星轨特快','/play/star-rail/'],['车票','/play/star-rail/'],['环星列车','/play/whale/'],
     ['我的小宇宙','/#haven'],['明信片','/#haven'],['夜钓','/play/moon/'],['最近玩过','/games/?recent'],['双星邮局','/binary/?play']]){
     await p.fill('[data-index] input',term);
     await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
@@ -856,7 +857,7 @@ test('no JavaScript: no inert controls and a usable article link',async t=>{
   assert.equal(await p.locator('.home-links a[href="#haven"]:visible').count(),0);
   await p.click('.cta');
   await p.waitForURL(url+'games/');
-  assert.equal(await p.locator('#arcade h3 a:visible').count(),8);
+  assert.equal(await p.locator('#arcade h3 a:visible').count(),9);
   assert.equal(await p.locator('.port :is(.portal,button):visible').count(),0);
   await p.goto(url+'play/');
   await p.waitForURL(url+'games/');
@@ -994,7 +995,7 @@ test('home keeps three picks and one surprise link that skips the last stop',asy
   assert.deepEqual(await p.locator('#nav a').allTextContents(),['首页','游乐场','星际电台','随笔','关于我']);
   assert.equal(await p.locator('.launchpad a').count(),3);
   assert.equal(await p.locator('#universe,.portal,a[href="/play/"]').count(),0);
-  const stops=['/games/neon-overpass/?play','/binary/?play','/radio/','/play/black-hole/','/play/galaxy/','/play/particles/','/play/moon/','/play/whale/'];
+  const stops=['/games/neon-overpass/?play','/binary/?play','/radio/','/play/black-hole/','/play/galaxy/','/play/particles/','/play/moon/','/play/whale/','/play/star-rail/'];
   for(const last of stops){
     await p.evaluate(last=>sessionStorage.setItem('bubu:last-stop',last),last);
     await p.reload();
@@ -1013,9 +1014,9 @@ test('home keeps three picks and one surprise link that skips the last stop',asy
   assert.equal(await p.getAttribute('#by-mood .feature h3 a','href'),stops[6]);
   const groups=()=>p.locator('#by-mood section').evaluateAll(groups=>groups.map(group=>
     [...group.querySelectorAll('h3 a')].map(a=>a.pathname+a.search)));
-  const expected=[[stops[0],stops[3]],[stops[4],stops[5],stops[7]],[stops[1],stops[2]]];
+  const expected=[[stops[0],stops[3]],[stops[4],stops[5],stops[7]],[stops[1],stops[2],stops[8]]];
   assert.deepEqual(await groups(),expected);
-  await p.click('#relax ~ .row:last-child .bookmark');
+  await p.click('#relax ~ [data-entry=radio] .bookmark');
   await p.click('#rush + .row .bookmark');
   await p.click('[data-games=favorite]');
   assert.deepEqual(await p.locator('#arcade .row:visible h3').allTextContents(),['霓虹超车','星际电台']);
@@ -1408,24 +1409,25 @@ test('a long press makes a cat firework and a clean photo survives immersive mod
   assert.equal(await p.getAttribute('[data-toy]','data-count'),'0');
 });
 
-test('surprise links exhaust all eight destinations and skip motion on request',async t=>{
+test('surprise links exhaust all nine destinations and skip motion on request',async t=>{
   const p=await open(t,{reducedMotion:'reduce'});
   // Stop at the destination URL so a shuffle never starts the game or the radio.
   await p.route('**/*',r=>{
     const path=new URL(r.request().url()).pathname;
     if(!r.request().isNavigationRequest()||path==='/games/'||path==='/')return r.continue();
-    // Match the transition opt-in of all eight destinations so Chrome can complete navigation.
+    // Match the transition opt-in so Chrome can complete navigation.
     return r.fulfill({contentType:'text/html',body:'<style>@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style><p>Arrived</p>'});
   });
   const stops=new Set();
-  for(let i=0;i<8;i++){
+  for(let i=0;i<9;i++){
     await p.goto(i%2?url:url+'games/');
     const next=await p.locator('[data-surprise]').evaluate(link=>link.href);
     await p.click('[data-surprise]');
     await p.waitForURL(next);
     stops.add(next);
   }
-  assert.equal(stops.size,8);
+  assert.equal(stops.size,9);
+  assert.ok(stops.has(url+'play/star-rail/'));
   await p.emulateMedia({reducedMotion:'no-preference'});
   await p.goto(url+'games/');
   const next=await p.locator('.portal').evaluate(link=>link.href);
@@ -1501,13 +1503,13 @@ test('a short sky message round-trips through a fragment without executing marku
   assert.equal(await p.getAttribute('.toy','data-count'),'0');
 });
 
-test('all eight activities, recent filter and saved star survive a round trip',async t=>{
+test('all nine activities, recent filter and saved star survive a round trip',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
   await p.goto(url);
   assert.equal(await p.isVisible('#continue-play'),false);
   await p.goto(url+'games/');
   const titles=()=>p.locator('#arcade .row:visible h3').allTextContents();
-  assert.deepEqual(await titles(),['把月亮钓回家','霓虹超车','黑洞吞噬','创造星系','粒子沙盒','捏一个星球','双星邮局','星际电台']);
+  assert.deepEqual(await titles(),['把月亮钓回家','霓虹超车','黑洞吞噬','创造星系','粒子沙盒','捏一个星球','双星邮局','星际电台','星轨特快']);
   await p.goto(url+'play/galaxy/#seed=7');
   await p.click('#name-star');
   await p.fill('#star-name','一颗糖');

@@ -1,6 +1,6 @@
 ---
 import { Search, Rss, X, SlidersHorizontal, ArrowUpRight, Menu, Bookmark, Gamepad2, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
-import {toys,moonTrip,whaleTrip} from './play/catalog';
+import {toys,moonTrip,whaleTrip,railTrip} from './play/catalog';
 import { link } from './posts';
 import { isUnlisted, listArchitecture } from './publication.mjs';
 import Views from './Views.astro';
@@ -113,6 +113,7 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
       ['games/?recent','最近玩过',Gamepad2,'继续上次 游玩记录'],
       ['#haven','我的小宇宙',Stars,'星球 信箱 明信片 回信'],
       ['play/moon',moonTrip.name,Stars,'拍立得 月海夜钓 钓鱼 布置星球 星球小屋 星灯 星花 月亮 明信片'],
+      ['play/star-rail',railTrip.name,Stars,'小火车 铁轨 轨道 车票 太空猫 星际列车 宇宙尽头'],
       ['play/whale',whaleTrip.name,Stars,'云鲸出逃记 网页的背面 造星 山川 小火车 环星列车'],
       ...toys.map(t=>['play/'+t.id,t.name,Stars,t.label+' '+t.text+(t.id==='particles'?' 光带 明信片':'')] as const),
       ['journal','随笔',PenLine,'博客 最近写的'],

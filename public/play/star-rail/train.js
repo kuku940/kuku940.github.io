@@ -12,6 +12,8 @@
   const mod = (x) => x - Math.floor(x)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const key = 'bubu:railway:v1'
+  const minTrackLength = 0.04
+  const compact = (points) => points.map(({ x, y }) => ({ x: +x.toFixed(4), y: +y.toFixed(4) }))
   const pages = ['intro', 'map', 'ride', 'finish', 'receipt']
   const worlds = ['万鲸迁徙', '土星大弯道', '天空之海', '凌晨两点的地球', '时间失灵的地方', '宇宙尽头']
   const cues = [
@@ -61,6 +63,7 @@
     paused = false,
     editing = false,
     t = 0,
+    rideTime = 0,
     chapter = 0,
     elapsed = 0
   let last = 0,
@@ -80,7 +83,6 @@
     entered = 0
   let pearls = [],
     souvenir,
-    finished = false,
     flash = 0,
     resumeSound = false
   const stars = Array.from({ length: 165 }, () => [
@@ -126,7 +128,7 @@
           (p) =>
             p && Number.isFinite(p.x) && Number.isFinite(p.y) && clamp(p.x) === p.x && clamp(p.y) === p.y,
         ) &&
-        measure(prior.line) > 0.05
+        measure(prior.line) > minTrackLength
       ) {
         line = prior.line
         kind = Object.hasOwn(names, prior.kind) ? prior.kind : detect(line)
@@ -142,12 +144,13 @@
         key,
         JSON.stringify({
           kind,
-          line: line.map(({ x, y }) => ({ x: +x.toFixed(4), y: +y.toFixed(4) })),
+          line: compact(line),
           at: Date.now(),
         }),
       )
+      return true
     } catch {
-      toast('这次旅程只能保留在车票里')
+      return false
     }
   }
   function toast(msg) {
@@ -423,7 +426,7 @@
         if (ink.length > 64) ink.shift()
         pen = { id, stroke }
       } else if (mode === 'dive') findShell(x, y)
-      else if (mode === 'light' && Math.hypot(x - w * 0.5, y - h * 0.46) < max(58, unit * 0.14)) action()
+      else if (chapter === 5 && Math.hypot(x - w * 0.5, y - h * 0.46) < max(58, unit * 0.14)) action()
       else if (!mode && chapter === 0) action()
     }
     if (pen) screen.setPointerCapture(id)
@@ -441,7 +444,11 @@
   }
   screen.onpointerup = (e) => {
     if (!pen || pen.id !== e.pointerId) return
-    if (page === 'map' && pen.points !== line && measure(pen.points) > 0.04) change(smooth(pen.points))
+    if (page === 'map' && pen.points !== line) {
+      // Validate the exact points that will be reloaded, including storage rounding.
+      const points = compact(smooth(pen.points))
+      if (measure(points) > minTrackLength) change(points)
+    }
     pen = null
   }
   screen.onpointercancel = () => {
@@ -466,11 +473,11 @@
     const root = w * 0.5,
       railY = h * (h < 500 ? 0.729 : 0.766)
     const gauge = min(w * 0.139, h * 0.109)
-    const pull = clamp((t - boost) / 0.22) * clamp((boost + 2.6 - t) / 0.65)
+    const pull = clamp((rideTime - boost) / 0.22) * clamp((boost + 2.6 - rideTime) / 0.65)
     const flight =
       chapter === 1
         ? max(
-            clamp((t - wing) * 2) * clamp(wing + 3.3 - t),
+            clamp((rideTime - wing) * 2) * clamp(wing + 3.3 - rideTime),
             ease((ratio() - 0.52) * 12) * ease((0.88 - ratio()) * 10),
           )
         : 0
@@ -534,7 +541,7 @@
     const shift = flight * h * 0.093 + (chapter === 5 ? ease((ratio() - 0.48) / 0.26) * h * 0.12 : 0)
     if (chapter === 4 && replay.length) {
       const p = replay[min(replay.length - 1, Math.floor(ratio() * replay.length))]
-      const pass = t - reply < 3.2
+      const pass = rideTime - reply < 3.2
       const X = root + (pass ? -0.26 : 0.27) * min(w, h * 1.66) + p.x * unit * 0.12
       const Y = h * (0.38 + p.y * 0.18)
       const s = size * (pass ? 0.75 : 0.57)
@@ -572,7 +579,7 @@
       ctx.globalAlpha = 1
     }
     ctx.restore()
-    if (!quiet && (pull || warp + 1.5 > t)) streaks(pull || 0.84)
+    if (!quiet && (pull || warp + 1.5 > rideTime)) streaks(pull || 0.84)
   }
   function ring(x, y, r, color, width = 1) {
     ctx.beginPath()
@@ -618,7 +625,7 @@
   }
   function whales() {
     const summoned = whistles.length > 0
-    const call = summoned ? t - whistles.at(-1) : 50
+    const call = summoned ? rideTime - whistles.at(-1) : 50
     for (let i = 0; i < 8; i++) {
       const transit = mod(0.11 + i * 0.228 + t * (quiet ? 0 : 0.012))
       const W = min(w, h * 1.4) * (0.065 + 0.022 * i)
@@ -883,8 +890,12 @@
     replay = []
     pearls = []
     ink = []
-    finished = false
+    rideTime = 0
+    warp = -20
     souvenir = new Date()
+    try {
+      localStorage.setItem('bubu:recent:/play/star-rail/', String(souvenir.getTime()))
+    } catch {}
     undo = null
     arrive(0)
     switchPage('ride')
@@ -893,7 +904,7 @@
     if (editing) {
       editing = false
       switchPage('ride')
-      warp = t
+      warp = rideTime
       fx('spark')
     } else depart()
   }
@@ -922,7 +933,7 @@
   $('photo').onclick = () => capture(true)
   $('boost').onclick = () => {
     if (mode || chapter === 5) return
-    boost = t
+    boost = rideTime
     boosts.push([chapter, ratio()])
     fx('spark')
     $('boost').textContent = '疾驰中'
@@ -947,11 +958,11 @@
     fx('whistle')
     switch (chapter) {
       case 0:
-        whistles.push(t)
+        whistles.push(rideTime)
         $('talk').textContent = '听见了！那头最大的云鲸，正朝我们游过来。'
         break
       case 1:
-        wing = t
+        wing = rideTime
         $('talk').textContent = '不抓紧的话，围巾就要飞走啦！'
         break
       case 2:
@@ -971,11 +982,12 @@
         $('talk').textContent = '在起雾的玻璃上写字。按相机，把这一幕印在车票上。'
         break
       case 4:
-        reply = t
+        reply = rideTime
         $('talk').textContent = '原来第一次鸣笛时，回应我的还有你。'
         break
       case 5:
         setMode('reveal')
+        $('saveWarning').hidden = saveTrip()
         wake()
         fx('spark')
         break
@@ -1023,7 +1035,7 @@
       }
       if (e.key === 'ArrowUp') $('boost').click()
       if (e.key === 'ArrowRight' && chapter < 5 && !mode) advance()
-      if (e.key.toLowerCase() === 'p') capture(true)
+      if (e.key.toLowerCase() === 'p' && !$('photo').hidden) $('photo').click()
       if (mode === 'dive' && Number(e.key) >= 1 && Number(e.key) <= 3) {
         const p = pearls[Number(e.key) - 1]
         findShell(w * p.x, h * p.y)
@@ -1150,21 +1162,19 @@
     t += dt
     if (page !== 'ride') return
     if (mode === 'reveal') {
-      if (t - entered > (quiet ? 0.5 : 2.8)) {
-        if (!finished) saveTrip()
-        finished = true
-        switchPage('finish')
-      }
+      if (t - entered > (quiet ? 0.5 : 2.8)) switchPage('finish')
       return
     }
     if (mode) return
 
-    const speedy = t - boost < 2.6
+    // Scenery keeps animating on the map and during stops, but the train waits.
+    rideTime += dt
+    const speedy = rideTime - boost < 2.6
     if (!speedy && $('boost').textContent !== '加速') $('boost').textContent = '加速'
     elapsed += dt * (speedy ? 2.16 : 1)
     if (chapter === 0) {
       const p = position(ratio())
-      replay.push({ x: p.x - 0.5, y: p.y - 0.5, fast: speedy, horn: t - whistles.at(-1) < 1.3 })
+      replay.push({ x: p.x - 0.5, y: p.y - 0.5, fast: speedy, horn: rideTime - whistles.at(-1) < 1.3 })
       if (!photo && elapsed >= 4.7) capture(false)
     }
     if (elapsed >= sceneTime) advance()
