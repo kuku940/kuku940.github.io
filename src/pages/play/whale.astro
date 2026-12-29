@@ -1,6 +1,6 @@
 ---
 import Bookmark from '../../Bookmark.astro'
-import {ChevronLeft, Sun, Camera, Hand, MountainSnow, Waves, Trees, CloudRain, Undo2, TrainFront, RotateCcw, Ticket, BellRing, CirclePause, ChevronDown, Star} from '@lucide/astro'
+import {ChevronLeft, Sun, Camera, Hand, MountainSnow, Waves, Trees, CloudRain, Undo2, TrainFront, RotateCcw, Ticket, BellRing, CirclePause, ChevronDown, Star, Volume2, VolumeX} from '@lucide/astro'
 import '../../whale/game.css'
 const tools=[['rotate','转动',Hand],['raise','捏山',MountainSnow],['sink','挖湖',Waves],['plant','种树',Trees],['rain','雨云',CloudRain]]
 ---
@@ -26,8 +26,9 @@ const tools=[['rotate','转动',Hand],['raise','捏山',MountainSnow],['sink','�
   <div id="window" aria-hidden="true"><i></i><i></i></div>
   <header>
     <a href="/#haven" aria-label="回到我的小宇宙" class="back"><ChevronLeft size={19}/><span>小宇宙</span></a>
-    <div class="title"><small><Star size={12} fill="currentColor"/> 云鲸出逃记</small><h1>捏一个星球</h1></div>
+    <div class="title"><small><Star size={12} fill="currentColor"/> <span id="route-label">云鲸出逃记</span></small><h1>捏一个星球</h1></div>
     <div class="links">
+      <button id="volume" aria-label="关闭音效" aria-pressed="true"><Volume2 size={19}/><VolumeX size={19}/></button>
       <button id="day" aria-label="切换光照" title="切换光照"><Sun size={21}/><span>白昼</span></button>
       <button id="camera" aria-label="保存风景明信片" title="保存风景明信片"><Camera size={21}/></button>
       <button id="menu" aria-label="更多选项" aria-expanded="false" aria-controls="sheet"><ChevronDown size={20}/></button>
@@ -53,13 +54,13 @@ const tools=[['rotate','转动',Hand],['raise','捏山',MountainSnow],['sink','�
       </div>
       <div class="pair">
         <button id="save"><Star size={18}/>留在首页</button>
-        <button class="sun" id="board"><TrainFront size={21}/>坐小火车</button>
+        <button class="sun" id="board"><TrainFront size={21}/><span>坐小火车<small id="next-stop"></small></span></button>
       </div>
     </div>
     <div id="riding" class="controls">
       <button id="pause"><CirclePause size={18}/><span>停车</span></button>
       <button id="faster">1 ×</button>
-      <button id="ticket"><Ticket size={19}/>留车票</button>
+      <button id="ticket"><Ticket size={19}/><span id="ticket-text">留车票</span></button>
       <button id="exit" class="sun">下车</button>
     </div>
     <p id="local" hidden>当前浏览器无法保存进度，离开前可以拍一张明信片。</p>

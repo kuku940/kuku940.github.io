@@ -1,6 +1,9 @@
 import * as T from 'three'
 import { terrain, train, skyWhale } from './models.js'
-import { field, direction, track, TAU, railKind, clamp } from './world.mjs'
+import { field, direction, track, railKind, clamp } from './world.mjs'
+import { lightField } from './light.js'
+import { reunion } from './reunion.js'
+import { journey, ease } from './journey.mjs'
 
 const yAxis = new T.Vector3(0, 1, 0)
 const vec = (...values) => new T.Vector3(...values)
@@ -47,14 +50,19 @@ export function build(canvas, world, moonColor) {
   ring.rotation.x = 1.33
   moon.add(ring)
   stage.add(dust, sun, fill, bounce, moon, whale)
+  const lights = lightField(stage, ground, cars, whale, sun)
+  const choreograph = reunion(stage, cars, whale)
   const ray = new T.Raycaster(),
     pointer = new T.Vector2()
   const look = new T.Object3D(),
     cab = new T.PerspectiveCamera()
   let aspect = 1,
     dist = 18,
-    encounter = -1,
-    meetingAt = 0,
+    route,
+    quiet = false,
+    jumpAt = -100,
+    requestedAt = null,
+    meetingAt = null,
     zoom = 0,
     time = 0,
     angle = 0.43,
@@ -89,11 +97,13 @@ export function build(canvas, world, moonColor) {
     fill.color.set([0xfffada, 0xffcdce, 0x92b3ff][i])
     fill.intensity = [1.65, 1.2, 1.04][i]
     bounce.intensity = [1.08, 1.46, 0.64][i]
+    lights.light(i)
   }
   function refresh(reset = true) {
     if (reset) land.reset(world.edits)
     ground.shape()
     ground.populate(world.edits, clamp(world.age, 0, 4))
+    lights.plant(world.edits, land)
     updateLight()
   }
   const committed = new Float32Array(land.values.length)
@@ -103,35 +113,60 @@ export function build(canvas, world, moonColor) {
     ray.setFromCamera(pointer, camera)
     return ray.intersectObjects([ground.mesh, ground.sea])[0]?.point.normalize().toArray()
   }
-  function plan() {
-    encounter = -1
-    for (let n = 18; n < 145; n++) {
-      const a = angle + (n * TAU) / 144
-      const k = railKind(land.height(a), a)
-      if (k === 'bridge' || (k === 'land' && railKind(land.height(a - 0.15), a - 0.15) === 'tunnel')) {
-        encounter = a
-        break
-      }
-    }
-    if (encounter < 0) encounter = angle + 1.14
-  }
   function start(ride, instant) {
+    quiet = instant
     if (ride) {
-      plan()
+      route = journey(land, world.edits, angle)
       seen = false
+      meetingAt = null
+      jumpAt = -100
+      requestedAt = null
       paused = false
       speed = 1
     }
     zoomTo = ride ? 1 : 0
     if (instant) zoom = zoomTo
+    return route
   }
   function render(dt, free) {
     if (zoomTo !== zoom) zoom = clamp(zoom + Math.sign(zoomTo - zoom) * dt * 0.72, 0, 1)
-    const mix = zoom * zoom * (3 - 2 * zoom)
+    const mix = ease(0, 1, zoom)
     if (!paused || !zoomTo) {
       time += dt
-      angle += dt * (zoomTo ? 0.34 * speed : 0.083)
+      // Coast on the open stretch for the greeting. Slow down again through a leap.
+      const pace =
+        free && meetingAt !== null && !quiet
+          ? 0.115 + 0.885 * Math.min(ease(5.5, 7, time - meetingAt), ease(2.6, 3.6, time - jumpAt))
+          : 1
+      const cruise = zoomTo && meetingAt === null ? route.cruise : 0.34
+      angle += dt * (zoomTo ? cruise * speed * pace : 0.083)
     }
+    const onBoard = !!zoomTo && mix >= 0.98
+    if (onBoard && meetingAt === null && angle >= route.encounter) meetingAt = time
+    const since = meetingAt === null ? -1 : time - meetingAt
+    const signal = onBoard ? ease(0.78, 0.14, route.encounter - angle) : 0
+    if (!free) requestedAt = null
+    if (onBoard && free && !quiet && requestedAt !== null && !paused) {
+      const clear = [-0.36, -0.25, -0.12, 0, 0.12].every(
+        (offset) => railKind(land.height(angle + offset), angle + offset) !== 'tunnel',
+      )
+      if (clear || route.overhead || time - requestedAt > 4) {
+        jumpAt = time
+        requestedAt = null
+      }
+    }
+    const jump = time - jumpAt
+    const leap = quiet || !onBoard || !free || jump >= 3.1 ? 0 : Math.sin((Math.PI * jump) / 3.1) ** 2
+    seen = free && onBoard && since >= (quiet ? 0 : 1.48)
+    const anticipation = free && onBoard && meetingAt === null && signal > 0.08
+    const appear = free && onBoard && since >= 0
+    const focusWhale = !quiet && appear ? ease(0, 1.4, since) : 0
+    const shade = quiet || !free ? 0 : signal * (1 - ease(0, 1.4, since))
+    sun.intensity = [2.38, 2.42, 1][world.sun] * (1 - 0.68 * shade)
+    fill.intensity = [1.65, 1.2, 1.04][world.sun] * (1 - 0.51 * shade)
+    // Warm the cab and the lantern side of the whale during the night crossing.
+    bounce.position.set(1, 0.3, -1).lerp(camera.position, appear ? 0.88 : 0)
+    bounce.intensity = [1.08, 1.46, 0.64][world.sun] + (appear && world.sun === 2 ? 0.82 : 0)
     cars.place(angle, time)
     const a = angle - 0.227,
       up = vec(Math.sin(a), 0, Math.cos(a)),
@@ -139,14 +174,15 @@ export function build(canvas, world, moonColor) {
     look.position.set(...direction(rotation, tilt)).multiplyScalar(dist * orbitDistance)
     look.up.set(0, 1, 0)
     look.lookAt(0, 0, 0)
-    cab.position.copy(up).multiplyScalar(track(a) + 1.02)
+    const overhead = onBoard && route.overhead ? signal : 0
+    cab.position.copy(up).multiplyScalar(track(a) + 1.02 + 1.84 * overhead)
     cab.up.copy(up)
     cab.lookAt(
       cab.position
         .clone()
         .add(forward)
-        .addScaledVector(up, -0.38)
-        .addScaledVector(yAxis, aspect > 0.83 ? -0.58 : -0.09),
+        .addScaledVector(up, -0.38 + focusWhale * 0.11 + leap * 0.47 - overhead * 0.19)
+        .addScaledVector(yAxis, aspect > 0.83 ? -0.58 - focusWhale * 0.035 : -0.09 - focusWhale * 0.04),
     )
     // Camera looks along local -Z. Travel to a chase position above the rails,
     // then down into the car, so the flight never cuts through the globe.
@@ -170,7 +206,7 @@ export function build(canvas, world, moonColor) {
     camera.up.copy(flightUp)
     camera.lookAt(camera.position.clone().add(flightLook))
     if (mix > 0.44) camera.quaternion.slerp(cab.quaternion, clamp((mix - 0.44) / 0.56, 0, 1))
-    camera.fov = 42 + mix * 34
+    camera.fov = 42 + mix * 34 + 5 * focusWhale + 12 * leap
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
     const near = vec(aspect * (0.285 - 0.79 * mix), 0.19 + 0.32 * mix, -1)
@@ -181,31 +217,37 @@ export function build(canvas, world, moonColor) {
     moon.rotateZ(0.39)
     moon.scale.setScalar(Math.min(1, aspect * 1.2))
     dust.rotation.y = time * 0.002
-    if (!free) seen = false
-    if (free && zoomTo && !seen && angle > encounter && mix >= 0.98 && railKind(land.height(a), a) !== 'tunnel') {
-      seen = true
-      meetingAt = time
-    }
-    const since = time - meetingAt
-    whale.visible = !!zoomTo && seen && mix > 0.93
+    const kind = railKind(land.height(a), a)
+    choreograph({
+      time,
+      route,
+      signal,
+      active: onBoard && (free || route.kind !== 'sky'),
+      since,
+      jump,
+      leap,
+      aspect,
+      quiet,
+      angle: a,
+      small: pixelLimit <= 1,
+      pixel: renderer.getPixelRatio(),
+      free,
+    })
     let lamp
-    if (whale.visible) {
-      const approach = clamp(since / 2.25, 0, 1)
-      const span = Math.min(1, aspect * 1.19)
-      const x = (1 - approach) ** 2 * 9 * aspect + span * 0.29 * Math.sin(since * 0.83)
-      whale.position
-        .set(x, 1.79 + 0.16 * Math.sin(since * 1.7), -5.9)
-        .applyQuaternion(camera.quaternion)
-        .add(camera.position)
-      whale.quaternion.copy(camera.quaternion)
-      whale.rotateZ(-0.08 + 0.072 * Math.sin(since * 1.48))
-      whale.rotateY(-0.15)
-      whale.scale.setScalar(span * (1.1 + 0.077 * Math.sin(since)))
-      whale.stroke(time)
-      lamp = whale.localToWorld(vec(0.31, 0.65, 0.16)).project(camera)
-    }
+    if (whale.visible) lamp = whale.localToWorld(vec(0.31, 0.65, 0.16)).project(camera)
+    lights.tick(time, mix, leap, pixelLimit <= 1)
     renderer.render(stage, camera)
-    return { seen, lamp, kind: railKind(land.height(a), a), angle, moving: zoom !== zoomTo }
+    return { seen, lamp, kind, angle, moving: zoom !== zoomTo, anticipation, since, jump, route }
+  }
+  // Called synchronously just after render. No extra draw, PNG encoding or
+  // download on the animation path. Keep at most one bounded canvas per trip.
+  function capture() {
+    const pic = document.createElement('canvas')
+    const scale = Math.min(1, 1440 / Math.max(canvas.width, canvas.height))
+    pic.width = Math.round(canvas.width * scale)
+    pic.height = Math.round(canvas.height * scale)
+    pic.getContext('2d').drawImage(canvas, 0, 0, pic.width, pic.height)
+    return pic
   }
   function snapshot(avatar) {
     const square = document.createElement('canvas'),
@@ -245,7 +287,20 @@ export function build(canvas, world, moonColor) {
     updateLight,
     snapshot,
     start,
-    plan,
+    capture,
+    destination() {
+      return journey(land, world.edits, angle).name
+    },
+    answer() {
+      if (seen && !quiet) requestedAt = time
+    },
+    setQuiet(value) {
+      quiet = value
+      if (value) {
+        requestedAt = null
+        jumpAt = -100
+      }
+    },
     rotate(dx, dy) {
       rotation += dx
       tilt = clamp(tilt + dy, -1.42, 1.42)

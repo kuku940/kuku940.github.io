@@ -1,3 +1,4 @@
+import { printCard } from './ticket.js'
 import { build } from './scene.js'
 import { restore, clamp, key, freeKey, portrait } from './world.mjs'
 import { restore as island, key as havenKey, dayOf } from '../haven/world.mjs'
@@ -53,7 +54,11 @@ function play() {
     clearSignal
   let message = '',
     lastKind = '',
-    lastSeen = false
+    lastSeen = false,
+    arrived = false,
+    best = null,
+    warned = false,
+    answered = []
   function hint(text) {
     if (message !== text) el('hint').textContent = message = text
   }
@@ -73,8 +78,10 @@ function play() {
       return false
     }
   }
-  // A tab may be suspended during a stroke or miss storage events entirely.
-  // Apply its operation to the latest save, never write a stale world snapshot.
+  function platform() {
+    el('next-stop').textContent = world.edits.length ? '去' + view.destination() : ''
+  }
+  // A tab may miss storage events. Apply its operation to the latest save.
   let pending = 0
   function syncWorld() {
     if (!persistent || pending || drag) return
@@ -84,11 +91,15 @@ function play() {
     const lightChanged = latest.sun !== world.sun
     Object.assign(world, latest)
     el('undo').disabled = !world.edits.length
-    if (terrainChanged) view.refresh()
+    if (terrainChanged) {
+      view.refresh()
+      platform()
+    }
     if (lightChanged) sun()
     if (terrainChanged || lightChanged) wake()
   }
   function store(change = { stroke: world.edits.slice(world.steps.at(-1)) }) {
+    if (change.sun === undefined) platform()
     el('undo').disabled = !world.edits.length
     if (!persistent) return
     pending++
@@ -156,17 +167,38 @@ function play() {
       el('echo').style.top = (1 - frame.lamp.y) * 50 + '%'
     }
     if (ride) {
-      if (frame.seen && !lastSeen) hint('是那条云鲸！敲敲红绳，听它回答。')
-      else if (!hold && !frame.seen && lastKind !== frame.kind) {
+      if (!arrived && frame.since >= 0) {
+        arrived = true
+        el('route-label').textContent = '抵达 · ' + frame.route.name
+        if (!free) hint('到啦，' + frame.route.name + '！去网页背面，给云鲸借一颗星。')
+      }
+      if (!hold && frame.anticipation && !warned) {
+        warned = true
+        hint(frame.route.cue)
+        if (!quietMode) call(false, true)
+      } else if (frame.seen && !lastSeen) {
+        hint('是那条云鲸！试试连拉三下红绳。')
+      } else if (!hold && !frame.seen && !warned && !arrived && lastKind !== frame.kind) {
         hint(
           frame.kind === 'tunnel'
-            ? '前方山洞，数数头顶的灯。'
+            ? '进山洞啦，数数头顶的灯。'
             : frame.kind === 'bridge'
-              ? '过桥啦。往下看，你挖的湖就在脚下。'
+              ? '过桥啦。看看桥下的水光。'
               : free
-                ? '车窗外好像有什么在跟着我们…'
+                ? '下一站，' + frame.route.name + '。小猫好像听见了什么。'
                 : '想遇见云鲸？先去网页背面，借它一颗星。',
         )
+      }
+      if (
+        !best &&
+        frame.seen &&
+        (quietMode || frame.since >= 1.91) &&
+        (frame.kind !== 'tunnel' || frame.since >= 3.4)
+      ) {
+        best = { photo: view.capture(), sun: world.sun, angle: frame.angle }
+        el('ticket').dataset.ready = ''
+        el('ticket-text').textContent = '取车票'
+        el('ticket').title = '下载重逢时刻的纪念车票'
       }
       lastKind = frame.kind
       lastSeen = frame.seen
@@ -223,7 +255,8 @@ function play() {
     return [...point, type ? 0.13 : (amplitude ?? (action === 'sink' ? -0.68 : 0.74)), type ? 1 : 0]
   }
   function plantable(point) {
-    return Math.abs(point[1]) > 0.16 && view.land.height(Math.atan2(point[0], point[2]), Math.asin(point[1])) > 0.02
+    const height = view.land.height(Math.atan2(point[0], point[2]), Math.asin(clamp(point[1], -1, 1)))
+    return Math.abs(point[1]) > 0.16 && height > 0.02 && height <= 0.89
   }
   function place(point, action, amount) {
     if (!point) return
@@ -239,7 +272,7 @@ function play() {
       }
     }
     if (action === 'plant' && !plantable(point)) {
-      hint('选一块远离铁轨的草地，树苗怕水。')
+      hint('选远离铁轨的草坡，树苗怕水也怕雪。')
       return
     }
     apply(stamp(point, action, amount))
@@ -422,6 +455,13 @@ function play() {
     hold = false
     speed = 1
     beats = []
+    answered = []
+    warned = false
+    arrived = false
+    best = null
+    el('ticket-text').textContent = '留车票'
+    delete el('ticket').dataset.ready
+    el('ticket').title = '保存纪念车票'
     lastKind = ''
     lastSeen = false
     clearTimeout(echo)
@@ -434,8 +474,10 @@ function play() {
     for (const id of ['reset', 'keep', 'restore']) el(id).hidden = ride
     view.pause(false)
     view.setSpeed(1)
-    view.start(ride, quietMode)
-    hint(ride ? '下一站，自己捏的山谷。' : cues[tool])
+    const route = view.start(ride, quietMode)
+    if (ride && free && !quietMode && !muted) unlock()
+    el('route-label').textContent = ride ? '开往 · ' + route.name : '云鲸出逃记'
+    hint(ride ? '下一站，' + route.name + '。' : cues[tool])
     wake()
   }
   el('board').onclick = () => setRide(true)
@@ -452,14 +494,50 @@ function play() {
     el('faster').textContent = speed + ' ×'
     view.setSpeed(speed)
   }
-  let sound
-  function call(reply = false) {
+  let sound,
+    muted = read('bubu:whale:mute') === '1'
+  function soundButton() {
+    const btn = el('volume')
+    btn.setAttribute('aria-pressed', String(!muted))
+    btn.title = muted ? '打开音效' : '关闭音效'
+    btn.setAttribute('aria-label', btn.title)
+  }
+  function unlock() {
     try {
       sound ??= new AudioContext()
-      if (sound.state === 'suspended') sound.resume()
+      if (sound.state === 'suspended') sound.resume().catch(() => {})
+    } catch {}
+  }
+  el('volume').onclick = () => {
+    muted = !muted
+    if (muted) sound?.suspend().catch(() => {})
+    else unlock()
+    try {
+      localStorage.setItem('bubu:whale:mute', muted ? '1' : '0')
+    } catch {}
+    soundButton()
+  }
+  soundButton()
+  function call(reply = false, distant = false) {
+    if (muted || document.hidden) return
+    unlock()
+    if (!sound) return
+    try {
       const t = sound.currentTime,
         gain = sound.createGain(),
         wave = sound.createOscillator()
+      if (distant) {
+        wave.frequency.setValueAtTime(190, t)
+        wave.frequency.exponentialRampToValueAtTime(350, t + 0.51)
+        wave.frequency.exponentialRampToValueAtTime(142, t + 1.36)
+        gain.gain.setValueAtTime(0.00001, t)
+        gain.gain.exponentialRampToValueAtTime(0.038, t + 0.32)
+        gain.gain.exponentialRampToValueAtTime(0.00001, t + 1.38)
+        wave.connect(gain).connect(sound.destination)
+        wave.start(t)
+        wave.stop(t + 1.4)
+        return
+      }
       wave.frequency.value = reply ? 243 : 502
       wave.frequency.exponentialRampToValueAtTime(reply ? 397 : 455, t + 0.34)
       gain.gain.setValueAtTime(0.00001, t)
@@ -506,54 +584,50 @@ function play() {
       const times = beats
       beats = []
       function answer(i) {
-        if (!ride || document.hidden) return
+        if (!ride || !free || document.hidden) return
         call(true)
         el('echo').className = 'on'
         clearTimeout(clearSignal)
         clearSignal = setTimeout(() => (el('echo').className = ''), 175)
         if (i + 1 < times.length) echo = setTimeout(() => answer(i + 1), times[i + 1] - times[i])
-        else hint('云鲸跟着你唱了 ' + times.length + ' 声。把这趟旅程印在车票上吧。')
+        else {
+          answered = times
+          if (times.length >= 3) view.answer()
+          hint(
+            '云鲸跟着你唱了 ' +
+              times.length +
+              ' 声。' +
+              (times.length >= 3 && !quietMode
+                ? hold
+                  ? '继续行驶，看它跃过车顶。'
+                  : '快看车顶！'
+                : '把重逢印在车票上吧。'),
+          )
+        }
       }
       answer(0)
     }, 860)
   }
-  function postcard() {
-    const photo = view.snapshot(false)
-    const card = document.createElement('canvas')
-    card.width = 1280
-    card.height = Math.round((1200 * photo.height) / photo.width) + 210
-    const c = card.getContext('2d')
-    c.fillStyle = '#fff5dc'
-    c.fillRect(0, 0, card.width, card.height)
-    c.fillStyle = '#062046'
-    c.fillRect(40, 40, 1200, card.height - 210)
-    if (sky.naturalWidth) {
-      c.save()
-      c.filter = ['none', 'hue-rotate(46deg) saturate(1.35)', 'brightness(.57)'][world.sun]
-      c.drawImage(sky, 40, 40, 1200, card.height - 210)
-      c.restore()
-    }
-    c.drawImage(photo, 40, 40, 1200, card.height - 210)
-    c.fillStyle = '#16254a'
-    c.font = '900 47px system-ui'
-    c.fillText(islandName + '  ·  ' + (ride ? '环星列车' : '掌心星球'), 60, card.height - 85, 855)
-    c.font = '600 25px system-ui'
-    c.fillText(
-      ride && frame.seen ? '云鲸陪我走过这一程。' : '不卜宇宙邮局  ✦  ' + new Date().toLocaleDateString(),
-      60,
-      card.height - 34,
-    )
-    c.fillStyle = '#b74724'
-    c.font = '700 29px system-ui'
-    c.textAlign = 'right'
-    c.fillText(ride ? '纪念车票  ✦  ' + Math.floor(frame.angle * 100) : '云鲸出逃记', 1210, card.height - 73)
+  function postcard(useBest) {
+    const shot = useBest && best
+    const card = printCard({
+      photo: shot ? shot.photo : view.snapshot(false),
+      sky,
+      sun: shot ? shot.sun : world.sun,
+      name: islandName,
+      route: useBest ? frame.route : null,
+      met: !!shot || (ride && frame.seen),
+      angle: shot ? shot.angle : frame.angle,
+      beats: answered,
+    })
     const a = document.createElement('a')
-    a.download = islandName + (ride ? '·环星车票' : '·星球明信片') + '.png'
+    a.download = islandName + (useBest ? '·环星车票' : '·星球明信片') + '.png'
     a.href = card.toDataURL()
     a.click()
-    hint('画面已装进' + (ride ? '车票' : '明信片') + '。')
+    hint(shot ? '已把重逢的那一刻印在车票上。' : '已把眼前的风景留下来了。')
   }
-  el('camera').onclick = el('ticket').onclick = postcard
+  el('camera').onclick = () => postcard(false)
+  el('ticket').onclick = () => postcard(true)
   syncRelease()
   addEventListener('resize', () => {
     view.resize()
@@ -578,11 +652,13 @@ function play() {
   })
   motion.onchange = () => {
     quietMode = quiet()
+    view.setQuiet(quietMode)
     wake()
   }
   canvas.addEventListener('webglcontextlost', () => (el('error').hidden = false))
   sun()
   select(tool)
+  platform()
   el('undo').disabled = !world.edits.length
   update()
   prev = performance.now()
