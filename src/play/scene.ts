@@ -41,28 +41,19 @@ export function mount(root:HTMLElement){
     if(!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)world.lens=createLens();
     root.dataset.renderer=world.lens?'gpu':'canvas';
   }
-  let reverse=0;
+  let reverse:{from:number,to:number,elapsed:number}|undefined;
   const rewind=button('rewind');
   if(isHole)rewind.onclick=()=>{
-    if(!world.history.length)return;
+    if(reverse||!world.history.length)return;
     pause(true);
     const from=seeking?Number(seek!.value):world.history.length-1;
     seeking=false;
-    const to=Math.max(0,from-56);
+    reverse={from,to:Math.max(0,from-56),elapsed:0};
     root.dataset.rewinding='true';
-    const began=performance.now();
-    function back(now:number){
-      const t=quiet()?1:Math.min(1,Math.max(0,now-began)/720);
-      world.restore(Math.round(from+(to-from)*t*(2-t)));
-      render();
-      if(t<1){reverse=requestAnimationFrame(back);return}
-      world.history.length=to+1;
-      endReverse();render();
-    }
-    reverse=requestAnimationFrame(back);
+    schedule();
   };
   function endReverse(){
-    cancelAnimationFrame(reverse);reverse=0;
+    reverse=undefined;
     delete root.dataset.rewinding;
     if(isHole)rewind.disabled=world.history.length<2;
   }
@@ -131,6 +122,7 @@ export function mount(root:HTMLElement){
     player.classList.toggle('expanded',show);
     wide.setAttribute('aria-pressed',String(show));
     wide.title=show?'退出沉浸模式':'沉浸模式';
+    wide.setAttribute('aria-label',wide.title);
     for(const element of document.querySelectorAll<HTMLElement>('body > header,body > footer,.toy > :not(.player)')){
       element.inert=show;
     }
@@ -139,7 +131,7 @@ export function mount(root:HTMLElement){
   }
   wide.onclick=()=>immersive(!player.classList.contains('expanded'));
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&!root.querySelector('dialog[open]')&&player.classList.contains('expanded'))immersive(false);
+    if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')&&player.classList.contains('expanded'))immersive(false);
   });
   function download(source:HTMLCanvasElement,name:string,success:string){
     source.toBlob(blob=>{
@@ -240,9 +232,14 @@ export function mount(root:HTMLElement){
     schedule();
   }
   let visible=true;
-  function schedule(){
+  function blocked(){
+    return !visible||document.hidden||document.documentElement.hasAttribute('data-modal');
+  }
+  function schedule(aimChanged=false){
+    // Aiming freezes orbital time. Draw only the latest pointer position per frame.
+    if(start&&toy.id==='galaxy'&&!aimChanged)return;
     const idle=isDust&&!world.dust.count&&!start&&!message;
-    if(!raf&&visible&&!paused&&!document.hidden&&!idle)raf=requestAnimationFrame(frame);
+    if(!raf&&(!paused||reverse)&&!idle&&!blocked())raf=requestAnimationFrame(frame);
     else if(idle)previous=0;
   }
   let carry=0,slow=0,fast=0;
@@ -261,12 +258,24 @@ export function mount(root:HTMLElement){
   }
   function frame(now:number){
     raf=0;
-    if(paused||document.hidden||!visible)return;
+    if(blocked())return;
+    // Rewind uses the same visible time as forward play, including after a tab switch.
+    if(reverse){
+      if(previous)reverse.elapsed+=Math.max(0,now-previous);
+      previous=now;
+      const {from,to,elapsed}=reverse;
+      const t=quiet()?1:Math.min(1,elapsed/720);
+      world.restore(Math.round(from+(to-from)*t*(2-t)));
+      if(t===1){world.history.length=to+1;endReverse()}
+      render();
+      return;
+    }
+    if(paused)return;
+    if(start&&toy.id==='galaxy'){previous=0;render();return}
     if(previous&&adapt(now-previous))return;
-    let dt=previous?Math.min(.05,(now-previous)/1000):1/60;
+    const dt=previous?Math.min(.05,(now-previous)/1000):1/60;
     previous=now;
     const before=world.mergers;
-    if(start&&toy.id==='galaxy')dt=0;
     carry+=dt;
     while(carry>=1/120){
       const step=1/120;world.step(step);carry-=step;
@@ -285,7 +294,7 @@ export function mount(root:HTMLElement){
     previous=0;
     toggle.dataset.paused=String(paused);
     toggle.querySelector('span')!.textContent=waiting?'开始':paused?'继续':'暂停';
-    if(paused){cancelAnimationFrame(raf);raf=0}
+    if(paused&&!reverse){cancelAnimationFrame(raf);raf=0}
     else schedule();
   }
   function interact(){
@@ -363,7 +372,8 @@ export function mount(root:HTMLElement){
       }
       if(painting)world.dust.stroke(cursor);
     }
-    if(!raf)render();
+    if(pick)schedule(true);
+    else if(!raf)render();
   };
   canvas.onpointerup=e=>{
     if(pointer!==e.pointerId||!start)return;
@@ -419,10 +429,17 @@ export function mount(root:HTMLElement){
   again.onclick=()=>{reset();canvas.focus({preventScroll:true})};
   function resume(){
     previous=slow=fast=0;
-    if(!visible||document.hidden){cancelAnimationFrame(raf);raf=0}
+    if(blocked()){
+      cancelAnimationFrame(raf);raf=0;
+      if(pointer!==null){
+        if(canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
+        start=undefined;pointer=null;
+      }
+    }
     else schedule();
   }
   document.addEventListener('visibilitychange',resume);
+  new MutationObserver(resume).observe(document.documentElement,{attributes:true,attributeFilter:['data-modal']});
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(canvas);
   const checkMotion=()=>{if(quiet())pause(true)};
   reduced.addEventListener('change',checkMotion);

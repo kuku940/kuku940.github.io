@@ -124,6 +124,15 @@ const [Icon,action]=modes[toy.id];
     .registry button,#again,#follow{font-size:12px;padding:0 10px;gap:4px;min-height:38px}
     #christen{padding:18px}
   }
+  @media(max-height:480px) and (min-width:480px){
+    #christen{width:min(540px,94vw);padding:16px 20px}
+    #christen form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+    #christen form>svg{position:absolute;top:15px;width:28px;height:28px}
+    #christen h2{font-size:18px;margin:0 40px;line-height:28px}
+    #christen h2,#christen p,#christen form>div{grid-column:1/-1}
+    #christen label{min-width:0;margin:0}
+    #christen p{margin:0}
+  }
   .player [hidden],#toggle[data-paused=true] svg:first-child,#toggle:not([data-paused=true]) svg:nth-child(2),#wide[aria-pressed=true] svg:first-child,#wide[aria-pressed=false] svg:last-child{display:none}
   .lens{display:flex;position:absolute;right:12px;top:12px;gap:6px}
   .lens button{background:#07102e99;border:1px solid #ffffff44;color:white;padding:0;justify-content:center;width:42px;min-height:42px}

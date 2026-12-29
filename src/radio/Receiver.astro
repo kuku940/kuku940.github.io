@@ -1,6 +1,7 @@
 ---
 import { Download, Radio, ChevronLeft, ChevronRight, Orbit, RadioTower, RefreshCw } from '@lucide/astro';
 import Bookmark from '../Bookmark.astro';
+import Avatar from '../assets/Avatar.astro';
 import {presets} from './programs.mjs';
 import './receiver.css';
 ---
@@ -40,7 +41,7 @@ import './receiver.css';
     <div class="fm-side">
       <div class="fm-speaker" aria-hidden="true">
         <div class="fm-sticker">
-          <img src="/orbits/cat.png" width="72" height="72" alt=""/>
+          <Avatar size={72}/>
           <span>ON AIR</span>
         </div>
       </div>

@@ -1,6 +1,7 @@
 ---
 import {Orbit, ArrowUpRight, Search, CalendarDays, Shuffle, Rocket, Radio, Stars} from '@lucide/astro';
 import {posts} from './posts';
+import Avatar from './assets/Avatar.astro';
 const sectors=[
   {id:'logs',name:'星际日志',art:['#ffda50','#ff8a39',-21],count:posts.filter(p=>p.kind!=='game').length},
   {id:'games',name:'像素星港',art:['#ff9b73','#ee4c33',22],count:posts.filter(p=>p.kind==='game').length}
@@ -15,7 +16,7 @@ const sectors=[
       </div>
       <div class="constellation" role="group" aria-label="选择星区">
         <div class="trajectory" aria-hidden="true"></div>
-        <div class="traveller" aria-hidden="true"><img src="/orbits/cat.png" alt=""/></div>
+        <div class="traveller" aria-hidden="true"><Avatar/></div>
         {sectors.map(({name,id,art,count})=>
           <a class="planet" data-sector-link={id} data-name={name} href={'#'+id} aria-controls="atlas-results">
             <svg viewBox="-80 -64 160 128" aria-hidden="true" stroke="#111e43" stroke-width="3">
@@ -123,7 +124,7 @@ const sectors=[
 .planet:is(:hover,[aria-current]) svg {transform:translateY(-5px) scale(1.1)}
 .planet:is(:hover,[aria-current]) span,.planet:is(:hover,[aria-current]) small {background:var(--pop);color:var(--edge)}
 .traveller {position:absolute;top:74%;left:50%;width:clamp(36px,5vw,58px);pointer-events:none;transition:left .74s ease,top .74s ease}
-.traveller img {display:block;width:100%;border-radius:50%;border:2px solid #ffda50;transform:translate(-50%,-50%)}
+.traveller :global(img) {display:block;width:100%;border-radius:50%;border:2px solid #ffda50;transform:translate(-50%,-50%)}
 [data-sector=logs] .traveller {top:55%;left:13%}
 [data-sector=games] .traveller {top:36%;left:57%}
 #atlas-random {position:absolute;right:0;top:28px;width:auto;font-size:14px;font-weight:600;padding-inline:10px}

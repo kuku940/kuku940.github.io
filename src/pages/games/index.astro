@@ -42,8 +42,7 @@ const moods=[
   </div>
 </Layout>
 <script>
-  import {resumeMoon} from '../../moon/state.mjs';
-  import {launchUrl,galaxyKey,moonTrip} from '../../play/catalog';
+  import {launchUrl,recentUrl} from '../../play/catalog';
   const filters=document.querySelectorAll<HTMLButtonElement>('[data-games]');
   const arcade=document.getElementById('arcade')!;
   const rows=Array.from(arcade.querySelectorAll<HTMLElement>('.row'));
@@ -67,16 +66,11 @@ const moods=[
       try{return Number(localStorage.getItem('bubu:'+mode+':'+button.dataset.bookmark))||0}catch{return 0}
     };
     const items=mode==='all'?rows:[...rows].sort((a,b)=>time(b)-time(a));
-    let saved=false;
-    try{saved=!!localStorage.getItem(galaxyKey)}catch{}
     for(const [index,row] of items.entries()){
-      if(row.dataset.entry==='moon'){
-        const href=mode==='recent'?resumeMoon():moonTrip.href;
+      if(row.dataset.entry!=='game'){
+        const path=row.querySelector<HTMLElement>('[data-bookmark]')!.dataset.bookmark!;
+        const href=mode==='recent'?recentUrl(path):launchUrl(path);
         for(const a of row.querySelectorAll('a'))a.href=href;
-      }
-      if(row.querySelector('[data-bookmark="/play/galaxy/"]')){
-        const path=launchUrl('/play/galaxy/',mode==='recent'&&saved);
-        for(const a of row.querySelectorAll('a'))a.href=path;
       }
       row.hidden=mode!=='all'&&time(row)<=0;
       if(!row.hidden)count++;

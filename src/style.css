@@ -176,6 +176,15 @@ footer span { margin-right:auto }
 }
 dialog { width:min(92%,600px);margin:12vh auto;max-height:75dvh;padding:0 18px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px }
 dialog::backdrop { background:#05173394;backdrop-filter:blur(5px) }
+html[data-modal] { overflow:hidden }
+html[data-modal] body :not(dialog,dialog *),
+html[data-modal] body :not(dialog,dialog *)::before,
+html[data-modal] body :not(dialog,dialog *)::after { animation-play-state:paused!important }
+dialog { overscroll-behavior:contain }
+@media(max-height:480px){
+  dialog[data-index] { margin:4dvh auto;max-height:92dvh }
+  #nav.expanded { max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain }
+}
 input { min-width:0;flex:1;padding:18px 4px;outline:none!important }
 form:focus-within { color:var(--accent) }
 dialog section:not(:empty) { padding:12px 0;border-top:1px solid var(--line) }

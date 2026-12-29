@@ -1,10 +1,11 @@
 ---
 import { Search, Rss, X, SlidersHorizontal, ArrowUpRight, Menu, Bookmark, Gamepad2, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
-import {toys,moonTrip,whaleTrip,railTrip} from './play/catalog';
+import {toys,moonTrip,whaleTrip,railTrip,vending} from './play/catalog';
 import { link } from './posts';
 import { isUnlisted, listArchitecture } from './publication.mjs';
 import Views from './Views.astro';
 import Camp from './components/Camp.astro';
+import Avatar from './assets/Avatar.astro';
 import { Radio, Stars, Tags, Folder, UserRound, Home } from '@lucide/astro';
 import './style.css';
 import './illustration.css';
@@ -14,6 +15,10 @@ const canonical=new URL(Astro.url.pathname,Astro.site);
 const image=new URL(cover && cover!=='stack'?cover:'/orbits/takeoff.webp',Astro.site);
 const nav = [['','首页'],['games/','游乐场'],['radio/','星际电台'],['journal/','随笔'],['about/','关于我']];
 const selected=article||['tags/','categories/','archives/','labs/'].includes(active)?'journal/':active;
+function searchHref(path:string){
+  if(path.startsWith('/'))return path;
+  return link(path&&!/[?#]/.test(path)?path+'/':path);
+}
 ---
 <!doctype html>
 <html lang="zh-CN" data-theme="day">
@@ -78,7 +83,7 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
 <body>
 <header id="top" class="top">
  <div class="wrap bar">
-  <a class="brand" href={link()} aria-label="不卜"><img src="/orbits/cat.png" alt="" width="40" height="40"/><b>不卜</b></a>
+  <a class="brand" href={link()} aria-label="不卜"><Avatar size={40}/><b>不卜</b></a>
   <nav id="nav" aria-label="主导航">
     {nav.map(([path,name])=><a href={link(path)} aria-current={path===selected?'page':undefined}>{name}</a>)}
   </nav>
@@ -98,7 +103,7 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
 <main><slot /></main>
 <footer>
   <Camp/>
-  <div class="wrap shore-links"><span><img src="/orbits/cat.png" width="28" height="28" alt=""/>© {new Date().getFullYear()} 不卜</span>
+  <div class="wrap shore-links"><span><Avatar size={28}/>© {new Date().getFullYear()} 不卜</span>
   <a href="/archives/">探索星图</a>{listArchitecture && <a href="/labs/">架构实验室</a>}
   <a href="/editor/">创作中心</a><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></div>
 </footer>
@@ -110,11 +115,13 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
     {([
       ['archives','探索星图',BookOpen,'归档 时间归档 文章列表'],
       ['games','宇宙游乐场',Gamepad2,'游乐场 奇趣实验室 像素星港 游戏 小游戏 电玩 宇宙 互动 玩具 随机传送门'],
-      ['games/?recent','最近玩过',Gamepad2,'继续上次 游玩记录'],
+      ['games/?recent','最近玩过',Gamepad2,'继续上次 再玩一次 游玩记录'],
       ['#haven','我的小宇宙',Stars,'星球 信箱 明信片 回信'],
-      ['play/moon',moonTrip.name,Stars,'拍立得 月海夜钓 钓鱼 布置星球 星球小屋 星灯 星花 月亮 明信片'],
-      ['play/star-rail',railTrip.name,Stars,'小火车 铁轨 轨道 车票 太空猫 星际列车 宇宙尽头'],
-      ['play/whale',whaleTrip.name,Stars,'云鲸出逃记 网页的背面 造星 山川 小火车 环星列车'],
+      [moonTrip.href,moonTrip.name,Stars,'拍立得 月海夜钓 钓鱼 布置星球 星球小屋 星灯 星花 月亮 明信片'],
+      [railTrip.href,railTrip.name,Stars,'小火车 铁轨 轨道 车票 太空猫 星际列车 宇宙尽头'],
+      ['#backstage','网页的背面 · 云鲸出逃记',Stars,'放飞云鲸 纸角 借星灯'],
+      [whaleTrip.href,whaleTrip.name,Stars,'捏星球 捏个星球 造星 山川 小火车 环星列车 极光岭 镜湖湾 萤火林 雨后桥 星落原'],
+      [vending.href,vending.name,Stars,vending.story+' 售货机 自动售货机 免费投币'],
       ...toys.map(t=>['play/'+t.id,t.name,Stars,t.label+' '+t.text+(t.id==='particles'?' 光带 明信片':'')] as const),
       ['journal','随笔',PenLine,'博客 最近写的'],
       ['labs','架构实验室',BookOpen,'看得见的架构 交互实验'],
@@ -129,8 +136,8 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
       ['tags','标签',Tags,'文章标签'],
       ['about','关于我',UserRound,'作者 GitHub'],
       ['','首页',Home,'不卜 太空猫']
-    ] as const).filter(([path])=>!isUnlisted('/'+path+'/')).map(([path,name,Icon,aliases])=>
-      <a href={path.includes('?')||path.startsWith('#')?'/'+path:link(path?path+'/':'')} data-aliases={aliases}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
+    ] as const).filter(([path])=>!isUnlisted(searchHref(path))).map(([path,name,Icon,aliases])=>
+      <a href={searchHref(path)} data-aliases={aliases}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
   </div>
   <section aria-live="polite"></section>
 </dialog>
@@ -183,6 +190,13 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
     toggle(nav, mobile, false);
   });
   const dialog = document.querySelector<HTMLDialogElement>('dialog[data-index]')!;
+  // A modal covers the entire scene, including canvases that still intersect the viewport.
+  function syncModal(){
+    document.documentElement.toggleAttribute('data-modal',!!document.querySelector('dialog[open]'));
+  }
+  const modals=new MutationObserver(syncModal);
+  document.querySelectorAll('dialog').forEach(el=>modals.observe(el,{attributes:true,attributeFilter:['open']}));
+  syncModal();
   const input = dialog.querySelector('input')!;
   const results = dialog.querySelector('section')!;
   const jump=dialog.querySelector<HTMLElement>('.jump')!;

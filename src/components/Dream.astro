@@ -50,6 +50,7 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
   const host=document.querySelector<HTMLElement>('.home .scene-art');
   if(host){
     const root=document.documentElement;
+    const home=host.closest('.home')!;
     let visible=false, onPage=true, loaded=document.readyState==='complete';
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
     const cat=host.querySelector<HTMLVideoElement>('video')!;
@@ -124,7 +125,7 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
       }
       const still=root.dataset.motion==='off'||reduce.matches||
         connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType??'');
-      if(still||!loaded||!visible||!onPage||document.hidden){
+      if(still||!loaded||!visible||!onPage||document.hidden||home.hasAttribute('data-fold')||root.hasAttribute('data-modal')){
         awake();
         cat.pause();
         if(still)cat.classList.remove('playing');
@@ -136,7 +137,8 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
       if(cat.paused&&!cat.error)cat.play().catch(()=>cat.classList.remove('playing'));
     }
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncCat()}).observe(host);
-    new MutationObserver(syncCat).observe(root,{attributes:true,attributeFilter:['data-motion','data-routine','data-encounter']});
+    new MutationObserver(syncCat).observe(home,{attributes:true,attributeFilter:['data-fold']});
+    new MutationObserver(syncCat).observe(root,{attributes:true,attributeFilter:['data-motion','data-routine','data-encounter','data-modal']});
     document.addEventListener('visibilitychange',syncCat);
     reduce.addEventListener('change',syncCat);
     window.addEventListener('pagehide',()=>{onPage=false;syncCat()});

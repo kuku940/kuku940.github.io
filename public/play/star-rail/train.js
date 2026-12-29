@@ -12,6 +12,8 @@
   const mod = (x) => x - Math.floor(x)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const key = 'bubu:railway:v1'
+  const recentKey = 'bubu:recent:/play/star-rail/'
+  const resumeKey = 'bubu:railway:resume:v1'
   const minTrackLength = 0.04
   const compact = (points) => points.map(({ x, y }) => ({ x: +x.toFixed(4), y: +y.toFixed(4) }))
   const pages = ['intro', 'map', 'ride', 'finish', 'receipt']
@@ -119,17 +121,15 @@
       ])
     return ready
   }
+  function validLine(points) {
+    return Array.isArray(points) && points.length === 193 && points.every(
+      (p) => p && Number.isFinite(p.x) && Number.isFinite(p.y) && clamp(p.x) === p.x && clamp(p.y) === p.y,
+    ) && measure(points) > minTrackLength
+  }
   function restore() {
     try {
       const prior = JSON.parse(localStorage.getItem(key))
-      if (
-        prior?.line?.length === 193 &&
-        prior.line.every(
-          (p) =>
-            p && Number.isFinite(p.x) && Number.isFinite(p.y) && clamp(p.x) === p.x && clamp(p.y) === p.y,
-        ) &&
-        measure(prior.line) > minTrackLength
-      ) {
+      if (validLine(prior?.line)) {
         line = prior.line
         kind = Object.hasOwn(names, prior.kind) ? prior.kind : detect(line)
       }
@@ -138,7 +138,49 @@
     quiet = quiet || reduced.matches
   }
   restore()
+  // Keep unfinished rides separate from the completed line on the homepage.
+  // Older tabs must not replace or clear a later departure.
+  let parked = false
+  function checkpoint() {
+    if (parked || (page !== 'ride' && !editing) || mode === 'reveal' || !souvenir) return
+    try {
+      const at = souvenir.getTime()
+      if (Number(localStorage.getItem(recentKey)) !== at) return
+      const stride = max(1, Math.ceil(replay.length / 120))
+      const stop = {
+        at, chapter, kind, line: compact(line), whistles, boosts, pearls, rideTime,
+        replay: replay.filter((_, i) => i % stride === 0),
+      }
+      // A large photo or a full storage quota should never cost the player their route.
+      if (chosen && photo) {
+        try {
+          const image = photo instanceof Image ? photo.src : photo.toDataURL('image/webp', 0.85)
+          if (image.length < 600000) {
+            localStorage.setItem(resumeKey, JSON.stringify({ ...stop, image }))
+            parked = true
+            return
+          }
+        } catch {}
+      }
+      localStorage.setItem(resumeKey, JSON.stringify(stop))
+      parked = true
+    } catch {}
+  }
+  function readStop() {
+    try {
+      const stop = JSON.parse(localStorage.getItem(resumeKey))
+      if (stop?.at > 0 && stop.at === Number(localStorage.getItem(recentKey)) &&
+          Number.isInteger(stop.chapter) && stop.chapter >= 0 && stop.chapter < worlds.length &&
+          Number.isFinite(stop.rideTime) && validLine(stop.line)) return stop
+    } catch {}
+  }
+  function clearStop() {
+    try {
+      if (Number(localStorage.getItem(recentKey)) === souvenir.getTime()) localStorage.removeItem(resumeKey)
+    } catch {}
+  }
   function saveTrip() {
+    clearStop()
     try {
       localStorage.setItem(
         key,
@@ -834,7 +876,7 @@
       toast('此浏览器无法播放汽笛声')
     }
   }
-  async function board() {
+  async function board(stop) {
     if (started) return
     started = true
     $('board').disabled = true
@@ -842,7 +884,20 @@
     try {
       await prepare()
       editing = false
-      switchPage('map')
+      if (stop) {
+        line = stop.line
+        kind = Object.hasOwn(names, stop.kind) ? stop.kind : detect(line)
+        if (typeof stop.image === 'string' && /^data:image\/(webp|png);base64,/.test(stop.image)) {
+          const image = new Image()
+          image.src = stop.image
+          try {
+            await image.decode()
+            photo = image
+            chosen = true
+          } catch {}
+        }
+        depart(stop)
+      } else switchPage('map')
     } catch {
       $('error').hidden = false
     } finally {
@@ -851,7 +906,7 @@
     }
   }
   $('retry').onclick = () => location.reload()
-  $('board').onclick = board
+  $('board').onclick = () => board()
   function setMode(next) {
     mode = next
     document.body.dataset.mode = mode
@@ -882,23 +937,27 @@
     $('boost').textContent = '加速'
     fx(chapter === 5 ? 'spark' : 'whistle')
   }
-  function depart() {
-    photo = null
-    chosen = false
-    whistles = []
-    boosts = []
-    replay = []
-    pearls = []
+  function depart(stop) {
+    if (!stop) {
+      photo = null
+      chosen = false
+    }
+    whistles = Array.isArray(stop?.whistles) ? stop.whistles.filter(Number.isFinite) : []
+    boosts = Array.isArray(stop?.boosts) ? stop.boosts : []
+    replay = Array.isArray(stop?.replay) ? stop.replay.filter(p => Number.isFinite(p?.x) && Number.isFinite(p.y)) : []
+    pearls = Array.isArray(stop?.pearls) ? stop.pearls.filter(p => Number.isFinite(p?.x) && Number.isFinite(p.y)) : []
     ink = []
-    rideTime = 0
+    rideTime = stop?.rideTime ?? 0
     warp = -20
     souvenir = new Date()
     try {
-      localStorage.setItem('bubu:recent:/play/star-rail/', String(souvenir.getTime()))
+      localStorage.setItem(recentKey, String(souvenir.getTime()))
     } catch {}
+    clearStop()
     undo = null
-    arrive(0)
+    arrive(stop?.chapter ?? 0)
     switchPage('ride')
+    if (stop && !photo) capture(false)
   }
   $('go').onclick = () => {
     if (editing) {
@@ -1206,13 +1265,22 @@
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      checkpoint()
       cancelAnimationFrame(frame)
       frame = 0
       pen = null
-    } else wake()
+    } else {
+      parked = false
+      wake()
+    }
   })
   window.addEventListener('resize', resize)
+  window.addEventListener('pagehide', checkpoint)
   resize()
+  if (location.hash === '#resume') {
+    const stop = readStop()
+    if (stop) board(stop)
+  }
   image('express', 'express.webp')
     .then(() => {
       readyIntro = true

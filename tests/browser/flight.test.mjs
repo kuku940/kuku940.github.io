@@ -2086,3 +2086,290 @@ test('whale railway follows the last terrain stroke and keeps the first reunion 
   await tap('#board');
   assert.equal(await p.getAttribute('#volume','aria-pressed'),'false');
 });
+
+test('park review: category art stays in its card and navigation hits the intended link',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url+'categories/');
+  for(const width of [1366,768,390,320]){
+    await p.setViewportSize({width,height:768});
+    const errors=await p.locator('main a').evaluateAll(links=>links.flatMap(a=>{
+      const r=a.getBoundingClientRect(),art=a.querySelector('.planet')?.getBoundingClientRect();
+      if(!a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))return a.innerText;
+      if(art&&(art.top<r.top-1||art.bottom>r.bottom+1||art.left<a.querySelector('strong').getBoundingClientRect().right))return a.innerText;
+      return [];
+    }));
+    assert.deepEqual(errors,[],String(width));
+  }
+  await p.setViewportSize({width:1366,height:768});
+  await p.click('main a[href="/tags/"]');
+  await p.waitForURL(url+'tags/');
+});
+
+test('park review: short screens can tap the paper plane without hitting the hint',async t=>{
+  const p=await open(t,{hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  for(const [width,height] of [[320,568],[360,640],[375,667],[430,760],[390,844],[844,390]]){
+    await p.setViewportSize({width,height});
+    await p.goto(url+'binary/?play');
+    const plane=await p.locator('#g-flight').boundingBox();
+    const hint=await p.locator('#g-hint').boundingBox();
+    assert.ok(plane.y+plane.height<=hint.y,width+'px');
+    await p.touchscreen.tap(plane.x+plane.width/2,plane.y+plane.height/2);
+    await p.waitForSelector('#g-flight',{state:'hidden',timeout:1500});
+    assert.equal(await p.innerText('#g-mail'),'1');
+  }
+});
+
+test('park review: exiting the train allows immediate pinning and reduced motion finishes the camera move',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'no-preference'});
+  await p.goto(url+'play/whale/');
+  await p.click('#board');
+  await p.waitForTimeout(1700);
+  await p.click('#exit');
+  await p.waitForTimeout(200);
+  await p.click('#save');
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.waitForFunction(()=>localStorage.getItem('bubu:whale:portrait'),null,{timeout:2200});
+  await p.waitForTimeout(150); // Allow the motion change to render, still well inside the normal exit animation.
+  await p.click('[data-tool=raise]');
+  await p.locator('#orbit').press('Enter');
+  await p.waitForSelector('#undo:enabled');
+  await p.click('#board');
+  await p.waitForSelector('#riding:visible',{timeout:1500});
+});
+
+test('park review: a pinned planet keeps the mail gift visible at the same rotation',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url+'play/whale/');
+  await p.click('#save');
+  await p.goto(url+'#haven');
+  await p.waitForSelector('#spin');
+  await p.evaluate(()=>{
+    const w=JSON.parse(localStorage['bubu:haven:v1']);
+    w.pending={day:w.born-1,kind:'cloud'};
+    localStorage['bubu:haven:v1']=JSON.stringify(w);
+  });
+  await p.reload();
+  await p.waitForSelector('#mailbox[data-ready]');
+  await p.click('#mailbox');
+  await p.click('#take');
+  await p.locator('#spin').press('Home');
+  const canvas=()=>p.locator('#globe').evaluate(c=>c.toDataURL());
+  const withGift=await canvas();
+  await p.evaluate(()=>{
+    const k='bubu:haven:v1',w=JSON.parse(localStorage[k]);
+    if(!w.plants.includes('cloud'))throw Error('未收到云朵树');
+    w.plants=[];
+    localStorage[k]=JSON.stringify(w);
+    dispatchEvent(new StorageEvent('storage',{key:k}));
+  });
+  await p.locator('#spin').press('Home');
+  assert.ok(await canvas()!==withGift,'the cloud tree must change the pinned portrait');
+});
+
+test('park review: named stories and the vending machine have their own search destinations',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url);
+  await p.click('#open');
+  for(const [q,href] of [['星际自动贩卖机','/play/vending/'],['月背末班车','/play/vending/'],['售货机','/play/vending/'],['捏星球','/play/whale/'],['云鲸出逃记','/#backstage'],['网页的背面','/#backstage']]){
+    await p.fill('[data-index] input',q);
+    await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
+    assert.equal(await p.locator('[data-index] section a').first().getAttribute('href',{timeout:1000}),href,q);
+  }
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('#rig:visible');
+});
+
+test('park review: just visiting a planet does not replace the last play or promise a nonexistent save',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url);
+  await p.evaluate(()=>localStorage.setItem('bubu:recent:/play/star-rail/',String(Date.now())));
+  await p.goto(url+'play/whale/');
+  await p.click('.back');
+  await p.waitForSelector('#continue-play[href]');
+  assert.equal(await p.getAttribute('#continue-play','href'),'/play/star-rail/');
+  assert.match(await p.innerText('#continue-play'),/再玩一次/);
+  await p.goto(url+'play/whale/');
+  await p.click('#board');
+  await p.click('.back');
+  await p.waitForSelector('#continue-play[href]');
+  assert.equal(await p.getAttribute('#continue-play','href'),'/play/whale/');
+});
+
+test('park review: the race starts directly from the homepage',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url);
+  await p.click('.launchpad .race');
+  await p.waitForSelector('#stage.running iframe',{timeout:2500});
+});
+
+test('park review: opening the backstage pauses the typing loop and closing restores it',async t=>{
+  const p=await open(t,{reducedMotion:'no-preference'});
+  await p.clock.setFixedTime(new Date(2026,11,27,10));
+  await p.goto(url);
+  const paused=value=>p.waitForFunction(v=>document.querySelector('.cat-frame video').paused===v,value,{timeout:3500});
+  await paused(false);
+  await p.click('#paper-tab');
+  await paused(true);
+  await p.click('#paper-tab');
+  await paused(false);
+});
+
+test('park review: favorites handle unavailable storage without a sync exception',async t=>{
+  const p=await open(t);
+  await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('unavailable','SecurityError')}}));
+  await p.goto(url+'favorites/');
+  assert.match(await p.innerText('[data-favorites]'),/未开启本地存储/);
+  assert.equal(await p.isVisible('#backup'),false);
+});
+
+test('site review: short landscape dialogs keep primary actions in view',async t=>{
+  const p=await open(t,{viewport:{width:568,height:320},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  const clipped=[];
+  for(const [route,buttons,action] of [
+    ['play/galaxy/',['#wide','#name-star'],'#celebrate'],
+    ['',['#mailbox'],'[data-send=cloud]'],
+    ['favorites/',['#backup'],'#vault button[type=submit]'],
+  ]){
+    await p.goto(url+route);
+    for(const button of buttons)await p.tap(button);
+    await p.waitForSelector(action);
+    const visible=await p.locator(action).evaluate(el=>{
+      const box=el.getBoundingClientRect(),dialog=el.closest('dialog').getBoundingClientRect();
+      return box.top>=dialog.top&&box.bottom<=dialog.bottom&&box.bottom<=innerHeight;
+    });
+    if(!visible)clipped.push(action);
+  }
+  assert.deepEqual(clipped,[]);
+});
+
+test('site review: search suspends the home video and back restores the front of the page',async t=>{
+  const p=await open(t,{reducedMotion:'no-preference'});
+  await p.clock.setFixedTime(new Date(2026,11,27,10));
+  await p.goto(url);
+  const paused=value=>p.waitForFunction(v=>document.querySelector('.cat-frame video').paused===v,value,{timeout:3500});
+  await paused(false);
+  await p.click('#open');
+  await paused(true);
+  await p.keyboard.press('Escape');
+  await paused(false);
+  await p.evaluate(()=>location.hash='backstage');
+  await p.waitForSelector('.home[data-fold]');
+  await p.goBack();
+  await p.waitForSelector('.home:not([data-fold])');
+  await paused(false);
+});
+
+test('site review: covered toys stop drawing and preserve manual pauses and immersion',async t=>{
+  const p=await open(t,{reducedMotion:'no-preference'});
+  await p.addInitScript(()=>{
+    const draw=CanvasRenderingContext2D.prototype.drawImage;
+    window.paints=0;
+    CanvasRenderingContext2D.prototype.drawImage=function(...args){
+      if(this.canvas.parentElement?.classList.contains('stage'))window.paints++;
+      return draw.apply(this,args);
+    };
+  });
+  const still=async()=>{
+    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{window.paints=0;resolve()}))));
+    await p.waitForTimeout(180);
+    assert.equal(await p.evaluate(()=>window.paints),0);
+  };
+  const moving=()=>p.waitForFunction(()=>window.paints>0,null,{timeout:2500});
+  for(const toy of ['black-hole','galaxy']){
+    await p.goto(url+'play/'+toy+'/');
+    if(toy==='black-hole')await p.click('#toggle');
+    await p.click('#wide');
+    await moving();
+    await p.keyboard.press('Control+k');
+    await p.waitForSelector('dialog[data-index][open]');
+    await still();
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('dialog[data-index]',{state:'hidden'});
+    assert.equal(await p.getAttribute('#wide','aria-pressed'),'true');
+    await moving();
+    if(toy==='galaxy'){
+      const r=await p.locator('.player canvas').boundingBox();
+      await p.mouse.move(r.x+r.width*.35,r.y+r.height*.45);
+      await p.mouse.down();
+      await still();
+      await p.mouse.move(r.x+r.width*.6,r.y+r.height*.7);
+      await moving();
+      await still();
+      await p.mouse.up();
+      await moving();
+    }
+    await p.click('#toggle');
+    await p.keyboard.press('Control+k');
+    await p.waitForSelector('dialog[data-index][open]');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.getAttribute('#toggle','data-paused'),'true');
+    await still();
+  }
+});
+
+test('site review: arcade focus stays in game and returns to the launch button',async t=>{
+  const p=await open(t);
+  await p.goto(url+'games/neon-overpass/');
+  await p.click('#daily');
+  await p.frameLocator('#stage iframe').locator('canvas').first().waitFor();
+  await p.focus('#full');
+  await p.keyboard.press('Shift+Tab');
+  assert.equal(await p.evaluate(()=>document.activeElement===document.body||!!document.activeElement.closest('#stage')),true);
+  await p.click('#quit');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'daily');
+  await p.click('#open');
+  await p.waitForSelector('dialog[data-index][open]');
+});
+
+test('site review: mobile editing defers diagrams and updates the next visible preview',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844}});
+  const diagrams=[];
+  p.on('request',r=>{if(/\/(mermaid|elk)[.-]/i.test(new URL(r.url()).pathname))diagrams.push(r.url())});
+  await p.goto(url+'editor/');
+  await p.waitForSelector('#studio[data-view=source] .cm-editor');
+  await p.waitForTimeout(650);
+  assert.deepEqual(diagrams,[]);
+  assert.equal(await p.innerHTML('#output'),'');
+  await p.click('[data-mode=render]');
+  await p.waitForSelector('#output .diagram svg');
+  await p.click('[data-mode=source]');
+  await p.click('.cm-content');
+  await p.keyboard.press('ControlOrMeta+a');
+  await p.keyboard.insertText('# 满载而归');
+  await p.click('[data-mode=render]');
+  assert.equal(await p.locator('#output .diagram').count(),0,'no stale preview while the new draft renders');
+  await p.getByRole('heading',{name:'满载而归',exact:true}).waitFor();
+  assert.equal(await p.locator('#output .diagram').count(),0);
+});
+
+test('site review: phone thumbnails avoid fetching full scene illustrations',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},deviceScaleFactor:2});
+  const art=[];
+  p.on('request',r=>{
+    if(/\/(orbits\/cat\.png|play\/star-rail\/express\.webp|preview\/whale\/planet-small\.webp|moon\/cover\.webp)$/.test(r.url()))art.push(r.url());
+  });
+  await p.goto(url+'games/');
+  for(const img of await p.locator('.brand img,.row .cover img').all()){
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(e=>e.decode());
+  }
+  assert.deepEqual(art,[]);
+});
+
+test('site review: opening search mid-rewind suspends the clock until closing',async t=>{
+  const p=await open(t,{reducedMotion:'no-preference'});
+  await p.goto(url+'play/black-hole/');
+  await p.click('#toggle');
+  await p.waitForFunction(()=>Number.parseFloat(document.querySelector('#stamp').value)>1);
+  await p.click('#rewind');
+  await p.keyboard.press('Control+k');
+  await p.waitForSelector('dialog[data-index][open]');
+  const time=await p.innerText('#stamp');
+  await p.waitForTimeout(800);
+  assert.equal(await p.innerText('#stamp'),time);
+  assert.ok(await p.isVisible('[data-rewinding]'));
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('[data-rewinding]',{state:'detached'});
+  assert.ok(parseFloat(await p.innerText('#stamp'))<parseFloat(time));
+  assert.equal(await p.getAttribute('#toggle','data-paused'),'true');
+});

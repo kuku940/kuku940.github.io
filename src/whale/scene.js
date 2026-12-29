@@ -260,14 +260,18 @@ export function build(canvas, world, moonColor) {
       const portrait = camera.clone()
       portrait.aspect = 1
       portrait.fov = 42
-      portrait.position.normalize().multiplyScalar(19.9)
+      // The edit view is authoritative even while the camera is leaving the cab.
+      portrait.position.set(...direction(rotation, tilt)).multiplyScalar(19.9)
       portrait.lookAt(0, 0, 0)
       portrait.updateProjectionMatrix()
       const edge = Math.min(768, renderer.capabilities.maxTextureSize)
+      // Restore the atmosphere, windows and chimney for the portrait only.
+      lights.tick(time, 0, 0, pixelLimit <= 1)
       renderer.setSize(edge, edge, false)
       renderer.render(stage, portrait)
       ctx.drawImage(canvas, 0, 0, side, side)
       moon.visible = dust.visible = true
+      lights.tick(time, ease(0, 1, zoom), 0, pixelLimit <= 1)
       resize()
       renderer.render(stage, camera)
     } else {
@@ -297,6 +301,7 @@ export function build(canvas, world, moonColor) {
     setQuiet(value) {
       quiet = value
       if (value) {
+        zoom = zoomTo
         requestedAt = null
         jumpAt = -100
       }

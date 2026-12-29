@@ -68,8 +68,18 @@ function resize(){
   ctx.setTransform(dpi,0,0,dpi,0,0);
   if(typeof aim?.id==='number'&&(view.w!==w||view.h!==h))aim=null;
   view={w,h,scale:Math.min(w,h)/640,dust:dust(w,h)};
-  const scene=$('.g-paint').getBoundingClientRect(),box=canvas.getBoundingClientRect();
-  const tall=scene.height>scene.width;
+  const art=$('.g-paint'),box=canvas.getBoundingClientRect();
+  const tall=art.offsetHeight>art.offsetWidth;
+  // Keep the painted launch pad and mailbox inside the field, above the console.
+  // Measure the untransformed height so repeated resizes never accumulate offsets.
+  if(tall){
+    const height=art.offsetHeight;
+    const fit=Math.min(1,(h-76)/((.755-.236)*height));
+    const center=dialog.getBoundingClientRect().top+dialog.clientHeight/2;
+    const shift=Math.min(0,box.bottom-34-center-(.755-.5)*height*fit);
+    art.style.transform='translateY('+shift+'px) scaleY('+fit+')';
+  }else art.style.transform='';
+  const scene=art.getBoundingClientRect();
   const map=(x,y)=>({x:scene.left+x*scene.width-box.left,y:scene.top+y*scene.height-box.top});
   const point=tall?map(.287,.755):map(.237,.575);
   view.origin=[(point.x-w/2)/view.scale,(point.y-h/2)/view.scale];

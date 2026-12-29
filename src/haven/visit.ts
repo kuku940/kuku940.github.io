@@ -1,7 +1,7 @@
-import {portrait} from '../whale/world.mjs';
+import {portrait,key as whaleKey} from '../whale/world.mjs';
 import {dayOf,skyNames,skyOf,skyIds,stops,restore,key,reply,post,openLetter,gifts} from './world.mjs';
-import {activities,launchUrl,race,galaxyKey} from '../play/catalog';
-import {colors as moonColors,readHome,resumeMoon,homeKey} from '../moon/state.mjs';
+import {activities,launchUrl,recentUrl,race,galaxyKey,railResumeKey} from '../play/catalog';
+import {colors as moonColors,readHome,homeKey,roomKey} from '../moon/state.mjs';
 import {scenes,keepsakeKey} from '../surprises/chance.mjs';
 import {draw,globe,type Scene} from './paint';
 
@@ -24,7 +24,7 @@ function loadModel(){
   if(!url || url.length>600000 || !/^data:image\/(webp|png);base64,/.test(url)){model=undefined;return}
   if(model?.src===url)return;
   const image=new Image();
-  image.onload=()=>{if(scene){scene.model=image;paint()}};
+  image.onload=()=>{if(scene&&model===image){scene.model=image;paint()}};
   image.src=url;model=image;
 }
 function read(){
@@ -41,13 +41,16 @@ function save(){
 function recent(path:string){
   try{return Number(localStorage.getItem('bubu:recent:'+path))||0}catch{return 0}
 }
+function canPaint(){
+  return visible&&!document.hidden&&!document.documentElement.hasAttribute('data-modal');
+}
 function paint(){
   dirty=true;
-  if(visible&&!document.hidden&&!dialog.open&&!frame)frame=requestAnimationFrame(animate);
+  if(canPaint()&&!frame)frame=requestAnimationFrame(animate);
 }
 function animate(now:number){
   frame=0;
-  if(!visible||document.hidden||dialog.open)return;
+  if(!canPaint())return;
   const moving=!reduced.matches&&document.documentElement.dataset.motion!=='off';
   if(dirty&&drag){
     const gap=now-dragFrame;
@@ -117,9 +120,11 @@ function update(){
   if(latest){
     const path=latest.stop[1];
     const resume=document.querySelector<HTMLAnchorElement>('#continue-play')!;
-    let saved=false;
-    try{saved=!!localStorage.getItem(galaxyKey)}catch{}
-    resume.href=latest.stop[0]==='moon'?resumeMoon():launchUrl(path,saved);
+    const target=recentUrl(path);
+    resume.href=target;
+    let canResume=target!==launchUrl(path);
+    if(latest.stop[0]==='whale')try{canResume=!!localStorage.getItem(whaleKey)}catch{}
+    resume.querySelector('span')!.textContent=canResume?'继续上次':'再玩一次';
     resume.querySelector('b')!.textContent=path===race?'霓虹超车':activities.find(a=>a.href===path)?.name??latest.stop[2];
   }
   const text=ready?'一封远方的回信，刚刚落在屋顶上。':
@@ -179,7 +184,7 @@ get('#naming').onsubmit=e=>{
 };
 mailbox.onclick=()=>{read();update();inbox()};
 get('#fold').onclick=()=>dialog.close();
-dialog.onclose=()=>{page='';schedule()};
+dialog.onclose=()=>{page=''};
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 for(const button of root.querySelectorAll<HTMLButtonElement>('[data-send]')){
   button.onclick=()=>{
@@ -253,7 +258,7 @@ refresh();
 if(location.hash==='#haven')root.scrollIntoView();
 new ResizeObserver(resize).observe(canvas);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
-new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion','data-modal']});
 new MutationObserver(()=>{
   const sky=currentSky(),dawn=morning();
   if(sky===scene.sky&&dawn===scene.dawn)return;
@@ -276,5 +281,6 @@ document.addEventListener('bubu:keepsake',event=>{
   paint();
 });
 addEventListener('storage',event=>{
-  if(!event.key||event.key===portrait||event.key===key||event.key===homeKey||event.key.startsWith(keepsakeKey)||event.key.startsWith('bubu:recent:'))refresh();
+  if(!event.key||[portrait,key,homeKey,roomKey,whaleKey,galaxyKey,railResumeKey].includes(event.key)
+    ||event.key.startsWith(keepsakeKey)||event.key.startsWith('bubu:recent:'))refresh();
 });

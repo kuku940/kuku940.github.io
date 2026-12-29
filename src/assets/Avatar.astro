@@ -1,0 +1,7 @@
+---
+import {getImage} from 'astro:assets';
+import cat from '../../public/orbits/cat.png';
+const {size}=Astro.props;
+const icon=await getImage({src:cat,width:120,format:'webp',quality:90});
+---
+<img src="/orbits/cat.png" srcset={icon.src+' 1x'} width={size} height={size} alt=""/>

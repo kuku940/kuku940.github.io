@@ -26,7 +26,7 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
         <a href="/games/">游乐场 <ArrowRight size={17}/></a>
       </div>
       <div id="return-trip" hidden>
-        <a id="continue-play"><Play size={14} fill="currentColor"/>继续上次 <b></b></a>
+        <a id="continue-play"><Play size={14} fill="currentColor"/><span>再玩一次</span> <b></b></a>
         <a href="/games/?recent"><History size={15}/>最近玩过</a>
       </div>
       <script define:vars={{visitKeys:stops.map(stop=>'bubu:recent:'+stop[1])}}>

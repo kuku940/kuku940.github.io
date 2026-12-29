@@ -308,7 +308,7 @@ function check() {
   if (location.hash === '#backstage') {
     settle(true)
     home.scrollIntoView({ block: 'center' })
-  }
+  } else if (home.hasAttribute('data-peeled')) settle(false)
 }
 addEventListener('hashchange', check)
 addEventListener('keydown', (e) => {

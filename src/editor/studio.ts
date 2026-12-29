@@ -1,6 +1,5 @@
 import { EditorView } from '@codemirror/view';
 import { editorState, format, insert } from './commands';
-import { preview } from './preview';
 import { fresh, openFile } from './document.mjs';
 import { backupBundle, formatOf, intake, serialize } from './intake.mjs';
 import { kindOf } from '../kinds.mjs';
@@ -79,9 +78,9 @@ function changed() {
   clearTimeout(timer);
   timer=window.setTimeout(save,350);
 }
-let previewTimer=0;
+let previewTimer=0,previewRevision=0;
 function refresh(text:string) {
-  const count=text.replace(/\s/g,'').length;
+  const revision=++previewRevision;
   clearTimeout(previewTimer);
   const frame=el<HTMLIFrameElement>('html-preview');
   const raw=formatOf(doc)==='html';
@@ -89,12 +88,28 @@ function refresh(text:string) {
   rendered.hidden=raw;
   if(raw){
     el('stats').textContent=Math.ceil(new Blob([text]).size/1024)+' KB · '+(doc.assets?.length||0)+' 个资源';
+  }else{
+    const count=text.replace(/\s/g,'').length;
+    el('stats').textContent=count+' 字  ·  '+Math.max(1,Math.ceil(count/400))+' 分钟';
+  }
+  const editing=studio.dataset.view==='source';
+  if(editing||!raw)frame.removeAttribute('srcdoc');
+  const output=el('output');
+  if((editing||raw)&&output.hasChildNodes())output.replaceChildren();
+  if(editing)return;
+  if(raw){
     previewTimer=window.setTimeout(()=>{frame.srcdoc=htmlPreview(text,doc.assets)},350);
     return;
   }
-  frame.removeAttribute('srcdoc');
-  el('stats').textContent=count+' 字  ·  '+Math.max(1,Math.ceil(count/400))+' 分钟';
-  preview(el('output'),text,doc.assets);
+  previewTimer=window.setTimeout(async()=>{
+    const current=()=>revision===previewRevision;
+    try{
+      const {preview}=await import('./preview');
+      if(current())await preview(output,text,revision,current,doc.assets);
+    }catch{
+      if(current())output.textContent=text;
+    }
+  },180);
 }
 function state() {
   return editorState(doc.body, text=>{doc.body=text;changed();refresh(text)});
@@ -110,7 +125,6 @@ function showTitle() {
   rendered.querySelector('h1')!.textContent=doc.meta.title;
 }
 showTitle();
-refresh(doc.body);
 window.addEventListener('bubu:synced',()=>{
   if(dirty)return;
   const synced=load(doc.id);
@@ -144,7 +158,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 function mode(view:string) {
   if(narrow.matches && view==='split') view='source';
+  const wasEditing=studio.dataset.view==='source';
   studio.dataset.view=view;
+  if(!previewRevision||wasEditing!==(view==='source'))refresh(doc.body);
   studio.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===view)));
   editor.requestMeasure();
 }

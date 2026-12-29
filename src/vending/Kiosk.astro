@@ -1,15 +1,16 @@
 ---
 import {getImage} from 'astro:assets';
 import {ArrowRight} from '@lucide/astro';
+import {vending} from '../play/catalog';
 import goods from './goods.png';
 import sky from './night.png';
 const small=await getImage({src:goods,width:512,format:'webp',quality:88});
 const stars=await getImage({src:sky,width:960,format:'webp',quality:80});
 ---
-<a class="stall" href="/play/vending/" style={{'--items':'url('+small.src+')','--view':'url('+stars.src+')'}}>
+<a class="stall" href={vending.href} style={{'--items':'url('+small.src+')','--view':'url('+stars.src+')'}}>
   <span aria-hidden="true"><i></i><i></i><i></i></span>
-  <strong>星际自动贩卖机</strong>
-  <span>月背末班车 · 你打开什么，下一班车就带来什么。</span>
+  <strong>{vending.name}</strong>
+  <span>{vending.story} · 你打开什么，下一班车就带来什么。</span>
   <b>免费投币 <ArrowRight size={17}/></b>
 </a>
 <style>

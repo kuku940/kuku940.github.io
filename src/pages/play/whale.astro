@@ -1,5 +1,6 @@
 ---
 import Bookmark from '../../Bookmark.astro'
+import Avatar from '../../assets/Avatar.astro'
 import {ChevronLeft, Sun, Camera, Hand, MountainSnow, Waves, Trees, CloudRain, Undo2, TrainFront, RotateCcw, Ticket, BellRing, CirclePause, ChevronDown, Star, Volume2, VolumeX} from '@lucide/astro'
 import '../../whale/game.css'
 const tools=[['rotate','转动',Hand],['raise','捏山',MountainSnow],['sink','挖湖',Waves],['plant','种树',Trees],['rain','雨云',CloudRain]]
@@ -41,7 +42,7 @@ const tools=[['rotate','转动',Hand],['raise','捏山',MountainSnow],['sink','�
       </div>
     </div>
   </header>
-  <div id="badge"><img src="/orbits/cat.png" alt=""/><span id="name"></span><small>环星铁路</small></div>
+  <div id="badge"><Avatar/><span id="name"></span><small>环星铁路</small></div>
   <a id="meet" href="/#backstage"><Star size={15}/>去放飞云鲸</a>
   <button id="cord" aria-label="拉红绳鸣笛"><i></i><BellRing size={25}/><span>拉响汽笛</span></button>
   <div id="echo" aria-hidden="true">✦</div>

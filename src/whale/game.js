@@ -34,9 +34,16 @@ function play() {
   const color = colors[readHome()?.caught]
   const view = build(canvas, world, color)
   try {
-    localStorage.setItem('bubu:recent:/play/whale/', String(Date.now()))
     if (!localStorage.getItem(havenKey)) localStorage.setItem(havenKey, JSON.stringify(home))
   } catch {}
+  let played = false
+  function recordPlay() {
+    if (played) return
+    try {
+      localStorage.setItem('bubu:recent:/play/whale/', String(Date.now()))
+      played = true
+    } catch {}
+  }
   const sky = new Image()
   sky.src = '/whale/sky.webp'
   const title = document.querySelector('h1')
@@ -99,7 +106,10 @@ function play() {
     if (terrainChanged || lightChanged) wake()
   }
   function store(change = { stroke: world.edits.slice(world.steps.at(-1)) }) {
-    if (change.sun === undefined) platform()
+    if (change.sun === undefined) {
+      recordPlay()
+      platform()
+    }
     el('undo').disabled = !world.edits.length
     if (!persistent) return
     pending++
@@ -148,6 +158,7 @@ function play() {
   addEventListener('storage', (e) => {
     if (e.key === key || e.key === null) syncWorld()
     if (e.key === freeKey || e.key === null) syncRelease()
+    if (e.key === 'bubu-motion' || e.key === null) syncMotion()
   })
   addEventListener('pageshow', () => {
     syncRelease()
@@ -415,14 +426,17 @@ function play() {
     )
   }
   function pin() {
-    if (!ready()) return
+    if (ride) return
     const pic = view.snapshot(true)
     const image = pic.toDataURL('image/webp', 0.85)
     if (image.length > 600000) {
       hint('星球照片太大了，请再试一次。')
       return
     }
-    if (save(portrait, image)) hint('已把这一面留在首页「我的小宇宙」。')
+    if (save(portrait, image)) {
+      recordPlay()
+      hint('已把这一面留在首页「我的小宇宙」。')
+    }
   }
   el('save').onclick = el('keep').onclick = pin
   el('restore').onclick = () => {
@@ -450,7 +464,8 @@ function play() {
   }
   document.addEventListener('click', (e) => menu(!!e.target.closest('#menu') && el('sheet').hidden))
   function setRide(next) {
-    if (drag || (frame.moving && next)) return
+    if (drag || ride === next) return
+    if (next) recordPlay()
     ride = next
     hold = false
     speed = 1
@@ -650,11 +665,12 @@ function play() {
       sound?.suspend()
     }
   })
-  motion.onchange = () => {
+  function syncMotion() {
     quietMode = quiet()
     view.setQuiet(quietMode)
     wake()
   }
+  motion.onchange = syncMotion
   canvas.addEventListener('webglcontextlost', () => (el('error').hidden = false))
   sun()
   select(tool)

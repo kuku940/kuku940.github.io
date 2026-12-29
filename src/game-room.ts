@@ -29,19 +29,27 @@ function records(){
     badge.querySelector('small')!.textContent=value>=target?'已解锁':value+'/'+target;
   }
 }
+let launcher=play;
+const background=new Set<HTMLElement>();
 function start(challenge=false){
   if(stage.querySelector('iframe'))return;
+  launcher=challenge&&daily?daily:play;
+  for(const el of document.querySelectorAll<HTMLElement>('body > header,body > footer,[data-game] > :not(#stage)')){
+    if(!el.inert){el.inert=true;background.add(el)}
+  }
   const frame=document.createElement('iframe');
   frame.src=href+(challenge?'#daily':'');
   frame.title=document.querySelector('h1')!.textContent!;
   frame.allowFullscreen=true;
   frame.onload=()=>{
+    if(!frame.isConnected)return;
     try{localStorage.setItem('bubu:recent:'+href,String(Date.now()))}catch{}
     frame.focus();
   };
   stage.classList.add('running');
   controls.hidden=false;
   stage.append(frame);
+  quit.focus({preventScroll:true});
 }
 play.onclick=e=>{e.preventDefault();start()};
 if(daily)daily.onclick=e=>{e.preventDefault();start(true)};
@@ -64,7 +72,9 @@ quit.onclick=()=>{
   stage.querySelector('iframe')?.remove();
   stage.classList.remove('running');
   controls.hidden=true;
-  play.focus();
+  for(const el of background)el.inert=false;
+  background.clear();
+  launcher.focus();
   records();
 };
 addEventListener('storage',records);

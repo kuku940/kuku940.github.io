@@ -177,11 +177,8 @@ function extra(c:Brush,id:string,t:number){
       shape(c,'M0 3V-35','',ink,3);shape(c,'M0 -36L24 -30L0 -21Z',orange);break;
   }
 }
-export function globe(c:Brush,s:Scene,t:number,angle:number){
+function surface(c:Brush,s:Scene,angle:number){
   const rand=random(s.seed),base=['#34b6ca','#46bec4','#669ae2','#5ecfbb'][s.seed%4];
-  haze(c,0,0,147,'#fff8c7aa');
-  // A miniature world turns as a unit. The atmosphere and reflected light stay in place.
-  c.save();c.rotate(angle);
   for(const a of [-2.51,-2.33,-1.12,-.87,-.31,.28,1.23,2.16,2.32,2.98]){
     at(c,Math.sin(a)*90,-Math.cos(a)*90,.34+rand()*.39,a,()=>tree(c,a<0?'#60d4ac':'#a5e578'));
   }
@@ -216,11 +213,22 @@ export function globe(c:Brush,s:Scene,t:number,angle:number){
   const shade=c.createRadialGradient(-33,-38,35,-14,-18,122);
   shade.addColorStop(0,'#fff6ad17');shade.addColorStop(.54,'#24308502');shade.addColorStop(.85,'#24258255');shade.addColorStop(1,'#16235e88');
   c.rotate(-angle);dot(c,0,0,94,'#ffffff00',94,ink);c.fillStyle=shade;c.fill();c.rotate(angle);
-  const place=(a:number,scale:number,paint:()=>void)=>at(c,Math.sin(a)*92,-Math.cos(a)*92,scale,a,paint);
-  place(-.04,1.05,()=>cat(c,t));
-  place(-.51,.85,()=>home(c,s.seen.has('binary')));
-  place(.46,.89,()=>tree(c,'#44c997'));
-  if(s.age>0)place(.66,.56,()=>tree(c,'#ffe48c'));
+}
+export function globe(c:Brush,s:Scene,t:number,angle:number){
+  // A portrait replaces the terrain only. Gifts rotate with it, satellites keep their own orbits.
+  const model=s.model?.naturalWidth?s.model:undefined;
+  const radius=model?98:92;
+  const place=(a:number,scale:number,paint:()=>void)=>at(c,Math.sin(a)*radius,-Math.cos(a)*radius,scale,a,paint);
+  haze(c,0,0,147,'#fff8c7aa');
+  c.save();c.rotate(angle);
+  if(model)c.drawImage(model,-137,-137,274,274);
+  else{
+    surface(c,s,angle);
+    place(-.04,1.05,()=>cat(c,t));
+    place(.46,.89,()=>tree(c,'#44c997'));
+    if(s.age>0)place(.66,.56,()=>tree(c,'#ffe48c'));
+  }
+  if(!model||s.seen.has('binary'))place(-.51,.85,()=>home(c,s.seen.has('binary')));
   const locations:[string,number][]=[['radio',-.98],['particles',.92],['race',1.42],['light',-.74],['rain',-1.36],['cloud',-1.74],['plane',1.86]];
   for(const [id,a] of locations){
     if(s.seen.has(id)||s.plants.includes(id))place(a,.88,()=>extra(c,id,t));
@@ -301,10 +309,7 @@ export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,pri
       }
     });
   }
-  const model=s.model;
-  if(model?.naturalWidth){
-    at(c,cx,cy,scale,angle,()=>c.drawImage(model,-137,-137,274,274))
-  }else at(c,cx,cy,scale,0,()=>globe(c,s,t,angle));
+  at(c,cx,cy,scale,0,()=>globe(c,s,t,angle));
   if(print){
     c.fillStyle=ink;c.textAlign='center';c.font='bold 15px system-ui';
     c.fillText(skyNames[s.sky],w/2,h-13);

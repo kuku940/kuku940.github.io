@@ -115,6 +115,18 @@ import {gifts} from './world.mjs';
   #album :global(button){width:100%;justify-content:flex-start;font-size:14px;border-bottom:1px dashed #d7d4c4;text-align:left}
   #history{color:#374f88;margin-top:14px;font-size:14px}
   #storage-note{font-size:12px;color:#726755;margin-top:15px;border-top:1px dashed #cfc6ad;padding-top:12px}
+  @media(max-height:480px) and (min-width:480px){
+    #island-dialog{width:min(560px,94vw);max-height:94dvh}
+    .paper{padding:14px 20px}
+    .postmark{float:right;margin:4px 40px 0 0}
+    h3{font-size:18px;margin:0 0 8px}
+    .paper p{font-size:14px;line-height:1.55;margin-block:6px}
+    .souvenirs{margin:10px 0}
+    .souvenirs button{height:64px;flex-direction:row;gap:6px}
+    .souvenirs button svg:first-child{width:24px}
+    #history,#take{margin-top:5px}
+    #storage-note{margin:8px 0 0;padding-top:8px}
+  }
   @container(max-width:800px){
     .address{padding-left:4%}
     #mailbox{padding-inline:14px}
