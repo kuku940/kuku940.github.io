@@ -3753,3 +3753,43 @@ test('the two illustrated passes open the whale letter and the screening room fr
   await p.waitForURL(url+'map/#cinema');
   assert.equal(await p.locator('#cinema .strip button').count(),5);
 });
+
+test('a chosen star drawing lights up the home sky and print, removal in another tab restores both',async t=>{
+  const {pinKey,prefix}=await import('../../src/lake/folios.mjs');
+  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const errors=[];
+  context.setDefaultTimeout(9000);
+  context.on('weberror',event=>errors.push(event.error().message));
+  t.after(async()=>{await context.close();assert.deepEqual(errors,[])});
+  const p=await context.newPage();
+  await p.goto(url+'#haven');
+  const other=await context.newPage();
+  await other.goto(url+'lake/');
+  const saved=prefix+'test';
+  const snap=()=>p.locator('#globe').evaluate(async c=>{
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    return c.toDataURL();
+  });
+  const print=async()=>{
+    const file=p.waitForEvent('download');
+    await p.click('#souvenir');
+    const image=sharp(await (await file).path());
+    const {width,height}=await image.metadata();
+    assert.deepEqual([width,height],[1600,1120]);
+    return image.extract({left:86,top:96,width:286,height:275}).raw().toBuffer();
+  };
+  await p.waitForSelector('#spin');
+  const before=await snap(),paper=await print();
+  await other.evaluate(key=>localStorage.setItem(key,JSON.stringify({at:12345,ink:1,name:'点灯',
+    lines:[[[-45,-80],[0,30],[75,-40],[55,52],[-25,90]]]})),saved);
+  assert.equal(await snap(),before);
+  await other.evaluate(([key,id])=>localStorage.setItem(key,id),[pinKey,saved]);
+  await p.waitForSelector('#haven[data-starred]');
+  assert.notEqual(await snap(),before);
+  assert.ok(!(await print()).equals(paper));
+  await other.evaluate(key=>localStorage.removeItem(key),saved);
+  await p.waitForSelector('#haven:not([data-starred])');
+  assert.equal(await snap(),before);
+  assert.ok((await print()).equals(paper));
+  await other.close();
+});

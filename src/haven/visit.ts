@@ -4,6 +4,8 @@ import {activities,launchUrl,recentUrl,race,galaxyKey,railResumeKey} from '../pl
 import {colors as moonColors,readHome,homeKey,roomKey} from '../moon/state.mjs';
 import {scenes,keepsakeKey} from '../surprises/chance.mjs';
 import {draw,globe,landmarks,type Scene} from './paint';
+import {starlight} from './starlight';
+import {pinned,pinKey,prefix as skyPrefix} from '../lake/folios.mjs';
 
 const root=document.querySelector<HTMLElement>('#haven')!;
 const get=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
@@ -109,7 +111,7 @@ function animate(now:number){
     dragFrame=now;
   }
   if(dirty||moving&&now-last>48){
-    if(moving)time+=Math.min(.1,(now-last)/1000);
+    if(moving)time+=Math.max(0,Math.min(.1,(now-last)/1000));
     last=now;dirty=false;
     if(width&&height)draw(ctx,width,height,scene,time,angle);
   }
@@ -152,11 +154,18 @@ function update(){
   const ready=!!world.pending&&world.pending.day<day;
   const caught=readHome()?.caught;
   const moonColor=caught==null?undefined:moonColors[caught];
-  scene={model,moonColor,sky:currentSky(),dawn:morning(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
+  let art;
+  try{
+    const record=pinned(localStorage);
+    if(record)art=starlight(record.work);
+  }catch{}
+  scene={art,model,moonColor,sky:currentSky(),dawn:morning(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
+  root.toggleAttribute('data-starred',!!art);
   inventory();
   get('time').textContent=(now.getMonth()+1)+' 月 '+now.getDate()+' 日';
   get('.skyline span').textContent=skyNames[scene.sky];
   get('#rename b').textContent=world.name;
+  get('#rename').style.setProperty('--letters',String(Math.max(1,Array.from(world.name).length)*1.04));
   get('#rename').setAttribute('aria-label',world.name+'，给星球改名');
   get('#mailbox span').textContent=ready?'拆开回信':world.pending?'查看信箱':'寄张明信片';
   mailbox.toggleAttribute('data-ready',ready);
@@ -359,6 +368,6 @@ document.addEventListener('bubu:keepsake',event=>{
   paint();
 });
 addEventListener('storage',event=>{
-  if(!event.key||[portrait,key,homeKey,roomKey,whaleKey,galaxyKey,railResumeKey].includes(event.key)
-    ||event.key.startsWith(keepsakeKey)||event.key.startsWith('bubu:recent:'))refresh();
+  if(!event.key||[portrait,key,homeKey,roomKey,whaleKey,galaxyKey,railResumeKey,pinKey].includes(event.key)
+    ||event.key.startsWith(skyPrefix)||event.key.startsWith(keepsakeKey)||event.key.startsWith('bubu:recent:'))refresh();
 });

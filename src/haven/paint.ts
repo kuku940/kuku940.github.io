@@ -1,7 +1,8 @@
 // One illustration for both the responsive front page and the printed postcard.
 import {express} from './express';
+import {hang,type starlight} from './starlight';
 type Brush=CanvasRenderingContext2D;
-export type Scene={model?:HTMLImageElement,moonColor?:string,sky:number,dawn?:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
+export type Scene={art?:ReturnType<typeof starlight>,model?:HTMLImageElement,moonColor?:string,sky:number,dawn?:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
 const ink='#182353',ivory='#fff5cf',gold='#ffcf55',orange='#ff7045',pink='#ff9ba1',mint='#75f0cf';
 const colors=[
   ['#0d1745','#15668a','#61d7bc','#ffe4ad'],
@@ -308,8 +309,9 @@ export function globe(c:Brush,s:Scene,t:number,angle:number,print=false){
 export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,print=false){
   c.lineJoin='round';c.lineCap='round';
   sky(c,w,h,s,t,print);
-  const wide=w>h*2.05,scale=Math.min(h/320,w/(wide?730:390))*(print?.85:1);
-  const cx=w*(wide?.735:.5),cy=h*(print?.48:.53);
+  const wide=w>h*2.05,framed=s.art&&!print&&!wide;
+  const scale=Math.min(h/320,w/(wide?730:390))*(print?.85:framed?.92:1);
+  const cx=w*(wide?.735:framed?.515:.5),cy=h*(print?.48:framed?.571:.53);
   if(s.dawn!==undefined){
     // Rise from behind the rim once, in visible animation time.
     const progress=print?1:1-Math.pow(1-Math.min(1,Math.max(0,t-s.dawn)/5),3);
@@ -328,5 +330,6 @@ export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,pri
       }
     });
   }
+  if(s.art)hang(c,s.art,w,h,t,print);
   at(c,cx,cy,scale,0,()=>globe(c,s,t,angle,print));
 }
