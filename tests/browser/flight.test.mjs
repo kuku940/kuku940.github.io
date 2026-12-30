@@ -2417,6 +2417,8 @@ test('park map: real stops, guide, arrow keys and mobile hit areas',async t=>{
       return r.x>=0 && r.right<=innerWidth && node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     })));
     assert.ok(ok,'tap targets '+width);
+    assert.ok(await p.locator('.atlas-book header a,#print-pass,.marquee a').evaluateAll(links=>
+      links.every(el=>el.offsetWidth>=44&&el.offsetHeight>=44)));
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
   await p.click('.station[data-id=race]');
@@ -2560,7 +2562,7 @@ test('arcade: balanced rows, an uncollected screening and useful empty shelves',
     await p.setViewportSize({width,height:900});
     const state=await p.evaluate(()=>{
       const dims=e=>e.getBoundingClientRect();
-      const targets=[...document.querySelectorAll('.browse > *,#by-mood .bookmark')];
+      const targets=[...document.querySelectorAll('.gateway .portal,.browse > *,#by-mood .bookmark')];
       const sections=[...document.querySelectorAll('#by-mood section')];
       const groups=sections.map(group=>[...group.querySelectorAll(':scope > .row,:scope > .matinee')].map(dims));
       return {

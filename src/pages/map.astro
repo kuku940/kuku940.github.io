@@ -68,10 +68,10 @@ import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
 <style>
   .atlas-book{max-width:1180px;container-type:inline-size}
   header,header a,h1,.counter span,.buttons,.buttons>*{display:flex;align-items:center;gap:8px}
-  header{justify-content:space-between;padding:22px 0 18px}
+  header{justify-content:space-between;padding:20px 0 16px}
   h1{font-size:clamp(22px,3cqw,32px);font-weight:900}
   h1 svg{color:#16244c;background:#ffda55;border-radius:10px;padding:5px;width:1.25em;height:1.25em;transform:rotate(-9deg)}
-  header a{font-size:14px;font-weight:650;color:var(--muted);min-height:36px}
+  header a{font-size:14px;font-weight:650;color:var(--muted);min-height:44px}
   header a:hover{color:var(--accent)}
   .folio{border:2px solid var(--navy);border-radius:26px;overflow:hidden;background:#fff4ce;box-shadow:0 5px 0 var(--navy),0 16px 36px #27315621}
   .chart{position:relative;height:clamp(444px,51cqw,604px);isolation:isolate;background:linear-gradient(#081638,#29508e 62%,#9d65a3)}
@@ -132,7 +132,7 @@ import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
   }
   @container(max-width:580px){
     .folio{border-radius:19px}
-    header{padding:11px 0}
+    header{padding:9px 0}
     header a{font-size:13px;gap:5px}
     .chart{height:clamp(375px,114cqw,523px)}
     .flight-line:not(.compact){display:none}
@@ -154,5 +154,11 @@ import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
     .buttons>*{gap:4px}
     .stop-news p{font-size:13px}
     #depart{min-width:76px}
+  }
+  @container(max-width:270px){
+    h1 :global(svg),.counter span{display:none}
+    header{gap:4px}
+    .pass{column-gap:6px}
+    .counter strong{white-space:nowrap}
   }
 </style>

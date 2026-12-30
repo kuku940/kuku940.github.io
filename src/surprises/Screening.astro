@@ -129,7 +129,7 @@ import {films} from './films';
   .marquee{justify-content:space-between;margin-bottom:16px}
   h2{font-size:clamp(21px,2.5cqw,28px);font-weight:900}
   h2 svg{background:#baeddd;color:#112447;border-radius:9px;width:1.3em;height:1.3em;transform:rotate(-8deg);padding:5px}
-  .marquee a{font-size:14px;min-height:40px;gap:3px;font-weight:700;color:var(--accent)}
+  .marquee a{font-size:14px;min-height:44px;gap:3px;font-weight:700;color:var(--accent)}
   #collection{font-size:14px;color:var(--muted);margin-right:10px;font-variant-numeric:tabular-nums}
   .projection{overflow:hidden;border-radius:24px;background:#101936;color:#fff7d8;box-shadow:0 4px 0 #080e24,0 12px 30px #17295525;border:2px solid #111b3c}
   article{display:grid;grid-template-columns:55% 1fr;align-items:center;background:radial-gradient(ellipse farthest-side at 42% 100%,color-mix(in srgb,var(--light) 18%,transparent),transparent),#14204a}
@@ -211,6 +211,11 @@ import {films} from './films';
     #collection{margin-right:3px}
     h2{font-size:19px;gap:5px}
     .programme{padding-inline:15px}
+  }
+  @container(max-width:270px){
+    h2 svg{display:none}
+    .marquee{gap:4px}
+    .strip{padding-inline:1%;gap:3px}
   }
   @media(max-height:450px) and (min-width:530px){
     #cinema{scroll-margin-top:10px}
