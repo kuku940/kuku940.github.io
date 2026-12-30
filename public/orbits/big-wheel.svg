@@ -1,0 +1,51 @@
+<svg width="540" height="540" viewBox="-270 -270 540 540" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe989"/><stop offset=".52" stop-color="#ffb055"/><stop offset="1" stop-color="#de592a"/></linearGradient>
+    <radialGradient id="bulb"><stop stop-color="white"/><stop offset=".25" stop-color="#fffed2"/><stop offset=".4" stop-color="#ffd767"/><stop offset=".45" stop-color="#ff9c44" stop-opacity=".7"/><stop offset="1" stop-color="#ff731c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="haze"><stop stop-color="#ff9d30" stop-opacity=".5"/><stop offset=".48" stop-color="#ff9810" stop-opacity="0"/><stop offset=".96" stop-color="#ff9707" stop-opacity=".23"/><stop offset="1" stop-color="#ffac41" stop-opacity="0"/></radialGradient>
+    <path id="spoke" d="M0 -234L-17 -209L0 -173L17 -209ZM0 -173L-28 -119L0 -99L28 -119ZM0 -99L-19 -53M0 -99L19 -53"/>
+    <g id="beam">
+      <path d="M-20 -235L0 0L20 -235" fill="#37225e" stroke="#ffaf66" stroke-width="3"/>
+      <use xlink:href="#spoke" stroke="#ffaf66" stroke-width="3"/>
+      <path d="M0 -183V-51M-11 -102L-98 -174M11 -102L98 -174" stroke="#ffc357" stroke-width="3"/>
+      <path d="M-49 -184L0 -224L49 -184M-65 -164L0 -108L65 -164" stroke="#ffa358" stroke-width="3"/>
+      <path d="M-10 -116L0 -149L10 -116L0 -103Z" fill="#ff614f" stroke="#ffe891" stroke-width="2"/>
+      <circle cy="-113" r="10" fill="url(#bulb)"/>
+      <circle cy="-177" r="9" fill="url(#bulb)"/>
+    </g>
+    <g id="sector">
+      <use xlink:href="#beam"/>
+      <use xlink:href="#beam" transform="rotate(30)"/>
+    </g>
+    <g id="spark">
+      <circle cy="-246" r="12" fill="url(#bulb)"/>
+      <circle cy="-214" r="3.5" fill="#fff8b9"/>
+      <path d="M0 -222L12 -236L24 -222" stroke="#ffc466" stroke-width="3"/>
+    </g>
+    <g id="pair"><use xlink:href="#spark"/><use xlink:href="#spark" transform="rotate(6)"/></g>
+    <g id="lamp">
+      <use xlink:href="#pair"/><use xlink:href="#pair" transform="rotate(12)"/><use xlink:href="#pair" transform="rotate(24)"/>
+      <use xlink:href="#pair" transform="rotate(36)"/><use xlink:href="#pair" transform="rotate(48)"/>
+      <g transform="rotate(30)">
+        <path d="M-4 -236Q-6 -245 -26 -249Q-5 -251 0 -267Q5 -251 26 -249Q6 -245 4 -236Z" fill="#ff8050" stroke="#ffdb76" stroke-width="3"/>
+        <circle cy="-249" r="12" fill="url(#bulb)"/>
+      </g>
+    </g>
+  </defs>
+  <circle r="264" fill="url(#haze)"/>
+  <circle r="210" fill="#101241" fill-opacity=".32"/>
+  <use xlink:href="#sector"/><use xlink:href="#sector" transform="rotate(60)"/>
+  <use xlink:href="#sector" transform="rotate(120)"/><use xlink:href="#sector" transform="rotate(180)"/>
+  <use xlink:href="#sector" transform="rotate(240)"/><use xlink:href="#sector" transform="rotate(300)"/>
+  <circle r="230" stroke="#171236" stroke-width="50"/>
+  <circle r="230" stroke="url(#gold)" stroke-width="44"/>
+  <circle r="230" stroke="#652c5a" stroke-width="37"/>
+  <circle r="230" stroke="#41193f" stroke-width="15"/>
+  <circle r="186" stroke="#ffc357" stroke-width="3"/>
+  <circle r="90" stroke="#ac4f38" stroke-width="15"/>
+  <circle r="90" stroke="#ffde6a" stroke-width="9"/>
+  <circle r="77" stroke="#fffda6" stroke-width="5" stroke-dasharray=".3 13.15"/>
+  <use xlink:href="#lamp"/><use xlink:href="#lamp" transform="rotate(60)"/>
+  <use xlink:href="#lamp" transform="rotate(120)"/><use xlink:href="#lamp" transform="rotate(180)"/>
+  <use xlink:href="#lamp" transform="rotate(240)"/><use xlink:href="#lamp" transform="rotate(300)"/>
+</svg>

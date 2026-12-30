@@ -1,4 +1,5 @@
 ---
+import Wheel from '../wheel/Wheel.astro';
 import Screening from '../surprises/Screening.astro';
 import PrintBooth from '../park/PrintBooth.astro';
 import Layout from '../Layout.astro';
@@ -61,6 +62,7 @@ import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
     <p class="legend" hidden>点地图选站，再点一次出发。足迹来自这台设备的游玩记录。</p>
   </section>
   <Screening/>
+  <div class="wrap"><Wheel/></div>
 </Layout>
 <script>
   import '../park/chart';
