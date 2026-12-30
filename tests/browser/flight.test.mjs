@@ -4339,3 +4339,50 @@ test('crystal: a background load draws on reveal and pause survives a landscape 
   assert.ok(await p.isVisible('[data-scene=grove]'));
   assert.ok(await p.isVisible('#pause[data-off]'));
 });
+
+test('crystal: wallpaper sizes, a withdrawn drawing and encoder callbacks from an earlier choice',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});
+  await p.addInitScript(()=>{
+    const key='bubu:sky-drawing:v1:test';
+    localStorage.setItem(key,JSON.stringify({at:21,name:'折线星',ink:1,lines:[[[16,-2],[30,18],[48,-12]]]}));
+    localStorage.setItem('bubu:haven-drawing:v1',key);
+    const blob=HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob=function(callback,type){
+      if(this.id==='proof'&&this.width===1170){
+        window.releaseOld=()=>callback(new Blob(['stale']));
+        return;
+      }
+      return blob.call(this,callback,type);
+    };
+  });
+  await p.goto(url+'crystal/#grove');
+  await p.waitForSelector('#print');
+  await p.keyboard.press('s');
+  await p.waitForFunction(()=>!!window.releaseOld);
+  const link=p.locator('#wallpaper[href]');
+  await p.click('[data-size="2"]');
+  await link.waitFor();
+  const square=await link.getAttribute('href');
+  await p.selectOption('#ornament',{label:'折线星'});
+  await link.waitFor();
+  const star=await link.getAttribute('href');
+  assert.notEqual(star,square);
+  await p.evaluate(()=>{
+    const key='bubu:sky-drawing:v1:test';
+    localStorage.removeItem(key);
+    dispatchEvent(new StorageEvent('storage',{key}));
+  });
+  await link.waitFor();
+  assert.equal(await p.inputValue('#ornament'),'');
+  const clear=await link.getAttribute('href');
+  assert.notEqual(clear,star);
+  await p.evaluate(()=>window.releaseOld());
+  assert.equal(await link.getAttribute('href'),clear);
+  const [file]=await Promise.all([p.waitForEvent('download'),link.click()]);
+  const {format,width,height}=await sharp(await file.path()).metadata();
+  assert.deepEqual([format,width,height],['png',1600,1600]);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.querySelector('#proof').width===1);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'print');
+  assert.ok(await p.isVisible('[data-scene=grove]'));
+});
