@@ -125,9 +125,9 @@ export function atmosphere(c:Brush,route:Passage){
   haze(c,w,h,route);
   if(route===1)curtain(c,w,h);
   dust(c,w,h,route);
-  const slim=w/h<1;
-  const x=slim?.77:route===2?.485:.84;
-  const y=slim?.185:route===2?.283:.235;
-  at(c,w*x,h*y,Math.min(w/840,h/900),0,()=>planet(c,route));
+  const slim=w/h<.91;
+  const x=slim?.77:route===2?.492:.874;
+  const y=slim?.185:route===2?.268:.213;
+  at(c,w*x,h*y,Math.min(w/891,h/(slim?900:1020)),0,()=>planet(c,route));
   c.restore();
 }
