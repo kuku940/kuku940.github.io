@@ -2,6 +2,7 @@
 import {ArrowUpRight} from '@lucide/astro';
 const passes=[
   {art:'whale-mail',title:'云鲸座来信',line:'给小鲸鱼添一颗星',href:'/lake/#letter'},
+  {art:'curtain',title:'云鲸灯光秀',line:'湖上亮起 960 盏灯',href:'/lights/'},
   {art:'reel',title:'奇遇放映室',line:'五场奇遇，任你挑',href:'/map/#cinema'}
 ];
 ---
@@ -15,7 +16,7 @@ const passes=[
   )}
 </aside>
 <style>
-  .passes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin-top:clamp(14px,1.6vw,20px)}
+  .passes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin-top:clamp(14px,1.6vw,20px)}
   a{--tab:clamp(48px,5.5vw,74px);position:relative;isolation:isolate;display:flex;align-items:center;line-height:1.5;min-height:92px;color:var(--navy);border-radius:16px}
   a::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;
     mask:radial-gradient(circle at calc(100% - var(--tab)) 0,transparent 7px,#000 7.6px) 0 0/100% 51% no-repeat,
@@ -23,6 +24,10 @@ const passes=[
   .whale-mail::before{
     background:repeating-linear-gradient(-36deg,#f27253 0 10px,#fff5d9 10px 17px,#5185ad 17px 27px,#fff5d9 27px 34px) 0 0/9px 100% no-repeat,
       radial-gradient(ellipse at 8% 0,#ffe4a7,transparent 76%),#ffedcf}
+  .curtain{color:#eefcfd}
+  .curtain::before{background:radial-gradient(ellipse at 22% 20%,#13698e,transparent 56%),linear-gradient(165deg,#143654,#0f2352 64%,#a65596)}
+  .curtain::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:radial-gradient(circle,#8bffff9c 1px,transparent 1.5px) 0 7px /12px 6px repeat-x,radial-gradient(circle,#fbde92ab 1px,transparent 1.5px) 0 calc(100% - 7px)/12px 6px repeat-x}
+  .curtain i :global(svg){background:#8cfff0;color:var(--navy)}
   .reel{color:#fffbe7}
   .reel::before{background:radial-gradient(ellipse at 10% 80%,#816fc8,transparent 65%),linear-gradient(110deg,#544489,#282957)}
   .reel::after{content:"";position:absolute;z-index:-1;inset:8px 16px;
@@ -40,10 +45,23 @@ const passes=[
     img{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
     :global(html:not([data-motion=off])) a:is(:hover,:focus-visible) img{transform:translateY(-4px) rotate(-6deg)}
   }
+  @media(min-width:721px){
+    a{--tab:16%;min-height:92px}
+    img{width:31%;margin-inline:2%}
+    span{font-size:clamp(12px,1vw,14px)}
+    strong{font-size:clamp(17px,1.55vw,22px)}
+  }
+  @media(min-width:721px) and (max-width:950px){
+    a{--tab:35px}
+    img{width:28%}
+    span{font-size:12px}
+    i :global(svg){width:24px;height:24px}
+  }
   @media(max-width:720px){
     .passes{grid-template-columns:1fr}
-    img{max-width:140px;margin-inline:5%}
-    a{--tab:15%;min-height:88px}
+    img{max-width:112px;margin-inline:5%;width:28%}
+    a{--tab:15%;min-height:80px}
+    span{padding-block:13px}
   }
   @media(max-width:420px){
     img{margin-inline:3%}
