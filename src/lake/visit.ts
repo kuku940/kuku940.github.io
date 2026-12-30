@@ -105,7 +105,7 @@ function launch(c:CanvasRenderingContext2D){
     const current=++delivery;
     closeGift();
     warning.hidden=true;
-    if(location.hash.startsWith('#sky=')){
+    if(location.hash==='#letter'||location.hash.startsWith('#sky=')){
       const hash=location.hash;
       try{
         const {deliver}=await import('./parcel');

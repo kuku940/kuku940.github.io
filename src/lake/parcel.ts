@@ -7,8 +7,24 @@ interface Host{
   edit:(work:Artwork)=>void;
 }
 
+// The public letter can be redrawn, photographed and re-sent like any gift.
+const invitation:{work:Artwork,message:string}={
+  work:{name:'云鲸座',ink:1,lines:[
+    [[-161,16],[-151,-19],[-124,-45],[-88,-58],[-48,-60],[-12,-49],[19,-31],[46,-4],[78,14],[102,11],
+      [95,-14],[98,-44],[119,-26],[126,-7],[144,-24],[172,-28],[166,-1],[150,19],[125,29],
+      [111,54],[79,73],[34,87],[-21,91],[-79,83],[-125,65],[-151,44],[-161,16]],
+    [[-161,16],[-140,22],[-118,17]],
+    [[-108,-12],[-99,-6],[-87,-12]],
+    [[-41,47],[-28,69],[2,81],[8,64],[-7,50]],
+    [[-63,-65],[-78,-86],[-97,-88]],
+    [[-52,-72],[-52,-92],[-44,-110]],
+    [[-39,-69],[-20,-83],[-2,-80]]
+  ]},
+  message:'让小鲸鱼陪你游一会儿。今晚的星星，分你一半。'
+};
+
 export function deliver(root:HTMLElement,hash:string,host:Host){
-  const present=openSky(hash);
+  const present=hash==='#letter'?invitation:openSky(hash);
   if(!present)return false;
   const {work,message}=present;
   const get=<T extends HTMLElement=HTMLButtonElement>(id:string)=>root.querySelector<T>('#'+id)!;

@@ -3713,3 +3713,28 @@ test('lake gift: leaving a pending import cannot open the editor later',async t=
   await p.waitForSelector('#slate');
   assert.equal(await p.innerText('#balance'),'0 / 72');
 });
+
+test('lake gift: the public whale letter can be redrawn and sent again as a standalone gift',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const {openSky}=await import('../../src/lake/gift.mjs');
+  await p.goto(url+'log/');
+  await p.click('.day a[href="/lake/#letter"]');
+  await p.waitForSelector('#untie');
+  await p.click('#untie');
+  assert.match(await p.innerText('#sky-words'),/小鲸鱼/);
+  await p.click('#take-gift');
+  await p.waitForSelector('#slate');
+  assert.equal(await p.inputValue('#star-name'),'云鲸座');
+  const points=parseInt(await p.innerText('#balance'));
+  assert.ok(points>30&&points<60);
+  await p.click('#slate');
+  assert.equal(parseInt(await p.innerText('#balance')),points+1);
+  await p.click('#give');
+  assert.equal(await p.inputValue('#gift-message'),'');
+  const newLink=await p.locator('#try-sky').evaluate(el=>el.href);
+  const gift=openSky(new URL(newLink).hash);
+  assert.equal(gift.work.name,'云鲸座');
+  assert.equal(gift.work.lines.flat(1).length,points+1);
+  assert.equal(gift.message,'');
+  assert.equal(await p.evaluate(()=>localStorage.length),0);
+});
