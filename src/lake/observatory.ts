@@ -96,7 +96,7 @@ export function observatory(dialog:HTMLDialogElement,hang:(work:Artwork)=>void){
     get<HTMLElement>('#balance').textContent=n+' / '+limits.points;
     undo.disabled=!book.canUndo;redo.disabled=!book.canRedo;
     get('#give').disabled=send.disabled=wipe.disabled=!n;
-    status.textContent=message||(n?'点礼物送星座，点星图册存到本机。':
+    status.textContent=message||(n?'存入星图册，去灯光秀加演。':
       matchMedia('(max-height:385px) and (min-width:405px)').matches?'轻点落星，拖动画线。':'可在星图册中保存作品。');
     refresh();
   }
