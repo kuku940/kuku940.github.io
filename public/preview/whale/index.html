@@ -12,6 +12,13 @@
     <meta name="theme-color" content="#fff9ed" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="./story.css" />
+    <noscript>
+      <style>
+        nav, #view, #load, .foot, .fine + .fine, details {display:none!important}
+        .board .info {display:block}
+        .board .words {margin-top:12px}
+      </style>
+    </noscript>
     <link rel="modulepreload" href="./story.js" />
     <script type="module" src="./reader.js"></script>
   </head>
@@ -28,17 +35,23 @@
           <button><em>03</em>相遇彩蛋</button>
         </nav>
       </header>
-      <noscript>请开启 JavaScript 阅读分镜，或<a href="/">返回不卜首页</a>。</noscript>
+      <noscript>开启 JavaScript 可以翻页和放大原画。也可<a href="/">返回不卜首页</a>。</noscript>
       <div class="head">
         <div class="title">
-          <h1></h1>
-          <p></p>
+          <h1>网页的背面</h1>
+          <p>原来，首页那条鲸鱼一直是小猫摇出来的。</p>
         </div>
         <button id="view">放大原画 ⤢</button>
       </div>
       <section class="board" aria-label="分镜阅读器">
         <div class="picture">
           <div class="art">
+            <noscript>
+              <picture>
+                <source media="(max-width: 600px)" srcset="./backstage-small.webp" />
+                <img src="./backstage.webp" alt="掀开首页纸角，橙围巾小猫正转动摇柄，吊起木偶云鲸" />
+              </picture>
+            </noscript>
             <div id="load" role="status">原画加载中…</div>
             <button id="retry" hidden>重新加载插画</button>
             <div id="pins" role="group" aria-label="画面上的互动细节"></div>
@@ -46,11 +59,11 @@
           </div>
         </div>
         <div class="info">
-          <div class="slot"><span id="tag"></span><i class="dash"></i><span id="counter"></span></div>
+          <div class="slot"><span id="tag">幕后的秘密</span><i class="dash"></i><span id="counter">01 / 05</span></div>
           <div class="words" aria-live="polite" aria-atomic="true">
-            <h2></h2>
-            <p id="story"></p>
-            <p class="hint"></p>
+            <h2>掀开一点，先别松手</h2>
+            <p id="story">首页的纸角漏出一道暖光。掀开一指宽，就能听见齿轮声。再往里瞧，一只猫爪正偷偷把纸往回拽。</p>
+            <p class="hint">松开，它会帮你把纸抹平。再掀一次，它索性递给你一把摇柄。</p>
           </div>
           <div class="foot">
             <button class="prev" aria-label="上一格">←</button>

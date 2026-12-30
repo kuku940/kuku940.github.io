@@ -34,5 +34,12 @@ test('whale storyboard loads only the selected scene and supports direct links a
   await p.locator('.next').tap();
   assert.equal(new URL(p.url()).hash, '#backstage-1');
   assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
+  await plain.goto(route);
+  for(const selector of ['h1','.head p','#tag','#counter','h2','#story','.hint']){
+    assert.equal(await plain.innerText(selector),await p.innerText(selector));
+  }
+  assert.ok(await plain.locator('.art img').evaluate(img=>img.naturalWidth>0&&img.currentSrc.endsWith('/backstage-small.webp')));
+  assert.equal(await plain.locator('button:visible').count(),0);
   assert.deepEqual(errors, []);
 });
