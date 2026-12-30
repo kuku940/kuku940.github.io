@@ -22,6 +22,7 @@ import {capacity} from './folios.mjs';
     <p id="file-note" role="status"></p>
     <button id="file-work"><BookHeart size={17}/>存入本机</button>
     <a id="try-star" href="/#star-room" hidden>去试挂 ↗</a>
+    <a id="send-to-show" href="/lights/#cast" hidden>去加演 ↗</a>
     <div id="file-confirm" hidden>
       <button id="leave-file">保留</button>
       <button id="remove-file"><Check size={17}/>删除</button>
@@ -62,12 +63,21 @@ import {capacity} from './folios.mjs';
   .foot>*{flex:none}
   .foot p{font:500 14px/1.5 system-ui;margin:0;color:#dce6ff;flex:1;min-width:0;overflow-wrap:anywhere}
   #file-work{background:#ffde76;color:#142444}
-  #try-star{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;background:#a1f8df;color:#142444;border:1px solid #84dece;border-radius:13px;text-decoration:none;font:750 14px system-ui}
-  #try-star:focus-visible{outline:3px solid #ffde76;outline-offset:2px}
-  #try-star:hover{background:#ffde76}
+  .foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;background:#a1f8df;color:#142444;border:1px solid #84dece;border-radius:13px;text-decoration:none;font:750 14px system-ui}
+  .foot a:focus-visible{outline:3px solid #ffde76;outline-offset:2px}
+  #send-to-show{background:#ffdf84;border-color:#ffd067}
+  .foot a:hover{background:#ffde76}
   #folio:not([data-managing]) .sheet[data-pinned] .sky-thumb:after{content:'★';position:absolute;right:3px;top:1px;font-size:16px;color:#ffe28f;text-shadow:0 1px 4px #141442}
   #file-work:disabled,#manage:disabled{opacity:.6;cursor:default}
   #remove-file{background:#ffad94;color:#142444}
+  #folio{container-type:inline-size}
+  @container(max-width:450px){
+    .foot a{font-size:13px;padding-inline:8px}
+    .foot:has(#send-to-show:not([hidden])){gap:5px}
+  }
+  @container(max-width:360px){
+    .foot a{padding-inline:6px}
+  }
   @media(max-width:540px) and (min-height:431px){
     .pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     #folio{padding:9px 11px 12px}

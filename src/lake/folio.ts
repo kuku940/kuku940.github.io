@@ -1,4 +1,4 @@
-import {drawings,keep,forget,capacity,sameDrawing,prefix,pinKey,previewKey} from './folios.mjs';
+import {drawings,keep,forget,capacity,sameDrawing,prefix,pinKey,previewKey,encoreKey} from './folios.mjs';
 import type {Artwork} from './pigments';
 
 type Item=ReturnType<typeof drawings>[number];
@@ -14,6 +14,7 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
   const back=get('#folio-back'),open=get('#open-folio'),save=get('#file-work'),manage=get('#manage');
   const info=get<HTMLElement>('#file-note'),confirm=get<HTMLElement>('#file-confirm');
   const preview=get<HTMLAnchorElement>('#try-star');
+  const perform=get<HTMLAnchorElement>('#send-to-show');
   const cells=[...shelf.querySelectorAll<HTMLButtonElement>('.sheet')];
   let list:Item[]=[],deleting=false,picked:Item|undefined,pinned:string|null=null,matched:Item|undefined;
   const title=(entry:Item)=>entry.work.name||'未命名星座';
@@ -29,7 +30,7 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
     const onPlanet=matched?.key===pinned;
     save.disabled=!canRead||!work.lines.length||list.length>=capacity||duplicate;
     save.hidden=deleting||duplicate;
-    preview.hidden=deleting||!duplicate;
+    perform.hidden=preview.hidden=deleting||!duplicate;
     preview.textContent=onPlanet?'看星座 ↗':'去试挂 ↗';
     get<HTMLElement>('#folio-title small').textContent=list.length+' / '+capacity;
     manage.disabled=!list.length;
@@ -51,16 +52,18 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
       studio.miniature(canvas,entry.work);
     }
     info.textContent=message||(!canRead?'本机存储不可用，仍然可以画画和拍照。':
-      deleting?'选择要移除的星图。':onPlanet?'这幅星图正在小宇宙里。':duplicate?'去小宇宙试挂这幅星图。':
+      deleting?'选择要移除的星图。':onPlanet?'这幅星图正在小宇宙里。':duplicate?'挂上小宇宙，或参加灯光秀。':
       list.length>=capacity?'星图册已满，整理后可以再存。':
       !list.length&&!work.lines.length?'先回画板画一幅星图吧。':
       list.length?'点一幅星图，回到画板。':'星图只会留在本机浏览器中。');
   }
-  preview.onclick=e=>{
+  function send(key:string,e:MouseEvent){
     // Only a same-tab hand-off. The address never contains the drawing id.
     if(!matched||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    try{sessionStorage.setItem(previewKey,matched.key)}catch{}
-  };
+    try{sessionStorage.setItem(key,matched.key)}catch{}
+  }
+  preview.onclick=e=>send(previewKey,e);
+  perform.onclick=e=>send(encoreKey,e);
   function leave(){
     picked=undefined;deleting=false;
     shelf.hidden=true;
@@ -86,7 +89,7 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
   save.onclick=()=>{
     try{
       const result=keep(localStorage,studio.current());
-      update(result==='saved'?'已存入本机，可挂到小宇宙。':result==='duplicate'?'这幅星图已经收好了。':'没有存入，请检查剩余位置。');
+      update(result==='saved'?'已存好，可试挂或加演。':result==='duplicate'?'这幅星图已经收好了。':'没有存入，请检查剩余位置。');
     }catch{update('未能保存，请检查本机存储空间。')}
     back.focus({preventScroll:true});
   };

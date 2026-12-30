@@ -1,6 +1,6 @@
 import {loans} from '../haven/constellations.mjs';
 import {starlight} from '../haven/starlight';
-import {entry,drawings,capacity,prefix} from '../lake/folios.mjs';
+import {entry,drawings,capacity,prefix,encoreKey} from '../lake/folios.mjs';
 import type {Artwork} from '../lake/pigments';
 
 type Card={work:Artwork;key:string;raw:string};
@@ -81,5 +81,18 @@ export function lineup(freeze:()=>void,resume:()=>void,change:(work:Artwork|unde
   addEventListener('storage',e=>{if(e.key===null||e.key.startsWith(prefix))reconcile()});
   addEventListener('pageshow',reconcile);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcile()});
-  return dialog;
+  function arrive(){
+    if(location.hash!=='#cast')return;
+    // Only the album sets a one-use reference. A copied link opens the picker.
+    let card:Card|null=null;
+    try{
+      const key=sessionStorage.getItem(encoreKey);
+      sessionStorage.removeItem(encoreKey);
+      if(key)card=entry(localStorage,key);
+    }catch{}
+    try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+    if(card)show(card);
+    else cast.click();
+  }
+  return {dialog,arrive};
 }

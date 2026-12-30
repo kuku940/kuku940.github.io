@@ -22,7 +22,7 @@ function quiet(){
 }
 const film=reel(quiet());
 const titles=acts.slice();
-const casting=lineup(stop,run,(work,focus)=>{
+const {dialog:casting,arrive}=lineup(stop,run,(work,focus)=>{
   const title=work?'星座加演':acts[3];
   titles[3]=title;
   cues[3].setAttribute('aria-label',title);
@@ -207,3 +207,4 @@ window.addEventListener('storage',e=>{if(e.key==='bubu-motion'&&quiet())pause(tr
 motion.addEventListener('change',()=>{if(quiet())pause(true)});
 new ResizeObserver(resize).observe(main);
 pause(film.paused);resize();
+if(paint)arrive();
