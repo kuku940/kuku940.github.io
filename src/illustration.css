@@ -62,13 +62,25 @@
 .banner.home .intro p {font-weight:750;letter-spacing:.1em;font-size:max(2.25cqw,15px);line-height:1.3}
 .home .home-links .cta {
   pointer-events:auto;gap:max(.8cqw,6px);padding:0 max(1.65cqw,11px);
-  font-size:max(1.55cqw,13px);min-height:max(3.5cqw,36px);margin-top:max(.85cqw,9px);color:var(--edge);
+  font-size:max(1.55cqw,13px);min-height:44px;margin-top:max(.85cqw,7px);color:var(--edge);
+  box-shadow:0 3px #ed8641,0 6px 14px #0a163d44;
 }
-.home-links .cta svg {width:1.14em;height:auto}
+.home-links .cta svg {width:1.49em;height:auto}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-motion=off]) .home-links .cta:is(:hover,:focus-visible) svg{transform:rotate(105deg)}
+}
 .home-links a:focus-visible {outline-color:#fff6c1}
 .home-links .camp-link {
-  position:absolute;left:33%;bottom:10cqw;width:26%;height:max(10cqw,44px);
+  position:absolute;left:33%;bottom:10cqw;width:26%;height:max(6.6cqw,44px);
   pointer-events:auto;display:flex;justify-content:center;align-items:start;border-radius:50%;
+}
+@container(max-width:370px){
+  .home-links .camp-link{left:37%;width:21%;bottom:min(10cqw,100% - 214px)}
+}
+@container(max-width:280px){
+  .banner.home .intro{margin-left:10px}
+  .banner.home .intro h1{font-size:clamp(35px,14.8cqw,42px)}
+  .home .home-links .cta{padding-inline:8px}
 }
 .camp-link span {
   display:flex;align-items:center;gap:4px;white-space:nowrap;padding:5px 12px;pointer-events:none;

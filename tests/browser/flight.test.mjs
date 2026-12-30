@@ -4018,3 +4018,25 @@ test('header: thumb-sized links, rotation, settings focus and readable size feed
   await p.keyboard.press('Escape');
   await p.waitForSelector('#display-settings:focus');
 });
+
+test('banner: the random ride leaves the tent clickable and the story focus ring leaves room for the bookmark',async t=>{
+  const p=await open(t,{viewport:{width:280,height:800},reducedMotion:'reduce'});
+  await p.goto(url);
+  for(const saved of [false,true]){
+    if(saved)await p.click('#articles .bookmark');
+    for(const width of [280,320,360,390,411,768,1280]){
+      await p.setViewportSize({width,height:800});
+      const fit=await p.evaluate(()=>{
+        const el=s=>document.querySelector(s);
+        const ticket=el('.home-links .cta').getBoundingClientRect();
+        const camp=el('.camp-link').getBoundingClientRect();
+        const story=el('#articles h3 a'),area=story.closest('.note').getBoundingClientRect();
+        const edge=area.right-parseFloat(getComputedStyle(story,'::after').right);
+        const bookmark=el('#articles .bookmark').getBoundingClientRect();
+        return ticket.height>=44&&(ticket.right<camp.left||ticket.bottom<camp.top)&&
+          edge+4<bookmark.left&&story.offsetHeight>=44;
+      });
+      assert.ok(fit,'width '+width);
+    }
+  }
+});
