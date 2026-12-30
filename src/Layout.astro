@@ -119,24 +119,24 @@ function searchHref(path:string){
     <h2>快速导航<span aria-hidden="true">↑ ↓ 选择　↵ 打开</span></h2>
     {([
       ['archives','探索星图',BookOpen,'归档 时间归档 文章列表'],
-      ['games','宇宙游乐场',Gamepad2,'游乐场 奇趣实验室 像素星港 游戏 小游戏 电玩 宇宙 互动 玩具 随机传送门'],
-      ['map','游园地图',Stars,'地图 游园 导览 航线 九站 足迹'],
-      ['lake/#draw','星座画室',PenLine,'画星座 星图册 手绘星座 自制星座 画板 星空画画 星座名字'],
-      ['lake','星湖观景台',Stars,'湖边 灯塔 雪山 篝火 观景 星空 星湖 环星 湖畔 漫游 拍照 照相馆 相纸 星灯 星座 星鲸'],
+      ['games','宇宙游乐场',Gamepad2,'游乐场 奇趣实验室 像素星港 游戏 小游戏 电玩 宇宙 互动 玩具 随机传送门 想玩游戏 游戏推荐 小游戏推荐 games arcade'],
+      ['map','游园地图',Stars,'地图 游园 导览 航线 九站 足迹 游园路线 打卡 旅游 map'],
+      ['lake/#draw','星座画室',PenLine,'画星座 星座 星湖画星座 星图册 手绘星座 自制星座 画板 星空画画 星座名字'],
+      ['lake','星湖观景台',Stars,'湖边 灯塔 雪山 篝火 观景 星空 星湖 环星 湖畔 漫游 拍照 照相馆 相纸 星灯 星座 星鲸 星空摄影 极光 夜景'],
       ['map/#cinema','奇遇放映室',Stars,'剧场 电影 放映 奇遇 星鲸 鲸落星河 黑洞的喷嚏 飞碟 小提灯 谁关了星星 借走一个字 雪地上的来信'],
       ['games/?recent','最近玩过',Gamepad2,'继续上次 再玩一次 游玩记录'],
-      ['#haven','我的小宇宙',Stars,'星球 信箱 明信片 回信 邮票 星球明信片'],
+      ['#haven','我的小宇宙',Stars,'星球 信箱 明信片 星球照片 回信 邮票 星球明信片'],
       ['#guidebook','星球图鉴',BookOpen,'图鉴 收集 纪念物 勋章 徽章 旅行 奇遇 回信 星球特写'],
-      [moonTrip.href,moonTrip.name,Stars,'拍立得 月海夜钓 钓鱼 布置星球 星球小屋 星灯 星花 月亮 明信片'],
-      [railTrip.href,railTrip.name,Stars,'小火车 铁轨 轨道 车票 太空猫 星际列车 宇宙尽头'],
-      ['#backstage','云鲸出逃记',Stars,'网页的背面 放飞云鲸 纸角 借星灯'],
+      [moonTrip.href,moonTrip.name,Stars,'拍立得 月海夜钓 钓鱼 拍晚霞 营火 布置星球 星球小屋 星灯 星花 月亮 明信片'],
+      [railTrip.href,railTrip.name,Stars,'小火车 铁轨 轨道 车票 太空猫 小猫 画铁轨 坐火车 星际列车 StarRail 宇宙尽头'],
+      ['#backstage','云鲸出逃记',Stars,'网页的背面 放飞云鲸 鲸鱼 飞鲸 白鲸 纸角 借星灯'],
       [whaleTrip.href,whaleTrip.name,Stars,'捏星球 捏个星球 造星 山川 小火车 环星列车 极光岭 镜湖湾 萤火林 雨后桥 星落原'],
       [vending.href,vending.name,Stars,vending.story+' 售货机 自动售货机 免费投币'],
-      ...toys.map(t=>['play/'+t.id,t.name,Stars,t.label+' '+t.text+(t.id==='particles'?' 光带 明信片':'')] as const),
-      ['radio','星际电台',Radio,'Orbit FM 调频 隐藏频道 宇宙来信 银河快讯'],
-      ['binary/?play','双星邮局',Stars,'双星寄信 纸飞机'],
+      ...toys.map(t=>['play/'+t.id,t.name,Stars,t.label.replaceAll(' ','')+' '+t.text+(t.id==='particles'?' 光带 明信片 放烟花 猫咪烟花':'')] as const),
+      ['radio','星际电台',Radio,'OrbitFM 听电台 广播 radio 调频 隐藏频道 宇宙来信 银河快讯'],
+      ['binary/?play','双星邮局',Stars,'双星寄信 纸飞机 写信 寄信'],
       ['binary','引力之间 · 双星系统',Stars,'双星'],
-      ['games/neon-overpass','霓虹超车',Gamepad2,'赛车 赛道 像素赛车 夜车 neon overpass'],
+      ['games/neon-overpass','霓虹超车',Gamepad2,'赛车 赛道 像素赛车 夜车 neonoverpass'],
       ['journal','随笔',PenLine,'博客 最近写的'],
       ['labs','架构实验室',BookOpen,'看得见的架构 交互实验'],
       ['log','航行日志',PenLine,'更新记录 版本'],
@@ -146,7 +146,7 @@ function searchHref(path:string){
       ['categories','分类',Folder,'文章分类'],
       ['tags','标签',Tags,'文章标签'],
       ['about','关于我',UserRound,'作者 GitHub'],
-      ['','首页',Home,'不卜 太空猫']
+      ['','首页',Home,'不卜 太空猫 主页 今天玩点什么 热门推荐']
     ] as const).filter(([path])=>!isUnlisted(searchHref(path))).map(([path,name,Icon,aliases])=>
       <>
         {path===moonTrip.href&&<h2>游戏与奇遇</h2>}
@@ -159,6 +159,7 @@ function searchHref(path:string){
 </dialog>
 <script>
   import './surprises/visit';
+  import {rankDestinations} from './search.mjs';
   const settings = document.querySelector<HTMLButtonElement>('#display-settings')!;
   const choices = document.querySelector<HTMLElement>('#choices')!;
   const mobile = document.querySelector<HTMLButtonElement>('#mobile')!;
@@ -265,8 +266,28 @@ function searchHref(path:string){
     }
   });
   let id = 0;
-  const destinations=Array.from(jump.querySelectorAll('a'));
-  const normalize=(text:string)=>text.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  const destinations=Array.from(jump.querySelectorAll('a'),entry=>({
+    entry,title:entry.textContent??'',aliases:entry.dataset.aliases??''
+  }));
+  function suggest(message:string){
+    const help=document.createElement('div');
+    help.className='try-search';
+    const hint=document.createElement('p');
+    hint.textContent=message;
+    help.append(hint);
+    for(const term of ['画星座','坐火车','放烟花']){
+      const chip=document.createElement('button');
+      chip.type='button';
+      chip.textContent=term;
+      chip.addEventListener('click',()=>{
+        input.value=term;
+        input.focus({preventScroll:true});
+        input.dispatchEvent(new Event('input'));
+      });
+      help.append(chip);
+    }
+    results.replaceChildren(help);
+  }
   input.addEventListener('input', async ()=>{
     const current = ++id;
     const query = input.value.trim();
@@ -278,11 +299,9 @@ function searchHref(path:string){
     results.replaceChildren();
     if(!query) return;
     // Keep navigation usable even if the full-text index is still loading or offline.
-    const needle=normalize(query);
     const seen=new Set<string>();
-    for(const entry of destinations){
-      const names=[entry.textContent??'',...(entry.dataset.aliases??'').split(' ')];
-      if(!names.some(name=>normalize(name).includes(needle)))continue;
+    for(const {entry} of rankDestinations(destinations,query)){
+      if(seen.has(entry.href))continue;
       seen.add(entry.href);
       results.append(entry.cloneNode(true));
     }
@@ -305,9 +324,11 @@ function searchHref(path:string){
         a.textContent = hit.meta.title;
         results.append(a);
       }
-      if(!seen.size)results.textContent='没有找到相关内容';
+      if(!seen.size)suggest('没有找到相关内容，试试这些词');
     } catch {
-      if(current===id)status.textContent='全文搜索暂不可用，请稍后重试。';
+      if(current!==id)return;
+      if(!seen.size)suggest('全文搜索暂不可用，先逛逛游乐园');
+      else status.textContent='全文搜索暂不可用，仍可打开上面的地点。';
     }
   });
   dialog.addEventListener('click',e=>{

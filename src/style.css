@@ -204,6 +204,11 @@ dialog[data-index][open]{display:flex;flex-direction:column}
   scrollbar-width:thin;scrollbar-color:var(--line) transparent;scroll-padding:6px
 }
 [data-index] section:empty{display:none}
+[data-index] section>span,[data-index] .try-search{display:block;padding:12px;color:var(--muted);font-size:14px}
+[data-index] .try-search{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding-inline:0}
+[data-index] .try-search p{flex-basis:100%;text-align:center;margin:2px 0 9px}
+[data-index] .try-search button{min-height:44px;background:var(--wash);color:var(--accent);border-radius:30px;padding:0 15px;font-weight:650}
+[data-index] .try-search button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 [data-index] h2{
   grid-column:1/-1;font-size:13px;line-height:1.6;font-weight:750;color:var(--muted);margin:10px 6px 5px;
   display:flex;gap:12px;align-items:center

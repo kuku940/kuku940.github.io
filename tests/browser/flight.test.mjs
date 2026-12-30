@@ -3366,3 +3366,28 @@ test('search keeps keyboard choices in view, resets the scroll and ignores IME n
   await p.keyboard.press('ArrowUp');
   assert.equal(await p.getAttribute('[data-index] .selected','href'),'/');
 });
+
+test('search handles multi-word destinations and lets a visitor recover from an empty result',async t=>{
+  const p=await open(t,{viewport:{width:320,height:540},reducedMotion:'reduce'});
+  await p.goto(url+'log/');
+  await p.click('#open');
+  const field=p.locator('[data-index] input');
+  const list=p.locator('[data-index] section');
+  for(const [term,destination] of [['星湖','/lake/'],['星湖 画星座','/lake/#draw'],['画板 星湖','/lake/#draw'],
+    ['车票　轨道','/play/star-rail/'],['ＯｒＢｉｔ　ＦＭ','/radio/'],['晚霞','/play/moon/'],
+    ['鲸鱼','/#backstage'],['Galaxy Maker','/play/galaxy/'],['Neon Overpass','/games/neon-overpass/']]){
+    await field.fill(term);
+    assert.equal(await list.locator('a').first().getAttribute('href'),destination,term);
+  }
+  await field.fill('zznonexistentzz');
+  const suggestions=list.locator('.try-search button');
+  await suggestions.first().waitFor();
+  assert.equal(await suggestions.count(),3);
+  assert.equal(await list.locator('a').count(),0);
+  assert.ok(await suggestions.evaluateAll(items=>items.every(item=>item.clientHeight>=44&&item.getBoundingClientRect().right<=innerWidth)));
+  await suggestions.last().click();
+  assert.equal(await field.inputValue(),'放烟花');
+  assert.equal(await field.evaluate(el=>el===document.activeElement),true);
+  await p.keyboard.press('Enter');
+  await p.waitForURL(url+'play/particles/');
+});
