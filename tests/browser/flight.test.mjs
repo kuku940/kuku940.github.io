@@ -4410,3 +4410,23 @@ test('voyage: reunite, turn the last island into a crystal and return without lo
   assert.ok(await p.isHidden('#crystal-gift'));
   assert.equal(await p.locator('nav [data-lit]').count(),0);
 });
+
+test('home planet: a near-screen still is ready before scrolling and waits for the viewport to move',async t=>{
+  const p=await open(t,{viewport:{width:1366,height:860},reducedMotion:'no-preference'});
+  await p.goto(url);
+  await p.waitForSelector('#globe');
+  const gap=await p.locator('#globe').evaluate(el=>el.getBoundingClientRect().top-innerHeight);
+  if(gap<50||gap>320)await p.setViewportSize({width:1366,height:Math.round(860+gap-160)});
+  await p.waitForFunction(()=>{
+    const c=document.querySelector('#globe');
+    return c.getBoundingClientRect().top>innerHeight&&c.getContext('2d').getImageData(40,40,1,1).data[3]>0;
+  });
+  const quiet=await p.locator('#globe').evaluate(async c=>{
+    const tick=()=>new Promise(r=>requestAnimationFrame(r));
+    for(let i=0;i<4;i++)await tick();
+    const before=c.toDataURL('image/jpeg',.8);
+    for(let i=0;i<9;i++)await tick();
+    return before===c.toDataURL('image/jpeg',.8);
+  });
+  assert.ok(quiet);
+});

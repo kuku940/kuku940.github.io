@@ -23,7 +23,7 @@ let gallery:ReturnType<typeof import('./gallery').gallery>|undefined;
 const size=stops.length+scenes.length+Object.keys(gifts).length;
 let book:ReturnType<typeof import('./handbook').handbook>|undefined;
 let world=restore(null),day=dayOf(),scene:Scene,persistent=true;
-let width=0,height=0,angle=0,time=0,visible=false,last=0,frame=0,timer=0,dirty=true;
+let width=0,height=0,angle=0,time=0,visible=false,near=false,last=0,frame=0,timer=0,dirty=true;
 let detail=2,slow=0,dragFrame=0;
 let page='',picked=-1;
 let model:HTMLImageElement|undefined;
@@ -127,7 +127,7 @@ function showGallery(){
   }
 }
 function canPaint(){
-  return visible&&!document.hidden&&!document.documentElement.hasAttribute('data-modal');
+  return (visible||near)&&!document.hidden&&!document.documentElement.hasAttribute('data-modal');
 }
 function paint(){
   dirty=true;
@@ -136,7 +136,7 @@ function paint(){
 function animate(now:number){
   frame=0;
   if(!canPaint())return;
-  const moving=!reduced.matches&&document.documentElement.dataset.motion!=='off';
+  const moving=visible&&!reduced.matches&&document.documentElement.dataset.motion!=='off';
   if(dirty&&drag){
     const gap=now-dragFrame;
     if(dragFrame&&gap>30&&gap<180)slow++;else slow=Math.max(0,slow-1);
@@ -152,10 +152,10 @@ function animate(now:number){
 }
 function schedule(){
   cancelAnimationFrame(frame);frame=0;last=performance.now();
-  if(visible){resize();paint()}
+  if(visible||near){resize();paint()}
 }
 function resize(){
-  if(!visible)return;
+  if(!visible&&!near)return;
   width=canvas.clientWidth;height=canvas.clientHeight;
   const scale=Math.min(devicePixelRatio,detail);
   if(canvas.width===Math.round(width*scale)&&canvas.height===Math.round(height*scale))return;
@@ -378,6 +378,11 @@ showGallery();
 addEventListener('hashchange',showGallery);
 if(location.hash==='#haven')root.scrollIntoView();
 new ResizeObserver(resize).observe(canvas);
+// Prime one still on approach. Only the exact viewport starts the clock.
+new IntersectionObserver(([entry])=>{
+  near=entry.isIntersecting;
+  if(near&&!visible)schedule();
+},{rootMargin:'360px 0px'}).observe(canvas);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
 new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion','data-modal']});
 new MutationObserver(()=>{
