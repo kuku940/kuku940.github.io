@@ -10,6 +10,7 @@ const dialog=document.querySelector<HTMLDialogElement>('#darkroom')!;
 const motion=document.querySelector<HTMLButtonElement>('#motion')!;
 const send=document.querySelector<HTMLButtonElement>('#send')!;
 const ports=[...document.querySelectorAll<HTMLButtonElement>('[data-port]')];
+const gift=document.querySelector<HTMLAnchorElement>('#crystal-gift')!;
 const story=document.querySelector<HTMLElement>('#story')!;
 const preference=matchMedia('(prefers-reduced-motion: reduce)');
 function quiet(){
@@ -30,7 +31,9 @@ const replies=[
   '萤火虫飞出来，替我们照亮小路。',
   '月光找到了一艘回家的船。'
 ];
-let current:Logbook={route:portFromURL(),lights:0,sending:false,arrived:false,paused:quiet()};
+// Keep the reunion on browser Back from the gift, only on this history entry.
+const reunion=history.state?.whales===true;
+let current:Logbook={route:portFromURL(),lights:reunion?7:0,sending:false,arrived:reunion,paused:quiet()};
 let engine:Engine;
 function next(s:Logbook){
   for(let n=1;n<=2;n++){
@@ -51,6 +54,11 @@ function describe(s:Logbook){
     btn.setAttribute('aria-label',btn.textContent!.trim()+(on?'，已点亮':'，未点亮'));
   });
   const complete=lights===7&&arrived;
+  if(complete){
+    gift.toggleAttribute('data-still',paused);
+    gift.hidden=false;
+  }
+  gift.href='/crystal/#'+ports[route].dataset.port;
   const note=complete?'三座岛都亮了，小鲸们来接你啦！':
     arrived?replies[route]:sending?'星光正飞过云海…':greetings[route];
   if(story.textContent!==note)story.textContent=note;
@@ -59,7 +67,7 @@ function describe(s:Logbook){
   send.querySelector('span')!.textContent=sending?'点灯中…':!arrived?'送出星光':complete?'再送一颗':'飞往下一站';
 }
 function fallback(){
-  shutter.hidden=motion.hidden=helm.hidden=canvas.hidden=true;
+  gift.hidden=shutter.hidden=motion.hidden=helm.hidden=canvas.hidden=true;
   still.hidden=false;
 }
 function move(route:Passage,dir=route>current.route?1:-1){
@@ -89,6 +97,9 @@ async function photo(){
   }
 }
 function bind(){
+  gift.onclick=()=>{
+    try{history.replaceState({...history.state,whales:true},'')}catch{}
+  };
   shutter.onclick=photo;
   dialog.querySelector<HTMLButtonElement>('#leave')!.onclick=()=>dialog.close();
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()};

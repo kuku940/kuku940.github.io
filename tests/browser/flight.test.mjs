@@ -4386,3 +4386,25 @@ test('crystal: wallpaper sizes, a withdrawn drawing and encoder callbacks from a
   assert.equal(await p.evaluate(()=>document.activeElement.id),'print');
   assert.ok(await p.isVisible('[data-scene=grove]'));
 });
+
+test('voyage: reunite, turn the last island into a crystal and return without losing the lights',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce',hasTouch:true});
+  await p.goto(url+'voyage/#grove');
+  for(let i=0;i<5;i++){
+    assert.ok(await p.isHidden('#crystal-gift'));
+    await p.tap('#send');
+  }
+  assert.equal(await p.getAttribute('#crystal-gift','href'),'/crystal/#mill');
+  await p.tap('[data-port=grove]');
+  await p.tap('#crystal-gift');
+  await p.waitForURL(url+'crystal/#grove');
+  await p.waitForSelector('[data-scene=grove]:visible');
+  await p.goBack();
+  await p.waitForSelector('#crystal-gift');
+  assert.equal(await p.locator('nav [data-lit]').count(),3);
+  assert.equal(await p.evaluate(()=>localStorage.length),0);
+  await p.goto(url+'voyage/');
+  await p.waitForSelector('#helm');
+  assert.ok(await p.isHidden('#crystal-gift'));
+  assert.equal(await p.locator('nav [data-lit]').count(),0);
+});
