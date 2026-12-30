@@ -1,0 +1,67 @@
+---
+import {Clapperboard,ArrowUpRight} from '@lucide/astro';
+import {films} from '../surprises/films';
+const programme=films.map(({id,title,gift})=>({id,title,gift}));
+const first=programme.find(f=>f.id==='blackout')!;
+---
+<a class="matinee" href={'/map/?film='+first.id+'#cinema'} data-programme={JSON.stringify(programme)}>
+  <div class="still">
+    <img src={'/films/'+first.id+'.svg'} alt="" width="720" height="420" loading="lazy"/>
+  </div>
+  <div class="now">
+    <small><Clapperboard size={14}/>特别放映</small>
+    <strong>奇遇放映室<ArrowUpRight size={17}/></strong>
+    <span>《{first.title}》 · 收下{first.gift}</span>
+  </div>
+</a>
+<script>
+  import {keepsakeKey} from '../surprises/chance.mjs';
+  const card=document.querySelector<HTMLAnchorElement>('a.matinee')!;
+  const films=JSON.parse(card.dataset.programme!) as {id:string,title:string,gift:string}[];
+  const art=card.querySelector('img')!;
+  const line=card.querySelector('span')!;
+  function showNext(){
+    try{
+      const unseen=films.filter(f=>localStorage.getItem(keepsakeKey+f.id)!=='1');
+      const next=unseen.find(f=>f.id==='blackout')??unseen[0]??films[0];
+      const src='/films/'+next.id+'.svg';
+      if(art.getAttribute('src')!==src)art.src=src;
+      card.href='/map/?film='+next.id+'#cinema';
+      line.textContent=unseen.length?'《'+next.title+'》 · 收下'+next.gift:'五幕都看过了，再选一场吧。';
+    }catch{} // Static entrance remains usable in private browsing.
+  }
+  showNext();
+  addEventListener('pageshow',showNext);
+  addEventListener('storage',showNext);
+</script>
+<style>
+  .matinee{display:grid;align-content:start;order:1;position:relative;border-radius:19px;color:#fff7dc;overflow:hidden;background:#101b40;border:1px solid #15234a;isolation:isolate}
+  .matinee:hover,.matinee:focus-visible{color:#ffe474;box-shadow:0 4px #ffbf60}
+  .still{position:relative;aspect-ratio:1.95;overflow:hidden}
+  .still::before,.still::after{content:'';position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,#8992ba 0 7px,transparent 7px 16px) 4px center/auto 5px repeat-x,#09112f;z-index:1}
+  .still::before{top:0}
+  .still::after{bottom:0}
+  img{display:block;width:100%;height:100%;object-fit:cover}
+  .now{padding:8px 16px 16px}
+  small,strong{display:flex;align-items:center;gap:5px;font-weight:800}
+  small{position:absolute;top:19px;left:10px;font-size:12px;padding:4px 9px;border-radius:20px;color:#172145;background:#ffe078;box-shadow:0 2px 6px #070e3870}
+  strong{min-height:44px;font-size:21px}
+  span{font-size:14px;color:#cfdbff;line-height:1.65}
+  @media(min-width:681px) and (max-width:960px){
+    strong{font-size:17px}
+    .now{padding:6px 10px 12px}
+    span{font-size:13px}
+    small{font-size:11px;left:6px;top:14px;padding:3px 7px}
+    .still::before,.still::after{height:9px}
+  }
+  @media(max-width:680px){
+    .matinee{grid-template-columns:34% minmax(0,1fr);align-items:center;gap:12px;border-radius:14px;margin-block:3px 9px;border:none}
+    .still{align-self:stretch;aspect-ratio:auto}
+    img{position:absolute;object-position:70% center}
+    .still::before,.still::after{height:7px;background-size:auto 3px}
+    .now{padding:11px 8px 12px 0}
+    span{font-size:12px}
+    strong{font-size:17px;min-height:31px}
+    small{position:static;padding:0;background:none;color:#ffdc74;box-shadow:none;font-size:11px}
+  }
+</style>

@@ -1,5 +1,7 @@
 ---
 import Layout from '../../Layout.astro';
+import Matinee from '../../play/Matinee.astro';
+import EmptyShelf from '../../play/EmptyShelf.astro';
 import Portal from '../../play/Portal.astro';
 import Kiosk from '../../vending/Kiosk.astro';
 import {destination} from '../../kinds.mjs';
@@ -17,34 +19,38 @@ const moods=[
   {id:'create',name:'随心创造',Icon:Paintbrush,color:'var(--mint)'},
   {id:'relax',name:'治愈一下',Icon:Heart,color:'var(--lilac)'}
 ] as const;
+// One header and one track for each destination, including the special screening.
+const shelfHeight=1+Math.max(...moods.map(({id})=>
+  entries.filter(entry=>entry.mood===id).length+Number(id==='rush')));
 ---
 <Layout title="宇宙游乐场" active="games/" description="开一圈夜车、寄一架纸飞机，或在湖边放烟花。找回最近玩过和收藏的星际旅行。">
   <div class="wrap port">
     <Portal title="宇宙游乐场"/>
     <Kiosk/>
     <div class="browse" role="group" aria-label="玩法筛选">
-      <button data-games="all" aria-pressed="true">全部 <small>{entries.length}</small></button>
-      <button data-games="recent" aria-pressed="false"><History size={16}/>最近玩过</button>
-      <button data-games="favorite" aria-pressed="false"><Bookmark size={16}/>我的收藏</button>
+      <button aria-controls="arcade empty" data-games="all" aria-pressed="true">全部 <small>{entries.length}</small></button>
+      <button aria-controls="arcade empty" data-games="recent" aria-pressed="false"><History size={16}/>最近玩过</button>
+      <button aria-controls="arcade empty" data-games="favorite" aria-pressed="false"><Bookmark size={16}/>我的收藏</button>
       <a class="park-link" href="/map/" aria-label="游园地图"><Map size={17}/><span>游园地图</span></a>
     </div>
     <div id="arcade">
-      <div id="by-mood" class="grid">
+      <div id="by-mood" class="grid" style={`--shelves:${shelfHeight}`}>
         <div class="feature"><PlayRow entry={moonTrip}/></div>
         {moods.map(({id,name,Icon,color})=>
           <section aria-labelledby={id} style={'--mood:'+color}>
             <h2 id={id}><Icon size={21} stroke-width={2.4}/>{name}</h2>
             {entries.filter(entry=>entry.mood===id).map(entry=><PlayRow entry={entry}/>)}
+            {id==='rush'&&<Matinee/>}
           </section>)}
       </div>
       <div id="by-time" class="grid" hidden></div>
     </div>
-    <p id="empty" role="status" hidden></p>
+    <EmptyShelf/>
   </div>
 </Layout>
 <script>
   import {launchUrl,recentUrl} from '../../play/catalog';
-  const filters=document.querySelectorAll<HTMLButtonElement>('[data-games]');
+  const filters=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-games]'));
   const arcade=document.getElementById('arcade')!;
   const rows=Array.from(arcade.querySelectorAll<HTMLElement>('.row'));
   const grouped=document.getElementById('by-mood')!;
@@ -62,9 +68,13 @@ const moods=[
     sorted.hidden=mode==='all';
     let count=0;
     filters.forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.games)));
+    let readable=true;
     const time=(row:HTMLElement)=>{
       const button=row.querySelector<HTMLElement>('[data-bookmark]')!;
-      try{return Number(localStorage.getItem('bubu:'+mode+':'+button.dataset.bookmark))||0}catch{return 0}
+      try{
+        const stamp=Number(localStorage.getItem('bubu:'+mode+':'+button.dataset.bookmark));
+        return Number.isSafeInteger(stamp)&&stamp>0?stamp:0;
+      }catch{readable=false;return 0}
     };
     const items=mode==='all'?rows:[...rows].sort((a,b)=>time(b)-time(a));
     for(const [index,row] of items.entries()){
@@ -77,17 +87,27 @@ const moods=[
       if(!row.hidden)count++;
       if(mode==='all'){
         const home=homes.get(row)!;
-        if(row.parentElement!==home)home.append(row);
+        if(row.parentElement!==home)home.insertBefore(row,home.querySelector('.matinee'));
       }else if(sorted.children[index]!==row)sorted.insertBefore(row,sorted.children[index]??null);
     }
     empty.hidden=count>0;
-    empty.textContent=mode==='favorite'?'还没有收藏，点一下喜欢的玩法旁边的书签吧。':mode==='recent'?'这台设备还没有游玩记录':'暂无游戏';
+    if(!count){
+      const favorite=mode==='favorite';
+      empty.querySelector('strong')!.textContent=!readable?'暂时读不到本机记录':favorite?'收藏盒还是空的':'还没有游玩记录';
+      empty.querySelector('p')!.textContent=!readable?'浏览器未开启本地存储，仍然可以玩。':
+        favorite?'点一下玩法旁的书签，下次就在这里找它。':'玩过的地方会留在这里，方便下次继续。';
+    }
   }
   filters.forEach(b=>b.onclick=()=>{
     mode=b.dataset.games!;
     history.replaceState(null,'',location.pathname+(mode==='all'?'':'?'+mode));
     render();
   });
+  empty.querySelector('button')!.onclick=()=>{
+    const all=filters.find(button=>button.dataset.games==='all')!;
+    all.click();
+    all.focus();
+  };
   arcade.addEventListener('click',e=>{
     if(mode!=='favorite'||!(e.target as Element).closest('[data-bookmark]'))return;
     render();
@@ -117,13 +137,19 @@ const moods=[
 #by-mood section{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start}
 h2{display:flex;align-items:center;gap:10px;font-size:22px}
 h2 svg{background:var(--mood);color:var(--navy);padding:6px;width:34px;height:34px;border-radius:10px;transform:rotate(-8deg)}
-#by-mood section:nth-child(2) svg{transform:rotate(8deg)}
+#by-mood section:nth-child(2) h2 svg{transform:rotate(8deg)}
 h2::after{content:'';flex:1;margin-left:4px;border-top:2px dashed color-mix(in srgb,var(--mood) 55%,var(--line))}
-#empty {margin:48px 0;text-align:center;color:var(--muted)}
+.port .browse>:is(button,a){min-height:44px;min-width:44px}
+.port .browse button[aria-pressed=true]:hover{background:var(--ink);color:var(--paper)}
+@supports(grid-template-rows:subgrid){
+  @media(min-width:961px){
+    #by-mood section{grid-row:span var(--shelves);grid-template-rows:subgrid}
+  }
+}
 @media(max-width:960px){
-  .grid:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+  .grid:not([hidden]){gap:22px 12px}
   #by-mood:not([hidden]){grid-template-columns:100%}
-  #by-mood section{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+  #by-mood section{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   h2{grid-column:1/-1;font-size:20px}
 }
 @media(max-width:820px){
@@ -137,6 +163,10 @@ h2::after{content:'';flex:1;margin-left:4px;border-top:2px dashed color-mix(in s
   #by-mood:not([hidden]){gap:14px}
   h2{font-size:18px;gap:8px}
   h2 svg{width:28px;height:28px;border-radius:8px;padding:4px}
+}
+@media(min-width:501px) and (max-width:680px){
+  #arcade{--card-width:min(32%,136px);--card-gap:16px}
+  #arcade :global(.tile p){font-size:14px}
 }
 @media(max-width:370px){.browse button svg{display:none}}
 </style>

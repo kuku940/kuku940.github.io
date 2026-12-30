@@ -2534,3 +2534,50 @@ test('screening room: quiet illustrated editions, storage failure and no JavaScr
   assert.equal(await plain.locator('#cinema article:visible').count(),5);
   assert.equal(await plain.locator('#cinema button:visible,#cinema .watch a:visible').count(),0);
 });
+
+test('arcade: balanced rows, an uncollected screening and useful empty shelves',async t=>{
+  const p=await open(t,{viewport:{width:768,height:900},reducedMotion:'reduce'});
+  await p.goto(url+'games/?favorite');
+  await p.waitForSelector('#empty button');
+  assert.match(await p.innerText('#empty p'),/书签/);
+  assert.equal(await p.isVisible('.matinee'),false);
+  await p.click('#empty button');
+  assert.equal(await p.locator('[data-games=all]').evaluate(el=>el===document.activeElement),true);
+  assert.equal(await p.locator('#arcade .row:visible').count(),9);
+  for(const width of [320,390,680,681,768,960,961,1440]){
+    await p.setViewportSize({width,height:900});
+    const state=await p.evaluate(()=>{
+      const dims=e=>e.getBoundingClientRect();
+      const targets=[...document.querySelectorAll('.browse > *,#by-mood .bookmark')];
+      const sections=[...document.querySelectorAll('#by-mood section')];
+      const groups=sections.map(group=>[...group.querySelectorAll(':scope > .row,:scope > .matinee')].map(dims));
+      return {
+        overflow:document.documentElement.scrollWidth-innerWidth,
+        minHit:Math.min(...targets.map(el=>Math.min(dims(el).width,dims(el).height))),
+        aligned:innerWidth>960?groups.every(g=>Math.abs(g.at(-1).bottom-groups[0].at(-1).bottom)<1):
+          innerWidth<=680||groups.every(g=>g.every(r=>Math.abs(g[0].top-r.top)<1))
+      };
+    });
+    assert.equal(state.overflow,0,String(width));
+    assert.ok(state.minHit>=44,String(width));
+    assert.ok(state.aligned,String(width));
+  }
+  await p.evaluate(()=>{
+    localStorage.setItem('bubu:keepsake:v1:blackout','1');
+    dispatchEvent(new StorageEvent('storage'));
+  });
+  await p.click('[data-games=recent]');
+  assert.match(await p.innerText('#empty'),/游玩记录/);
+  await p.click('#empty button');
+  await p.click('.matinee');
+  await p.waitForURL(url+'map/?film=whales#cinema');
+  await p.waitForSelector('[data-shown][data-reel=whales]');
+  assert.equal(await p.innerText('#collection strong'),'1');
+  const q=await open(t);
+  await q.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('off')}}));
+  await q.goto(url+'games/?recent');
+  await q.waitForSelector('#empty button');
+  assert.match(await q.innerText('#empty'),/未开启本地存储/);
+  await q.click('#empty button');
+  assert.equal(await q.locator('#by-mood .row:visible').count(),9);
+});

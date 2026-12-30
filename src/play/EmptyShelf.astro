@@ -1,0 +1,35 @@
+---
+import {ArrowRight} from '@lucide/astro';
+---
+<div id="empty" hidden>
+  <svg viewBox="0 0 162 112" aria-hidden="true" fill="none" stroke="#141e48" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <ellipse cx="80" cy="101" rx="57" ry="7" fill="#33457d" stroke="none" opacity=".13"/>
+    <g transform="translate(74 56) rotate(-11)">
+      <path fill="#fffcdf" d="M-37 -28L-35 -48L-14 -38Q1 -42 14 -37L34 -46L36 -22Q44 -8 30 10L26 27H-29L-31 9Q-48 -10 -37 -28Z"/>
+      <path d="M-13 -19v6M14 -19v6M-7 -11Q-6 -4 0 -9Q5 -3 8 -12" stroke-width="4"/>
+      <path d="M-29 -12h6M24 -12h6" stroke="#f89267" stroke-width="5"/>
+      <path fill="#f4a954" stroke="none" d="M-9 -38L-6 -28L0 -39M4 -39L9 -30L13 -37"/>
+      <path d="M-45 8L4 15L47 3V35L2 48L-45 36Z" fill="#f5a33e"/>
+      <path d="M-45 8L4 15V48L-45 36Z" fill="#ffdb72"/>
+      <path d="M-45 8L-55 -7L-4 0L4 15L24 -3L61 -12L47 3L4 15Z" fill="#fff2a1"/>
+      <path d="M-32 0Q-35 -14 -23 -13Q-12 -11 -16 2Q-22 9 -32 0M23 1Q18 -9 28 -12Q38 -14 39 -3Q37 5 23 1Z" fill="#fffbe3"/>
+      <path d="M-25 17L-9 19L-10 34L-19 29L-27 32Z" fill="#f4755d" stroke-width="2"/>
+    </g>
+    <path d="M129 14Q131 33 148 34Q131 35 129 53Q127 36 111 34Q127 32 129 14Z" fill="#ffe356"/>
+    <path d="M18 26v14M11 33h14M143 64v9M139 68h8" stroke="#eb9b37" stroke-width="5"/>
+  </svg>
+  <div role="status"><strong></strong><p></p></div>
+  <button type="button">看看全部玩法<ArrowRight size={17}/></button>
+</div>
+<style>
+  #empty:not([hidden]){margin-top:12px;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,52px);border-radius:22px;padding:34px 20px;background:var(--panel);border:1px dashed var(--line)}
+  #empty>svg{width:clamp(102px,13vw,155px);flex-shrink:0}
+  strong{font-size:clamp(18px,2vw,23px)}
+  p{font-size:15px;line-height:1.7;color:var(--muted);margin-top:5px}
+  button{display:inline-flex;gap:7px;flex-shrink:0;width:auto;min-height:44px;padding:0 18px;border-radius:25px;color:#172046;background:#ffda64;box-shadow:0 3px 0 #df8845;font-size:15px;font-weight:800}
+  button:hover{background:#ffe596}
+  @media(max-width:760px){
+    #empty:not([hidden]){flex-direction:column;text-align:center;gap:15px;padding:22px 16px 26px}
+    p{font-size:14px;margin-top:3px}
+  }
+</style>

@@ -20,7 +20,7 @@ const art=entry.id==='star-rail'?train:entry.id==='whale'?planet:entry.id==='moo
 <div class="row tile" data-kind="game" data-entry={entry.id}>
   <a class="cover" href={route} tabindex="-1" aria-label={entry.name}>
     {entry.id==='game'?(entry.href===race?<Arcade preserveAspectRatio="xMaxYMid slice" aria-hidden="true"/>:<img src={entry.cover} alt=""/>):
-      art?<Image src={art} alt="" widths={[300,520,Math.min(art.width,880)]} sizes="(max-width:680px) 34vw, (max-width:960px) 46vw, 380px" loading="lazy" format="webp" quality={84}/>:
+      art?<Image src={art} alt="" widths={[300,520,Math.min(art.width,880)]} sizes="(max-width:680px) 34vw, (max-width:1200px) 30vw, 380px" loading="lazy" format="webp" quality={84}/>:
       entry.id==='binary'?<Orbits preserveAspectRatio="xMaxYMid slice" aria-hidden="true"/>:
       entry.id==='radio'?<Tuner class="dial" aria-hidden="true"/>:<Cover toy={entry}/>}
   </a>
@@ -56,6 +56,14 @@ const art=entry.id==='star-rail'?train:entry.id==='whale'?planet:entry.id==='moo
     :global(#arcade) .tile:is(:hover,:focus-within){border-color:var(--ink);box-shadow:0 4px var(--mood,var(--pop))}
     :global(#arcade) .tile:focus-within h3 a{color:var(--accent)}
   }
+  :global(#arcade) .caption :global(.bookmark){min-width:44px;min-height:44px;justify-content:center}
+  @media(min-width:681px) and (max-width:960px){
+    :global(#arcade) .tile .caption{padding:6px 10px 12px}
+    :global(#arcade) .tile .caption :global(.bookmark span){display:none}
+    :global(#arcade) .tile .caption :global(.bookmark){margin-right:-7px}
+    h3{font-size:17px}
+    p{font-size:13px}
+  }
   @media(max-width:820px){
     .row.tile:not([hidden]){margin-bottom:0}
     :global([data-favorites]) .row.tile:not([hidden]){border:0;border-radius:0;background:none;padding:12px 0}
@@ -65,7 +73,7 @@ const art=entry.id==='star-rail'?train:entry.id==='whale'?planet:entry.id==='moo
   @media(max-width:680px){
     .tile .cover{border-radius:12px}
     .tile:not([hidden]){display:grid;grid-template-columns:33% minmax(0,1fr);gap:12px;padding:14px 0}
-    :global(#arcade) .row.tile:not([hidden]){grid-template-columns:34% minmax(0,1fr);gap:12px;padding:14px 0;margin:0;background:none;border:0;border-radius:0}
+    :global(#arcade) .row.tile:not([hidden]){grid-template-columns:var(--card-width,34%) minmax(0,1fr);gap:var(--card-gap,12px);padding:14px 0;margin:0;background:none;border:0;border-radius:0}
     :global(#arcade) .tile:not([hidden])~.tile{border-top:1px solid var(--line)}
     h3{font-size:17px}
     p{font-size:12px;line-height:1.55;text-wrap:balance}
