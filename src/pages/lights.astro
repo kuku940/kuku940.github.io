@@ -1,5 +1,6 @@
 ---
-import {ArrowLeft,Camera,Pause,Play,ScanEye,Orbit,Cat,Send} from '@lucide/astro';
+import Cast from '../lights/Cast.astro';
+import {ArrowLeft,Camera,Sparkles,Pause,Play,ScanEye,Orbit,Cat,Send} from '@lucide/astro';
 import {acts,cycle} from '../lights/reel.mjs';
 import '../lights/stage.css';
 const canonical=new URL('/lights/',Astro.site);
@@ -24,7 +25,10 @@ const canonical=new URL('/lights/',Astro.site);
       <header>
         <a href="/games/#wheel" aria-label="回夜游摩天轮"><ArrowLeft size={20}/><span>摩天轮</span></a>
         <h1>云鲸灯光秀</h1>
-        <button id="camera" type="button" aria-label="保存无界面照片" title="保存无界面照片 (S)" hidden><Camera size={20}/><span>拍照</span></button>
+        <div class="extras" hidden>
+          <button id="cast" aria-haspopup="dialog" aria-label="星座加演" title="星座加演"><Sparkles size={19}/><b>加演</b></button>
+          <button id="camera" type="button" aria-label="保存无界面照片" title="保存无界面照片 (S)"><Camera size={20}/><span>拍照</span></button>
+        </div>
       </header>
       <canvas id="stage" hidden tabindex="0" aria-label="湖畔灯光秀，拖动调整角度，轻点切换界面。方向键转动视角，空格暂停，数字键一到四换幕。"></canvas>
       <p id="fallback">灯光秀静帧 · 云鲸喷水</p>
@@ -52,6 +56,7 @@ const canonical=new URL('/lights/',Astro.site);
       </div>
       <p role="status" id="notice" hidden></p>
     </main>
+    <Cast/>
     <script is:inline>
       addEventListener('load',()=>{
         if(document.getElementById('stage').hidden)document.body.classList.add('poster');
