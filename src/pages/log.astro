@@ -1,6 +1,6 @@
 ---
 import Layout from '../Layout.astro';
-import Banner from '../Banner.astro';
+import AirMail from '../components/AirMail.astro';
 import {events} from '../posts';
 import {CalendarDays} from '@lucide/astro';
 const days=Array.from(new Set(events.map(e=>e.date.slice(0,10))),date=>({
@@ -10,7 +10,7 @@ const types=['全部',...new Set(events.map(e=>e.kind))];
 const compact:Record<string,string>={网站更新:'小站',游戏更新:'升级',游戏发布:'新游',文章发布:'文章',文章修订:'修订'};
 ---
 <Layout title="航行日志" active="log/" description="按时间回看文章发布与修订、游戏升级和网站更新。">
-  <Banner title="航行日志" label="FLIGHT LOG"/>
+  <AirMail/>
   <section class="wrap log" data-pagefind-body>
     <h2 data-pagefind-meta="title">航行日志</h2>
     <div class="browse" role="group" aria-label="日志类型" data-pagefind-ignore>

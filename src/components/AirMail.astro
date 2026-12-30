@@ -1,0 +1,138 @@
+---
+import Wanderer from '../sky/Wanderer.astro';
+import Margins from './Margins.astro';
+---
+<Margins/>
+<section class="wrap chapter airmail" aria-labelledby="log-title">
+  <div class="title">
+    <div class="kicker">
+      <svg aria-hidden="true" width="22" height="17" viewBox="0 0 22 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M1 2h20v13H1zm1 1 9 7 9-7"/></svg>
+      Flight log
+    </div>
+    <h1 id="log-title">航行日志</h1>
+  </div>
+  <svg class="chapter-art" viewBox="0 0 620 240" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="mail-pearl" x2=".13" y2="1">
+        <stop stop-color="#fffbe0"/><stop offset=".59" stop-color="#fff0b9"/><stop offset=".61" stop-color="#f6c57e"/><stop offset="1" stop-color="#da8666"/>
+      </linearGradient>
+      <linearGradient id="mail-red" x2=".08" y2="1">
+        <stop stop-color="#ffaf54"/><stop offset=".6" stop-color="#ff6c3f"/><stop offset=".62" stop-color="#ed4a3a"/><stop offset="1" stop-color="#b82b43"/>
+      </linearGradient>
+      <linearGradient id="mail-cloud" x2="0" y2="1">
+        <stop stop-color="var(--fog)"/><stop offset="1" stop-color="var(--lake)"/>
+      </linearGradient>
+      <linearGradient id="mail-frost" x2=".35" y2="1"><stop stop-color="var(--snow)"/><stop offset="1" stop-color="var(--fog)"/></linearGradient>
+      <path id="mail-glint" d="M0-10Q1 0 8 0Q0 1 0 10Q-1 0-8 0Q0-1 0-10Z"/>
+      <path id="mail-balloon" d="M-110 4C-118-13-65-47 12-51C88-55 128-26 125 2C124 38 72 56 10 50C-53 46-104 23-110 4Z"/>
+      <clipPath id="mail-hull"><use href="#mail-balloon"/></clipPath>
+      <path id="mail-town" d="M-10 0v-12l6-5 6 4v13h7v-24l6-10 6 10v24h5v-9l7-4 6 3v10h9v-14l3-7 5 7v14z"/>
+      <g id="mail-letter" stroke="#152449" stroke-width="2.4">
+        <rect x="-15" y="-10" width="30" height="21" rx="3" fill="#fffbe4"/>
+        <path d="M-14-9 0 2 14-9M-14 9l9-10M14 9 5-1"/>
+        <circle r="3.5" fill="#ff7743"/>
+      </g>
+    </defs>
+    <g class="sun">
+      <circle cx="492" cy="87" r="122" fill="#fff5b8" opacity=".09"/>
+      <circle cx="492" cy="87" r="92" fill="#fff5b8" opacity=".18"/>
+      <circle cx="492" cy="87" r="74" fill="var(--sun)"/>
+      <path d="M390 112h189m-179 8h156" stroke="var(--glare)" stroke-width="2"/>
+    </g>
+    <path fill="url(#mail-cloud)" d="M-88 235Q-34 170 24 196Q108 122 151 174Q177 137 227 162Q309 114 385 153Q436 99 486 124Q541 56 590 112Q625 43 675 83V260H-88Z"/>
+    <path fill="var(--peaks)" d="M47 239 158 157 197 178 225 156 259 185 343 147 379 161 411 116 445 150 520 85 553 121 602 61 720 166V246Z"/>
+    <path fill="var(--snow)" d="M158 157 134 185 161 171 176 172M411 116 393 146 417 134 433 140M520 85l-42 38 26-8 10 7 7-17 14 3 18 13M602 61l-28 34 19-9 4 22 12-24 31 11Z"/>
+    <path fill="var(--ridge)" d="M236 236 321 181 384 194 464 157 495 167 559 114 592 141 684 97V254H240Z"/>
+    <path fill="var(--snow)" d="M559 114l-33 28 22-5 4 10 10-15 10 1 22 9Z" opacity=".78"/>
+    <g fill="var(--town)">
+      <path d="M364 230 472 188 513 182 580 160 642 124V253H326Z"/>
+      <use href="#mail-town" transform="translate(492 191) rotate(-8) scale(.7)"/>
+      <use href="#mail-town" transform="translate(554 177) rotate(-12) scale(1.1)"/>
+    </g>
+    <path stroke="#ffcd74" stroke-width="3" d="M501 179v2m9-3v1m12-3v1m42-16v2m4-3v2m0-9v1m12 6v1m15-9v1"/>
+    <path fill="url(#mail-frost)" d="M-94 251Q-54 190-15 211Q9 181 45 204C52 166 102 152 123 198Q172 138 205 188Q243 177 264 217Q306 166 370 212Q388 190 431 201Q445 161 493 190Q538 174 555 202Q608 177 642 196V271H-94Z"/>
+    <path fill="var(--foreground)" d="M12 270Q31 210 103 238Q156 195 201 228Q235 203 261 239Q311 206 346 222Q388 194 416 227Q479 180 515 213Q529 197 574 206Q600 153 679 153V270Z"/>
+    <g fill="#fff5bb">
+      {[[78,54,1],[182,123,.8],[452,30,.9],[414,172,.75],[134,18,.65],[580,48,1.1],[232,41,.65],[65,142,.6],[256,203,.6]].map(([x,y,s])=>
+        <use href="#mail-glint" transform={'translate('+x+' '+y+')scale('+s+')'}/>)}
+    </g>
+    <path d="M-71 183C43 133 93 200 139 149C197 82 113 68 121 118C133 198 249 105 295 95" stroke="#fff9dd" stroke-width="2" stroke-dasharray="5 8"/>
+    <g class="dispatch">
+      <use href="#mail-letter" transform="translate(75 159)rotate(21)"/>
+      <use href="#mail-letter" transform="translate(148 95)rotate(-25)scale(.78)"/>
+      <use href="#mail-letter" transform="translate(205 139)rotate(9)scale(.86)"/>
+    </g>
+    <g transform="translate(361 93)rotate(-7)" stroke="#13234a" stroke-width="3.3">
+      <g class="ship">
+        <path d="M-70-15Q-109-63-137-42L-120-4-145 34Q-112 49-72 12" fill="url(#mail-red)"/>
+        <path d="M-124-44l14 26m-14 53 13-21" stroke="#ffe48b" stroke-width="6"/>
+        <path d="M-53 25-23 85H30L69 25M-4 42v42m44-42-22 46" stroke-width="2.7"/>
+        <path d="M-40 70h85L37 88q-3 9-15 9h-34q-15 0-24-15Z" fill="#fc7436"/>
+        <rect x="-36" y="64" width="79" height="19" rx="8" fill="#ffc354"/>
+        <g fill="#213561" stroke="#fff7ce" stroke-width="2">
+          <circle cx="-22" cy="73" r="5"/><circle cx="-5" cy="73" r="5"/><circle cx="12" cy="73" r="5"/><path d="M24 68h16v10H24z"/>
+        </g>
+        <path d="M-36 81h-19m0-12v21" stroke-width="5"/>
+        <path d="M-65 65q-7 16 0 27m-10-18v8" stroke="#fff8d2" stroke-width="2"/>
+        <use href="#mail-balloon" fill="url(#mail-pearl)" stroke="none"/>
+        <g clip-path="url(#mail-hull)" stroke="none">
+          <path fill="url(#mail-red)" d="M-120-60H-64Q-94 0-54 56H-120ZM-29-60H5Q-26-5 9 60H-26Q-57 1-29-60M62-60H88Q138-2 91 60H57Q96 0 62-60"/>
+          <path d="M-120-7Q0-49 132-9M-120 10Q22 58 128 6" stroke="#45233a" opacity=".33" stroke-width="1.9"/>
+          <path d="M-124 3Q20-10 131 2" stroke="#d05839" stroke-width="6"/>
+          <path d="M-65-21Q-6-54 63-40M76-36l6 2" stroke="#fffbde" stroke-width="5" opacity=".83"/>
+        </g>
+        <use href="#mail-balloon"/>
+        <path d="M-66 0Q-116-12-144 2Q-119 13-66 10Z" fill="#ff9c4d"/>
+        <circle cx="33" cy="3" r="34" fill="#ffcb55"/>
+        <circle cx="33" cy="3" r="27" fill="#17427c"/>
+        <use href="#mail-letter" transform="translate(33 3)rotate(9)scale(1.26)"/>
+        <path d="M126 4h9" stroke-width="5"/>
+      </g>
+    </g>
+  </svg>
+  <Wanderer/>
+</section>
+<style>
+  .chapter.airmail{
+    --swash:#fff7c4;--sun:#fff2aa;--glare:#ffcd85;--fog:#ffe1bd;--lake:#ffbd94;
+    --peaks:#a392c3;--snow:#fff2de;--ridge:#8775aa;--town:#55498b;--foreground:#fff6d9;
+    color:#15214b;display:flex;align-items:center;padding:0 5%;
+    background:linear-gradient(112deg,#ffcb91 1%,#ffaf80 39%,transparent 72%),linear-gradient(#86bddc,#f6c1b6 48%,#ef7a86);
+    --sky:clamp(145px,19vw,225px);height:var(--sky)
+  }
+  :global([data-theme=night]) .chapter.airmail{
+    --sun:#fff4ce;--glare:#96becb;--fog:#424d90;--lake:#28294e;
+    --peaks:#304689;--snow:#8caed3;--ridge:#242d67;--town:#141e48;--foreground:#111e47;
+    background:linear-gradient(113deg,#131a4c 8%,#2b2770 39%,transparent 71%),linear-gradient(#114477,#5aa6ba 48%,#fc949b);
+    color:#fff7d9;--tint:#ffd477
+  }
+  .chapter.airmail .chapter-art{
+    --scene:min(96%,var(--sky)*2.58333);
+    width:var(--scene);max-width:none;height:auto;top:auto;bottom:0;transform:none;
+    right:clamp(calc(var(--scene)*-.14),calc(100% - var(--scene)*1.33),0px);
+    mask-image:linear-gradient(to right,transparent,#000 12%)
+  }
+  .airmail .kicker svg{color:inherit;stroke:currentColor}
+  .airmail h1{max-width:none;margin-block:10px 0;white-space:nowrap;font-size:clamp(24px,5.5cqw,53px)}
+  .ship{transform-origin:0 0}
+  .chapter.airmail:has(:global(#peeker:not([hidden]))) .dispatch{display:none}
+  .chapter.airmail :global(#peeker){left:42%}
+  @media(max-width:670px){
+    .chapter.airmail{--sky:clamp(118px,32vw,150px)}
+    .airmail .dispatch use:first-child{display:none}
+    .chapter.airmail :global(#peeker){width:56px;left:41%}
+  }
+  @media(max-width:440px){
+    .airmail h1{font-size:clamp(21px,6vw,24px)}
+    .airmail .dispatch use:nth-child(2){display:none}
+    .chapter.airmail:has(:global(#peeker:not([hidden]))) .title{align-self:flex-start;margin-top:13px}
+    .chapter.airmail :global(#peeker){left:34%;width:54px}
+    .chapter.airmail .chapter-art{mask-image:linear-gradient(to right,transparent 18%,black 33%)}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .ship{animation:lift 1.35s cubic-bezier(.18,.8,.2,1) both}
+    .airmail:hover .dispatch{animation:float 1.7s ease-in-out}
+    @keyframes lift{from{transform:translate(-21px,10px)rotate(5deg)}}
+    @keyframes float{50%{transform:translate(13px,-6px)}}
+  }
+</style>
