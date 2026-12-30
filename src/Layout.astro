@@ -1,5 +1,5 @@
 ---
-import { Search, Rss, X, SlidersHorizontal, ArrowUpRight, Menu, Bookmark, Gamepad2, BookOpen, PenLine, ChartColumn, CornerDownLeft } from '@lucide/astro';
+import { Search, Rss, X, SlidersHorizontal, ArrowUpRight, Menu, Bookmark, Gamepad2, BookOpen, PenLine, ChartColumn } from '@lucide/astro';
 import {toys,moonTrip,whaleTrip,railTrip,vending} from './play/catalog';
 import { link } from './posts';
 import { isUnlisted, listArchitecture } from './publication.mjs';
@@ -116,7 +116,7 @@ function searchHref(path:string){
 <dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
   <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索栏目、文章和游戏" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
   <div class="jump">
-    <h2>快速导航</h2>
+    <h2>快速导航<span aria-hidden="true">↑ ↓ 选择　↵ 打开</span></h2>
     {([
       ['archives','探索星图',BookOpen,'归档 时间归档 文章列表'],
       ['games','宇宙游乐场',Gamepad2,'游乐场 奇趣实验室 像素星港 游戏 小游戏 电玩 宇宙 互动 玩具 随机传送门'],
@@ -129,16 +129,17 @@ function searchHref(path:string){
       ['#guidebook','星球图鉴',BookOpen,'图鉴 收集 纪念物 勋章 徽章 旅行 奇遇 回信 星球特写'],
       [moonTrip.href,moonTrip.name,Stars,'拍立得 月海夜钓 钓鱼 布置星球 星球小屋 星灯 星花 月亮 明信片'],
       [railTrip.href,railTrip.name,Stars,'小火车 铁轨 轨道 车票 太空猫 星际列车 宇宙尽头'],
-      ['#backstage','网页的背面 · 云鲸出逃记',Stars,'放飞云鲸 纸角 借星灯'],
+      ['#backstage','云鲸出逃记',Stars,'网页的背面 放飞云鲸 纸角 借星灯'],
       [whaleTrip.href,whaleTrip.name,Stars,'捏星球 捏个星球 造星 山川 小火车 环星列车 极光岭 镜湖湾 萤火林 雨后桥 星落原'],
       [vending.href,vending.name,Stars,vending.story+' 售货机 自动售货机 免费投币'],
       ...toys.map(t=>['play/'+t.id,t.name,Stars,t.label+' '+t.text+(t.id==='particles'?' 光带 明信片':'')] as const),
-      ['journal','随笔',PenLine,'博客 最近写的'],
-      ['labs','架构实验室',BookOpen,'看得见的架构 交互实验'],
-      ['log','航行日志',PenLine,'更新记录 版本'],
       ['radio','星际电台',Radio,'Orbit FM 调频 隐藏频道 宇宙来信 银河快讯'],
       ['binary/?play','双星邮局',Stars,'双星寄信 纸飞机'],
       ['binary','引力之间 · 双星系统',Stars,'双星'],
+      ['games/neon-overpass','霓虹超车',Gamepad2,'赛车 赛道 像素赛车 夜车 neon overpass'],
+      ['journal','随笔',PenLine,'博客 最近写的'],
+      ['labs','架构实验室',BookOpen,'看得见的架构 交互实验'],
+      ['log','航行日志',PenLine,'更新记录 版本'],
       ['favorites','我的收藏',Bookmark,'书签 行李箱 旅行箱 游乐票 抽票'],
       ['editor','创作中心',PenLine,'写文章 编辑器'],
       ['stats','访问统计',ChartColumn,'浏览量 阅读量'],
@@ -147,9 +148,14 @@ function searchHref(path:string){
       ['about','关于我',UserRound,'作者 GitHub'],
       ['','首页',Home,'不卜 太空猫']
     ] as const).filter(([path])=>!isUnlisted(searchHref(path))).map(([path,name,Icon,aliases])=>
-      <a href={searchHref(path)} data-aliases={aliases}><Icon size={18}/>{name}<CornerDownLeft size={15}/></a>)}
+      <>
+        {path===moonTrip.href&&<h2>游戏与奇遇</h2>}
+        {path==='journal'&&<h2>随笔与小站</h2>}
+        <a href={searchHref(path)} data-aliases={aliases}><Icon size={18}/>{name}</a>
+      </>)}
   </div>
   <section aria-live="polite"></section>
+  <span class="spoken" role="status"></span>
 </dialog>
 <script>
   import './surprises/visit';
@@ -210,12 +216,14 @@ function searchHref(path:string){
   const input = dialog.querySelector('input')!;
   const results = dialog.querySelector('section')!;
   const jump=dialog.querySelector<HTMLElement>('.jump')!;
+  const spoken=dialog.querySelector<HTMLElement>('.spoken')!;
   let cursor=-1;
   function openSearch(){
     toggle(nav,mobile,false);
     toggle(choices,settings,false);
     dialog.showModal();
-    input.focus();
+    dialog.scrollTop=jump.scrollTop=0;
+    input.focus({preventScroll:true});
   }
   document.querySelector('#open')!.addEventListener('click',openSearch);
   document.addEventListener('keydown',e=>{
@@ -232,6 +240,7 @@ function searchHref(path:string){
     jump.hidden=false;
     jump.querySelector('.selected')?.classList.remove('selected');
     input.value='';
+    spoken.textContent='';
   });
   input.addEventListener('keydown', e=>{
     if(e.isComposing)return;
@@ -242,7 +251,13 @@ function searchHref(path:string){
       const step=e.key==='ArrowDown'?1:-1;
       cursor=cursor<0?(step===1?0:items.length-1):(cursor+step+items.length)%items.length;
       items.forEach((el,i)=>el.classList.toggle('selected',i===cursor));
-      items[cursor].scrollIntoView({block:'nearest'});
+      const active=items[cursor],box=jump.hidden?results:jump;
+      // Keep the selected link visible inside the list without scrolling
+      // the search field or the page behind the dialog.
+      const item=active.getBoundingClientRect(),area=box.getBoundingClientRect();
+      if(item.top<area.top+3)box.scrollTop-=Math.ceil(area.top-item.top)+4;
+      else if(item.bottom>area.bottom-3)box.scrollTop+=Math.ceil(item.bottom-area.bottom)+4;
+      spoken.textContent=active.textContent+'，第 '+(cursor+1)+' 项，共 '+items.length+' 项';
     }
     if(e.key==='Enter') {
       e.preventDefault();
@@ -256,6 +271,8 @@ function searchHref(path:string){
     const current = ++id;
     const query = input.value.trim();
     jump.hidden=!!query;
+    jump.scrollTop=results.scrollTop=0;
+    spoken.textContent='';
     cursor=-1;
     jump.querySelector('.selected')?.classList.remove('selected');
     results.replaceChildren();

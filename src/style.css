@@ -182,23 +182,66 @@ html[data-modal] body :not(dialog,dialog *)::before,
 html[data-modal] body :not(dialog,dialog *)::after { animation-play-state:paused!important }
 dialog { overscroll-behavior:contain }
 @media(max-height:480px){
-  dialog[data-index] { margin:4dvh auto;max-height:92dvh }
   #nav.expanded { max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain }
 }
 input { min-width:0;flex:1;padding:18px 4px;outline:none!important }
 form:focus-within { color:var(--accent) }
 dialog section:not(:empty) { padding:12px 0;border-top:1px solid var(--line) }
 dialog section a { display:block;padding:9px 0;overflow-wrap:anywhere }
-[data-index] .jump {padding-bottom:14px;border-top:1px solid var(--line)}
-[data-index] h2 {font-size:13px;color:var(--muted);margin:16px 10px 6px}
-[data-index] :is(.jump,section) a {display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px}
-[data-index] a :last-child {margin-left:auto}
-[data-index] a:is(:hover,.selected) {background:var(--wash);color:var(--accent)}
-[data-index] a svg {color:var(--accent)}
-[data-index] .jump a>svg:first-child {color:var(--navy);background:var(--mint);width:30px;height:30px;border-radius:10px;padding:6px}
-[data-index] .jump a:nth-of-type(3n+2)>svg:first-child {background:var(--gold)}
-[data-index] .jump a:nth-of-type(3n)>svg:first-child {background:var(--lilac)}
-[data-index] form {position:sticky;top:0;background:var(--paper)}
+dialog[data-index]{
+  width:min(95vw,748px);max-width:none;max-height:86dvh;margin:7dvh auto;
+  padding:0 16px;border-radius:21px;overflow:hidden;box-shadow:0 18px 65px #0b14493d
+}
+dialog[data-index][open]{display:flex;flex-direction:column}
+[data-index] form{flex:none;gap:10px;border-bottom:1px solid var(--line)}
+[data-index] form input{font-size:16px;color:var(--ink)}
+[data-index] form button{width:44px;height:44px;color:var(--muted);border-radius:50%}
+[data-index] form button:hover{background:var(--wash)}
+[data-index] .spoken{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+[data-index] .jump:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px}
+[data-index] :is(.jump,section:not(:empty)){
+  min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 5px 15px;border:0;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;scroll-padding:6px
+}
+[data-index] section:empty{display:none}
+[data-index] h2{
+  grid-column:1/-1;font-size:13px;line-height:1.6;font-weight:750;color:var(--muted);margin:10px 6px 5px;
+  display:flex;gap:12px;align-items:center
+}
+[data-index] h2:after{content:'';flex:1;border-bottom:1px dashed var(--line)}
+[data-index] h2 span{font-size:12px;font-weight:500;order:2}
+[data-index] :is(.jump,section) a{
+  display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:12px;
+  min-height:46px;font-size:15px;font-weight:650;line-height:1.3
+}
+[data-index] .jump a{background:color-mix(in srgb,var(--wash) 34%,transparent)}
+[data-index] a:is(:hover,.selected){background:var(--wash);color:var(--accent)}
+[data-index] a.selected{box-shadow:inset 0 0 0 2px var(--accent)}
+[data-index] a:focus-visible{outline-offset:-2px}
+[data-index] a>svg{color:var(--navy);background:var(--mint);width:29px;height:29px;border-radius:10px;padding:6px}
+[data-index] a:nth-of-type(3n+2)>svg{background:var(--gold)}
+[data-index] a:nth-of-type(3n)>svg{background:var(--lilac)}
+@media(max-width:720px){
+  dialog[data-index]{padding-inline:9px}
+  [data-index] .jump:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 5px}
+  [data-index] .jump a:is([href$="#guidebook"],:last-child){grid-column:1/-1}
+  [data-index] .jump a[href$="#guidebook"]::after{content:'看看收集的纪念物　›';margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+  [data-index] :is(.jump,section) a{font-size:14px;padding:6px;gap:6px}
+}
+@media(max-width:400px){
+  [data-index] :is(.jump,section) a{font-size:13px;gap:5px;min-height:44px}
+  [data-index] a>svg{width:25px;height:25px;padding:5px;border-radius:8px}
+  [data-index] .jump:not([hidden]){padding-inline:2px}
+}
+@media(max-width:314px){
+  [data-index] .jump a[href$="#guidebook"]::after{display:none}
+  [data-index] .jump:not([hidden]){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:525px){
+  dialog[data-index]{margin:2dvh auto;max-height:96dvh;border-radius:15px}
+  [data-index] form input{padding-block:8px}
+  [data-index] h2{margin-block:4px}
+}
 @media (max-width:1120px){
   .wrap { width:89% }
   .summary h3 { font-size:22px }

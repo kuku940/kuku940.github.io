@@ -3329,3 +3329,40 @@ test('park shortcuts: the drawing desk, sky album and suitcase can be found with
   await p.click('#open-folio');
   assert.equal(await p.locator('#folio .sheet').count(),6);
 });
+
+test('search keeps keyboard choices in view, resets the scroll and ignores IME navigation',async t=>{
+  const p=await open(t,{viewport:{width:375,height:520},reducedMotion:'reduce'});
+  await p.goto(url);
+  await p.keyboard.press('Control+k');
+  const field=p.locator('[data-index] input');
+  await field.waitFor();
+  await field.dispatchEvent('keydown',{key:'ArrowUp',isComposing:true});
+  assert.equal(await p.locator('[data-index] .selected').count(),0);
+  const tour=async selector=>p.locator('[data-index] '+selector).evaluate(box=>{
+    const input=box.closest('dialog').querySelector('input');
+    const links=box.querySelectorAll('a');
+    const failures=[];
+    for(const key of ['ArrowDown','ArrowUp'])for(let i=0;i<links.length;i++){
+      input.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
+      const item=box.querySelector('.selected');
+      const bounds=item.getBoundingClientRect(),area=box.getBoundingClientRect();
+      if(bounds.top<area.top-1||bounds.bottom>area.bottom+1||bounds.height<44)failures.push(item.href);
+    }
+    return {count:links.length,failures};
+  });
+  const grid=await tour('.jump');
+  assert.ok(grid.count>=25);
+  assert.deepEqual(grid.failures,[]);
+  assert.match(await p.innerText('[data-index] .spoken'),/首页/);
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Control+k');
+  assert.equal(await p.locator('[data-index] .jump').evaluate(el=>el.scrollTop),0);
+  await field.fill('星');
+  await p.waitForFunction(()=>!document.querySelector('[data-index] section').textContent.includes('搜索中'));
+  const list=await tour('section');
+  assert.ok(list.count>10);
+  assert.deepEqual(list.failures,[]);
+  await field.fill('');
+  await p.keyboard.press('ArrowUp');
+  assert.equal(await p.getAttribute('[data-index] .selected','href'),'/');
+});
