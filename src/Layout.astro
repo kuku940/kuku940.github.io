@@ -1,5 +1,5 @@
 ---
-import { Search, Rss, X, SlidersHorizontal, ArrowUpRight, Menu, Bookmark } from '@lucide/astro';
+import { Search, Rss, X, SlidersHorizontal, ArrowUpRight, Menu, Bookmark, Orbit, Telescope, Feather, BookOpen, ChartNoAxesColumn } from '@lucide/astro';
 import QuickLinks from './components/QuickLinks.astro';
 import { link } from './posts';
 import { isUnlisted, listArchitecture } from './publication.mjs';
@@ -103,9 +103,16 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
 <main><slot /></main>
 <footer>
   <Camp/>
-  <div class="wrap shore-links"><span><Avatar size={28}/>© {new Date().getFullYear()} 不卜</span>
-  <a href="/archives/">探索星图</a>{listArchitecture && <a href="/labs/">架构实验室</a>}
-  <a href="/editor/">创作中心</a><a href="/log/">航行日志</a><a href="/stats/">访问统计</a><a href="/rss.xml"><Rss size={15}/> RSS</a><a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a></div>
+  <div class="wrap shore-links" role="navigation" aria-label="页脚导航">
+    <span><Avatar size={28}/>© {new Date().getFullYear()} 不卜</span>
+    <a href="/archives/"><Orbit size={16}/>探索星图</a>
+    {listArchitecture && <a href="/labs/"><Telescope size={16}/>架构实验室</a>}
+    <a href="/editor/"><Feather size={16}/>创作中心</a>
+    <a href="/log/"><BookOpen size={16}/>航行日志</a>
+    <a href="/stats/"><ChartNoAxesColumn size={16}/>访问统计</a>
+    <a href="/rss.xml"><Rss size={15}/>RSS</a>
+    <a href="https://github.com/kuku940">GitHub <ArrowUpRight size={15}/></a>
+  </div>
 </footer>
 {active!=='editor/' && <span hidden id="track-page"><Views global/></span>}
 <dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>

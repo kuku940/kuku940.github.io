@@ -190,8 +190,7 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
   :global([data-theme=night]) .sun,:global([data-skyscape=snow]) .sun,:global([data-shower]) :is(.moon,.sun,.honey,.snow,.aurora,.halo,.comet){display:none}
   :global([data-skyscape=eclipse]) .shore :is(.sun,.moon){display:none}
   :global([data-theme=night]) .clouds{opacity:.32}
-  :global(body:has(.radio-sky)) .shore{--paper:#080e27;--high:#162953;--low:#58598d;--far:#494d88;--middle:#323d77;--pine:#1d3058;--leaf:#335781;--lake:#828bbe}
-  :global(body:has(.radio-sky)) .sky-badge{color:#fff5ce}
+  :global(body:has(.radio-sky)) .shore{--paper:#080e27;--ink:#fff5ce;--high:#162953;--low:#58598d;--far:#494d88;--middle:#323d77;--pine:#1d3058;--leaf:#335781;--lake:#828bbe}
   .blaze,.fireflies{display:none}
   :global(html:is([data-routine=camp],[data-routine=game]):not([data-shower],[data-preview])) :is(.fireflies,.blaze,.honey){display:block}
   :global(html:is([data-routine=camp],[data-routine=game]):not([data-shower])) .fire{transform:scale(1.2)}
@@ -200,24 +199,29 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
   :global(html[data-routine=dawn]:not([data-shower],[data-preview])) .sun{display:block}
   :global(html[data-routine=dawn]:not([data-preview])) .moon{display:none}
   .horizon-links{display:flex;align-items:center;justify-content:space-between;position:relative;top:12%}
-  .horizon-links a{justify-content:center;border-radius:30px;height:38px;font-weight:750;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 2px var(--ink)}
+  .horizon-links a{justify-content:center;border-radius:30px;height:44px;font-weight:750;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 2px var(--ink);white-space:nowrap}
   .horizon-links a:hover{transform:translateY(-2px)}
   .sky-badge{padding:0 14px;gap:6px;font-size:14px;transform:rotate(-3deg)}
   .sky-badge svg{fill:var(--gold)}
   .horizon-links .lake-door{margin-left:auto;margin-right:12px;gap:6px;padding:0 14px;background:#182958;border-color:#111e43;color:#fff5ce;font-size:14px;transform:rotate(2deg)}
   .lake-door svg{color:#ffdf71}
   .horizon-links a{display:inline-flex;align-items:center}
-  .horizon-links .up{width:39px;color:#111e43;background:var(--pop);border-color:#111e43;box-shadow:0 2px #111e43}
+  .horizon-links .up{width:44px;color:#111e43;background:var(--pop);border-color:#111e43;box-shadow:0 2px #111e43}
   @media(max-width:680px){
     .shore{height:152px}
     .whale{transform:translate(618px,100px) scale(.74)}
     .horizon-links{top:4px}
-    .horizon-links a{height:33px}
     .sky-badge{font-size:12px;padding:0 9px;gap:4px}
-    .horizon-links .up{width:33px}
     .horizon-links .lake-door{font-size:12px;padding-inline:9px;margin-right:8px;gap:4px}
   }
-  @media(max-width:355px){.whale{transform:translate(625px,108px) scale(.65)}}
+  @media(max-width:315px){
+    .horizon-links .sky-badge,.horizon-links .lake-door{padding-inline:6px;gap:3px}
+  }
+  @media(max-width:440px){
+    /* Leave the whale's entire swimming arc below the sky badge. */
+    .shore{height:184px}
+    .whale{transform:translate(615px,116px) scale(.54)}
+  }
   @media(prefers-reduced-motion:no-preference){
     .shore:not([data-onscreen]) .land *{animation-play-state:paused}
     .bug{animation:flit infinite ease-in-out}

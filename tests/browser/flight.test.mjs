@@ -3960,3 +3960,28 @@ test('homepage controls: room for touch targets with a pending reply, the sky di
   await p.tap('#weather');
   assert.equal(await p.getAttribute('#weather','aria-pressed'),'true');
 });
+
+test('camp: the radio sky badge stays readable and lower navigation fits a thumb',async t=>{
+  const p=await open(t,{viewport:{width:390,height:780},reducedMotion:'reduce'});
+  await p.goto(url+'radio/');
+  await p.waitForSelector('.sky-badge');
+  const contrast=await p.locator('.sky-badge').evaluate(el=>{
+    const cs=getComputedStyle(el);
+    const light=value=>value.match(/\d+/g).slice(0,3).map(v=>Number(v)/255)
+      .map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4))
+      .reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
+    const a=light(cs.color),b=light(cs.backgroundColor);
+    return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+  });
+  assert.ok(contrast>=4.5);
+  for(const width of [280,320,390,640,641,720,1280]){
+    await p.setViewportSize({width,height:780});
+    await p.locator('footer').scrollIntoViewIfNeeded();
+    const issues=await p.locator('footer a').evaluateAll(items=>items.filter(a=>{
+      const r=a.getBoundingClientRect();
+      return a.offsetHeight<44||a.offsetWidth<44||r.right>innerWidth||r.left<0||
+        !a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }).map(a=>a.href));
+    assert.deepEqual(issues,[],width+'px');
+  }
+});

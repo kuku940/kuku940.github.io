@@ -166,12 +166,16 @@ nav a[aria-current]::after {
 .category { color:var(--accent);background:var(--wash);padding:3px 10px;border-radius:12px;font-size:13px;font-weight:650 }
 .tags { margin-top:17px;font-size:14px }
 footer { margin-top:42px;background:#111e43;color:#f5f1e7;font-size:14px }
-.shore-links {padding-block:16px 30px;gap:22px}
+.shore-links {padding-block:10px 24px;gap:0 23px}
+.shore-links a{min-width:44px;min-height:44px;gap:6px;font-weight:600;white-space:nowrap}
+.shore-links a svg{color:#9ae6de}
+.shore-links a:nth-of-type(3n + 2) svg{color:#d0baff}
+.shore-links a:nth-of-type(3n) svg{color:#ffdb77}
 footer a:hover {color:#ffe281}
 footer a:focus-visible{outline-color:#ffda50}
 footer span { margin-right:auto }
 @media(max-width:1060px){
-  .shore-links{gap:12px 20px}
+  .shore-links{gap:6px 12px;justify-content:space-between}
   .shore-links>span{flex-basis:100%}
 }
 dialog { width:min(92%,600px);margin:12vh auto;max-height:75dvh;padding:0 18px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px }
@@ -291,10 +295,13 @@ dialog[data-index][open]{display:flex;flex-direction:column}
   .tags { margin-top:12px }
   footer { font-size:12px;margin-top:30px }
 }
-@media (max-width:480px){
-  .shore-links {display:grid;grid-template-columns:repeat(2,1fr);gap:10px 20px;padding-block:20px}
+@media (max-width:640px){
+  .shore-links {display:grid;grid-template-columns:repeat(3,max-content);gap:0 8px;padding-block:16px}
   .shore-links span {grid-column:1/-1;font-weight:700}
-  .shore-links a {min-height:30px}
+  .shore-links>span {margin-bottom:10px}
+}
+@media (max-width:330px){
+  .shore-links a {gap:3px}
 }
 @media(max-width:360px){
   .tools .shelf,.tools #open { width:30px }
