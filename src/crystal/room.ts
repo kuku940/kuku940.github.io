@@ -20,7 +20,7 @@ function garland(c:Brush,x:number,y:number,s:number){
 }
 // Out-of-focus harbour lights and a lacquered table, anchored to the glass.
 export function room(c:Brush,x:number,y:number,w:number,h:number){
-  const seed=random(173),wide=w/2,floor=282;
+  const seed=random(173),wide=Math.max(-x,x+w),floor=282;
   c.fillStyle=wash(c,-480,floor,['#060921','#141337','#191848','#4c3472','#9c5368']);
   c.fillRect(x,y,w,h);
   glow(c,-340,-172,360,'#2266b680');
