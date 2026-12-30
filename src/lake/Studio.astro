@@ -1,0 +1,81 @@
+---
+import {X,Download,Image,GalleryVerticalEnd} from '@lucide/astro';
+---
+<dialog id="studio" aria-labelledby="studio-title">
+  <div class="studio-body">
+    <div class="photo-wrap">
+      <canvas id="print" role="img" aria-label="星湖照片预览"></canvas>
+    </div>
+    <div class="controls">
+      <div class="heading">
+        <h2 id="studio-title">星湖照相馆</h2>
+        <button type="button" id="leave-studio" aria-label="回到湖边" autofocus><X size={21}/></button>
+      </div>
+      <div class="finish" role="group" aria-label="照片样式">
+        <button type="button" data-finish="paper" aria-pressed="true"><GalleryVerticalEnd size={17}/>相纸</button>
+        <button type="button" data-finish="plain" aria-pressed="false"><Image size={17}/>纯风景</button>
+      </div>
+      <label>写在相纸上
+        <input type="text" id="caption" autocomplete="off" maxlength="22" placeholder="留一句话给今天"/>
+      </label>
+      <p role="status">照片和文字只在这台设备上生成。</p>
+      <button type="button" id="keep-photo"><Download size={18}/>保存照片</button>
+    </div>
+  </div>
+</dialog>
+<style>
+  *{box-sizing:border-box}
+  dialog{width:min(94vw,1000px);height:auto;max-width:none;max-height:94dvh;border:1px solid #8e95bb6b;border-radius:24px;background:#10183b;color:#fff9e3;padding:0;box-shadow:0 18px 100px #020e3fb3;overscroll-behavior:contain}
+  dialog::backdrop{background:#050b21bd;backdrop-filter:blur(9px)}
+  .studio-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,34%);padding:12px;gap:8px;align-items:center}
+  .photo-wrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:280px;align-self:stretch;padding:20px;background:radial-gradient(ellipse at 50% 15%,#414778,#1a244b 76%);border-radius:16px}
+  #print{display:block;width:auto;height:auto;max-width:100%;max-height:calc(94dvh - 80px);object-fit:contain;box-shadow:0 7px 22px #06092980}
+  .controls{display:grid;gap:18px;padding:15px 18px}
+  .heading,.finish,button{display:flex;align-items:center;justify-content:center;gap:6px}
+  .heading{justify-content:space-between}
+  h2{font-weight:800;font-size:clamp(20px,2vw,24px);margin:0}
+  button{min-height:44px;min-width:44px;cursor:pointer;border:0;border-radius:22px;background:none;color:inherit;font:inherit}
+  button:hover{background:#3e4b74}
+  button:focus-visible,input:focus-visible{outline:2px solid #ffda69;outline-offset:3px}
+  .finish{background:#07122e;border-radius:15px;padding:4px}
+  .finish button{flex:1;border-radius:11px}
+  .finish [aria-pressed=true]{color:#fff7cf;background:#354782}
+  label{display:grid;font-size:14px;gap:9px}
+  label:has(input:disabled){opacity:.55}
+  input{display:block;width:100%;border:1px solid #7d8abe80;min-height:44px;background:#070f31;border-radius:10px;font:500 16px system-ui;color:white;padding:3px 10px}
+  input::placeholder{color:#cdd5f6}
+  p{font-size:13px;line-height:1.55;color:#c9d3f7;font-weight:500;margin:0}
+  #keep-photo{background:#ffda62;box-shadow:0 3px #e58c49;color:#131e40;font-weight:800}
+  #keep-photo:hover{background:#ffe57c}
+  @media(max-width:690px) and (orientation:portrait),(max-width:499px){
+    dialog{width:min(94vw,438px)}
+    .studio-body{grid-template-columns:minmax(0,1fr);padding:9px;gap:4px}
+    .photo-wrap{min-height:0;padding:14px}
+    #print{max-height:clamp(135px,calc(94dvh - 335px),53dvh)}
+    .controls{gap:10px;padding:0 8px 12px}
+    label{gap:5px}
+    .heading button{margin-right:-9px}
+  }
+  @media(max-height:500px) and (min-width:500px){
+    dialog{max-height:98dvh}
+    .studio-body{padding:7px}
+    .photo-wrap{padding:12px;min-height:0}
+    #print{max-height:calc(98dvh - 44px)}
+    .controls{gap:7px;padding:0 10px 7px}
+    .heading button{margin-right:-9px}
+    h2{font-size:19px}
+    label{gap:2px}
+    p{font-size:12px}
+  }
+  @media(max-height:500px) and (max-width:499px){
+    dialog{max-height:98dvh}
+    .studio-body{padding:6px}
+    .photo-wrap{position:absolute;left:14px;top:8px;max-width:65px;padding:0}
+    #print{max-height:42px}
+    .heading{padding-left:72px}
+    h2{font-size:17px}
+    .controls{gap:6px;padding-bottom:4px}
+    label{gap:2px}
+    p{font-size:12px}
+  }
+</style>
