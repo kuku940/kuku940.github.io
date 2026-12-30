@@ -30,7 +30,10 @@ const versions=releases[game.href as keyof typeof releases] ?? [];
         <button id="quit" aria-label="退出游戏" title="退出游戏"><X size={21}/></button>
       </div>
     </div>
-    {neon&&<p id="neon-exit" role="status" hidden>已在本机暂存。下次进入游戏，选择「继续上局」即可接着开。</p>}
+    {neon&&<div id="neon-return" hidden>
+      <span><strong>无尽模式</strong><small id="neon-exit" role="status" hidden>已在本机暂存</small></span>
+      <a id="neon-resume" href={game.href+'#resume'}><Play size={15} fill="currentColor"/>继续上局</a>
+    </div>}
     <div class="game-tools">
       <Bookmark href={game.href}/>
       {neon&&<a href={game.href+'#daily'} id="daily"><CalendarDays size={17}/>每日挑战</a>}
@@ -84,7 +87,10 @@ h1 { font-size:32px;margin:14px 0 20px }
 #stage.neon #controls button[hidden] { display:none }
 @media(pointer:coarse){ #stage.neon #controls button { min-height:44px } }
 #stage.neon :global(iframe) { min-width:0;min-height:0 }
-#neon-exit { font-size:14px;color:var(--accent);margin:12px 0 }
+#neon-return:not([hidden]) { display:flex;align-items:center;justify-content:space-between;gap:6px;margin:14px 0;padding:7px 9px 7px 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px }
+#neon-return strong { color:var(--ink);font-size:15px }
+#neon-exit:not([hidden]) { display:block;font-size:13px;color:var(--accent) }
+#neon-resume { display:inline-flex;align-items:center;gap:5px;white-space:nowrap;min-height:44px;padding:0 14px;border:2px solid var(--edge);border-radius:12px;background:var(--gold);color:var(--navy);font-weight:800;font-size:15px }
 #stage.running :is(img,#play) { display:none }
 #stage :global(iframe) { width:100%;height:100%;border:0 }
 :global(body:has(#stage.running)) { overflow:hidden }

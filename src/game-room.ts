@@ -6,6 +6,17 @@ const daily=document.getElementById('daily');
 const full=document.getElementById('full')!;
 const quit=document.getElementById('quit')!;
 const exitNote=document.getElementById('neon-exit');
+const resumePanel=document.getElementById('neon-return');
+const resumeLink=document.getElementById('neon-resume');
+const runSlot='neon-overpass-1-run-017';
+// Check only for a candidate. The game, on explicit request, validates the
+// complete snapshot and tries its previous copy. Never parse the world here.
+function refreshReturn(){
+  if(!resumePanel||!resumeLink)return;
+  try{resumePanel.hidden=!(runSlot in localStorage||runSlot+'-previous' in localStorage)}
+  catch{resumePanel.hidden=true}
+  if(resumePanel.hidden&&exitNote)exitNote.hidden=true;
+}
 const orientation=screen.orientation as ScreenOrientation & {lock?:(mode:string)=>Promise<void>};
 
 const card=document.getElementById('neon-card') as (HTMLAnchorElement & {lapEntries?:unknown[]})|null;
@@ -57,6 +68,7 @@ function showStop(index:number){
 stops.forEach((el,i)=>el.onclick=()=>showStop(i));
 function records(){
   if(!daily)return;
+  refreshReturn();
   // Read each copy once, then apply the same per-field maximum as the game.
   const copies:Record<string,number>[]=[];
   const entries:unknown[]=[];
@@ -124,7 +136,7 @@ function start(trigger=play){
     if(!el.inert){el.inert=true;background.add(el)}
   }
   const frame=document.createElement('iframe');
-  frame.src=trigger===daily?href+'#daily':trigger===card?card.href:trigger===tour?href+'#tour':href;
+  frame.src=trigger===daily?href+'#daily':trigger===resumeLink?href+'#resume':trigger===card?card.href:trigger===tour?href+'#tour':href;
   frame.title=document.querySelector('h1')!.textContent!;
   frame.allowFullscreen=true;
   frame.onload=()=>{
@@ -138,6 +150,7 @@ function start(trigger=play){
   quit.focus({preventScroll:true});
 }
 play.onclick=e=>{e.preventDefault();start()};
+if(resumeLink)resumeLink.onclick=e=>{e.preventDefault();refreshReturn();if(resumePanel&&!resumePanel.hidden)start(resumeLink);else play.focus()};
 if(daily)daily.onclick=e=>{e.preventDefault();start(daily)};
 if(tour)tour.onclick=e=>{e.preventDefault();if(!tour.hidden)start(tour)};
 if(card)card.onclick=e=>{e.preventDefault();start(card)};
@@ -180,11 +193,13 @@ quit.onclick=()=>{
   controls.hidden=true;
   for(const el of background)el.inert=false;
   background.clear();
-  launcher.focus();
   records();
+  if(launcher===resumeLink&&resumePanel?.hidden)play.focus();
+  else launcher.focus();
 };
 addEventListener('storage',e=>{
-  if(exitNote&&(e.key===null||(e.key==='neon-overpass-1-run-017'&&!e.newValue)))exitNote.hidden=true;
+  if(exitNote&&(e.key===null||(e.key===runSlot&&!e.newValue)))exitNote.hidden=true;
+  if(e.key===runSlot||e.key===runSlot+'-previous')refreshReturn();
   if(e.key===null||e.key==='neon-overpass-1'||e.key==='neon-overpass-1-backup')records();
 });
 addEventListener('pageshow',records);

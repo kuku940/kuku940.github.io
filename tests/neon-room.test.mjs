@@ -344,3 +344,35 @@ test('旧档与坏数据无虚构车票，相同总分保持主档、不复制�
   }
   assert.deepEqual(roomTour({lapEntries:[{...firstLap,extra:1},{...firstLap,seed:29}]}),firstLap)
 })
+
+test('无尽暂存只查询键，点击才进游戏；删除主副本后收起并把焦点交还主入口',()=>{
+  const source=readFileSync(new URL('../src/game-room.ts',import.meta.url),'utf8')
+  const href='/articles/neon-overpass.html',key='neon-overpass-1-run-017'
+  let frame,focused,reads=0
+  const localStorage={getItem(k){if(k.startsWith(key))reads++;return null}}
+  const launch=id=>({focus(){focused=id}})
+  const nodes={stage:{querySelector:()=>frame,append(f){frame=f},classList:{add(){},remove(){}}},
+    'neon-return':{},'neon-resume':launch('resume'),'neon-exit':{},daily:launch('daily'),
+    play:launch('play'),full:{},quit:launch('quit'),poster:{},controls:{}}
+  const handlers={}
+  const document={getElementById:id=>nodes[id],querySelector:()=>({dataset:{game:href}}),
+    querySelectorAll:()=>[],addEventListener(){},createElement:()=>({remove(){frame=null}})}
+  runInNewContext(stripTypeScriptTypes(source),{document,localStorage,location:{search:''},
+    URLSearchParams,screen:{},addEventListener(k,f){handlers[k]=f}})
+  assert.equal(nodes['neon-return'].hidden,true)
+  localStorage[key]='candidate'
+  handlers.storage({key,newValue:'candidate'})
+  assert.equal(nodes['neon-return'].hidden,false)
+  assert.equal(frame,undefined)
+  nodes['neon-resume'].onclick({preventDefault(){}})
+  assert.equal(frame.src,href+'#resume')
+  delete localStorage[key]
+  localStorage[key+'-previous']='backup'
+  handlers.storage({key,newValue:null})
+  assert.equal(nodes['neon-return'].hidden,false)
+  delete localStorage[key+'-previous']
+  nodes.quit.onclick()
+  assert.equal(nodes['neon-return'].hidden,true)
+  assert.equal(focused,'play')
+  assert.equal(reads,0)
+})
