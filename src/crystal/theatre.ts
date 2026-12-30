@@ -30,7 +30,7 @@ function sheet(s:number,x:number,y:number,w:number,h:number,draw:(c:Brush)=>void
   draw(ink);
   return (c:Brush,offset=0)=>c.drawImage(ink.canvas,x+offset,y,w,h);
 }
-export function theatre(c:Brush,{x,y,s}:Frame){
+export function theatre(c:Brush,{x,y,s}:Frame,decorate?:(context:Brush)=>void){
   const saved=new Map<Passage,ReturnType<typeof set>>();
   function set(index:Passage){
     return {
@@ -54,8 +54,9 @@ export function theatre(c:Brush,{x,y,s}:Frame){
   }
   align();
   room(c,-x/s,-y/s,c.canvas.width/s,c.canvas.height/s);
-  support(c);
   c.restore();
+  decorate?.(c);
+  align();support(c);c.restore();
   // Restore exactly the pixels we will paint. Re-clipping a translucent
   // rim over the previous frame accumulates a one-pixel halo over time.
   const leftEdge=Math.max(0,Math.floor(x-314*s)-1);
