@@ -2863,3 +2863,90 @@ test('home planet: railway and mountain tunnel follow their own visits, includin
   assert.equal(train.tunnel,empty.tunnel);
   assert.deepEqual(await planet('none'),empty);
 });
+
+test('planet guidebook: 18 illustrations load on demand, point to the real routes and preserve focus',async t=>{
+  const p=await open(t,{viewport:{width:320,height:568},hasTouch:true,reducedMotion:'reduce'});
+  const loaded=[];
+  p.on('request',r=>{if(r.url().includes('/handbook.'))loaded.push(r.url())});
+  await p.goto(url+'#haven');
+  await p.waitForSelector('#open-guidebook');
+  assert.deepEqual(loaded,[]);
+  assert.equal(await p.innerText('#open-guidebook b'),'0 / 18');
+  const inventory=()=>p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('bubu:recent:')||k.startsWith('bubu:keepsake:')));
+  await p.tap('#open-guidebook');
+  await p.waitForSelector('#guidebook [data-pin]');
+  const names=new Set();
+  for(const [i,n] of [9,5,4].entries()){
+    await p.locator('#guidebook .chapters button').nth(i).tap();
+    const pins=p.locator('#guidebook [data-pin]');
+    assert.equal(await pins.count(),n);
+    for(const item of await pins.all()){
+      const icon=await item.locator('svg').first().evaluate(svg=>svg.getBBox().width);
+      assert.ok(icon>40);
+      names.add(await item.getAttribute('data-pin'));
+    }
+    const ok=await p.locator('#guidebook').evaluate(d=>d.scrollHeight<=d.clientHeight+1&&d.scrollWidth<=d.clientWidth);
+    assert.ok(ok,'fits on 320 '+i);
+  }
+  assert.equal(names.size,18);
+  await p.locator('.slots [data-pin=cloud]').focus();
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await p.getAttribute('.slots [aria-pressed=true]','data-pin'),'rain');
+  await p.tap('#guidebook .find-piece');
+  await p.waitForSelector('#writing:visible');
+  await p.keyboard.press('Escape');
+  await p.tap('#open-guidebook');
+  await p.locator('.chapters button').first().tap();
+  await p.tap('[data-pin=race]');
+  assert.equal(await p.getAttribute('#guidebook .find-piece','href'),'/games/neon-overpass/?play');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.id==='open-guidebook');
+  assert.deepEqual(await inventory(),[]);
+  await p.tap('#open-guidebook');
+  await p.locator('.chapters button').nth(1).tap();
+  await p.tap('[data-pin=gift-ufo]');
+  assert.equal(loaded.length,1);
+  await p.tap('#guidebook .find-piece');
+  await p.waitForSelector('[data-reel=ufo][data-shown]');
+});
+
+test('planet guidebook: real visits, earned gifts and a caught moon update independently across tabs',async t=>{
+  const context=await browser.newContext({viewport:{width:568,height:320},reducedMotion:'reduce'});
+  const errors=[];
+  context.setDefaultTimeout(9000);
+  context.on('weberror',event=>errors.push(event.error().message));
+  t.after(async()=>{await context.close();assert.deepEqual(errors,[])});
+  const other=await context.newPage();
+  const p=await context.newPage();
+  await other.goto(url+'radio/');
+  await other.click('#fm-next');
+  await p.goto(url+'#guidebook');
+  await p.waitForSelector('[data-pin=radio] i');
+  assert.equal(await p.innerText('#guidebook header b'),'1 / 18');
+  await other.evaluate(()=>{
+    localStorage.setItem('bubu:recent:/play/moon/',String(Date.now()));
+    localStorage.setItem('bubu:keepsake:v1:whales','1');
+    localStorage.setItem('bubu:recent:/play/star-rail/','Infinity');
+    const key='bubu:haven:v1';
+    localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),plants:['rain','rain','unknown']}));
+  });
+  await p.waitForFunction(()=>document.querySelector('#guidebook header b').textContent==='3 / 18');
+  assert.equal(await p.locator('[data-pin=moon] i').count(),0);
+  await other.evaluate(()=>localStorage.setItem('bubu:moon:v1',JSON.stringify({moon:{x:10,y:10,phase:0},light:1,caught:2,items:[]})));
+  await p.waitForSelector('[data-pin=moon] i');
+  assert.equal(await p.innerText('#guidebook header b'),'4 / 18');
+  await p.keyboard.press('Escape');
+  await p.waitForURL(url+'#haven');
+});
+
+test('planet guidebook: browsing is still possible without local storage',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('unavailable')}}));
+  await p.goto(url+'#guidebook');
+  await p.waitForSelector('#guidebook .guide-note');
+  assert.match(await p.innerText('.guide-note'),/无法保存/);
+  await p.locator('.chapters button').last().click();
+  assert.equal(await p.getAttribute('#guidebook .find-piece','href'),null);
+  await p.locator('.chapters button').first().click();
+  assert.equal(await p.getAttribute('#guidebook .find-piece','href'),'/play/star-rail/');
+});

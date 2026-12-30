@@ -13,6 +13,10 @@ const dialog=get<HTMLDialogElement>('dialog'),heading=get('#letter-heading'),his
 const input=get<HTMLInputElement>('#naming input'),album=get('#album');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const shortcut=document.getElementById('post-alert')!;
+const guideButton=get<HTMLButtonElement>('#open-guidebook');
+const guide=get<HTMLDialogElement>('#guidebook');
+const size=stops.length+scenes.length+Object.keys(gifts).length;
+let book:ReturnType<typeof import('./handbook').handbook>|undefined;
 let world=restore(null),day=dayOf(),scene:Scene,persistent=true;
 let width=0,height=0,angle=0,time=0,visible=false,last=0,frame=0,timer=0,dirty=true;
 let detail=2,slow=0,dragFrame=0;
@@ -39,7 +43,52 @@ function save(){
   if(persistent)try{localStorage.setItem(key,JSON.stringify(world))}catch{persistent=false}
 }
 function recent(path:string){
-  try{return Number(localStorage.getItem('bubu:recent:'+path))||0}catch{return 0}
+  try{
+    const at=Number(localStorage.getItem('bubu:recent:'+path));
+    return Number.isSafeInteger(at)&&at>0?at:0;
+  }catch{return 0}
+}
+function inventory(){
+  const set=new Set(scene.seen);
+  // Visiting the moon lake does not mean the player has landed a catch.
+  if(scene.moonColor)set.add('moon');else set.delete('moon');
+  for(const id of scene.plants)set.add(id);
+  const count=set.size+' / '+size;
+  get('#open-guidebook b').textContent=count;
+  guideButton.setAttribute('aria-label','星球图鉴，已收集 '+count);
+  get('#guidebook header b').textContent=count;
+  if(guide.open)book?.update(set,persistent);
+  return set;
+}
+guideButton.onclick=async()=>{
+  if(guide.open)return;
+  guide.showModal();
+  guide.scrollTop=0;
+  if(!book){
+    try{
+      const {handbook}=await import('./handbook');
+      book??=handbook(get('#sheets'),()=>{
+        guide.close();
+        mailbox.click();
+      });
+    }catch{
+      get('#sheets').textContent='图鉴暂时没能打开，请刷新页面后再试。';
+      return;
+    }
+  }
+  inventory();
+};
+guide.querySelector('button')!.onclick=()=>guide.close();
+guide.onclick=e=>{if(e.target===guide)guide.close()};
+guide.onclose=()=>{
+  if(location.hash==='#guidebook')history.replaceState(history.state,'','#haven');
+  if(!document.querySelector('dialog[open]'))guideButton.focus({preventScroll:true});
+};
+function showGuide(){
+  if(location.hash==='#guidebook'){
+    root.scrollIntoView({block:'center',behavior:'instant'});
+    guideButton.click();
+  }
 }
 function canPaint(){
   return visible&&!document.hidden&&!document.documentElement.hasAttribute('data-modal');
@@ -103,6 +152,7 @@ function update(){
   const caught=readHome()?.caught;
   const moonColor=caught==null?undefined:moonColors[caught];
   scene={model,moonColor,sky:currentSky(),dawn:morning(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
+  inventory();
   get('time').textContent=(now.getMonth()+1)+' 月 '+now.getDate()+' 日';
   get('.skyline span').textContent=skyNames[scene.sky];
   get('#rename b').textContent=world.name;
@@ -254,6 +304,8 @@ get('#souvenir').onclick=()=>{
 
 root.hidden=false;
 refresh();
+showGuide();
+addEventListener('hashchange',showGuide);
 if(location.hash==='#haven')root.scrollIntoView();
 new ResizeObserver(resize).observe(canvas);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
@@ -276,7 +328,10 @@ document.addEventListener('bubu:planet',event=>{
   globe(brush,scene,time,angle);
 });
 document.addEventListener('bubu:keepsake',event=>{
-  scene.seen.add('gift-'+(event as CustomEvent).detail);
+  const id=(event as CustomEvent).detail;
+  if(!scenes.includes(id))return;
+  scene.seen.add('gift-'+id);
+  inventory();
   paint();
 });
 addEventListener('storage',event=>{

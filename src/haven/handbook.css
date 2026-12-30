@@ -1,0 +1,157 @@
+/* A cloth-bound index on the left and a star-lit specimen case on the right. */
+#guidebook .field-pages{
+  display:grid;grid-template-columns:1.09fr 1fr;
+  background:repeating-linear-gradient(#f8efd900 0 26px,#3292b411 26px 27px),#fff7e1;
+  border-bottom:1px dashed #c7ad8e;position:relative;isolation:isolate;
+}
+#guidebook :is(button,a):focus-visible{outline:3px solid #2e66d8;outline-offset:2px}
+#guidebook button{height:auto;width:auto;min-height:44px;min-width:44px}
+#guidebook .index-page{position:relative;display:grid;align-content:start;gap:14px;padding:19px 26px 20px 20px}
+#guidebook .index-page:after{
+  content:'';position:absolute;top:4%;right:-14px;width:28px;height:92%;z-index:1;
+  background:repeating-linear-gradient(transparent 0 15px,#716266 15px,#fff7d1 17px,#b6a385 19px,#463a4b 21px,transparent 22px 39px);
+  filter:drop-shadow(1px 2px 1px #1515335c);border-radius:25%;
+}
+#guidebook .chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#guidebook .chapters button{
+  display:flex;justify-content:center;gap:5px;white-space:nowrap;border-radius:12px;color:#4b4a5c;
+  border:1px solid #a99e8b7a;background:#fffdf7;
+  font:750 15px system-ui;
+}
+#guidebook .chapters b{font:750 12px system-ui;font-variant-numeric:tabular-nums;opacity:.8}
+#guidebook .chapters button:hover{background:#fff2bf}
+#guidebook .chapters button[aria-pressed=true]{color:#131e40;background:var(--tab);border:1.8px solid #152047;box-shadow:0 2px #17224a}
+#guidebook .slots{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(78px,min(12.1vw,14.2dvh),114px);
+  gap:7px;
+}
+#guidebook .slots button{
+  padding:6px 0 5px;display:flex;flex-direction:column;gap:3px;justify-content:center;
+  position:relative;min-width:0;min-height:0;color:#554d55;border-radius:14px;
+  border:1.5px dashed #b79f89ad;background:#f4e4c53b;
+}
+#guidebook .slots button:hover{background:#fffdf6}
+#guidebook .slots button[aria-pressed=true]{
+  border:2px solid #1b284e;background:linear-gradient(128deg,#fff 15%,#ffffffb3),var(--page-color);
+  box-shadow:2px 3px #2031573d;color:#101b41;
+}
+#guidebook .slots b{font-size:13px;line-height:1.3;font-weight:750;white-space:nowrap}
+#guidebook .slots span{display:block;flex:1 1 0;min-height:0;width:88%;position:relative}
+#guidebook .slots span svg{position:absolute;inset:0;width:100%;height:100%;filter:saturate(0) sepia(.25);opacity:.56}
+#guidebook .slots button:has(i) span svg{
+  filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 3px 1px #59401d55);opacity:1;
+}
+#guidebook .slots i{
+  display:grid;place-items:center;width:20px;height:20px;position:absolute;right:4px;top:4px;
+  border:1px solid #124d5d;border-radius:50%;background:#8af0cf;color:#10454d;
+}
+#guidebook .slots[data-group="2"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(118px,min(18vw,21.7dvh),174px)}
+#guidebook .slots[data-group="1"]{grid-auto-rows:clamp(118px,min(18vw,21.7dvh),174px)}
+#guidebook .slots[data-group="1"]:after{
+  content:'✦';color:#db8f50;display:grid;place-items:center;align-self:center;justify-self:center;
+  border:3px double;font-size:36px;width:1.6em;height:1.6em;border-radius:50%;transform:rotate(-21deg);opacity:.65;
+}
+#guidebook .specimen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 8% 25px;
+  color:#fff6db;text-align:center;
+  background:
+    linear-gradient(95deg,#0819286b,transparent 12%),
+    radial-gradient(ellipse at 50% 22%,#3a478d 0%,transparent 53%),
+    linear-gradient(160deg,#273664,#172445 83%);
+}
+#guidebook .showcase{
+  position:relative;display:grid;place-items:center;
+  width:clamp(105px,min(23vw,23dvh),207px);aspect-ratio:1;isolation:isolate;
+  border-radius:50%;
+  background:radial-gradient(#fff9c8 0 35%,var(--page-color) 68%,#fff3bd 69% 71%,transparent 72%);
+  outline:1px dashed #ffeba58f;outline-offset:6px;
+  box-shadow:0 6px 0 #020f35a6,0 0 45px #7db9ff59;
+}
+#guidebook .orbit-cut{position:absolute;inset:34% -14%;border:2px solid #ffe6a0a6;border-radius:50%;transform:rotate(-23deg);z-index:-1}
+#guidebook .enamel{position:absolute;inset:7%;filter:drop-shadow(1px 4px 0 #fff7d7) drop-shadow(0 5px 2px #3d1f5159)}
+#guidebook .enamel svg{width:100%;height:100%;display:block}
+#guidebook .showcase i{font-size:29px;color:#ffdc7c;position:absolute;top:1%;left:-9%;line-height:1;font-style:normal}
+#guidebook .showcase i:nth-last-child(2){font-size:20px;left:102%;top:71%;color:#fff}
+#guidebook .showcase i:last-child{top:20%;left:111%;font-size:23px;color:#93f8dd}
+#guidebook .field-copy{margin:22px 0 12px;width:100%}
+#guidebook .field-copy div{display:flex;align-items:center;gap:8px;justify-content:center}
+#guidebook .field-copy small{font:750 14px ui-monospace,monospace;letter-spacing:.08em}
+#guidebook .field-copy b{font-size:12px;border-radius:5px;color:#201a44;background:#e3dfef;padding:0 7px}
+#guidebook [data-found] .field-copy b{background:#9af8db}
+#guidebook .field-copy h3{font-size:clamp(21px,3vw,29px);font-weight:900;margin:6px 0}
+#guidebook .field-copy p{font-size:15px;line-height:1.62;color:#dee7ff;text-wrap:pretty;min-height:4.86em}
+#guidebook .find-piece{
+  display:flex;align-items:center;justify-content:center;gap:8px;background:var(--page-color);color:#181f45;
+  font-size:15px;font-weight:800;border-radius:35px;min-height:45px;min-width:68%;padding:0 18px;
+  box-shadow:0 3px #0a1630;
+}
+#guidebook .find-piece[href]:hover{filter:brightness(1.09)}
+#guidebook .find-piece:focus-visible,#guidebook header button:focus-visible{outline-color:#fff1b4}
+#guidebook .find-piece:not([href]){color:#dedfff;background:none;cursor:auto;box-shadow:none}
+#guidebook .guide-note{font:550 13px/1.45 system-ui;text-align:center;color:#6d5842;padding:9px 10px;background:#fff4d8}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  #guidebook .slots span{transition:transform .19s}
+  html:not([data-motion=off]) #guidebook .slots button:hover span{transform:rotate(-7deg) scale(1.06)}
+}
+@media(max-width:760px){
+  #guidebook .index-page{padding:12px 17px 12px 10px;gap:10px}
+  #guidebook .index-page:after{width:17px;right:-8px}
+  #guidebook .slots{gap:5px}
+  #guidebook .slots b{font-size:12px}
+  #guidebook .chapters button{font-size:13px;gap:3px}
+  #guidebook .field-copy p{font-size:14px}
+}
+@media(max-width:630px) and (orientation:portrait),(max-width:470px){
+  #guidebook .field-pages{display:block}
+  #guidebook .index-page{padding:9px 10px 14px;gap:8px}
+  #guidebook .index-page:after{inset:auto 4% -8px;width:92%;height:16px;border-radius:3px;
+    background:repeating-linear-gradient(to right,transparent 0 12px,#635050 12px,#fff8cd 14px,#a6957e 16px,#433448 18px,transparent 19px 32px)}
+  #guidebook .slots{--cell:clamp(56px,min(24vw,12.6dvh,32dvh - 137px),112px);grid-auto-rows:var(--cell)}
+  #guidebook .slots[data-group="1"],#guidebook .slots[data-group="2"]{grid-auto-rows:calc(var(--cell) * 1.5 + 2.5px)}
+  #guidebook .specimen{display:grid;grid-template-columns:29% minmax(0,1fr);align-items:center;text-align:left;gap:8px 7%;padding:21px 14px 14px 19px}
+  #guidebook .showcase{width:100%}
+  #guidebook .showcase i{font-size:16px}
+  #guidebook .showcase i:nth-last-child(2),#guidebook .showcase i:last-child{font-size:13px}
+  #guidebook .field-copy{margin:0;min-height:126px}
+  #guidebook .field-copy div{justify-content:start}
+  #guidebook .field-copy h3{font-size:21px;margin:2px 0}
+  #guidebook .field-copy p{font-size:13px;line-height:1.46;min-height:0}
+  #guidebook .find-piece{grid-column:1/-1;font-size:14px;min-height:44px}
+  #guidebook .guide-note{font-size:12px;padding:6px}
+  #guidebook .slots i{width:16px;height:16px;top:3px;right:3px}
+  #guidebook .slots i svg{width:12px;height:12px}
+}
+@media(max-height:545px) and (min-width:471px){
+  #guidebook .index-page{padding:5px 14px 5px 6px;gap:5px}
+  #guidebook .slots{--cell:clamp(47px,calc(32dvh - 51px),97px);grid-auto-rows:var(--cell);gap:4px}
+  #guidebook .slots[data-group="1"],#guidebook .slots[data-group="2"]{grid-auto-rows:calc(var(--cell) * 1.5 + 2px)}
+  #guidebook .slots button{padding-block:2px;border-radius:8px;gap:0}
+  #guidebook .slots i{width:15px;height:15px}
+  #guidebook .slots i svg{width:12px;height:12px}
+  #guidebook .specimen{padding:6px 12px 9px 15px;display:grid;grid-template-columns:25% minmax(0,1fr);grid-template-rows:1fr auto;gap:6px 7%;text-align:left}
+  #guidebook .field-copy{margin:0}
+  #guidebook .field-copy h3{font-size:20px;margin:3px 0}
+  #guidebook .field-copy div{justify-content:start}
+  #guidebook .field-copy p{font-size:12px;line-height:1.4;min-height:0}
+  #guidebook .showcase{width:100%}
+  #guidebook .showcase i{font-size:13px}
+  #guidebook .find-piece{grid-column:1/-1;min-height:44px}
+  #guidebook .guide-note{font-size:12px;padding:4px}
+}
+@media(max-height:620px){
+  #guidebook .slots button{padding-block:2px;gap:0}
+  #guidebook .slots b{line-height:1.16}
+  #guidebook .showcase i:last-child{display:none}
+  #guidebook .showcase i:nth-last-child(2){left:95%}
+}
+@media(max-height:620px) and (orientation:portrait){
+  #guidebook .specimen{padding-block:13px 9px}
+  #guidebook .field-copy{min-height:112px}
+}
+@media(max-width:560px) and (min-width:471px) and (orientation:landscape){
+  #guidebook .chapters button{gap:1px;font-size:12px}
+  #guidebook .chapters b{font-size:11px}
+  #guidebook .chapters{gap:3px}
+  #guidebook .slots b{font-size:11px}
+  #guidebook .specimen{padding-inline:13px 6px}
+}

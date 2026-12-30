@@ -17,7 +17,11 @@ import {gifts} from './world.mjs';
       <span><MoveHorizontal size={16}/>拖动旋转</span>
     </button>
     <div class="address">
-      <p class="skyline"><i></i><time></time><span></span></p>
+      <div class="skyline"><i></i><time></time><span></span>
+        <button type="button" id="open-guidebook" aria-haspopup="dialog" title="星球图鉴">
+          <BookHeart size={16}/>图鉴 <b></b>
+        </button>
+      </div>
       <button id="rename" aria-label="给星球改名"><b></b><PencilLine size={18}/></button>
       <p id="greeting" aria-live="polite"></p>
       <div class="actions">
@@ -54,6 +58,14 @@ import {gifts} from './world.mjs';
       <p id="storage-note">星球和信件只保存在当前浏览器。清除网站数据后会重置。</p>
     </div>
   </dialog>
+  <dialog id="guidebook" aria-labelledby="guide-title">
+    <header>
+      <BookHeart size={23}/><h2 id="guide-title">星球图鉴</h2>
+      <b></b>
+      <button type="button" aria-label="合上图鉴" autofocus><X size={23}/></button>
+    </header>
+    <div id="sheets"><p role="status">正在翻开图鉴…</p></div>
+  </dialog>
 </section>
 <script>
   import './visit';
@@ -82,6 +94,32 @@ import {gifts} from './world.mjs';
   .skyline i{width:7px;height:7px;border-radius:50%;background:#fbe474;box-shadow:0 0 10px #ffee9a}
   .skyline time{font-variant-numeric:tabular-nums}
   .skyline span{color:#ffdf85}
+  #open-guidebook{position:relative;isolation:isolate;min-height:44px;gap:5px;padding:0 10px;margin-block:-10px;margin-left:4px;font:700 13px system-ui;white-space:nowrap;color:#fff7d9;border-radius:12px}
+  #open-guidebook:before{content:'';position:absolute;inset:7px 0;border:1px solid #c8deff75;background:#293e776b;border-radius:30px;z-index:-1}
+  #open-guidebook:hover:before{background:#495ba6;border-color:#ffe379}
+  #open-guidebook b{font:750 12px system-ui;color:#ffdf85;font-variant-numeric:tabular-nums}
+  #guidebook{width:min(94vw,846px);max-width:none;max-height:94dvh;margin:auto;overflow:auto;padding:0;border-radius:23px;color:#162147;border:3px solid #182451;background:#fff7e1;box-shadow:0 20px 88px #080b3694}
+  #guidebook header{display:flex;align-items:center;gap:9px;padding:5px 11px 5px 22px;color:#fff7df;background:#162449}
+  #guidebook header>svg{color:#ffdf6b}
+  #guide-title{font-size:clamp(18px,2.2vw,23px);font-weight:850;line-height:1.2}
+  #guidebook header b{font:800 14px system-ui;color:#ffdd74;margin-left:4px}
+  #guidebook header button{margin-left:auto;width:44px;height:44px;border-radius:50%}
+  #guidebook header button:is(:hover,:focus-visible){color:#ffe079;background:#334475;outline-color:#ffe079}
+  #sheets>p{padding:24px}
+  @media(max-height:480px),(max-width:400px){
+    #guidebook{max-height:98dvh;width:min(97vw,846px);border-radius:16px}
+    #guidebook header{padding:0 4px 0 13px}
+  }
+  @container(max-width:840px){
+    #open-guidebook{font-size:12px;margin-left:0;gap:3px;padding-inline:7px}
+  }
+  @container(max-width:380px){
+    #open-guidebook{margin-left:auto}
+    .skyline{width:100%}
+  }
+  @container(max-width:324px){
+    #open-guidebook svg{display:none}
+  }
   #rename{color:inherit;gap:12px;max-width:100%;margin-top:8px;height:auto;justify-content:flex-start}
   #rename b{font-size:clamp(29px,4.6cqw,46px);letter-spacing:.025em;line-height:1.38;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-weight:900}
   #rename svg{opacity:.74}
