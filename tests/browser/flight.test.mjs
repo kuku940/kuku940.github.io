@@ -3350,6 +3350,12 @@ test('search keeps keyboard choices in view, resets the scroll and ignores IME n
     }
     return {count:links.length,failures};
   });
+  const glyphs=await p.locator('[data-index] .jump a').evaluateAll(links=>links.map(link=>{
+    const path=link.querySelector('svg[aria-hidden=true] path');
+    return path?.getTotalLength()>0?path.getAttribute('d'):null;
+  }));
+  assert.ok(glyphs.every(Boolean));
+  assert.equal(new Set(glyphs).size,glyphs.length);
   const grid=await tour('.jump');
   assert.ok(grid.count>=25);
   assert.deepEqual(grid.failures,[]);
