@@ -3311,3 +3311,21 @@ test('lake drawing: a missing or read-only local album does not destroy the curr
     await p.waitForFunction(()=>document.querySelector('#action span').textContent==='收起星图');
   }
 });
+
+test('park shortcuts: the drawing desk, sky album and suitcase can be found without a full-text index',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.route('**/pagefind/**',r=>r.abort());
+  await p.goto(url+'log/');
+  await p.waitForSelector('.log a[href="/lake/#draw"]');
+  await p.click('#open');
+  for(const [key,href] of [['行李箱','/favorites/'],['星球特写','/#guidebook'],['邮票','/#haven'],
+    ['星湖观景台','/lake/'],['星图册','/lake/#draw'],['画星座','/lake/#draw'],['星座','/lake/#draw']]){
+    await p.fill('[data-index] input',key);
+    assert.equal(await p.locator('[data-index] section a').first().getAttribute('href'),href,key);
+  }
+  await p.keyboard.press('Enter');
+  await p.waitForURL(url+'lake/#draw');
+  await p.waitForSelector('#observatory[open] #slate');
+  await p.click('#open-folio');
+  assert.equal(await p.locator('#folio .sheet').count(),6);
+});
