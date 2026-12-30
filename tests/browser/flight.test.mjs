@@ -4710,3 +4710,57 @@ test('light show: presets work with storage blocked and the picker pauses a runn
   assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'心形航线');
   assert.ok(await p.isVisible('#toggle[data-paused]'));
 });
+
+test('light show: take one drawing straight from the album, never another work, then reload the regular show',async t=>{
+  const {pinKey,prefix,previewKey,encoreKey}=await import('../../src/lake/folios.mjs');
+  const p=await open(t,{viewport:{width:320,height:568},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'lake/#draw');
+  await p.tap('#slate');
+  assert.ok(await p.isVisible('#open-folio span'));
+  assert.ok(await p.isVisible('#give span'));
+  await p.fill('#star-name','我的王冠');
+  await p.tap('#open-folio');
+  assert.ok(await p.isHidden('#send-to-show'));
+  await p.tap('#file-work');
+  assert.equal(await p.getAttribute('#send-to-show','href'),'/lights/#cast');
+  await p.evaluate(prefix=>{
+    localStorage.setItem(prefix+'new',JSON.stringify({at:Date.now()+1000,name:'雪花',ink:1,lines:[[[0,0],[30,-40]]]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:prefix+'new'}));
+  },prefix);
+  assert.equal(await p.locator('.sheet b').first().innerText(),'雪花');
+  await p.tap('#manage');
+  assert.ok(await p.isHidden('#send-to-show'));
+  await p.tap('#manage');
+  await p.tap('#send-to-show');
+  await p.waitForSelector('[data-cue="3"][aria-pressed=true]');
+  assert.equal(p.url(),url+'lights/');
+  assert.equal(await p.inputValue('#desk input'),'30');
+  assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'星座加演');
+  assert.deepEqual(await p.evaluate(([a,b,c])=>[localStorage.getItem(a),sessionStorage.getItem(b),sessionStorage.getItem(c)],
+    [pinKey,previewKey,encoreKey]),[null,null,null]);
+  await p.tap('#cast');
+  assert.equal(await p.innerText('#works [aria-pressed=true]'),'我的王冠');
+  await p.reload();
+  await p.waitForSelector('#stage:visible');
+  assert.equal(await p.inputValue('#desk input'),'0');
+  assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'心形航线');
+});
+
+test('light show: a missing drawing or unavailable session opens a picker instead of guessing',async t=>{
+  const {prefix,encoreKey}=await import('../../src/lake/folios.mjs');
+  for(const blocked of [true,false]){
+    const p=await open(t,{viewport:{width:280,height:320},hasTouch:true,reducedMotion:'reduce'});
+    await p.addInitScript(({blocked,prefix,encoreKey})=>{
+      localStorage.setItem(prefix+'other',JSON.stringify({at:8,name:'纸船',ink:0,lines:[[[0,0]]]}));
+      if(blocked)Object.defineProperty(window,'sessionStorage',{get(){throw Error('unavailable')}});
+      else sessionStorage.setItem(encoreKey,prefix+'gone');
+    },{blocked,prefix,encoreKey});
+    await p.goto(url+'lights/#cast');
+    await p.waitForSelector('#casting[open]');
+    assert.equal(p.url(),url+'lights/');
+    assert.equal(await p.locator('#works [aria-pressed=true]').count(),0);
+    assert.equal(await p.innerText('#works button'),'纸船');
+    await p.tap('#works button');
+    assert.equal(await p.inputValue('#desk input'),'30');
+  }
+});
