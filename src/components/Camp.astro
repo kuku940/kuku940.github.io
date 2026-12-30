@@ -1,4 +1,5 @@
 ---
+import Ink from './Ink.astro';
 import {Sparkles,ArrowUp} from '@lucide/astro';
 const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],[384,203,.6],[408,211,.8],[455,216,.46],[521,230,.81],[553,223,.6],[592,224,1],[629,221,.47],[918,218,.48],[960,210,.95],[1001,212,1.1],[1036,191,.56],[1082,206,.82],[1256,209,.68],[1321,183,.84],[1397,195,1.25],[1437,190,.9]];
 ---
@@ -142,19 +143,22 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
       <g class="sparks" fill="#ffdb5a"><circle cx="-12" cy="-43" r="2.5"/><circle cx="14" cy="-50" r="2"/><circle cx="0" cy="-61" r="2"/></g>
     </g>
     <path fill="#111e43" d="M0 194Q150 179 325 239T633 232Q701 209 873 230T1179 221T1440 197V280H0Z"/>
-    {Array.from({length:36},(_,i)=><path d={'M'+(i*239%1440)+' '+(242+i*83%35)+'l4 -5m1 5l3 -2'} stroke={i%3?'#345680':'#ebb56b'} stroke-width="2.3"/>)}
+    <Ink marks={Array.from({length:36},(_,i)=>({
+      d:'M'+(i*239%1440)+' '+(242+i*83%35)+'l4 -5m1 5l3 -2',ink:i%3?'#345680':'#ebb56b',width:2.3
+    }))}/>
     <g class="fireflies">
       {[[194,201,1],[310,230,.8],[453,154,.85],[503,210,.7],[565,173,1.1],[594,251,.8],[631,208,.61],[729,240,.94],[758,147,.7],[814,248,.74],[909,170,1],[946,217,.8],[988,136,.68],[1057,177,1],[1124,239,.82],[1210,162,.66],[1288,214,1.1]].map(([x,y,s],i)=>
         <g transform={'translate('+x+' '+y+') scale('+s+')'}>
           <use href="#firefly" class="bug" style={'animation-duration:'+(4.7+(i%4)*.82)+'s;animation-delay:-'+(.91*i)+'s'}/>
         </g>)}
     </g>
-    <g class="snow" fill="#fff">
-      {Array.from({length:43},(_,i)=><circle cx={i*359%1440} cy={21+i*147%161} r={1.5+i%3}/>)}
+    <g class="snow">
+      <Ink marks={Array.from({length:43},(_,i)=>({
+        d:'M'+(i*359%1440)+' '+(21+i*147%161)+'h0',ink:'#fff',width:3+2*(i%3)
+      }))}/>
     </g>
-    <g class="drizzle" stroke="#d6f6ff" opacity=".8" stroke-width="2.8">
-      {Array.from({length:48},(_,i)=><path d={'M'+(i*503%1440)+' '+(12+i*29%180)+'l-5 14'}/>)}
-    </g>
+    <path class="drizzle" stroke="#d6f6ff" opacity=".8" stroke-width="2.8" fill="none"
+      d={Array.from({length:48},(_,i)=>'M'+(i*503%1440)+' '+(12+i*29%180)+'l-5 14').join('')}/>
   </svg>
   <div class="wrap horizon-links">
     <a class="sky-badge" href="/#haven" aria-label="去我的小宇宙看今日天象"><Sparkles size={16}/><b>我的小宇宙</b></a>

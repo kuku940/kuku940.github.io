@@ -1,4 +1,5 @@
 ---
+import Ink from '../components/Ink.astro';
 import type {Toy} from './catalog';
 const {toy}=Astro.props as {toy:Toy};
 const {id,color}=toy;
@@ -6,6 +7,25 @@ const sky={'black-hole':'#702641',galaxy:'#11516c',particles:'#493797'}[id];
 const uid='cover-'+id;
 const sparkle='M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z';
 const colors=['#ffda50','#ee86b5','#78f5e2','#fff8d1','#ff8252'];
+const round=(n:number)=>+n.toFixed(2);
+const stars=Array.from({length:83},(_,i)=>({
+  d:'M'+round(i*109.71%380)+' '+round(i*i*72.31%214)+'h0',
+  width:i%4===0?2.9:1.48,ink:colors[i%5],opacity:i%3===1 ? .54 : .9,
+}));
+// Rotate the firework spokes once when building the page, keeping just
+// the three independent bloom groups for the hover animation.
+function burst(n:number){
+  return Array.from({length:27},(_,i)=>{
+    const angle=(i*360/27+n*12)*Math.PI/180;
+    const sin=Math.sin(angle),cos=Math.cos(angle);
+    const xy=(x:number,y:number)=>round(x*cos-y*sin)+' '+round(y*cos+x*sin);
+    const ink=colors[(n+i)%5],radius=35+(i*31)%36;
+    return [
+      {d:'M'+xy(0,i%3+8)+'Q'+xy((i%4-2)*6,34)+' '+xy(0,radius),ink,width:i%4===1?5:2.6},
+      {d:'M'+xy(0,radius+13)+'h0',ink,width:i%2===1?4:8},
+    ];
+  }).flat();
+}
 ---
 <svg class="toy-art" viewBox="0 0 380 214" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
@@ -15,7 +35,7 @@ const colors=['#ffda50','#ee86b5','#78f5e2','#fff8d1','#ff8252'];
   </defs>
   <path fill={'url(#'+uid+')'} d="M0 0H380V214H0Z"/>
   <g class:list={[id==='black-hole'&&'infall']}>
-  {Array.from({length:83},(_,i)=><circle cx={(i*109.71)%380} cy={(i*i*72.31)%214} r={i%4===0?1.45:.74} fill={colors[i%5]} opacity={i%3===1 ? .54 : .9}/>)}
+  <Ink marks={stars}/>
   {[[31,134],[64,52],[306,29],[342,154],[96,183],[274,115],[192,24],[316,82],[128,64]].map(([x,y],i)=>
     <path fill={i%3===0?color:'#fffdda'} transform={'translate('+x+' '+y+') scale('+(i%3===1?1.18:.62)+')'} d={sparkle}/>)}
   </g>
@@ -48,10 +68,7 @@ const colors=['#ffda50','#ee86b5','#78f5e2','#fff8d1','#ff8252'];
       {[[148,97,1],[258,82,.68],[224,144,.43]].map(([x,y,s],n)=>
         <g transform={'translate('+x+' '+y+') scale('+s+')'}>
           <g class="bloom" style={"animation-delay:"+n*.21+"s"}>
-          {Array.from({length:27},(_,i)=><g transform={'rotate('+(i*360/27+n*12)+')'}>
-            <path d={'M0 '+(i%3+8)+'Q'+(i%4-2)*6+' 34 0 '+(35+(i*31)%36)} stroke={colors[(n+i)%5]} stroke-width={i%4===1?5:2.6}/>
-            <circle cy={48+(i*31)%36} r={i%2===1?2:4} fill={colors[(n+i)%5]}/>
-          </g>)}
+          <Ink marks={burst(n)}/>
           <path d={sparkle} fill="#fff9ec" transform="scale(1.4)"/>
           </g>
         </g>)}

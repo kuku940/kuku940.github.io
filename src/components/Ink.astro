@@ -1,0 +1,15 @@
+---
+// Batch small, non-interactive marks by pen at build time. A round-capped
+// zero-length stroke ("h0") also draws a dot without a separate SVG node.
+interface Mark { d:string; ink:string; width:number; opacity?:number }
+interface Props { marks:Mark[] }
+const pens=new Map<string,Mark>();
+for(const mark of Astro.props.marks){
+  const key=[mark.ink,mark.width,mark.opacity].join('/');
+  const pen=pens.get(key);
+  if(pen)pen.d+=mark.d;
+  else pens.set(key,{...mark});
+}
+---
+{[...pens.values()].map(({d,ink,width,opacity})=>
+  <path d={d} fill="none" stroke={ink} stroke-width={width} opacity={opacity} stroke-linecap="round"/>)}
