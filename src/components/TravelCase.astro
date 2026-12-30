@@ -1,0 +1,214 @@
+---
+import {Bookmark,ArrowUpRight,ArrowRight,Shuffle,X} from '@lucide/astro';
+import {stops} from '../haven/world.mjs';
+import {activities,launchUrl,race} from '../play/catalog';
+
+const rides=stops.map(([,key,,hint])=>{
+  const entry=activities.find(a=>a.href===key);
+  return {key,href:launchUrl(key),name:key===race?'霓虹超车':entry!.name,hint:entry?.hint??hint};
+});
+---
+<div data-empty id="case" data-tickets={JSON.stringify(rides)}>
+  <button type="button" id="draw-ticket">
+    <svg viewBox="0 0 360 236" fill="none" stroke="#17224b" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <ellipse cx="180" cy="217" rx="112" ry="11" fill="#19255321" stroke="none"/>
+      <g class="glints">
+        <path d="M29 86Q32 107 50 108Q32 111 29 133Q27 111 9 108Q27 106 29 86ZM312 135Q315 149 328 150Q315 151 312 169Q310 152 296 150Q310 149 312 135Z" fill="#ffcf35" stroke-width="2.4"/>
+        <circle cx="51" cy="73" r="4" fill="#fc9973" stroke="none"/>
+        <circle cx="294" cy="48" r="5" fill="#7ed6c7" stroke="none"/>
+        <path d="M319 83L336 67M325 99L345 95M308 71L313 56" stroke="#ee8843" stroke-width="5"/>
+      </g>
+      <g class="case-art">
+        <!-- Open lid, lining and the two folded ends of the gusset. -->
+        <path d="M135 62V48Q135 31 152 31H193Q210 31 210 48V61H196V51Q196 45 189 45H155Q149 45 149 51V63Z" fill="#433d72"/>
+        <path d="M86 133L68 71Q64 54 85 54H264Q280 54 277 71L262 135Z" fill="#ff7637"/>
+        <path d="M94 127L79 72Q77 65 88 65H258Q268 65 266 75L253 127Z" fill="#4966aa"/>
+        <path d="M96 95L109 105L120 94L132 105L144 94M237 96L247 107L256 97" stroke="#99cbff" stroke-width="2.4"/>
+        <path d="M82 118L69 146H284L267 118Z" fill="#bb5a38"/>
+        <path d="M250 139Q277 111 293 115C316 120 324 83 298 85Q284 86 290 99C291 107 273 80 295 70C334 54 340 127 303 129Q275 125 265 150Z" fill="#ffac43"/>
+        <path d="M315 90L329 86M315 104L330 108M299 116L301 128" stroke="#e77030" stroke-width="5"/>
+        <!-- The traveller peeking over the rim. -->
+        <g class="case-cat">
+          <path d="M117 109Q111 100 117 85L119 43Q119 34 126 39L150 53Q165 47 184 54L208 39Q216 36 216 45L219 83Q232 118 195 131H140Z" fill="#fff6d7"/>
+          <path d="M125 67L127 48L143 58M192 58L209 47L211 67" fill="#ff9f97" stroke="none"/>
+          <path d="M151 55L158 66L164 53L168 65L177 54" fill="#ffb445" stroke="none"/>
+          <path d="M116 83L105 79M117 90L103 90M218 85L230 81M220 93L233 95" stroke-width="2.5"/>
+          <ellipse cx="135" cy="94" rx="9" ry="4.5" fill="#ffac9a" stroke="none"/>
+          <ellipse cx="198" cy="94" rx="9" ry="4.5" fill="#ffac9a" stroke="none"/>
+          <path d="M143 79V86M189 79V86" stroke-width="7"/>
+          <path d="M159 91Q162 97 166 91Q170 97 174 91" stroke-width="3"/>
+          <path d="M135 111Q169 121 204 106L211 118Q162 140 129 121Z" fill="#ff5d42"/>
+        </g>
+        <g class="case-ticket">
+          <g transform="translate(243 82) rotate(21)">
+            <path d="M-31-53H31V-14Q21-9 31-3V52H-31V-3Q-21-9-31-14Z" fill="#fff8d8"/>
+            <path d="M-19-9H20" stroke-dasharray="3 7" stroke-width="2"/>
+            <path d="M-19-39H-12V-25L-16-28L-20-25ZM-5-37H17M-6-28H9" fill="#ff6d36" stroke-width="2.4"/>
+            <path d="M-20 7H19M-20 14H8" stroke="#526dc8"/>
+          </g>
+        </g>
+        <g transform="rotate(-3 178 155)">
+          <rect x="67" y="115" width="220" height="102" rx="19" fill="#ed6934"/>
+          <rect x="62" y="112" width="220" height="96" rx="17" fill="#ffb641"/>
+          <path d="M72 132Q72 121 82 121H206M215 121H222" stroke="#fff2a7" stroke-width="5"/>
+          <path d="M62 138H282"/>
+          {[95,232].map(x=><g transform={'translate('+x+' 0)'}>
+            <path d="M0 112H17V208H0Z" fill="#ce6135"/>
+            <rect x="-3" y="131" width="23" height="25" rx="4" fill="#ffe394"/>
+            <path d="M8 140V146" stroke-width="5"/>
+          </g>)}
+          <path d="M62 182H71Q87 183 87 198V208M282 182H273Q257 183 257 198V208" fill="#ff773e"/>
+          <g transform="translate(139 172) rotate(-24)">
+            <circle r="20" fill="#99dcff" stroke="#fff7db" stroke-width="7"/>
+            <circle r="20" fill="#99dcff" stroke-width="2.5"/>
+            <path d="M-19-5C-65 4 61 11 19-4C70 6-65 12-19-5" fill="#fc7e52" stroke-width="2.4"/>
+          </g>
+          <g transform="translate(198 168) rotate(9)">
+            <path d="M-27-19H27V19H-27Z" fill="#a7edcf" stroke="#fff9d4" stroke-width="7"/>
+            <path d="M-27-19H27V19H-27Z" fill="#a7edcf" stroke-width="2.4"/>
+            <path d="M-24 15L-9-5L0 8L9-12L25 15Z" fill="#527cca" stroke-width="2.3"/>
+            <circle cx="-16" cy="-10" r="5" fill="#ffb232" stroke="none"/>
+          </g>
+          <g id="ticket-art" transform="translate(172 162) rotate(-9)">
+            <rect x="-45" y="-39" width="90" height="78" rx="16" fill="#fff9db"/>
+            <g class="emblem" transform="scale(.73)"></g>
+          </g>
+          <path d="M126 124Q121 111 133 106Q151 101 150 120Q149 131 126 124ZM185 120Q180 106 194 102Q209 100 209 116Q207 125 185 120Z" fill="#fff9dd"/>
+          <path d="M134 125V119M141 125V119M192 121V115M199 121V115" stroke-width="2.4"/>
+        </g>
+      </g>
+    </svg>
+    <span><Shuffle size={16}/><b>抽张游乐票</b></span>
+  </button>
+  <div class="packing">
+    <div aria-live="polite" aria-atomic="true">
+      <h2>还没有收藏</h2>
+      <p>点一下书签，把喜欢的游戏和随笔收在这台设备上。</p>
+    </div>
+    <div class="destinations">
+      <a href="/games/" class="cta">去游乐场 <ArrowRight size={16}/></a>
+      <a href="/journal/">浏览随笔 <ArrowUpRight size={16}/></a>
+    </div>
+    <div class="offer" hidden>
+      <a class="cta">出发 <ArrowUpRight size={16}/></a>
+      <button id="pack" type="button"><Bookmark size={17}/>收藏</button>
+      <button id="put-back" type="button" aria-label="放回游乐票"><X size={17}/></button>
+    </div>
+  </div>
+</div>
+<script>
+  const bag=document.getElementById('case')!;
+  const drawer=bag.querySelector<HTMLButtonElement>('#draw-ticket')!;
+  const text=bag.querySelector('p')!,heading=bag.querySelector('h2')!;
+  const blank=[heading.textContent,text.textContent];
+  const shelf=document.getElementById('shelf-items')!;
+  const destinations=bag.querySelector<HTMLElement>('.destinations')!;
+  const offer=bag.querySelector<HTMLElement>('.offer')!;
+  const mark=bag.querySelector<SVGGElement>('.emblem')!;
+  const label=drawer.querySelector('b')!;
+  type Ride={name:string,href:string,key:string,hint:string};
+  const pool:Ride[]=JSON.parse(bag.dataset.tickets!);
+  let tickets:Ride[]=[],last:Ride|undefined;
+  function putBack(){
+    destinations.hidden=false;
+    offer.hidden=true;
+    label.textContent='抽张游乐票';
+    [heading.textContent,text.textContent]=blank;
+    mark.replaceChildren();
+    bag.removeAttribute('data-drawn');
+  }
+  function find(key:string){
+    return Array.from(shelf.querySelectorAll<HTMLButtonElement>('[data-bookmark]')).find(b=>b.dataset.bookmark===key)!;
+  }
+  drawer.onclick=()=>{
+    if(!tickets.length)tickets=pool.slice();
+    // Each destination appears once per pack. Never repeat across the seam.
+    const choices=tickets.length>1?tickets.filter(t=>t!==last):tickets;
+    const ride=choices[Math.floor(Math.random()*choices.length)];
+    tickets.splice(tickets.indexOf(ride),1);
+    last=ride;
+    const stub=find(ride.key).closest('.row')!.querySelector('.stub svg')!;
+    mark.replaceChildren(...Array.from(stub.childNodes,n=>n.cloneNode(true)));
+    destinations.hidden=true;
+    offer.hidden=false;
+    offer.querySelector('a')!.href=ride.href;
+    label.textContent='再抽一张';
+    heading.textContent=ride.name;
+    text.textContent=ride.hint;
+    bag.toggleAttribute('data-drawn',true);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motion!=='off'){
+      drawer.querySelector('.case-art')?.animate?.([
+        {transform:'translateY(0)'},{transform:'translateY(-8px)',offset:.45},{transform:'translateY(0)'}
+      ],{duration:340,easing:'ease-out'});
+    }
+  };
+  bag.querySelector<HTMLButtonElement>('#pack')!.onclick=()=>{
+    if(!last||offer.hidden)return;
+    const button=find(last.key);
+    if(button.getAttribute('aria-pressed')==='false')button.click();
+    if(button.getAttribute('aria-pressed')==='true'){
+      putBack();
+      button.closest('.row')!.querySelector<HTMLElement>('h3 a')!.focus();
+    }
+  };
+  bag.querySelector<HTMLButtonElement>('#put-back')!.onclick=()=>{putBack();drawer.focus({preventScroll:true})};
+  new MutationObserver(()=>{if(bag.hidden&&!offer.hidden)putBack()}).observe(bag,{attributes:true,attributeFilter:['hidden']});
+</script>
+<style>
+  #case:not([hidden]){
+    display:grid;align-items:center;grid-template-columns:minmax(0,320px) minmax(0,352px);gap:6%;
+    width:min(100%,760px);margin:12px auto 40px;justify-content:center;
+  }
+  #case [hidden],#ticket-art{display:none}
+  #case[data-drawn] #ticket-art{display:block}
+  #draw-ticket{height:auto;width:100%;display:grid;justify-items:center;position:relative;border-radius:27px;color:var(--navy)}
+  #draw-ticket>svg{width:100%;height:auto;display:block;overflow:visible}
+  #draw-ticket span{
+    margin-top:-11px;display:inline-flex;align-items:center;gap:8px;justify-content:center;position:relative;
+    background:#18254e;color:#ffefa1;border:1px solid #67789a;min-width:156px;min-height:43px;
+    border-radius:32px;box-shadow:0 3px 0 #091539;font-size:15px
+  }
+  #draw-ticket:hover span{background:#294787;color:#fff7cf}
+  #case h2{font:850 clamp(23px,2.5vw,30px)/1.36 system-ui}
+  .packing p{color:var(--muted);margin:9px 0 15px;max-width:24em;min-height:3.3em;text-wrap:pretty}
+  .destinations,.offer{display:flex;align-items:center;gap:14px}
+  #case :is(a,.offer button){display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:750;min-height:44px;min-width:44px;width:auto;margin:0}
+  #case :is(.offer button,a:not(.cta)){color:var(--accent);border-radius:28px}
+  #case :is(.offer button,a:not(.cta)):hover{background:var(--wash)}
+  #case #pack{padding-inline:12px}
+  #case #put-back{color:var(--muted);background:var(--wash)}
+  @media(prefers-reduced-motion:no-preference){
+    .case-cat,.case-ticket,.glints{transition:transform .26s ease-out}
+    #case[data-drawn] .case-cat,#draw-ticket:hover .case-cat{transform:translateY(-7px)}
+    #case[data-drawn] .case-ticket,#draw-ticket:hover .case-ticket{transform:translate(5px,-12px)}
+    #draw-ticket:hover .glints{transform:translateY(-5px)}
+  }
+  @media(max-width:720px){
+    #case:not([hidden]){width:100%;grid-template-columns:42% 1fr;gap:3%;margin-block:6px 20px}
+    .destinations,.offer{gap:7px}
+    .packing p{font-size:14px;margin-block:6px 12px}
+    #case :is(a,.offer button){font-size:14px}
+  }
+  @media(max-width:540px){
+    #case:not([hidden]){grid-template-columns:100%;gap:23px;text-align:center;margin-top:0}
+    #draw-ticket{width:min(78%,250px);margin:auto}
+    #draw-ticket span{min-width:145px;font-size:14px}
+    .packing p{margin-inline:auto;max-width:20em}
+    .destinations,.offer{justify-content:center;gap:12px}
+  }
+  @media(max-height:620px) and (max-width:540px){
+    #draw-ticket{width:min(56%,184px)}
+    #case:not([hidden]){gap:14px}
+  }
+  @media(max-height:430px) and (min-width:455px){
+    #case:not([hidden]){width:min(640px,100%);grid-template-columns:36% minmax(0,1fr);text-align:left;gap:5%;margin-block:0 12px}
+    #draw-ticket{width:100%;max-width:166px;margin:auto}
+    #draw-ticket span{min-width:0;width:100%;font-size:13px;min-height:40px}
+    #case h2{font-size:20px}
+    .destinations,.offer{justify-content:start;gap:6px}
+    .packing p{font-size:13px;line-height:1.45;min-height:2.9em;margin-block:5px 7px}
+    #case :is(a,.offer button){font-size:13px}
+    #case a.cta{padding-inline:11px}
+  }
+  @media(scripting:none){#draw-ticket span{display:none}}
+</style>

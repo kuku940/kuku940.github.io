@@ -3117,3 +3117,42 @@ test('favorites: ticket stubs keep the game, its discussion and the essay indepe
   await p.locator('#shelf-items .row:visible').last().locator('h3 a').tap();
   await p.waitForURL(url+'2026/12/12/relaunch/');
 });
+
+test('favorites: the travel case draws all nine rides before repeating, and saves only on request',async t=>{
+  const p=await open(t,{viewport:{width:480,height:320},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'favorites/');
+  const draw=p.locator('#draw-ticket');
+  await draw.waitFor();
+  const state=()=>p.evaluate(()=>JSON.stringify(localStorage));
+  const before=await state();
+  const draws=await p.evaluate(()=>{
+    const draws=[];
+    for(let i=0;i<19;i++){
+      document.querySelector('#draw-ticket').click();
+      const offer=document.querySelector('#case .offer'),r=offer.getBoundingClientRect();
+      draws.push({href:offer.querySelector('a').getAttribute('href'),visible:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,
+        pin:document.querySelector('#ticket-art .emblem').getBBox().width>32});
+    }
+    return draws;
+  });
+  const routes=['/binary/?play','/games/neon-overpass/?play','/play/black-hole/','/play/galaxy/','/play/moon/','/play/particles/','/play/star-rail/','/play/whale/','/radio/'];
+  for(const index of [0,9])assert.deepEqual(draws.slice(index,index+9).map(d=>d.href).sort(),routes);
+  assert.ok(draws.every((v,i)=>v.visible&&v.pin&&v.href!==draws[i-1]?.href));
+  assert.equal(await p.locator('#case').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+  await p.tap('#put-back');
+  assert.equal(await p.isVisible('#case .destinations'),true);
+  assert.equal(await state(),before);
+  await p.setViewportSize({width:320,height:568});
+  await draw.tap();
+  const name=await p.innerText('#case h2');
+  await p.tap('#pack');
+  assert.equal(await p.isVisible('[data-empty]'),false);
+  assert.equal(await p.locator('#shelf-items .row:visible').count(),1);
+  assert.ok((await p.innerText('#shelf-items .row:visible h3')).includes(name));
+  assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('bubu:recent:')).length),0);
+  await p.reload();
+  assert.equal(await p.locator('#shelf-items .row:visible').count(),1);
+  await p.tap('#shelf-items .row:visible button');
+  assert.equal(await p.isVisible('#draw-ticket'),true);
+  assert.equal(await p.isVisible('#case .offer'),false);
+});

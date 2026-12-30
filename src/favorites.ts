@@ -19,7 +19,7 @@ function checkUndo(){
 document.addEventListener('bubu:favorite',event=>{
   const {key,stamp,button,keyboard}=(event as CustomEvent).detail;
   if(!list.contains(button))return;
-  if(stamp>0)return;
+  if(stamp>0){checkUndo();return}
   removed={button,key,stamp};
   const name=button.closest('.row').querySelector('h3').textContent.trim();
   get('.restore span').textContent='已移除「'+name+'」';

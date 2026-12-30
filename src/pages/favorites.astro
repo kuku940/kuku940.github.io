@@ -2,7 +2,8 @@
 import Layout from '../Layout.astro';
 import Shelf from '../components/Shelf.astro';
 import Sync from '../Sync.astro';
-import {Cloud, Bookmark, ArrowRight, X, Undo2} from '@lucide/astro';
+import TravelCase from '../components/TravelCase.astro';
+import {Cloud, X, Undo2} from '@lucide/astro';
 import Banner from '../Banner.astro';
 ---
 <Layout title="我的收藏" active="favorites/" description="查看保存在这台设备上的文章与游戏，继续阅读或管理收藏。">
@@ -13,13 +14,7 @@ import Banner from '../Banner.astro';
       <button id="backup"><Cloud size={18}/>云同步</button>
     </div>
     <p data-unavailable hidden>浏览器未开启本地存储，暂时无法查看收藏。</p>
-    <div data-empty>
-      <Bookmark size={42} stroke-width={1.8} fill="var(--gold)" color="var(--navy)"/>
-      <h2>还没有收藏</h2>
-      <p>点一下文章或游戏旁的收藏按钮，就能在这台设备上找到它。</p>
-      <a href="/journal/" class="cta">浏览随笔 <ArrowRight size={17}/></a>
-      <a href="/games/" class="cta">去玩玩 <ArrowRight size={17}/></a>
-    </div>
+    <TravelCase/>
     <Shelf/>
     <div class="restore" hidden>
       <span role="status"></span>
@@ -101,10 +96,21 @@ import Banner from '../Banner.astro';
   .restore button:focus-visible{outline-color:#94f3e4}
   .restore button[data-undo]{font-weight:800;background:#ffdc78;color:#172248;padding-inline:12px}
   @media(max-width:500px){.restore{font-size:13px}.restore button[data-undo]{padding-inline:9px}}
-  [data-empty] {padding:4vh 0;text-align:center}
-  [data-empty] p {margin:8px auto 0;color:var(--muted);text-wrap:balance}
-  [data-empty] a {display:inline-flex;margin-top:20px}
-  [data-empty] svg:first-child {transform:rotate(10deg)}
   [data-favorites] :global(.row[hidden]){display:none}
+  @media(max-width:540px){
+    [data-favorites]{padding-top:10px}
+  }
+  @media(max-width:540px) and (max-height:620px){
+    :global(.chapter:has(+ [data-favorites])){padding-block:14px}
+    [data-favorites]{padding-top:4px}
+  }
+  @media(max-height:430px) and (min-width:455px){
+    :global(.chapter:has(+ [data-favorites])){margin-top:7px;padding-block:10px}
+    :global(.chapter:has(+ [data-favorites]) .kicker){display:none}
+    :global(.chapter:has(+ [data-favorites]) h1){font-size:23px;margin-top:0}
+    :global(.chapter:has(+ [data-favorites]) .chapter-art){width:90px;right:3%}
+    [data-favorites]{padding-top:3px}
+    .bag-bar{font-size:14px}
+  }
   @media(scripting:none){[data-favorites] :global(#shelf-items),.bag-bar{display:none}}
 </style>
