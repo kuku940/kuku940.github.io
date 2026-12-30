@@ -25,7 +25,7 @@ export function projector(){
       const k=unit*1060/(1060-distance);
       const x=cx+(co*l.x+si*l.z)*k;
       const y=cy+(ca*l.y-sa*depth)*k;
-      const power=l.power*(.91+.09*Math.sin(i*68+t*4.7));
+      const power=l.power*(.91+.09*Math.sin(l.x*.14+l.y*.07+l.z*.09+t*Math.PI*1.5));
       const r=Math.max(3.5,k*11)*(.5+.5*Math.min(1.2,power));
       c.globalAlpha=Math.min(1,power*(.94+distance*.0011));
       c.drawImage(lamp,64*l.tint,0,64,64,x-r,y-r,r*2,r*2);
