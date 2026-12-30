@@ -1,6 +1,6 @@
 import {loans} from '../haven/constellations.mjs';
 import {starlight} from '../haven/starlight';
-import {entry,drawings,capacity} from '../lake/folios.mjs';
+import {entry,drawings,capacity,prefix} from '../lake/folios.mjs';
 import type {Artwork} from '../lake/pigments';
 
 type Card={work:Artwork;key:string;raw:string};
@@ -11,6 +11,7 @@ export function lineup(freeze:()=>void,resume:()=>void,change:(work:Artwork|unde
   const list=document.getElementById('works')!;
   const note=document.getElementById('availability')!;
   const status=document.getElementById('changed')!;
+  const keys=new WeakMap<Element,string>();
   let active:Card|undefined;
 
   function valid(card:Card){
@@ -34,6 +35,7 @@ export function lineup(freeze:()=>void,resume:()=>void,change:(work:Artwork|unde
     const work=card.work;
     name.textContent=work.name||'无名星座';
     button.title=name.textContent;
+    keys.set(button,card.key);
     button.setAttribute('aria-pressed',String(active?.key===card.key));
     button.onclick=()=>show(card);
     icon.width=252;icon.height=140;icon.setAttribute('aria-hidden','true');
@@ -43,6 +45,7 @@ export function lineup(freeze:()=>void,resume:()=>void,change:(work:Artwork|unde
     return button;
   }
   function refresh(){
+    const focused=document.activeElement&&keys.get(document.activeElement);
     builtins.replaceChildren(...loans.map(preview));
     list.replaceChildren();
     try{
@@ -50,6 +53,10 @@ export function lineup(freeze:()=>void,resume:()=>void,change:(work:Artwork|unde
       list.replaceChildren(...cards.map(preview));
       note.textContent=cards.length?'':'在星座画室存好一幅画，就能带来加演。';
     }catch{note.textContent='暂时读不到本机画册，可以选上面的星座。'}
+    if(focused){
+      const options=Array.from(dialog.querySelectorAll('button'));
+      (options.find(button=>keys.get(button)===focused)??dialog.querySelector<HTMLButtonElement>('#original')!).focus();
+    }
   }
   function reconcile(){
     if(active&&!valid(active)){
@@ -71,7 +78,7 @@ export function lineup(freeze:()=>void,resume:()=>void,change:(work:Artwork|unde
     builtins.replaceChildren();list.replaceChildren();
     resume();
   };
-  addEventListener('storage',reconcile);
+  addEventListener('storage',e=>{if(e.key===null||e.key.startsWith(prefix))reconcile()});
   addEventListener('pageshow',reconcile);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcile()});
   return dialog;
