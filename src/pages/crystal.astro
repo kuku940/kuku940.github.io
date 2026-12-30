@@ -1,4 +1,5 @@
 ---
+import Studio from '../crystal/Studio.astro';
 import Cabinet from '../crystal/Cabinet.astro';
 const canonical=new URL('/crystal/',Astro.site);
 ---
@@ -19,6 +20,7 @@ const canonical=new URL('/crystal/',Astro.site);
   </head>
   <body>
     <Cabinet/>
+    <Studio/>
     <script is:inline>
       addEventListener('load',()=>{
         if(document.getElementById('bay').hidden)document.getElementById('rest').hidden=false;

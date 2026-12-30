@@ -1,5 +1,6 @@
 import {dial} from './dial.mjs';
 import {snow} from './snow.mjs';
+import {studio} from './studio';
 import {mount} from './mount';
 import type {Moment} from './theatre';
 
@@ -8,6 +9,7 @@ const canvas=document.querySelector<HTMLCanvasElement>('#bay')!;
 const shelf=document.querySelector<HTMLElement>('.shelf')!;
 const panel=document.getElementById('dial')!;
 const glass=button('glass'),pause=button('pause');
+const print=button('print');
 const rest=document.getElementById('rest')!;
 const status=document.getElementById('feedback')!;
 const places=[...document.querySelectorAll<HTMLElement>('[data-scene]')];
@@ -124,11 +126,27 @@ function visibility(){
   if(hidden){release();cancel()}
   else{reload();schedule()}
 }
+function picture(){
+  if(covered||failed||!stage)return;
+  release();
+  wheel.settle();draw();
+  if(failed)return;
+  covered=true;cancel();
+  const leave=()=>{
+    covered=false;
+    print.focus({preventScroll:true});
+    schedule();
+  };
+  try{studio(moment(),canvas,places[wheel.stop].querySelector('strong')!.textContent!,leave)}
+  catch{leave()}
+}
 function handleKey(e:KeyboardEvent){
   if(covered||failed||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
   const key=e.key.toLowerCase();
   if(key==='arrowleft'||key==='arrowright'){
     e.preventDefault();move(wheel.stop+(key==='arrowleft'?-1:1));
+  }else if(key==='s'){
+    e.preventDefault();if(!e.repeat)picture();
   }else if(key==='p'){
     e.preventDefault();if(!e.repeat)setMotion(!paused);
   }else if(e.code==='Space'&&(e.target===document.body||e.target===glass)){
@@ -139,6 +157,7 @@ const observer=new ResizeObserver(reload);
 function open(){
   canvas.hidden=pause.hidden=glass.hidden=panel.hidden=false;
   rest.hidden=true;
+  print.hidden=false;print.onclick=picture;
   setMotion(paused);
   reload();
   if(failed)return;

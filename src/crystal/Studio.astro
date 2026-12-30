@@ -1,0 +1,84 @@
+---
+import {Download, X, ChevronDown} from '@lucide/astro';
+---
+<dialog id="studio" aria-labelledby="studio-name">
+  <div class="stationery">
+    <div class="preview"><canvas id="proof" role="img" aria-label="壁纸预览"></canvas></div>
+    <div class="heading">
+      <h2 id="studio-name">水晶球壁纸</h2>
+      <button id="close-studio" aria-label="回到水晶球" autofocus><X size={22}/></button>
+    </div>
+    <div class="settings">
+      <div class="size" role="group" aria-label="壁纸尺寸">
+        {['手机','电脑','方形'].map((name,i)=><button data-size={i} aria-pressed={i===0}>{name}</button>)}
+      </div>
+      <label>星空挂饰
+        <select id="ornament">
+          <option value="">无</option>
+        </select>
+        <ChevronDown size={17}/>
+      </label>
+      <a id="wallpaper" aria-disabled="true" download><Download size={20}/>保存壁纸</a>
+      <p role="status" id="info">正在准备画纸…</p>
+    </div>
+  </div>
+</dialog>
+<style>
+  *{box-sizing:border-box}
+  dialog{width:min(96vw,1000px);max-width:none;max-height:95dvh;padding:0;border-radius:24px;background:#131835;color:#fff6de;border:1px solid #889ad990;box-shadow:0 18px 80px #0508238a;overscroll-behavior:contain}
+  dialog::backdrop{background:#070924cd;backdrop-filter:blur(8px)}
+  .stationery{display:grid;grid-template-columns:minmax(0,1fr) min(36%,310px);grid-template-rows:auto 1fr;gap:14px 24px;padding:18px 26px 18px 18px}
+  .preview{grid-area:1/1/3/2;display:grid;place-items:center;border-radius:16px;padding:20px;background:radial-gradient(ellipse at top,#4f5999,#24254c 72%);min-height:min(388px,80dvh);height:min(83dvh,654px);align-self:center}
+  canvas{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;filter:drop-shadow(0 9px 15px #01031880)}
+  .heading,.size,a,button,label{display:flex;align-items:center;justify-content:center}
+  .heading{justify-content:space-between}
+  h2{font-size:22px;line-height:1.35;margin:0}
+  a,button,select{border:none;background:none;color:inherit;cursor:pointer;font:inherit;font-size:15px;text-decoration:none;border-radius:26px;min-height:44px;min-width:44px}
+  :focus-visible{outline:3px solid #87fff6;outline-offset:3px}
+  .heading button{background:#293460}
+  .settings{align-self:center;display:grid;gap:16px;min-width:0}
+  .size{background:#242c57;border-radius:35px;padding:4px;gap:3px}
+  .size button{flex:1;word-break:keep-all}
+  .size [aria-pressed=true]{background:#ffedc1;color:#141c44}
+  label{justify-content:space-between;gap:10px;position:relative;font-size:14px;white-space:nowrap;min-width:0}
+  label svg{position:absolute;right:12px;pointer-events:none}
+  select{color-scheme:dark;background:#292f5e;padding:0 34px 0 14px;appearance:none;text-overflow:ellipsis;flex:1;min-width:0}
+  a{background:#ffda67;min-height:50px;box-shadow:inset 0 -3px #ed9851;color:#111c46;font-weight:800;gap:8px}
+  a[href]:hover{background:#ffeb99}
+  a:not([href]){opacity:.56;cursor:default}
+  p{font-size:13px;line-height:1.4;color:#dbdfff;margin:0;text-align:center;min-height:1.4em}
+  dialog[data-simple] :is(.size,label){display:none}
+  @media(max-width:760px){
+    .stationery{display:flex;flex-direction:column;padding:9px 14px 12px;gap:8px}
+    dialog{width:min(94vw,460px)}
+    .heading{order:-1}
+    .settings{gap:9px;align-self:stretch}
+    .preview{padding:10px;min-height:0;width:100%;height:clamp(90px,95dvh - 300px,480px)}
+    a,button,select{font-size:14px}
+    h2{font-size:19px}
+  }
+  @media(min-width:475px) and (max-height:510px), (min-width:625px) and (max-width:760px) and (max-height:710px){
+    dialog{width:min(96vw,900px);border-radius:18px}
+    .stationery{display:grid;grid-template-columns:minmax(0,1fr) max(40%,218px);gap:6px 12px;padding:9px 12px}
+    .preview{height:calc(95dvh - 22px);min-height:0;padding:6px}
+    .settings{align-self:center;gap:6px}
+    a,button,select{font-size:14px}
+    a{min-height:44px}
+    h2{font-size:18px}
+  }
+  @media(max-height:410px) and (max-width:474px){
+    .stationery{gap:4px;padding:5px 9px}
+    .settings{gap:5px}
+    .preview{height:clamp(30px,95dvh - 239px,146px);padding:2px}
+    a{min-height:44px}
+    .size{padding:1px}
+  }
+  @media(min-width:342px) and (max-width:474px) and (max-height:410px){
+    dialog{width:98vw;border-radius:15px}
+    .stationery{display:grid;grid-template-columns:minmax(0,1fr) 190px;padding:5px 8px;gap:7px}
+    .preview{height:calc(95dvh - 14px);min-height:0}
+    .settings{align-self:center}
+    h2{font-size:17px}
+  }
+  @media(max-width:760px){select{font-size:16px}}
+</style>

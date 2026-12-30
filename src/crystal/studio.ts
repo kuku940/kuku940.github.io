@@ -1,0 +1,96 @@
+import type {Artwork} from '../lake/pigments';
+import type {Moment} from './theatre';
+
+const dialog=document.querySelector<HTMLDialogElement>('#studio')!;
+const proof=document.querySelector<HTMLCanvasElement>('#proof')!;
+const info=document.getElementById('info')!;
+const save=document.querySelector<HTMLAnchorElement>('#wallpaper')!;
+const ornament=document.querySelector<HTMLSelectElement>('#ornament')!;
+const sizes=[...dialog.querySelectorAll<HTMLButtonElement>('[data-size]')];
+const close=document.querySelector<HTMLButtonElement>('#close-studio')!;
+
+export function studio(frozen:Moment,view:HTMLCanvasElement,place:string,leave:()=>void){
+  let live=true,version=0,src='',used=false;
+  function clear(){
+    version++;
+    if(src){
+      const prev=src;
+      if(used)setTimeout(()=>URL.revokeObjectURL(prev),15000);
+      else URL.revokeObjectURL(prev);
+    }
+    src='';used=false;
+    save.removeAttribute('href');
+    save.setAttribute('aria-disabled','true');
+  }
+  function prepare(name:string){
+    const current=version;
+    const detail=proof.width+' × '+proof.height+' · PNG';
+    proof.setAttribute('aria-label',place+' · '+name+'壁纸预览');
+    info.textContent='正在生成壁纸…';
+    const failed=()=>{info.textContent='未能生成文件，可以截屏保存。'};
+    try{
+      proof.toBlob(blob=>{
+        if(current!==version||!dialog.open)return;
+        if(!blob){failed();return}
+        try{
+          src=URL.createObjectURL(blob);
+          save.href=src;save.download='云鲸水晶球-'+place+'-'+name+'.png';
+          save.removeAttribute('aria-disabled');
+          info.textContent=detail;
+        }catch{failed()}
+      },'image/png');
+    }catch{failed()}
+  }
+  function simple(){
+    if(!live||!dialog.open)return;
+    clear();
+    dialog.dataset.simple='';
+    proof.width=view.width;proof.height=view.height;
+    const c=proof.getContext('2d');
+    if(c){
+      c.drawImage(view,0,0);
+      prepare('当前画面');
+    }else info.textContent='画纸没有展开，请返回水晶球截屏保存。';
+  }
+  function done(){
+    live=false;
+    clear();
+    close.onclick=ornament.onchange=save.onclick=null;
+    for(const button of sizes)button.onclick=null;
+    ornament.options.length=1;
+    proof.width=proof.height=1;
+    leave();
+  }
+  close.onclick=()=>dialog.close();
+  save.onclick=()=>{used=true};
+  delete dialog.dataset.simple;
+  info.textContent='正在准备画纸…';
+  dialog.showModal();
+  dialog.addEventListener('close',done,{once:true});
+  Promise.all([import('./wall'),import('../haven/constellations.mjs')]).then(([{formats,wall},{loans,pinned}])=>{
+    if(!live||!dialog.open)return;
+    const pieces:Artwork[]=loans.map(({work})=>work);
+    try{
+      const star=pinned(localStorage);
+      if(star&&!loans.some(x=>x.key===star.key))pieces.push(star.work);
+    }catch{/* The three house constellations need no storage. */}
+    pieces.forEach((art,i)=>ornament.add(new Option(art.name||'我的星座',String(i))));
+    let selected=matchMedia('(orientation:landscape)').matches?1:0;
+    const render=()=>{
+      clear();
+      sizes.forEach((node,i)=>node.setAttribute('aria-pressed',String(i===selected)));
+      const format=formats[selected];
+      const art=pieces[ornament.selectedIndex-1];
+      try{
+        wall(proof,frozen,format,art);
+        prepare(format.name);
+      }catch{simple()}
+    };
+    sizes.forEach((node,i)=>node.onclick=()=>{
+      if(i===selected)return;
+      selected=i;render();
+    });
+    ornament.onchange=render;
+    render();
+  }).catch(simple);
+}
