@@ -3592,3 +3592,79 @@ test('lake gift: the first frame and replay do not reveal future strokes',async 
   assert.ok(await p.evaluate(()=>window.chartSegments.includes(1)));
   assert.equal(await reveal('again'),0);
 });
+
+test('lake gift: from the desk to another browser, only the selected work and message are included',async t=>{
+  const {openSky}=await import('../../src/lake/gift.mjs');
+  const p=await open(t,{viewport:{width:320,height:530},hasTouch:true,reducedMotion:'reduce'});
+  await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{
+    writeText:async link=>{window.copied=link}
+  }}));
+  await p.goto(url+'lake/?source=test#draw');
+  await p.waitForSelector('#slate');
+  assert.equal(await p.isDisabled('#give'),true);
+  await p.locator('#slate').focus();
+  for(const key of ['Space','ArrowDown','ArrowRight','Space'])await p.keyboard.press(key);
+  await p.fill('#star-name','一颗糖');
+  await p.tap('[data-ink="2"]');
+  assert.ok(await p.locator('#draw-title').evaluate(el=>el.offsetHeight<=27));
+  await p.tap('#give');
+  assert.equal(await p.innerText('#gift-name'),'一颗糖');
+  await p.fill('#gift-message','好梦。🌙');
+  const preview=await p.getAttribute('#try-sky','href');
+  assert.ok(preview.startsWith('/lake/#sky=1.'));
+  assert.equal(await p.getAttribute('#try-sky','rel'),'noopener noreferrer');
+  await p.tap('#copy-sky');
+  const link=await p.evaluate(()=>window.copied);
+  assert.equal(link,new URL(preview,url).href);
+  const record=openSky(new URL(link).hash);
+  assert.equal(record.work.name,'一颗糖');
+  assert.equal(record.work.ink,2);
+  assert.equal(record.message,'好梦。🌙');
+  assert.ok(record.work.lines[0].length>=2);
+  assert.equal(await p.evaluate(()=>localStorage.length),0);
+  const recipient=await open(t,{reducedMotion:'reduce'});
+  await recipient.goto(link);
+  await recipient.click('#untie');
+  assert.equal(await recipient.innerText('#sky-words'),record.message);
+  await recipient.click('#take-gift');
+  await recipient.waitForSelector('#observatory[open] #slate');
+  assert.equal(await recipient.inputValue('#star-name'),record.work.name);
+  assert.equal(await recipient.innerText('#balance'),await p.locator('#balance').textContent());
+  assert.equal(await recipient.getAttribute('[data-ink="2"]','aria-pressed'),'true');
+  await p.keyboard.press('Escape');
+  assert.ok(await p.isVisible('#slate'));
+  assert.equal(await p.inputValue('#star-name'),'一颗糖');
+  assert.equal(await p.inputValue('#gift-message'),'');
+  assert.equal(await p.getAttribute('#try-sky','href'),null);
+  await p.click('#step-back');
+  assert.equal(await p.isDisabled('#give'),true);
+});
+
+test('lake gift: denial, message edits and slow clipboard results leave the current draft intact',async t=>{
+  const p=await open(t,{viewport:{width:412,height:301},reducedMotion:'reduce'});
+  await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{
+    writeText:()=>window.delay?new Promise(resolve=>window.finish=resolve):Promise.reject(Error('denied'))
+  }}));
+  await p.goto(url+'lake/#draw');
+  await p.click('#slate');
+  await p.click('#give');
+  await p.click('#copy-sky');
+  await p.waitForSelector('#sky-url:visible');
+  const previous=await p.inputValue('#sky-url');
+  assert.match(previous,/#sky=1\./);
+  assert.ok(await p.locator('#sky-url').evaluate(el=>el.selectionStart===0&&el.selectionEnd===el.value.length));
+  assert.ok(await p.locator('#observatory').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
+  await p.fill('#gift-message','只把夜空送给你');
+  assert.ok(await p.isHidden('#sky-url'));
+  assert.notEqual(await p.locator('#try-sky').evaluate(el=>el.href),previous);
+  await p.evaluate(()=>window.delay=true);
+  await p.click('#copy-sky');
+  await p.fill('#gift-message','新的祝福');
+  await p.evaluate(()=>window.finish());
+  assert.equal(await p.innerText('#wrap-note'),'');
+  await p.fill('#gift-message','\u202e');
+  assert.ok(await p.isDisabled('#copy-sky'));
+  assert.equal(await p.getAttribute('#try-sky','href'),null);
+  await p.click('#gift-back');
+  assert.equal(await p.innerText('#balance'),'1 / 72');
+});

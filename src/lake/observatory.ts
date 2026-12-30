@@ -1,3 +1,4 @@
+import {giftPanel} from './wrap';
 import {folio} from './folio';
 import {pigments,type Artwork} from './pigments';
 import {count,field,limits,sample,sketch,trace} from './starline.mjs';
@@ -94,8 +95,8 @@ export function observatory(dialog:HTMLDialogElement,hang:(work:Artwork)=>void){
     const n=count(book.lines);
     get<HTMLElement>('#balance').textContent=n+' / '+limits.points;
     undo.disabled=!book.canUndo;redo.disabled=!book.canRedo;
-    send.disabled=wipe.disabled=!n;
-    status.textContent=message||(n?'想留在本机？点右上角的星图册。':
+    get('#give').disabled=send.disabled=wipe.disabled=!n;
+    status.textContent=message||(n?'点礼物送星座，点星图册存到本机。':
       matchMedia('(max-height:385px) and (min-width:405px)').matches?'轻点落星，拖动画线。':'可在星图册中保存作品。');
     refresh();
   }
@@ -149,6 +150,7 @@ export function observatory(dialog:HTMLDialogElement,hang:(work:Artwork)=>void){
     for(const path of work.lines)line(ctx,path,pigments[work.ink].thread);
   }
   folio(dialog,{current,load,miniature});
+  giftPanel(dialog,current,miniature);
   undo.onclick=()=>{
     cancel();
     const previous=imports.get(book.lines)?.before;
