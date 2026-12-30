@@ -2748,3 +2748,29 @@ test('lake studio: failed or cancelled exports keep the lake usable and discard 
   await p.click('#action');
   assert.match(await p.innerText('#response'),/猫咪座/);
 });
+
+test('lake snapshots: the album opens from the cover without blocking the paper tab or weather strip',async t=>{
+  const p=await open(t,{viewport:{width:1280,height:880}});
+  await p.goto(url);
+  await p.waitForSelector('#murmur');
+  const album=p.locator('.snapshots');
+  assert.equal(await album.getAttribute('href'),'/lake/');
+  for(const width of [1280,941,940,701,501,390,320]){
+    await p.setViewportSize({width,height:880});
+    const hits=await album.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      const text=el.querySelector('.invitation').getBoundingClientRect();
+      const fold=document.querySelector('#paper-tab').getBoundingClientRect();
+      const forecast=document.querySelector('.forecast').getBoundingClientRect();
+      return r.height>=44&&r.bottom<=forecast.top&&text.top>fold.bottom&&
+        [r.left+5,r.left+r.width/2,r.right-5].every(x=>el.contains(document.elementFromPoint(x,r.top+r.height/2)));
+    });
+    assert.ok(hits,String(width));
+  }
+  await album.focus();
+  await p.keyboard.press('Enter');
+  await p.waitForURL(url+'lake/');
+  await p.waitForSelector('#shutter');
+  await p.click('#shutter');
+  await p.waitForSelector('#studio[open]');
+});

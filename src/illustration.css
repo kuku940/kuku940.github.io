@@ -82,7 +82,7 @@
   @keyframes trail-flight {0%,70%,100%{opacity:0}15%,55%{opacity:1}75%,100%{stroke-dashoffset:-380}}
 }
 @media(max-width:940px) {
-  .home + .latest {padding-top:9vw}
+  .home + .latest {padding-top:max(40px,9vw)}
 }
 @media(max-width:700px) {
   .banner.home {margin-top:14px}

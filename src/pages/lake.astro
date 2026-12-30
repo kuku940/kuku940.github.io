@@ -16,6 +16,26 @@ import {ArrowLeft, Camera, Pause, Play, TentTree, Telescope, Sailboat, MoveHoriz
     <meta name="description" content="在星湖边坐一会儿。点亮星座，放飞星灯，到灯塔湾和星鲸拍张纪念照。"/>
     <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
     <link rel="canonical" href={new URL('/lake/',Astro.site)}/>
+    <style is:inline>
+      @media(prefers-reduced-motion:no-preference){
+        @view-transition{navigation:auto}
+        ::view-transition-old(root){animation:none}
+        ::view-transition-new(root){animation:open-lens .46s cubic-bezier(.22,.7,.2,1) both}
+        @keyframes open-lens{
+          from{clip-path:circle(2% at 50% 50%);opacity:.6}
+          to{clip-path:circle(72% at 50% 50%);opacity:1}
+        }
+        :root[data-motion=off]::view-transition-group(*),
+        :root[data-motion=off]::view-transition-new(*),
+        :root[data-motion=off]::view-transition-old(*){animation:none}
+        :root[data-motion=off]::view-transition-old(*){opacity:0}
+      }
+    </style>
+    <script is:inline>
+      try{
+        if(localStorage.getItem('bubu-motion')==='off')document.documentElement.dataset.motion='off';
+      }catch{}
+    </script>
   </head>
   <body>
     <main>
