@@ -116,6 +116,11 @@ const lab=experiments[model],initial=evaluate(lab,defaults(lab));
   .measures b{display:block;font-size:21px;color:#fff;line-height:1.45}
   .measures div:last-child b{color:var(--mint)}
   .pool-view{display:flex;margin-top:14px;background:#1b2532;border-radius:5px;padding:3px}
+  /* Reserve the report selector before the custom element is upgraded. */
+  @media(scripting:enabled){
+    .lab-title{min-height:49px}
+    .pool-view[hidden]{display:flex!important;visibility:hidden}
+  }
   .pool-view button{flex:1;border:none;color:var(--muted);font-weight:600}
   .pool-view button[aria-pressed=true]{background:var(--mint);color:#101c1a}
   [data-model=pool] .measures div:last-child b{color:#ff8990}
