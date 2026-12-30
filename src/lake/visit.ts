@@ -2,6 +2,7 @@ import {camera,draw,landscape} from './view';
 import {span} from './brush';
 import {studio} from './studio';
 import {Magic} from './magic';
+import type {Artwork} from './pigments';
 
 const canvas=document.querySelector<HTMLCanvasElement>('#lake')!;
 const guide=document.querySelector<HTMLElement>('.guide')!;
@@ -19,7 +20,9 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function launch(c:CanvasRenderingContext2D){
   const layers=landscape(),magic=new Magic();
   const covered=()=>dialog.open||observatory.open;
-  let showDrawing:(()=>void)|undefined;
+  const parcel=document.querySelector<HTMLElement>('#parcel')!;
+  let showDrawing:((work?:Artwork)=>void)|undefined;
+  let delivery=0;
   let hung='';
   const showPhoto=studio(dialog,()=>{
     sync();
@@ -86,7 +89,46 @@ function launch(c:CanvasRenderingContext2D){
     }else travel={from:x,to,start:performance.now(),ms:420+Math.abs(to-x)*450};
     sync();
   }
-  function load(){
+  function closeGift(){
+    parcel.hidden=true;
+    canvas.inert=false;
+  }
+  function leave(){
+    closeGift();
+    history.replaceState(history.state,'','#dome');
+    action.focus({preventScroll:true});
+    sync();
+  }
+  async function load(){
+    const current=++delivery;
+    closeGift();
+    warning.hidden=true;
+    if(location.hash.startsWith('#sky=')){
+      const hash=location.hash;
+      try{
+        const {deliver}=await import('./parcel');
+        if(current!==delivery||location.hash!==hash||covered())return;
+        if(deliver(parcel,hash,{
+          hang(work){
+            magic.hang(work,t,paused);
+            parcel.setAttribute('aria-label','收到的星座，'+(work.name||'未命名星座'));
+            sync();
+          },
+          leave,
+          edit:work=>{leave();openDrawing(work)}
+        })){
+          canvas.inert=true;
+          drag=null;travel=null;x=-1;
+          sync();
+          return;
+        }
+      }catch{
+        if(current!==delivery||location.hash!==hash)return;
+        closeGift();
+      }
+      warning.textContent='这封星湖来信没能打开，试试完整的链接。';
+      warning.hidden=false;
+    }
     const id=location.hash.slice(1);
     const index=buttons.findIndex(b=>b.dataset.view===id);
     x=index<0?0:index-1;
@@ -111,7 +153,8 @@ function launch(c:CanvasRenderingContext2D){
     render();
   }
   action.onclick=activate;
-  starmaker.onclick=async()=>{
+  starmaker.onclick=()=>openDrawing();
+  async function openDrawing(gift?:Artwork){
     if(covered()||starmaker.hasAttribute('aria-busy'))return;
     starmaker.setAttribute('aria-busy','true');
     try{
@@ -126,7 +169,7 @@ function launch(c:CanvasRenderingContext2D){
       if(covered())return;
       hung='';drag=null;note.textContent='';
       warning.hidden=true;
-      showDrawing();
+      showDrawing(gift);
       sync();
     }catch{
       if(observatory.open)observatory.close();
@@ -198,6 +241,11 @@ function launch(c:CanvasRenderingContext2D){
   };
   window.addEventListener('keydown',e=>{
     if(covered()||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(!parcel.hidden){
+      if(e.key==='Escape'){e.preventDefault();leave()}
+      if(e.key.toLowerCase()==='s'&&parcel.hasAttribute('data-open')&&!e.repeat)shutter.click();
+      return;
+    }
     if(e.key.toLowerCase()==='d'&&!e.repeat){
       e.preventDefault();starmaker.click();return;
     }

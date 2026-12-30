@@ -1,0 +1,102 @@
+---
+import {RotateCcw,PencilLine,ArrowRight} from '@lucide/astro';
+---
+<section id="parcel" hidden aria-label="星湖来信">
+  <div id="sealed">
+    <button id="untie" aria-label="拆开星湖来信">
+      <svg viewBox="0 0 340 223" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <defs>
+          <linearGradient id="paper" x2=".1" y2="1"><stop stop-color="#fffdec"/><stop offset="1" stop-color="#ffd58c"/></linearGradient>
+          <linearGradient id="wax" x2="0" y2="1"><stop stop-color="#ff9861"/><stop offset="1" stop-color="#e13727"/></linearGradient>
+          <pattern id="border" width="37" height="8" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)">
+            <rect width="12" height="8" fill="#ef704f"/><rect x="19" width="12" height="8" fill="#387aaa"/>
+          </pattern>
+          <path id="parcel-star" d="M0-17Q2-1 14 0Q1 2 0 17Q-1 2-14 0Q-2-1 0-17Z"/>
+        </defs>
+        <g fill="#ffea8a">
+          <use href="#parcel-star" x="38" y="36"/>
+          <use href="#parcel-star" x="296" y="182"/>
+          <use href="#parcel-star" transform="translate(306 151)scale(.56)"/>
+          <use href="#parcel-star" transform="translate(18 61)scale(.57)"/>
+          <use href="#parcel-star" transform="translate(251 10)scale(.52)"/>
+        </g>
+        <g transform="rotate(-8 170 110)">
+          <rect x="55" y="43" width="230" height="146" rx="12" fill="#040d3390"/>
+          <rect x="55" y="38" width="230" height="146" rx="12" fill="#ffd698" stroke="#fff8d1" stroke-width="3"/>
+          <path d="M56 45 171 120 284 45v129q0 9-9 9H65q-9 0-9-9Z" fill="url(#paper)"/>
+          <path d="M58 179 161 92h18l103 87q-4 5-16 5H71q-10 0-13-5Z" fill="#fff4cf" stroke="#e6b56e" stroke-width="2"/>
+          <rect x="64" y="169" width="212" height="8" rx="2" fill="url(#border)"/>
+          <path d="M57 47 159 133Q171 142 183 133L283 47" fill="#995126" opacity=".23"/>
+          <path d="M56 45 160 125Q170 132 180 125L284 45Q281 38 275 38H67Q58 38 56 45Z" fill="url(#paper)" stroke="#fff6c9" stroke-width="2"/>
+          <rect x="64" y="44" width="212" height="8" rx="2" fill="url(#border)"/>
+          <g transform="translate(170 117)" fill="#ffecab">
+            <circle cy="3" r="30" fill="#8d3d25"/><circle r="30" fill="url(#wax)" stroke="#e45228" stroke-width="3"/>
+            <circle r="23" fill="#ed4c2c" stroke="#ff9f63" stroke-width="2"/>
+            <path d="M-11 7C-5-5 4-6 11 6Q14 15 5 12Q0 11-5 12Q-14 15-11 7"/>
+            {[-13,-5,5,13].map(x=><ellipse cx={x} cy={Math.abs(x)>10?-4:-10} rx="3.1" ry="4"/>)}
+          </g>
+        </g>
+      </svg>
+      <strong>有人为你画了一个星座</strong>
+      <span>拆开来信 <ArrowRight size={19}/></span>
+    </button>
+    <button id="skip-letter">直接逛星湖</button>
+  </div>
+  <div id="unsealed" hidden>
+    <p tabindex="-1" id="sky-words" dir="auto"></p>
+    <div class="replies">
+      <button id="again"><RotateCcw size={17}/>重播</button>
+      <button id="see-lake">逛星湖</button>
+      <button id="take-gift"><PencilLine size={17}/>放到画板</button>
+    </div>
+  </div>
+</section>
+<style>
+  [hidden]{display:none!important}
+  :global(main:has(#motion[data-still])) #again{display:none}
+  #parcel{position:absolute;inset:0;pointer-events:none;color:#fff7da;display:grid;place-items:center}
+  #sealed,#unsealed{display:grid;justify-items:center;pointer-events:auto}
+  #sealed{background:radial-gradient(ellipse at 50% 43%,#06143f54,#021132b0 92%);width:100%;height:100%;align-content:center;gap:9px}
+  button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;
+    font:700 15px system-ui,sans-serif;cursor:pointer;background:none;color:inherit;border:none;border-radius:45px;padding:0 18px}
+  button:focus-visible{outline:3px solid #8df4ff;outline-offset:3px}
+  #untie{flex-direction:column;gap:0;padding:0 12px;border-radius:25px;outline-offset:5px}
+  #untie:focus-visible{outline:none}
+  #untie:focus-visible span{outline:2px solid #9bf7ff;outline-offset:5px}
+  #untie>svg{width:clamp(204px,min(78vw,47dvh),355px);filter:drop-shadow(0 0 32px #ffdda53b)}
+  strong{font:800 clamp(19px,4vw,27px)/1.5 system-ui;letter-spacing:.08em;text-shadow:0 2px 12px #061334}
+  #untie span,#take-gift{color:#192046;background:#ffdb70;box-shadow:0 3px #e7873c;display:flex;align-items:center;gap:11px}
+  #untie span{margin-top:22px;font-size:17px;min-height:48px;border-radius:50px;padding:0 25px}
+  #skip-letter{font-size:14px;text-shadow:0 2px 8px #061334}
+  #unsealed{align-self:end;width:min(92%,550px);margin-bottom:max(5dvh,env(safe-area-inset-bottom));gap:16px}
+  #sky-words{margin:0;text-align:center;font:700 clamp(16px,2vw,21px)/1.6 system-ui;overflow-wrap:anywhere;text-wrap:balance;
+    background:#0b174ade;border-radius:17px;padding:12px 23px;box-shadow:0 0 0 1px #ffeeb857,0 4px 23px #070f33a1;outline:none}
+  .replies{display:flex;gap:9px}
+  .replies button:not(#take-gift){background:#0b174ccc;box-shadow:inset 0 0 0 1px #fff3c574}
+  @media(hover:hover){
+    #untie:hover span,#take-gift:hover{background:#ffea98}
+    .replies button:not(#take-gift):hover,#skip-letter:hover{background:#394f83}
+  }
+  @media(max-width:460px),(max-height:490px){
+    .replies{gap:6px}
+    .replies button{font-size:14px;padding-inline:13px;gap:5px}
+    #sky-words{padding:9px 13px;font-size:15px}
+    #unsealed{gap:10px}
+  }
+  @media(max-width:355px){.replies button{padding-inline:11px}.replies button :global(svg){display:none}}
+  @media(max-height:490px){
+    #untie>svg{width:min(40dvh,210px)}
+    #untie span{min-height:44px;margin-top:10px}
+    #sealed{gap:4px}
+    strong{font-size:18px}
+    #unsealed{margin-bottom:max(9px,env(safe-area-inset-bottom));gap:6px}
+    #sky-words{padding-block:5px;font-size:14px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    :global(html:not([data-motion=off])) #untie>svg{animation:arrive 1.1s cubic-bezier(.22,.8,.28,1) both}
+    :global(html:not([data-motion=off])) #untie:hover>svg{transform:rotate(5deg);transition:transform .4s}
+    :global(html:not([data-motion=off])) #unsealed{animation:appear .65s ease-out both}
+    @keyframes arrive{from{translate:0 max(-5dvh,-44px);rotate:-15deg;opacity:0}}
+    @keyframes appear{from{translate:0 4px;opacity:0}}
+  }
+</style>

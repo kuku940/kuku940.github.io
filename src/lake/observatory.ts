@@ -202,5 +202,9 @@ export function observatory(dialog:HTMLDialogElement,hang:(work:Artwork)=>void){
     cancelAnimationFrame(frame);frame=0;
     hint.textContent=help;
   });
-  return ()=>{dialog.showModal();update()};
+  return (work?:Artwork)=>{
+    dialog.showModal();
+    if(work)load(work);
+    else update();
+  };
 }
