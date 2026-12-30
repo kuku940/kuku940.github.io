@@ -97,7 +97,7 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
   </nav>
   <div class="tools">
     <a class="shelf" href="/favorites/" title="我的收藏" aria-label="我的收藏" aria-current={active==='favorites/'?'page':undefined}><Bookmark size={19}/></a>
-    <button id="open" title="搜索" aria-label="搜索"><Search size={20}/></button>
+    <button id="open" commandfor="site-search" command="show-modal" aria-haspopup="dialog" title="搜索" aria-label="搜索"><Search size={20}/></button>
     <a class="feed" title="RSS 订阅" aria-label="RSS 订阅" href={link('rss.xml')}><Rss size={19}/></a>
     <button id="display-settings" aria-label="显示设置" title="显示设置" aria-expanded="false" aria-controls="choices"><SlidersHorizontal size={20}/></button>
     <div id="choices" hidden role="group" aria-label="显示设置">
@@ -123,7 +123,7 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
   </div>
 </footer>
 {active!=='editor/' && <span hidden id="track-page"><Views global/></span>}
-<dialog aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
+<dialog id="site-search" aria-label="站内搜索" data-index={link('pagefind/pagefind.js')}>
   <form method="dialog"><Search size={20}/><input autofocus aria-label="关键词" placeholder="搜索栏目、文章和游戏" type="search"/><button aria-label="关闭" title="关闭"><X size={20}/></button></form>
   <QuickLinks/>
   <section aria-live="polite"></section>
@@ -215,7 +215,10 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
     dialog.scrollTop=jump.scrollTop=0;
     input.focus({preventScroll:true});
   }
-  document.querySelector('#open')!.addEventListener('click',openSearch);
+  document.querySelector('#open')!.addEventListener('click',event=>{
+    event.preventDefault();
+    openSearch();
+  });
   document.addEventListener('keydown',e=>{
     if(!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='k'||e.isComposing)return;
     if(document.querySelector('dialog[open],#stage.running')||
@@ -326,6 +329,10 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
       else status.textContent='全文搜索暂不可用，仍可打开上面的地点。';
     }
   });
+  // The native dialog command can open the menu before this module arrives.
+  // Pick up any typing that happened while the rest of the page was loading.
+  if(dialog.open&&input.value)input.dispatchEvent(new Event('input'));
+  else if(!dialog.open)input.value='';
   dialog.addEventListener('click',e=>{
     if((e.target as Element).closest('a'))dialog.close();
   });

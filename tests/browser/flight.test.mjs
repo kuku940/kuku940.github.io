@@ -4163,3 +4163,20 @@ test('voyage: search names a destination and the log opens the full trip',async 
   await p.keyboard.press('Enter');
   await p.waitForSelector('[data-port=grove][aria-pressed=true]');
 });
+
+test('search: quick links and typing work before the layout script finishes loading',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  let release;
+  const unblock=new Promise(r=>{release=r});
+  await p.route(/\/_astro\/Layout[^/]+\.js/,async route=>{await unblock;await route.continue()});
+  await p.goto(url+'log/',{waitUntil:'commit'});
+  try{
+    await p.locator('#site-search').waitFor({state:'attached'});
+    await p.tap('#open');
+    await p.waitForSelector('#site-search[open] .jump a[href="/voyage/"]');
+    await p.fill('#site-search input','萤火树');
+  }finally{release()}
+  await p.waitForSelector('#site-search section a[href="/voyage/#grove"]');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('[data-port=grove][aria-pressed=true]');
+});
