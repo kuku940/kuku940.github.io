@@ -1,0 +1,26 @@
+---
+interface Props{stop:string}
+const {stop}=Astro.props;
+---
+<svg viewBox="0 0 42 42" width="36" height="36" fill="none" stroke="#162454" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  {stop==='mill'?<>
+    <path fill="#fff4be" d="M15 13 10 36Q21 39 33 36L27 13Z"/>
+    <path fill="#ff8550" d="M11 15 21 4 31 15Z"/>
+    <path fill="#b96449" d="M18 36V30Q21 25 24 30V36"/>
+    {[0,90,180,270].map(a=><path transform={'rotate('+(a+34)+' 21 17)'} fill="#ffc954" d="M21 17V1H27V11H21"/>)}
+    <circle cx="21" cy="17" r="3.5" fill="#ffe977"/>
+  </>:stop==='grove'?<>
+    <path fill="#ffb472" d="M15 37Q21 22 13 14H26Q23 26 28 37Z"/>
+    <path fill="#42beab" d="M9 12Q8 6 16 7Q22 0 28 7Q35 6 35 15Q42 22 34 27Q28 30 22 24Q15 30 11 25Q1 29 3 19Q2 14 9 12Z"/>
+    <path stroke="#fffbbe" d="M22 9L24 13L28 14L24 16L22 20L20 16L16 14L20 13Z" fill="#ffda53"/>
+    <circle cx="9" cy="18" r="2.5" fill="#ffdc44" stroke="none"/>
+    <circle cx="34" cy="31" r="2.3" fill="#ffda45" stroke="none"/>
+  </>:<>
+    <path fill="#fff9dd" d="M16 14H27L31 37H12Z"/>
+    <path fill="#ff6845" d="M15 20H28L29 26H14Z"/>
+    <path fill="#ffdf5e" d="M14 14V7H29V14Z"/>
+    <path fill="#ff854a" d="M12 7L21 1 31 7Z"/>
+    <path d="M11 15H32M8 37H35"/>
+    <path stroke="#ffc348" d="M4 7 8 9M4 16 8 13M38 7 34 9M38 16 34 13"/>
+  </>}
+</svg>

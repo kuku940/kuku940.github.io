@@ -4044,3 +4044,79 @@ test('banner: the random ride leaves the tent clickable and the story focus ring
     }
   }
 });
+
+test('voyage: three illuminated islands, explicit buttons and touch flight with motion reduced',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'voyage/');
+  await p.waitForSelector('#helm');
+  assert.equal(await p.getAttribute('#motion','aria-label'),'开启动效');
+  await p.mouse.move(118,317);await p.mouse.down();
+  await p.mouse.move(120,166,{steps:4});await p.mouse.up();
+  assert.equal(await p.locator('nav [data-lit]').count(),0);
+  await p.touchscreen.tap(170,220);
+  assert.equal(await p.locator('[data-port=mill][data-lit]').count(),1);
+  await p.tap('#send');
+  assert.equal(new URL(p.url()).hash,'#grove');
+  await p.tap('#send');
+  assert.equal(await p.locator('nav [data-lit]').count(),2);
+  await p.tap('#send');
+  assert.equal(new URL(p.url()).hash,'#beacon');
+  await p.tap('#send');
+  assert.equal(await p.locator('nav [data-lit]').count(),3);
+  assert.match(await p.innerText('#story'),/三座岛/);
+  assert.equal(await p.evaluate(()=>localStorage.length),0);
+  for(const [width,height] of [[280,320],[320,480],[375,375],[390,844],[568,320],[768,1024],[1280,800]]){
+    await p.setViewportSize({width,height});
+    const issues=await p.evaluate(()=>{
+      const bad=[...document.querySelectorAll('main a,main button')].filter(el=>{
+        const r=el.getBoundingClientRect();
+        if(!r.width||!r.height)return false;
+        return r.width<44||r.height<44||r.x<0||r.right>innerWidth||r.bottom>innerHeight||
+          !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      });
+      return bad.map(el=>el.id||el.dataset.port||el.nodeName);
+    });
+    assert.deepEqual(issues,[],width+'px');
+  }
+  await p.tap('header a');
+  await p.waitForURL(url);
+});
+
+test('voyage: deep link, keyboard, real-time light, pause during a flight and rotation',async t=>{
+  const p=await open(t,{viewport:{width:920,height:600},reducedMotion:'no-preference'});
+  await p.goto(url+'voyage/#beacon');
+  await p.waitForSelector('[data-port=beacon][aria-pressed=true]');
+  await p.focus('#flight');
+  await p.keyboard.press('Space');
+  await p.waitForSelector('#send[aria-disabled=true]');
+  await p.keyboard.press('p');
+  await p.waitForSelector('[data-port=beacon][data-lit]');
+  assert.equal(await p.getAttribute('#send','aria-disabled'),'false');
+  await p.keyboard.press('ArrowRight');
+  assert.equal(new URL(p.url()).hash,'#mill');
+  await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('Enter');
+  assert.equal(await p.locator('nav [data-lit]').count(),2);
+  await p.setViewportSize({width:375,height:812});
+  await p.waitForFunction(()=>document.querySelector('#flight').height>document.querySelector('#flight').width);
+  await p.focus('[data-port=mill]');
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.port),'grove');
+  await p.keyboard.press('p');
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.waitForSelector('#motion[data-paused]');
+  await p.click('#send');
+  assert.equal(await p.locator('nav [data-lit]').count(),3);
+});
+
+test('voyage: no canvas or no script still offers a picture and a way home',async t=>{
+  for(const javaScriptEnabled of [true,false]){
+    const p=await open(t,{javaScriptEnabled,viewport:{width:360,height:780}});
+    if(javaScriptEnabled)await p.addInitScript(()=>HTMLCanvasElement.prototype.getContext=()=>null);
+    await p.goto(url+'voyage/');
+    await p.waitForSelector(javaScriptEnabled?'#still':'noscript');
+    assert.match(await p.locator('main').evaluate(el=>getComputedStyle(el).backgroundImage),/voyage-tall\.jpg/);
+    assert.equal(await p.isVisible('#helm'),false);
+    assert.equal(await p.getAttribute('header a','href'),'/');
+  }
+});
