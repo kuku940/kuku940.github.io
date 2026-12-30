@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="864" height="128" viewBox="0 0 864 128" stroke="#14183e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <defs>
+    <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff7ab"/><stop offset=".5" stop-color="#ffc952"/><stop offset="1" stop-color="#cd5a33"/></linearGradient>
+    <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#34437d"/><stop offset=".48" stop-color="#284d94"/><stop offset="1" stop-color="#ae8aca"/></linearGradient>
+    <linearGradient id="sheen"><stop stop-color="#031e5d" stop-opacity=".31"/><stop offset=".17" stop-color="#ffdf94" stop-opacity=".25"/><stop offset=".4" stop-color="white" stop-opacity="0"/><stop offset=".87" stop-color="#380e55" stop-opacity=".17"/><stop offset="1" stop-color="#131338" stop-opacity=".46"/></linearGradient>
+    <path id="shell" d="M37 25Q72 20 107 25Q124 28 127 74Q128 108 103 118Q72 126 41 118Q16 108 17 74Q20 28 37 25Z"/>
+    <path id="gem" d="M0-10Q2-1 8 0Q2 1 0 10Q-2 1-8 0Q-2-1 0-10" stroke="none"/>
+    <g id="cabin">
+      <path d="M60 26V14Q61 3 72 3Q83 3 84 14V26H77V14Q72 5 67 14V26Z" fill="url(#brass)"/>
+      <circle cx="72" cy="13" r="5" fill="#fff8bd"/>
+      <use xlink:href="#shell" fill="currentColor"/>
+      <use xlink:href="#shell" fill="url(#sheen)"/>
+      <path d="M30 48Q31 34 45 34H99Q112 34 114 48L117 82Q116 95 103 96Q72 101 41 96Q28 95 27 82Z" fill="url(#glass)"/>
+      <path d="M31 83Q29 79 34 47Q35 40 44 39H99Q107 39 109 45" stroke="#b3f5ff" stroke-width="2.1" opacity=".8"/>
+      <path d="M38 44L57 40L33 74Z" fill="#b5efff" stroke="none" opacity=".23"/>
+      <path d="M25 37Q11 36 21 26Q27 16 71 17Q116 16 123 26Q133 36 119 37Q72 30 25 37Z" fill="currentColor"/>
+      <path d="M24 31Q72 24 120 31M39 24Q64 20 81 22" stroke="#fff3b2" stroke-width="3.2"/>
+      <path d="M24 99Q72 110 120 99L115 107Q72 117 29 107Z" fill="url(#brass)" stroke-width="2.3"/>
+      <path d="M13 60L23 58L21 83L11 80Z M131 60L121 58L123 83L133 80Z" fill="url(#brass)"/>
+      <circle cx="72" cy="108" r="8" fill="url(#brass)" stroke-width="2.4"/>
+      <use xlink:href="#gem" transform="translate(72 107) scale(.62)" fill="#fffede"/>
+      <path d="M33 108L49 112M110 108L95 112" stroke="#fffad5" stroke-width="2.2"/>
+    </g>
+  </defs>
+  <g color="#ff6553">
+    <use xlink:href="#cabin"/>
+    <path d="M85 90L91 97Q102 92 102 81" fill="#6095e5"/>
+    <path d="M56 72Q56 51 81 49Q111 47 113 65Q117 84 91 90Q54 100 43 73Q34 73 28 65Q39 62 44 65Q43 53 52 49Q60 62 49 68Z" fill="#c3f4ff"/>
+    <path d="M52 79Q93 94 111 68Q103 91 80 89Q62 89 52 79" fill="#7cb5eb" stroke="none"/>
+    <path d="M88 65Q93 71 98 65M65 74Q58 79 58 86Q72 88 79 78" fill="#e9ffff" stroke-width="3.2"/>
+    <path d="M87 73H97" stroke="#ff927d" stroke-width="5"/>
+    <use xlink:href="#gem" transform="translate(68 48) scale(.88)" fill="#ffed8d"/>
+  </g>
+  <g color="#4ad4ce" transform="translate(144)">
+    <use xlink:href="#cabin"/>
+    <path d="M48 91L70 68L90 92M69 70V92" stroke="#15204c" stroke-width="8"/>
+    <path d="M48 91L70 68L90 92M69 70V92" stroke="#ffca73" stroke-width="3.6"/>
+    <g transform="translate(72 61) rotate(-26)">
+      <path d="M-36-5H-15V5H-36Z" fill="#bce8f7"/>
+      <path d="M-23-10H8V10H-23Z" fill="#ffbe58"/>
+      <rect x="-3" y="-12" width="32" height="24" rx="4" fill="#fff0bd"/>
+      <ellipse cx="28" rx="8" ry="15" fill="#56bfe8"/>
+      <path d="M26-7V-2" stroke="#f5ffff"/>
+    </g>
+    <circle cx="69" cy="72" r="6" fill="url(#brass)"/>
+    <use xlink:href="#gem" transform="translate(45 49) scale(.75)" fill="#ffee95"/>
+  </g>
+  <g color="#ffc03d" transform="translate(288)">
+    <use xlink:href="#cabin"/>
+    <path d="M44 77L54 56L79 69L96 46" stroke="#b3ffff"/>
+    <g fill="#fff9b5" stroke="#ffad39" stroke-width="1.4">
+      <circle cx="44" cy="77" r="4"/><circle cx="54" cy="56" r="4.6"/><circle cx="79" cy="69" r="4"/><circle cx="96" cy="46" r="4"/>
+    </g>
+    <g transform="translate(80 82) rotate(-36)">
+      <path d="M-30 0L-14-7H29V7H-14Z" fill="#ffcb48"/>
+      <path d="M-29 0L-14-7V7Z" fill="#fff2ca"/>
+      <path d="M15-7H29Q33-7 33 0T29 7H15Z" fill="#ff6c5e"/>
+    </g>
+    <use xlink:href="#gem" transform="translate(71 46) scale(.6)" fill="#ffed8d"/>
+  </g>
+  <g color="#e985c6" transform="translate(432)">
+    <use xlink:href="#cabin"/>
+    <g transform="translate(72 68) rotate(-10)">
+      <rect x="-31" y="-20" width="62" height="40" rx="6" fill="#fff4ba"/>
+      <path d="M-29 16L-3-4L28 16" stroke-width="2.6"/>
+      <path d="M-29-16L0 5L29-16" fill="#fffbe6"/>
+      <path d="M0 13Q-18 1-10-5Q-6-9 0-3Q6-10 11-5Q18 2 0 13Z" fill="#ff6647" stroke-width="2"/>
+    </g>
+    <use xlink:href="#gem" transform="translate(97 47)" fill="#ffef91"/>
+    <use xlink:href="#gem" transform="translate(44 89) scale(.7)" fill="#a1ffff"/>
+  </g>
+  <g color="#ad97fc" transform="translate(576)">
+    <use xlink:href="#cabin"/>
+    <path d="M70 42L79 58L98 61L84 75L87 92L70 83L53 92L56 75L42 61L61 58Z" fill="url(#brass)"/>
+    <path d="M67 57L63 64L54 65" stroke="#fffdbb"/>
+    <path d="M64 72V75M76 72V75" stroke-width="4"/>
+    <use xlink:href="#gem" transform="translate(99 48) scale(.8)" fill="#fffce7"/>
+    <use xlink:href="#gem" transform="translate(41 81) scale(.65)" fill="#afffff"/>
+  </g>
+  <g color="#509af9" transform="translate(720)">
+    <use xlink:href="#cabin"/>
+    <circle cx="72" cy="62" r="23" fill="#84e1ff"/>
+    <path d="M53 71Q67 59 78 68Q89 73 93 68L87 79H59Z" fill="#fffbdb" stroke="none"/>
+    <path d="M56 78Q72 81 88 78L94 90Q72 95 50 90Z" fill="url(#brass)"/>
+    <path d="M56 57Q58 49 64 47" stroke="#fff"/>
+    <path d="M72 53V74M63 58L81 69M63 69L81 58" stroke="#2f5485"/>
+    <use xlink:href="#gem" transform="translate(97 47) scale(.82)" fill="#ffed8d"/>
+    <use xlink:href="#gem" transform="translate(47 71) scale(.8)" fill="white"/>
+  </g>
+</svg>
