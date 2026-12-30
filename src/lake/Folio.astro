@@ -21,6 +21,7 @@ import {capacity} from './folios.mjs';
   <div class="foot">
     <p id="file-note" role="status"></p>
     <button id="file-work"><BookHeart size={17}/>存入本机</button>
+    <a id="try-star" href="/#star-room" hidden>去试挂 ↗</a>
     <div id="file-confirm" hidden>
       <button id="leave-file">保留</button>
       <button id="remove-file"><Check size={17}/>删除</button>
@@ -61,6 +62,10 @@ import {capacity} from './folios.mjs';
   .foot>*{flex:none}
   .foot p{font:500 14px/1.5 system-ui;margin:0;color:#dce6ff;flex:1;min-width:0;overflow-wrap:anywhere}
   #file-work{background:#ffde76;color:#142444}
+  #try-star{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;background:#a1f8df;color:#142444;border:1px solid #84dece;border-radius:13px;text-decoration:none;font:750 14px system-ui}
+  #try-star:focus-visible{outline:3px solid #ffde76;outline-offset:2px}
+  #try-star:hover{background:#ffde76}
+  #folio:not([data-managing]) .sheet[data-pinned] .sky-thumb:after{content:'★';position:absolute;right:3px;top:1px;font-size:16px;color:#ffe28f;text-shadow:0 1px 4px #141442}
   #file-work:disabled,#manage:disabled{opacity:.6;cursor:default}
   #remove-file{background:#ffad94;color:#142444}
   @media(max-width:540px) and (min-height:431px){

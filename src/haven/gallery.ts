@@ -1,4 +1,4 @@
-import {drawings,prefix,pinKey} from '../lake/folios.mjs';
+import {drawings,prefix,pinKey,previewKey} from '../lake/folios.mjs';
 import {loans,pin,pinned} from './constellations.mjs';
 import {starlight} from './starlight';
 import {draw,type Scene} from './paint';
@@ -92,7 +92,16 @@ export function gallery(root:HTMLElement,snapshot:()=>View,finish:()=>void){
     }
     personal.hidden=!mine.length;
     personal.textContent='我的星图 '+mine.length;
-    display(!mine.length||!!current&&loans.some(item=>item.key===current?.key));
+    let requested:Entry|undefined;
+    try{
+      const id=sessionStorage.getItem(previewKey);
+      if(id){
+        sessionStorage.removeItem(previewKey);
+        requested=mine.find(item=>item.key===id);
+      }
+    }catch{}
+    display(!requested&&(!mine.length||!!current&&loans.some(item=>item.key===current?.key)));
+    if(requested)choose(requested);
   }
   borrowed.onclick=()=>display(true);
   personal.onclick=()=>display(false);
@@ -120,5 +129,6 @@ export function gallery(root:HTMLElement,snapshot:()=>View,finish:()=>void){
     if(!room.open||e.key&&e.key!==pinKey&&!e.key.startsWith(prefix))return;
     changed();
   });
+  addEventListener('pageshow',e=>{if(e.persisted&&room.open)open()});
   return {open};
 }

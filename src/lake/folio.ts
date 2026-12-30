@@ -1,4 +1,4 @@
-import {drawings,keep,forget,capacity,sameDrawing,prefix} from './folios.mjs';
+import {drawings,keep,forget,capacity,sameDrawing,prefix,pinKey,previewKey} from './folios.mjs';
 import type {Artwork} from './pigments';
 
 type Item=ReturnType<typeof drawings>[number];
@@ -13,19 +13,24 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
   const shelf=get<HTMLElement>('#folio'),editor=get<HTMLElement>('.book');
   const back=get('#folio-back'),open=get('#open-folio'),save=get('#file-work'),manage=get('#manage');
   const info=get<HTMLElement>('#file-note'),confirm=get<HTMLElement>('#file-confirm');
+  const preview=get<HTMLAnchorElement>('#try-star');
   const cells=[...shelf.querySelectorAll<HTMLButtonElement>('.sheet')];
-  let list:Item[]=[],deleting=false,picked:Item|undefined;
+  let list:Item[]=[],deleting=false,picked:Item|undefined,pinned:string|null=null,matched:Item|undefined;
   const title=(entry:Item)=>entry.work.name||'未命名星座';
   function update(message=''){
     picked=undefined;
     confirm.hidden=true;
     const work=studio.current();
     let canRead=true;
-    try{list=drawings(localStorage)}catch{canRead=false;list=[]}
+    try{list=drawings(localStorage);pinned=localStorage.getItem(pinKey)}catch{canRead=false;list=[];pinned=null}
     if(!list.length)deleting=false;
-    const duplicate=list.some(item=>sameDrawing(item.work,work));
+    matched=list.find(item=>sameDrawing(item.work,work));
+    const duplicate=!!matched;
+    const onPlanet=matched?.key===pinned;
     save.disabled=!canRead||!work.lines.length||list.length>=capacity||duplicate;
-    save.hidden=deleting;
+    save.hidden=deleting||duplicate;
+    preview.hidden=deleting||!duplicate;
+    preview.textContent=onPlanet?'看星座 ↗':'去试挂 ↗';
     get<HTMLElement>('#folio-title small').textContent=list.length+' / '+capacity;
     manage.disabled=!list.length;
     manage.setAttribute('aria-pressed',String(deleting));
@@ -33,6 +38,7 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
     shelf.toggleAttribute('data-managing',deleting);
     for(const [i,cell] of cells.entries()){
       const entry=list[i];
+      cell.toggleAttribute('data-pinned',!!entry&&entry.key===pinned);
       cell.disabled=!entry;
       cell.querySelector('b')!.textContent=entry?title(entry):'';
       const canvas=cell.querySelector('canvas')!;
@@ -41,15 +47,20 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
         canvas.getContext('2d')!.clearRect(0,0,canvas.width,canvas.height);
         continue;
       }
-      cell.setAttribute('aria-label',(deleting?'移除':'打开')+'「'+title(entry)+'」');
+      cell.setAttribute('aria-label',(deleting?'移除':'打开')+'「'+title(entry)+'」'+(entry.key===pinned?'，挂在小宇宙':''));
       studio.miniature(canvas,entry.work);
     }
     info.textContent=message||(!canRead?'本机存储不可用，仍然可以画画和拍照。':
-      deleting?'选择要移除的星图。':duplicate?'这幅星图已经收好了。':
+      deleting?'选择要移除的星图。':onPlanet?'这幅星图正在小宇宙里。':duplicate?'去小宇宙试挂这幅星图。':
       list.length>=capacity?'星图册已满，整理后可以再存。':
       !list.length&&!work.lines.length?'先回画板画一幅星图吧。':
       list.length?'点一幅星图，回到画板。':'星图只会留在本机浏览器中。');
   }
+  preview.onclick=e=>{
+    // Only a same-tab hand-off. The address never contains the drawing id.
+    if(!matched||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    try{sessionStorage.setItem(previewKey,matched.key)}catch{}
+  };
   function leave(){
     picked=undefined;deleting=false;
     shelf.hidden=true;
@@ -75,7 +86,7 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
   save.onclick=()=>{
     try{
       const result=keep(localStorage,studio.current());
-      update(result==='saved'?'已存入本机，点星图可继续画。':result==='duplicate'?'这幅星图已经收好了。':'没有存入，请检查剩余位置。');
+      update(result==='saved'?'已存入本机，可挂到小宇宙。':result==='duplicate'?'这幅星图已经收好了。':'没有存入，请检查剩余位置。');
     }catch{update('未能保存，请检查本机存储空间。')}
     back.focus({preventScroll:true});
   };
@@ -85,7 +96,7 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
     if(!item)return;
     if(deleting){
       picked=item;
-      info.textContent='删除「'+title(item)+'」？';
+      info.textContent='删除「'+title(item)+'」？'+(item.key===pinned?'将同时从小宇宙摘下。':'');
       confirm.hidden=false;
       get('#leave-file').focus();
       return;
@@ -107,9 +118,10 @@ export function folio(dialog:HTMLDialogElement,studio:Studio){
   });
   dialog.addEventListener('close',leave);
   addEventListener('storage',e=>{
-    if(!shelf.hidden&&(!e.key||e.key.startsWith(prefix))){
+    if(!shelf.hidden&&(!e.key||e.key===pinKey||e.key.startsWith(prefix))){
       update('本机星图已更新。');
       if(!shelf.contains(document.activeElement)||document.activeElement?.matches(':disabled,[hidden]'))back.focus();
     }
   });
+  addEventListener('pageshow',e=>{if(e.persisted&&!shelf.hidden)update()});
 }

@@ -5,6 +5,7 @@ import {isUnlisted} from '../publication.mjs';
 
 // Each destination gets one pen stroke group, shared by the menu and its search hits.
 const glyphs={
+  gallery:'M12 2l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1zM2 3h4M4 1v4m15 15h4m-2-2v4',
   sky:'M3 17l5-9 7 5 5-9M6 17H2m2-2v4m9-3 2-3 3 2M18 4h4m-2-2v4M6 8h4M8 6v4',
   games:'M8 6h8q4 0 5 7t-4 4l-2-2H9l-2 2q-5 3-4-4T8 6M6 11h4m-2-2v4m7-1h.4M18 10h.4',
   map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15',
@@ -53,6 +54,7 @@ function searchHref(path:string){
     ['games/?recent','最近玩过',glyphs.recent,'继续上次 再玩一次 游玩记录'],
     ['#haven','我的小宇宙',glyphs.haven,'星球 信箱 明信片 星球照片 回信 邮票 星球明信片'],
     ['#guidebook','星球图鉴',glyphs.guide,'图鉴 收集 纪念物 勋章 徽章 旅行 奇遇 回信 星球特写'],
+    ['#star-room','星座馆',glyphs.gallery,'挂星座 换星座 借星座 摘下星座 试挂 小宇宙 我的星图 眯眼猫座 晚风帆船座 星座明信片'],
     [moonTrip.href,moonTrip.name,glyphs.moon,'拍立得 月海夜钓 钓鱼 拍晚霞 营火 布置星球 星球小屋 星灯 星花 月亮 明信片'],
     [railTrip.href,railTrip.name,glyphs.train,'小火车 铁轨 轨道 车票 太空猫 小猫 画铁轨 坐火车 星际列车 StarRail 宇宙尽头'],
     ['#backstage','云鲸出逃记',glyphs.whale,'网页的背面 放飞云鲸 鲸鱼 飞鲸 白鲸 纸角 借星灯'],

@@ -2,6 +2,7 @@ import {field,limits,count} from './starline.mjs';
 
 export const prefix='bubu:sky-drawing:v1:';
 export const pinKey='bubu:haven-drawing:v1';
+export const previewKey='bubu:star-preview:v1';
 export const capacity=6;
 function point(p){
   return Array.isArray(p)&&p.length===2&&Number.isInteger(p[0])&&Number.isInteger(p[1])&&

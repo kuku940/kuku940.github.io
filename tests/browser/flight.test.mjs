@@ -3875,3 +3875,60 @@ test('star room: no storage still allows previews and a trip to the lake',async 
   await p.waitForURL(url+'lake/#draw');
   await p.waitForSelector('#slate');
 });
+
+test('star room: the album hands off exactly the displayed work, without adding it to the URL or pinning early',async t=>{
+  const {pinKey,prefix,previewKey}=await import('../../src/lake/folios.mjs');
+  const {loans}=await import('../../src/haven/constellations.mjs');
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'lake/#draw');
+  await p.tap('#slate');
+  await p.fill('#star-name','小小夜航');
+  await p.tap('#open-folio');
+  assert.equal(await p.isVisible('#try-star'),false);
+  await p.tap('#file-work');
+  assert.equal(await p.getAttribute('#try-star','href'),'/#star-room');
+  const mine=await p.evaluate(prefix=>Object.keys(localStorage).find(k=>k.startsWith(prefix)),prefix);
+  await p.evaluate(({pinKey,loan,prefix})=>{
+    localStorage.setItem(pinKey,loan.key);
+    localStorage.setItem(prefix+'new',JSON.stringify({...loan.work,at:Date.now()+1000}));
+    window.dispatchEvent(new StorageEvent('storage',{key:pinKey}));
+  },{pinKey,loan:loans[1],prefix});
+  await p.tap('#try-star');
+  await p.waitForURL(url+'#star-room');
+  await p.waitForSelector('#exhibit .rack button');
+  const read=()=>p.evaluate(k=>localStorage.getItem(k),pinKey);
+  assert.equal(await read(),loans[1].key);
+  assert.equal(await p.evaluate(k=>sessionStorage.getItem(k),previewKey),null);
+  assert.equal(await p.innerText('#exhibit .rack [aria-pressed=true]'),'小小夜航');
+  await p.tap('#place-star');
+  await p.waitForSelector('#haven[data-starred]');
+  assert.equal(await read(),mine);
+  await p.goto(url+'lake/#draw');
+  await p.tap('#open-folio');
+  assert.equal(await p.innerText('.sheet[data-pinned] b'),'小小夜航');
+  await p.tap('.sheet[data-pinned]');
+  await p.tap('#open-folio');
+  assert.match(await p.innerText('#try-star'),/看星座/);
+  await p.tap('#manage');
+  await p.tap('.sheet[data-pinned]');
+  assert.match(await p.innerText('#file-note'),/同时从小宇宙摘下/);
+  await p.tap('#remove-file');
+  assert.equal(await read(),null);
+  assert.equal(await p.locator('.sheet:enabled').count(),1);
+});
+
+test('star room: follow a changelog link or search for an activity by its name',async t=>{
+  const p=await open(t,{viewport:{width:375,height:712},reducedMotion:'reduce'});
+  await p.goto(url+'log/');
+  await p.click('.day a[href="/#star-room"]');
+  await p.waitForSelector('#star-window');
+  await p.keyboard.press('Escape');
+  await p.waitForURL(url+'#haven');
+  await p.click('#open');
+  for(const word of ['星座馆','挂星座','眯眼猫','换星座','帆船座']){
+    await p.fill('[data-index] input',word);
+    assert.equal(await p.locator('[data-index] section a').first().getAttribute('href'),'/#star-room',word);
+  }
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('#star-room[open] #place-star');
+});
