@@ -102,9 +102,36 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
     cat.addEventListener('playing',rest);
     for(const event of ['pointerdown','keydown','pointermove','scroll'])window.addEventListener(event,rest,{passive:true});
     const connection=(navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}).connection;
+    const original='/orbits/typing.mp4';
+    const compact='/orbits/av1/typing.mp4';
+    const contentType='video/mp4; codecs="av01.0.04M.08"';
+    let source=original,checking=false;
+    // Check while the still loads. Don't trade battery life for a smaller loop.
+    async function chooseLoop(){
+      if(!navigator.mediaCapabilities?.decodingInfo||!cat.canPlayType(contentType))return;
+      checking=true;
+      try{
+        const info=await navigator.mediaCapabilities.decodingInfo({
+          type:'file',video:{contentType,width:1272,height:480,framerate:25,bitrate:402000}
+        });
+        if(!cat.src&&info.supported&&info.smooth&&info.powerEfficient)source=compact;
+      }catch{
+        // The default H.264 loop also works without a capabilities API.
+      }finally{
+        checking=false;
+        syncCat();
+      }
+    }
     cat.muted=true;
     cat.addEventListener('playing',()=>cat.classList.toggle('playing',!cat.paused));
-    cat.addEventListener('error',()=>cat.classList.remove('playing'));
+    cat.addEventListener('error',()=>{
+      cat.classList.remove('playing');
+      if(cat.getAttribute('src')!==compact)return;
+      source=original;
+      cat.removeAttribute('src');
+      cat.load();
+      syncCat();
+    });
     function syncCat(){
       const current=root.dataset.routine;
       if(current===undefined)return; // Wait for the sky station before fetching the typing loop.
@@ -133,7 +160,9 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
       }
       if(!wake.hidden)return;
       // Leave the still visible until a frame plays, including on autoplay failure.
-      if(!cat.src)cat.src='/orbits/typing.mp4';
+      // A real wake gesture can start the original immediately.
+      if(checking&&!dismissed)return;
+      if(!cat.src)cat.src=source;
       if(cat.paused&&!cat.error)cat.play().catch(()=>cat.classList.remove('playing'));
     }
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncCat()}).observe(host);
@@ -144,6 +173,7 @@ const drops=[[1282,108,1],[1330,91,.55],[1433,71,.8],[1509,103,1.1],[1243,175,.8
     window.addEventListener('pagehide',()=>{onPage=false;syncCat()});
     window.addEventListener('pageshow',()=>{onPage=true;syncCat()});
     window.addEventListener('load',()=>{loaded=true;syncCat()},{once:true});
+    chooseLoop();
     syncCat();
   }
 </script>

@@ -686,7 +686,7 @@ test('cat banner follows motion preferences and retains the original still',asyn
   const p=await open(t,{reducedMotion:'reduce'});
   await p.clock.setFixedTime(new Date(2026,11,27,10));
   const loops=[];
-  p.on('request',r=>{if(r.url().includes('/orbits/typing.'))loops.push(r.url())});
+  p.on('request',r=>{if(r.url().endsWith('/typing.mp4'))loops.push(r.url())});
   const still=()=>p.waitForFunction(()=>{
     const img=document.querySelector('.scene-art img');
     const video=document.querySelector('.scene-art video');
@@ -753,7 +753,7 @@ test('data saving skips animation and media errors leave the original cover usab
   const p=await open(t,{reducedMotion:'no-preference'});
   await p.clock.setFixedTime(new Date(2026,11,27,10));
   const requests=[];
-  p.on('request',r=>{if(r.url().includes('/orbits/typing.'))requests.push(r.url())});
+  p.on('request',r=>{if(r.url().endsWith('/typing.mp4'))requests.push(r.url())});
   await p.addInitScript(()=>{
     if(location.search==='?save')Object.defineProperty(navigator,'connection',{value:{saveData:true}});
   });
@@ -2796,5 +2796,36 @@ test('the home preload, banner and article thumbnail use one cover per screen si
     assert.deepEqual(info.preloaded,[info.src]);
     assert.deepEqual(covers,[info.src]);
     assert.ok(width<=720?info.width>=1200&&info.width<=1500:info.width===2041);
+  }
+});
+
+test('the cat falls back once on a broken compact clip and skips it on inefficient decoders',async t=>{
+  const p=await open(t);
+  await p.clock.setFixedTime(new Date(2026,11,27,10));
+  await p.addInitScript(()=>{
+    const native=HTMLMediaElement.prototype.canPlayType;
+    HTMLMediaElement.prototype.canPlayType=function(type){
+      return type.includes('av01')?'probably':native.call(this,type);
+    };
+    Object.defineProperty(navigator,'mediaCapabilities',{value:{
+      decodingInfo:async()=>{
+        if(location.search==='?missing')throw Error('unavailable');
+        return {supported:true,smooth:true,powerEfficient:location.search==='?compact'};
+      }
+    }});
+  });
+  const videos=[];
+  await p.route('**/typing.mp4',r=>{
+    const path=new URL(r.request().url()).pathname;
+    videos.push(path);
+    return path.includes('/av1/')?r.abort():r.continue();
+  });
+  for(const variant of ['?compact','?battery','?missing']){
+    videos.length=0;
+    await p.goto(url+variant);
+    await p.waitForFunction(()=>document.querySelector('.scene-art video').currentTime>0);
+    await p.waitForSelector('video.playing');
+    assert.equal(videos.filter(path=>path.includes('/av1/')).length,variant==='?compact'?1:0);
+    assert.equal(videos.at(-1),'/orbits/typing.mp4');
   }
 });
