@@ -67,6 +67,8 @@ import {RotateCcw,PencilLine,ArrowRight} from '@lucide/astro';
   strong{font:800 clamp(19px,4vw,27px)/1.5 system-ui;letter-spacing:.08em;text-shadow:0 2px 12px #061334}
   #untie span,#take-gift{color:#192046;background:#ffdb70;box-shadow:0 3px #e7873c;display:flex;align-items:center;gap:11px}
   #untie span{margin-top:22px;font-size:17px;min-height:48px;border-radius:50px;padding:0 25px}
+  #take-gift[aria-busy]{cursor:progress}
+  #take-gift[aria-busy] :global(svg){opacity:.4}
   #skip-letter{font-size:14px;text-shadow:0 2px 8px #061334}
   #unsealed{align-self:end;width:min(92%,550px);margin-bottom:max(5dvh,env(safe-area-inset-bottom));gap:16px}
   #sky-words{margin:0;text-align:center;font:700 clamp(16px,2vw,21px)/1.6 system-ui;overflow-wrap:anywhere;text-wrap:balance;

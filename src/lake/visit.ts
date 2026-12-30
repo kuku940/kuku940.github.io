@@ -94,6 +94,8 @@ function launch(c:CanvasRenderingContext2D){
     canvas.inert=false;
   }
   function leave(){
+    delivery++;
+    warning.hidden=true;
     closeGift();
     history.replaceState(history.state,'','#dome');
     action.focus({preventScroll:true});
@@ -115,7 +117,7 @@ function launch(c:CanvasRenderingContext2D){
             sync();
           },
           leave,
-          edit:work=>{leave();openDrawing(work)}
+          edit:work=>openDrawing(work)
         })){
           canvas.inert=true;
           drag=null;travel=null;x=-1;
@@ -155,8 +157,12 @@ function launch(c:CanvasRenderingContext2D){
   action.onclick=activate;
   starmaker.onclick=()=>openDrawing();
   async function openDrawing(gift?:Artwork){
-    if(covered()||starmaker.hasAttribute('aria-busy'))return;
-    starmaker.setAttribute('aria-busy','true');
+    if(covered()||document.querySelector('#take-gift[aria-busy],#starmaker[aria-busy]'))return;
+    const request=delivery,hash=location.hash;
+    const stale=()=>request!==delivery||hash!==location.hash||covered();
+    const trigger=gift?parcel.querySelector<HTMLButtonElement>('#take-gift')!:starmaker;
+    trigger.setAttribute('aria-busy','true');
+    warning.hidden=true;
     try{
       if(!showDrawing){
         const {observatory:desk}=await import('./observatory');
@@ -166,17 +172,20 @@ function launch(c:CanvasRenderingContext2D){
           history.replaceState(history.state,'','#dome');
         });
       }
-      if(covered())return;
+      // A gift remains open and shareable until the editor actually loads.
+      if(stale())return;
       hung='';drag=null;note.textContent='';
       warning.hidden=true;
       showDrawing(gift);
-      sync();
+      if(gift)leave();
+      else sync();
     }catch{
+      if(request!==delivery||hash!==location.hash)return;
       if(observatory.open)observatory.close();
-      warning.textContent='画室没能打开，请稍后再试。';
+      warning.textContent=gift?'画室暂时没打开。来信还在，联网后可刷新重试。':'画室没能打开，请稍后再试。';
       warning.hidden=false;
     }finally{
-      starmaker.removeAttribute('aria-busy');
+      trigger.removeAttribute('aria-busy');
     }
   };
   observatory.addEventListener('close',()=>{

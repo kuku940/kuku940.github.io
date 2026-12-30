@@ -3668,3 +3668,48 @@ test('lake gift: denial, message edits and slow clipboard results leave the curr
   await p.click('#gift-back');
   assert.equal(await p.innerText('#balance'),'1 / 72');
 });
+
+test('lake gift: editor load failure keeps the letter, message, controls and original link',async t=>{
+  const {wrapSky}=await import('../../src/lake/gift.mjs');
+  const p=await open(t,{reducedMotion:'reduce'});
+  const link=url+'lake/'+wrapSky({name:'星芒',ink:2,lines:[[[0,0]]]},'还在这里。');
+  await p.route('**/observatory.*.js',r=>r.abort());
+  await p.goto(link);
+  await p.click('#untie');
+  await p.click('#take-gift');
+  await p.waitForSelector('#camera-warning');
+  assert.equal(p.url(),link);
+  assert.equal(await p.isVisible('#unsealed'),true);
+  assert.equal(await p.getAttribute('#take-gift','aria-busy'),null);
+  assert.equal(await p.innerText('#sky-words'),'还在这里。');
+  await p.click('#shutter');
+  await p.waitForSelector('#studio[open]');
+  await p.keyboard.press('Escape');
+  await p.click('#see-lake');
+  await p.waitForURL(url+'lake/#dome');
+  assert.ok(await p.isVisible('.guide'));
+});
+
+test('lake gift: leaving a pending import cannot open the editor later',async t=>{
+  const {wrapSky}=await import('../../src/lake/gift.mjs');
+  const p=await open(t,{reducedMotion:'reduce'});
+  const link=url+'lake/'+wrapSky({name:'星芒',ink:1,lines:[[[0,0]]]});
+  let done;
+  const hold=new Promise(resolve=>{done=resolve});
+  await p.route('**/observatory.*.js',async r=>{await hold;await r.continue()});
+  await p.goto(link);
+  await p.click('#untie');
+  const request=p.waitForRequest('**/observatory.*.js');
+  await p.click('#take-gift');
+  await request;
+  try{
+    assert.equal(await p.getAttribute('#take-gift','aria-busy'),'true');
+    await p.keyboard.press('Escape');
+    await p.waitForURL(url+'lake/#dome');
+  }finally{done()}
+  await p.waitForFunction(()=>!document.querySelector('#take-gift').hasAttribute('aria-busy'));
+  assert.ok(await p.isHidden('#observatory'));
+  await p.click('#starmaker');
+  await p.waitForSelector('#slate');
+  assert.equal(await p.innerText('#balance'),'0 / 72');
+});
