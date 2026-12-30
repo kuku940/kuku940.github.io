@@ -4542,3 +4542,83 @@ test('sky toys: toolbar targets and galaxy tilt survive compact immersive mode',
     await p.tap('#wide');
   }
 });
+
+test('light show: pick an act, scrub, hide the interface, turn and photograph a paused frame',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'lights/');
+  await p.waitForSelector('#stage:visible');
+  assert.ok(await p.isVisible('#toggle[data-paused]'));
+  assert.ok(!await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('lights.webp'))));
+  await p.tap('[data-cue="2"]');
+  assert.equal(await p.inputValue('#desk input'),'20');
+  await p.focus('#desk input');
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await p.inputValue('#desk input'),'20.1');
+  const scene=()=>p.locator('#stage').evaluate(c=>c.toDataURL('image/png'));
+  const original=await scene();
+  await p.mouse.move(80,250);
+  await p.mouse.down();
+  await p.mouse.move(230,210,{steps:5});
+  await p.mouse.up();
+  assert.ok(await scene()!==original);
+  await p.tap('#stage');
+  assert.ok(!await p.isVisible('#desk'));
+  await p.keyboard.press('Escape');
+  assert.ok(await p.isVisible('#desk'));
+  const [photo]=await Promise.all([p.waitForEvent('download'),p.tap('#camera')]);
+  assert.equal(photo.suggestedFilename(),'云鲸灯光秀-太空猫招手.png');
+  const {width,height}=await sharp(await photo.path()).metadata();
+  assert.deepEqual([width,height],[887,1920]);
+  await p.tap('#front');
+  assert.ok(await scene()===original);
+  await p.tap('#toggle');
+  await p.waitForFunction(()=>Number(document.querySelector('#desk input').value)>20.3);
+  await p.keyboard.press('p');
+  assert.ok(await p.isVisible('#toggle[data-paused]'));
+  await p.keyboard.press('4');
+  assert.equal(await p.inputValue('#desk input'),'30');
+});
+
+test('light show: an unavailable renderer leaves the poster and an exit, failed export can be retried',async t=>{
+  for(const script of [false,true]){
+    const p=await open(t,{javaScriptEnabled:script});
+    if(script)await p.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null});
+    await p.goto(url+'lights/');
+    assert.ok(await p.isVisible('#fallback'));
+    assert.ok(await p.isHidden('#desk'));
+    assert.match(await p.locator('main').evaluate(el=>getComputedStyle(el).backgroundImage),/lights\.webp/);
+    assert.equal(await p.getAttribute('header a','href'),'/games/#wheel');
+  }
+  const p=await open(t);
+  await p.addInitScript(()=>{
+    localStorage.setItem('bubu-motion','off');
+    const encode=HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob=function(callback){
+      HTMLCanvasElement.prototype.toBlob=encode;
+      callback(null);
+    };
+  });
+  await p.goto(url+'lights/');
+  await p.waitForSelector('#toggle[data-paused]');
+  await p.click('#camera');
+  assert.match(await p.innerText('#notice'),/重试/);
+  await Promise.all([p.waitForEvent('download'),p.click('#camera')]);
+});
+
+test('light show: all four cues fit above a short screen edge and the system setting stops a running show',async t=>{
+  const p=await open(t,{viewport:{width:844,height:390},reducedMotion:'no-preference'});
+  await p.goto(url+'lights/');
+  await p.waitForFunction(()=>Number(document.querySelector('#desk input').value)>.1);
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.waitForSelector('#toggle[data-paused]');
+  for(const [width,height] of [[280,320],[315,390],[395,424],[568,320],[390,844],[768,1024],[1440,900]]){
+    await p.setViewportSize({width,height});
+    const ok=await p.evaluate(()=>[...document.querySelectorAll('button,a,input')].every(el=>{
+      if(el.hidden||!el.offsetWidth)return true;
+      const d=el.getBoundingClientRect();
+      return Math.min(d.width,d.height)>=43.99&&d.left>=0&&d.right<=innerWidth&&
+        el.contains(document.elementFromPoint(d.x+d.width/2,d.y+d.height/2));
+    }));
+    assert.ok(ok,String(width));
+  }
+});
