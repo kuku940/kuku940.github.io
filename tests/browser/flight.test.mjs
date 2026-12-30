@@ -4806,3 +4806,19 @@ test('light show: an invalid fragment leaves the regular performance intact',asy
   assert.ok(await p.isHidden('#invited'));
   assert.equal(await p.locator('#loan button').count(),3);
 });
+
+test('reader: the outline matches breakpoints before external modules arrive and still works without JavaScript',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.route('**/*.js',r=>r.abort());
+  for(const width of [320,390,1049,1050,1366]){
+    await p.setViewportSize({width,height:844});
+    await p.goto(url+'2026/12/12/relaunch/');
+    const toc=p.locator('.reader aside details').first();
+    assert.equal(await toc.evaluate(el=>el.open),width>=1050);
+    if(width<1050)await toc.locator('summary').click();
+    assert.ok(await toc.locator('a').first().isVisible());
+  }
+  const plain=await open(t,{javaScriptEnabled:false,viewport:{width:320,height:640}});
+  await plain.goto(url+'2026/12/12/relaunch/');
+  assert.ok(await plain.locator('.reader aside details a').first().isVisible());
+});
