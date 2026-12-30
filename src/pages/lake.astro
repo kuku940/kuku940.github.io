@@ -1,0 +1,84 @@
+---
+import {ArrowLeft, Pause, Play, TentTree, Telescope, Sailboat, MoveHorizontal} from '@lucide/astro';
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+    <meta name="theme-color" content="#081333"/>
+    <meta property="og:title" content="星湖观景台 · 不卜"/>
+    <meta property="og:image" content={new URL('/orbits/lake.jpg',Astro.site)}/>
+    <meta property="og:image:alt" content="小猫坐在星湖边。远处是雪山，湖水里倒映着山村的灯光。"/>
+    <meta property="og:url" content={new URL('/lake/',Astro.site)}/>
+    <title>星湖观景台 | 不卜</title>
+    <meta name="description" content="在星湖边坐一会儿。拖动画面，从观星台走到营地，再去灯塔等一场流星雨。"/>
+    <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
+    <link rel="canonical" href={new URL('/lake/',Astro.site)}/>
+  </head>
+  <body>
+    <main>
+      <canvas id="lake" tabindex="0" aria-label="星湖全景。拖动或按左右方向键漫游。"></canvas>
+      <header>
+        <a href="/"><ArrowLeft size={19}/>首页</a>
+        <h1>星湖观景台</h1>
+        <button id="motion" aria-label="暂停动效" hidden><Pause size={18} fill="currentColor"/><Play size={18} fill="currentColor"/></button>
+      </header>
+      <div class="guide" hidden>
+        <p><MoveHorizontal size={16}/>左右拖动，沿湖漫游</p>
+        <nav aria-label="湖畔取景点">
+          <button data-view="dome"><Telescope/>观星台</button>
+          <button data-view="camp" aria-pressed="true"><TentTree/>篝火营地</button>
+          <button data-view="beacon"><Sailboat/>灯塔湾</button>
+        </nav>
+      </div>
+      <p id="lake-fallback" hidden>暂时无法绘制全景，先看看湖边的夜色吧。</p>
+      <noscript>打开浏览器脚本，和小猫一起沿湖漫游。</noscript>
+    </main>
+    <script>
+      import '../lake/visit';
+    </script>
+  </body>
+</html>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#081332;color:#fff9d9;font:600 15px/1.35 system-ui,sans-serif}
+  main{position:relative;overflow:hidden;height:100dvh;isolation:isolate;background:linear-gradient(#081333,#2368a9 50%,#081332)}
+  main:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#02082499,transparent 20%,transparent 75%,#020924dc);z-index:-1}
+  canvas{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-2;cursor:grab;touch-action:none}
+  canvas:active{cursor:grabbing}
+  [hidden]{display:none!important}
+  a,button{display:inline-flex;gap:7px;align-items:center;justify-content:center;font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:none;border-radius:60px;padding:0 16px;min-height:46px;min-width:46px;background:none;-webkit-tap-highlight-color:transparent}
+  button:focus-visible,a:focus-visible{outline:3px solid #86f8ff;outline-offset:2px}
+  canvas:focus-visible{outline:2px solid #ffdd88;outline-offset:-2px}
+  header{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;padding:max(19px,env(safe-area-inset-top)) max(4%,env(safe-area-inset-left)) 0}
+  h1{margin:0;font-size:clamp(18px,2vw,26px);text-shadow:0 2px 6px #13103b;letter-spacing:.1em}
+  header a,#motion,nav{background:#0a164ace;border:1px solid #e5e5ff66;box-shadow:0 3px 14px #050c3029}
+  header a{justify-self:start}
+  #motion{justify-self:end;padding:0}
+  #motion:not([data-still]) :global(svg:last-child),#motion[data-still] :global(svg:first-child){display:none}
+  .guide,noscript,#lake-fallback{position:absolute;bottom:max(3.2%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:98%;display:grid;justify-items:center;gap:12px;white-space:nowrap}
+  .guide p{margin:0;display:flex;align-items:center;gap:6px;text-shadow:0 2px 4px #020a2c;font-size:14px}
+  nav{display:flex;align-items:center;gap:4px;border-radius:60px;padding:5px}
+  nav button{min-height:45px;padding-inline:22px}
+  nav :global(svg){width:20px;height:20px}
+  nav [aria-pressed=true]{background:#ffda62;color:#141940}
+  @media(hover:hover){nav button:not([aria-pressed=true]):hover,header a:hover,#motion:hover{background:#314568}}
+  @media(max-width:500px),(max-height:480px){
+    body{font-size:14px}
+    header{padding-top:max(10px,env(safe-area-inset-top))}
+    header a{padding:0 10px}
+    nav{padding:3px;gap:1px}
+    nav button{padding-inline:11px;gap:5px}
+    .guide{gap:7px}
+    .guide p{font-size:12px}
+  }
+  @media(max-width:354px){nav button{padding-inline:9px}nav :global(svg){width:17px}}
+  main:has(#lake-fallback:not([hidden])){background:url('/orbits/lake.jpg') center/cover}
+  noscript,#lake-fallback{font-size:14px;white-space:normal;width:86%;text-align:center}
+  @media(scripting:none){main{background:url('/orbits/lake.jpg') center/cover}#lake{display:none}}
+  @media(max-height:705px){.guide p{display:none}}
+  @media(max-height:540px) and (min-aspect-ratio:4/3){.guide{bottom:4px;left:max(env(safe-area-inset-left),12px);transform:none}
+    nav button{min-height:44px;padding-inline:13px}
+    nav :global(svg){display:none}}
+</style>

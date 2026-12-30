@@ -1,6 +1,6 @@
 ---
 import Ink from './Ink.astro';
-import {Sparkles,ArrowUp} from '@lucide/astro';
+import {Sparkles,ArrowUp,Telescope} from '@lucide/astro';
 const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],[384,203,.6],[408,211,.8],[455,216,.46],[521,230,.81],[553,223,.6],[592,224,1],[629,221,.47],[918,218,.48],[960,210,.95],[1001,212,1.1],[1036,191,.56],[1082,206,.82],[1256,209,.68],[1321,183,.84],[1397,195,1.25],[1437,190,.9]];
 ---
 <div class="shore">
@@ -162,6 +162,7 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
   </svg>
   <div class="wrap horizon-links">
     <a class="sky-badge" href="/#haven" aria-label="去我的小宇宙看今日天象"><Sparkles size={16}/><b>我的小宇宙</b></a>
+    <a class="lake-door" href="/lake/" aria-label="去星湖观景台"><Telescope size={17}/>去星湖</a>
     <a href="#top" class="up" aria-label="回到顶部" title="回到顶部"><ArrowUp size={19} stroke-width={3}/></a>
   </div>
 </div>
@@ -203,6 +204,9 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
   .horizon-links a:hover{transform:translateY(-2px)}
   .sky-badge{padding:0 14px;gap:6px;font-size:14px;transform:rotate(-3deg)}
   .sky-badge svg{fill:var(--gold)}
+  .horizon-links .lake-door{margin-left:auto;margin-right:12px;gap:6px;padding:0 14px;background:#182958;border-color:#111e43;color:#fff5ce;font-size:14px;transform:rotate(2deg)}
+  .lake-door svg{color:#ffdf71}
+  .horizon-links a{display:inline-flex;align-items:center}
   .horizon-links .up{width:39px;color:#111e43;background:var(--pop);border-color:#111e43;box-shadow:0 2px #111e43}
   @media(max-width:680px){
     .shore{height:152px}
@@ -211,6 +215,7 @@ const pines=[[5,185,1.04],[39,196,1.21],[99,180,.8],[160,192,.45],[214,203,.36],
     .horizon-links a{height:33px}
     .sky-badge{font-size:12px;padding:0 9px;gap:4px}
     .horizon-links .up{width:33px}
+    .horizon-links .lake-door{font-size:12px;padding-inline:9px;margin-right:8px;gap:4px}
   }
   @media(max-width:355px){.whale{transform:translate(625px,108px) scale(.65)}}
   @media(prefers-reduced-motion:no-preference){

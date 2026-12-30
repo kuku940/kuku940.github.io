@@ -1,0 +1,134 @@
+import {camera,draw,landscape} from './view';
+import {span} from './brush';
+
+const canvas=document.querySelector<HTMLCanvasElement>('#lake')!;
+const guide=document.querySelector<HTMLElement>('.guide')!;
+const motion=document.querySelector<HTMLButtonElement>('#motion')!;
+const buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view]'));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+
+function launch(c:CanvasRenderingContext2D){
+  const layers=landscape();
+  let x=0,t=0,last=0,frame=0,paused=false,selected=-1;
+  let ready=false;
+  let travel:{from:number,to:number,start:number,ms:number}|null=null;
+  let drag:{id:number,x:number,origin:number}|null=null;
+  const limit=(n:number)=>Math.max(-1,Math.min(1,n));
+  function render(){
+    draw(c,layers,x,t);
+    const next=Math.round(x+1);
+    if(selected!==next){
+      selected=next;
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+    }
+  }
+  function step(now:number){
+    frame=0;
+    if(document.hidden)return;
+    const moving=!!travel;
+    if(travel){
+      const p=Math.min(1,Math.max(0,(now-travel.start)/travel.ms));
+      x=travel.from+(travel.to-travel.from)*p*p*(3-2*p);
+      if(p>=1)travel=null;
+    }
+    if(moving||paused||now-last>=1000/30-1){
+      if(!paused)t+=Math.min(.08,(now-last)/1000);
+      last=now;
+      render();
+    }
+    if(!paused||travel)frame=requestAnimationFrame(step);
+  }
+  function sync(){
+    cancelAnimationFrame(frame);
+    frame=0;
+    if(!ready||document.hidden)return;
+    motion.toggleAttribute('data-still',paused);
+    motion.setAttribute('aria-label',paused?'播放动效':'暂停动效');
+    last=performance.now();
+    render();
+    if(!paused||travel)frame=requestAnimationFrame(step);
+  }
+  function resize(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    const d=Math.min(devicePixelRatio,2,Math.sqrt(2300000/(w*h)));
+    const nextW=Math.round(w*d),nextH=Math.round(h*d);
+    if(ready&&nextW===canvas.width&&nextH===canvas.height)return;
+    ready=true;
+    canvas.width=nextW;canvas.height=nextH;
+    sync();
+  }
+  function go(value:number){
+    drag=null;
+    const to=limit(value);
+    if(paused||reduced.matches||Math.abs(to-x)<.001){
+      x=to;travel=null;
+    }else travel={from:x,to,start:performance.now(),ms:420+Math.abs(to-x)*450};
+    sync();
+  }
+  function load(){
+    const id=location.hash.slice(1);
+    const index=buttons.findIndex(b=>b.dataset.view===id);
+    x=index<0?0:index-1;
+    travel=null;sync();
+  }
+  function preference(){
+    paused=reduced.matches;
+    try{paused=paused||localStorage.getItem('bubu-motion')==='off'}catch{}
+    if(paused&&travel){x=travel.to;travel=null}
+    sync();
+  }
+  function choose(index:number){
+    history.replaceState(history.state,'','#'+buttons[index].dataset.view);
+    go(index-1);
+  }
+  for(const [i,b] of buttons.entries())b.onclick=()=>choose(i);
+  motion.onclick=()=>{
+    paused=!paused;
+    if(paused&&travel){x=travel.to;travel=null}
+    sync();
+  };
+  canvas.onpointerdown=e=>{
+    if(drag||e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    travel=null;drag={id:e.pointerId,x:e.clientX,origin:x};
+  };
+  canvas.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const visible=camera(canvas.clientWidth,canvas.clientHeight,x);
+    x=limit(drag.origin+(drag.x-e.clientX)/(span*visible.scale));
+    if(!frame)frame=requestAnimationFrame(step);
+  };
+  canvas.onlostpointercapture=e=>{
+    if(drag?.id!==e.pointerId)return;
+    drag=null;
+    history.replaceState(history.state,'','#'+buttons[Math.round(x+1)].dataset.view);
+    render();
+  };
+  window.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    const keys={ArrowLeft:Math.ceil(x+.999)-1,ArrowRight:Math.floor(x+1.001)+1,Home:0,End:2};
+    if(!Object.hasOwn(keys,e.key))return;
+    e.preventDefault();
+    const index=Math.min(2,Math.max(0,keys[e.key as keyof typeof keys]));
+    choose(index);
+    if(buttons.includes(e.target as HTMLButtonElement))buttons[index].focus();
+  });
+  addEventListener('hashchange',load);
+  addEventListener('pageshow',e=>{if(e.persisted)sync()});
+  addEventListener('pagehide',()=>{cancelAnimationFrame(frame);frame=0});
+  addEventListener('storage',e=>{if(e.key==='bubu-motion'||!e.key)preference()});
+  document.addEventListener('visibilitychange',sync);
+  reduced.addEventListener('change',preference);
+  new ResizeObserver(resize).observe(canvas);
+  guide.hidden=motion.hidden=false;
+  preference();load();resize();
+}
+const context=canvas.getContext('2d',{alpha:false});
+try{
+  if(!context)throw Error('canvas unavailable');
+  launch(context);
+}catch{
+  document.querySelector<HTMLElement>('#lake-fallback')!.hidden=false;
+  canvas.hidden=true;
+}

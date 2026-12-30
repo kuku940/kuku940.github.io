@@ -2581,3 +2581,71 @@ test('arcade: balanced rows, an uncollected screening and useful empty shelves',
   await q.click('#empty button');
   assert.equal(await q.locator('#by-mood .row:visible').count(),9);
 });
+
+test('lake lookout: campsite entrance, three viewpoints, drag, paused frames and small screens',async t=>{
+  const p=await open(t,{viewport:{width:320,height:640},reducedMotion:'reduce'});
+  const loaded=[];
+  p.on('request',r=>{if(r.url().includes('/orbits/lake.jpg')||/\/lake\..*\.js/.test(r.url()))loaded.push(r.url())});
+  await p.goto(url);
+  const doors=p.locator('.horizon-links a');
+  assert.equal(await doors.count(),3);
+  for(const door of await doors.all())await door.click({trial:true});
+  assert.deepEqual(loaded,[]);
+  await p.click('.lake-door');
+  await p.waitForURL(url+'lake/');
+  await p.waitForSelector('#motion[data-still]');
+  const view=p.locator('#lake');
+  const sample=()=>view.evaluate(c=>{
+    const ctx=c.getContext('2d');
+    // Sample a grid instead of copying full resolution PNGs between processes.
+    const colors=[];
+    for(let y=1;y<10;y++)for(let x=1;x<10;x++)
+      colors.push(...ctx.getImageData(c.width*x/10,c.height*y/10,1,1).data.slice(0,3));
+    return colors;
+  });
+  const camp=await sample();
+  assert.ok(Math.max(...camp)-Math.min(...camp)>100);
+  await view.press('ArrowLeft');
+  assert.equal(await p.getAttribute('[data-view=dome]','aria-pressed'),'true');
+  const dome=await sample();
+  assert.notDeepEqual(dome,camp);
+  await view.press('End');
+  await p.waitForURL(url+'lake/#beacon');
+  assert.notDeepEqual(await sample(),dome);
+  await p.reload();
+  await p.waitForSelector('[data-view=beacon][aria-pressed=true]');
+  await p.click('[data-view=camp]');
+  // A freshly rasterized gradient can round a color channel up or down.
+  const change=colors=>colors.reduce((sum,value,i)=>sum+Math.abs(value-camp[i]),0)/camp.length;
+  assert.ok(change(await sample())<1,'reload keeps the same landscape');
+  await p.mouse.move(264,245);
+  await p.mouse.down();
+  await p.mouse.move(47,254,{steps:6});
+  await p.mouse.up();
+  assert.ok(change(await sample())>5,'dragging moves the panorama');
+  await p.click('#motion');
+  await p.waitForSelector('#motion:not([data-still])');
+  await p.click('#motion');
+  const still=await sample();
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.deepEqual(await sample(),still);
+  for(const [width,height] of [[320,568],[568,320],[844,390],[1440,900],[1840,720]]){
+    await p.setViewportSize({width,height});
+    const fits=await p.evaluate(()=>[...document.querySelectorAll('a,button')].filter(el=>el.offsetWidth).every(el=>{
+      const b=el.getBoundingClientRect();
+      return b.width>=44&&b.height>=44&&b.x>=0&&b.y>=0&&b.right<=innerWidth+.5&&b.bottom<=innerHeight+.5;
+    }));
+    assert.ok(fits,String(width));
+  }
+});
+
+test('lake lookout: static panorama remains available without scripting or canvas',async t=>{
+  for(const js of [false,true]){
+    const p=await open(t,{javaScriptEnabled:js});
+    if(js)await p.addInitScript(()=>HTMLCanvasElement.prototype.getContext=()=>null);
+    await p.goto(url+'lake/');
+    assert.equal(await p.locator('.guide:visible,#motion:visible').count(),0);
+    assert.match(await p.locator('main').evaluate(m=>getComputedStyle(m).backgroundImage),/lake\.jpg/);
+    assert.equal(await p.getAttribute('header a','href'),'/');
+  }
+});
