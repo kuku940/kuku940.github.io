@@ -26,7 +26,7 @@ function pick(next:number,distance:number){
   destination.href=car.href;
   destination.querySelector('strong')!.textContent=car.textContent;
   panel.querySelector('span')!.textContent=car.dataset.hint!;
-  const move=!prefersStill.matches&&document.documentElement.dataset.motion!=='off'&&typeof rim.animate==='function';
+  const move=distance!==0&&!prefersStill.matches&&document.documentElement.dataset.motion!=='off'&&typeof rim.animate==='function';
   // Mirror the very same angular velocity about each suspension point.
   // Record the resting position first. Interruption always lands on a stop.
   for(const part of [rim,...cars]){
@@ -38,6 +38,23 @@ function pick(next:number,distance:number){
     }));
   }
 }
+// Keep the itinerary on this history entry. Browsers may recreate the
+// entire document on Back, especially after a memory-intensive destination.
+function remember(e:MouseEvent){
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  try{history.replaceState({...history.state,nightWheel:{current,choices}},'')}catch{}
+}
+function restore(){
+  const saved=history.state?.nightWheel;
+  const valid=(n:number)=>Number.isInteger(n)&&n>=0&&n<size;
+  if(!saved||!valid(saved.current)||!Array.isArray(saved.choices)||
+    saved.choices.length>=size||!saved.choices.every(valid)||
+    new Set(saved.choices).size!==saved.choices.length)return;
+  choices=saved.choices;
+  pick(saved.current,0);
+}
+destination.addEventListener('click',remember);
+restore();
 button.onclick=()=>{
   if(!choices.length)choices=cars.map((_,i)=>i).filter(i=>i!==current);
   const next=choices[Math.floor(Math.random()*choices.length)];
@@ -60,6 +77,7 @@ cars.forEach((a,i)=>{
     cars[(i+step+size)%size].focus();
   };
   a.onfocus=land;
+  a.addEventListener('click',remember);
 });
 prefersStill.addEventListener('change',land);
 new MutationObserver(land).observe(document.documentElement,{attributeFilter:['data-motion']});

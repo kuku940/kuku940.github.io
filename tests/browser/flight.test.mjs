@@ -4498,3 +4498,22 @@ test('night wheel: aligned cabins and interruption when switching off animations
     assert.ok(hits,'night wheel targets at '+width);
   }
 });
+
+
+test('night wheel: return to the same stop after a document reload without changing other tours',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url+'map/#wheel');
+  await p.waitForSelector('#wheel button');
+  await p.press('#wheel button','ArrowLeft');
+  await p.click('#recommend a');
+  await p.waitForSelector('#glass');
+  await p.goBack();
+  await p.reload();
+  await p.waitForSelector('#wheel button');
+  assert.equal(await p.getAttribute('.rim [data-picked]','href'),'/crystal/');
+  assert.deepEqual(await p.evaluate(()=>history.state.nightWheel.choices),[1,2,3,4]);
+  assert.equal(await p.innerText('#tally'),'0');
+  await p.goto(url+'games/#wheel');
+  await p.waitForSelector('#wheel button');
+  assert.equal(await p.getAttribute('.rim [data-picked]','href'),'/voyage/');
+});
