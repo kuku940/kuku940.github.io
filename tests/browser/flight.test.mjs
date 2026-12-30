@@ -3943,17 +3943,21 @@ test('homepage controls: room for touch targets with a pending reply, the sky di
   await p.waitForSelector('#post-alert');
   await p.tap('#look-up');
   await p.waitForSelector('#live-sky');
-  for(const width of [280,320,360,390,430,568,768,960,1280]){
-    await p.setViewportSize({width,height:1900});
-    const miss=await p.evaluate(()=>{
-      const items=document.querySelectorAll('.forecast button,.latest .section a,.souvenirs-bar>*,#return-trip a,.vista button,.actions a,#articles .bookmark');
-      return [...items].filter(el=>{
-        const {width:w,height:h,x,y}=el.getBoundingClientRect();
-        if(!w||!h)return false;
-        return w<44||h<44||!el.contains(document.elementFromPoint(x+w/2,y+h/2));
-      }).map(el=>el.id||el.className||el.innerText);
-    });
-    assert.deepEqual(miss,[],width+'px');
+  // Also exercise platforms where fallback CJK glyphs advance less than an em.
+  for(const compact of [false,true]){
+    if(compact)await p.addStyleTag({content:'#articles .bookmark span,#open-guidebook,#open-guidebook b{letter-spacing:-.35em}'});
+    for(const width of [280,320,360,390,430,568,768,960,1280]){
+      await p.setViewportSize({width,height:1900});
+      const miss=await p.evaluate(()=>{
+        const items=document.querySelectorAll('.forecast button,.latest .section a,.souvenirs-bar>*,#return-trip a,.vista button,.actions a,#articles .bookmark');
+        return [...items].filter(el=>{
+          const {width:w,height:h,x,y}=el.getBoundingClientRect();
+          if(!w||!h)return false;
+          return w<44||h<44||!el.contains(document.elementFromPoint(x+w/2,y+h/2));
+        }).map(el=>el.id||el.className||el.innerText);
+      });
+      assert.deepEqual(miss,[],width+'px');
+    }
   }
   await p.tap('#live-sky');
   assert.equal(await p.locator('#look-up').evaluate(el=>el===document.activeElement),true);
