@@ -1,5 +1,6 @@
 ---
 import Layout from '../../Layout.astro';
+import NeonTrip from '../../assets/NeonTrip.astro';
 import Bookmark from '../../Bookmark.astro';
 import Discussion from '../../Discussion.astro';
 import { posts } from '../../posts';
@@ -29,14 +30,16 @@ const versions=releases[game.href as keyof typeof releases] ?? [];
         <button id="quit" aria-label="退出游戏" title="退出游戏"><X size={21}/></button>
       </div>
     </div>
+    {neon&&<p id="neon-exit" role="status" hidden>已在本机暂存。下次进入游戏，选择「继续上局」即可接着开。</p>}
     <div class="game-tools">
       <Bookmark href={game.href}/>
       {neon&&<a href={game.href+'#daily'} id="daily"><CalendarDays size={17}/>每日挑战</a>}
       {neon&&<a href={game.href} download="霓虹超车.html"><Download size={17}/>离线版</a>}
-      <button id="poster"><Share2 size={17}/>分享海报</button>
+      <button id="poster" aria-haspopup={neon?'dialog':undefined}><Share2 size={17}/>{neon?'旅程海报':'分享海报'}</button>
       <a href={game.href} target="_blank" rel="noopener" title="独立打开" aria-label="独立打开"><ExternalLink size={18}/></a>
     </div>
     <p>{game.description}</p>
+    {neon&&<NeonTrip href={game.href}/>}
     {neon&&<section id="records">
       <h2><Trophy size={20}/>本机战绩</h2>
       <div class="scores">{Object.entries({record:'最高分',coins:'金币',bestCombo:'最高连击',runs:'完赛',bosses:'击败首领'}).map(([key,title])=>
@@ -76,6 +79,12 @@ h1 { font-size:32px;margin:14px 0 20px }
 #controls strong { flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
 #controls button:hover { color:#ffdc36 }
 #stage.running { position:fixed;inset:0;width:100%;height:100dvh;z-index:20;aspect-ratio:auto;grid-template-rows:40px 1fr }
+#stage.neon.running { box-sizing:border-box;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+#stage.neon #controls button { display:grid;place-items:center;width:44px;min-height:40px;padding:0 }
+#stage.neon #controls button[hidden] { display:none }
+@media(pointer:coarse){ #stage.neon #controls button { min-height:44px } }
+#stage.neon :global(iframe) { min-width:0;min-height:0 }
+#neon-exit { font-size:14px;color:var(--accent);margin:12px 0 }
 #stage.running :is(img,#play) { display:none }
 #stage :global(iframe) { width:100%;height:100%;border:0 }
 :global(body:has(#stage.running)) { overflow:hidden }

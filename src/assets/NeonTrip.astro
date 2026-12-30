@@ -1,0 +1,176 @@
+---
+import atlas from './neon-stops.png?url';
+import seals from './neon-seals.png?url';
+import blackGold from './neon-prize.png?url';
+import stops from './neon-stops.json';
+import sheet from './neon-wheels.png?url';
+import logo from './neon-logo.png?url';
+import { Map, ArrowUpRight, X, Image } from '@lucide/astro';
+interface Props { href:string }
+const {href}=Astro.props;
+const colors=['#ffb975','#6de6ff','#ff9768','#72ffcd','#dda5ff'];
+---
+<section class="trip" aria-labelledby="trip-title">
+  <div class="headline">
+    <h2 id="trip-title"><Map size={21}/>五站公路旅行</h2>
+    <span class="trip-totals"><span id="neon-count">单局每 90 秒一站</span><b id="neon-star-total"></b></span>
+  </div>
+  <div class="ticket">
+    <div class="panorama">
+      <img src={atlas} id="neon-atlas" width="640" height="940" alt="" loading="lazy" decoding="async" />
+      <span id="neon-stamp">01 / 05</span>
+      <span class="seal" id="neon-seal" hidden aria-hidden="true">
+        <span><img src={seals} id="neon-seals" width="500" height="100" alt="" loading="lazy" /></span>
+        无伤
+      </span>
+    </div>
+    <div class="stub">
+      <div aria-live="polite" aria-atomic="true">
+        <h3 id="neon-name">{stops[0].name}</h3>
+        <p id="neon-status">从这里出发 · 每到一站收录一张纪念卡</p>
+        <p id="neon-trial">守卫 · {stops[0].guardian}</p>
+        <p id="neon-star-goal" hidden></p>
+      </div>
+      <div class="trip-tools">
+        <a id="neon-card" href={href+'#album-1'}><span id="neon-action">查看纪念卡</span><ArrowUpRight size={16}/></a>
+        <button id="neon-print-open" type="button" aria-haspopup="dialog"><Image size={16}/>海报</button>
+      </div>
+    </div>
+    <div class="line" role="group" aria-label="选择赛段，预览沿途风景">
+      {stops.map((stop,i)=><button type="button" data-stop={stop.name} data-arrival={stop.arrival}
+        data-guardian={stop.guardian} data-record={stop.record} data-seal={stop.seal} data-trial={stop.trial}
+        data-goal={stop.goal} data-paint={stop.paint} data-ink={colors[i]} style={'--stop:'+colors[i]}
+        aria-pressed={i===0?'true':'false'} aria-label={stop.name}>
+        <span>{stop.name.slice(0,2)}</span>
+      </button>)}
+    </div>
+    <div class="circuit" id="neon-lap" hidden>
+      <div>
+        <strong>五城首圈</strong>
+        <b id="neon-lap-score"></b>
+        <p id="neon-lap-split"></p>
+      </div>
+      <div class="lap-tools">
+        <button id="neon-ticket-open" type="button" aria-haspopup="dialog">查看车票</button>
+        <a id="neon-tour" href={href+'#tour'}>战报追分<ArrowUpRight size={16}/></a>
+      </div>
+    </div>
+    <div class="prize">
+      <img src={blackGold} width="352" height="154" alt="黑金车身与棋盘格尾翼" loading="lazy" decoding="async"/>
+      <div>
+        <strong>五城黑金</strong><span id="neon-seal-count">金印 0 / 5</span>
+        <p id="neon-seal-tip">从进站到击破守卫不扣血，集齐五站金印解锁涂装。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<template id="neon-print-art">
+  <img data-cars src={sheet} alt=""/>
+  <img data-logo src={logo} alt=""/>
+</template>
+<dialog id="neon-print-dialog" aria-labelledby="neon-print-title">
+  <div class="paper-bar">
+    <strong id="neon-print-title">旅程海报</strong>
+    <button id="neon-print-close" type="button" autofocus aria-label="关闭预览"><X size={22}/></button>
+  </div>
+  <canvas id="neon-print-canvas" role="img" width="1" height="1" hidden></canvas>
+  <div id="neon-print-note" role="status"></div>
+  <div class="paper-actions">
+    <a id="neon-print-save" download hidden>保存图片</a>
+    <button type="button" id="neon-print-share" hidden>分享图片</button>
+  </div>
+</dialog>
+<script>
+  import {installChart,installPrint} from '../neon-print-ui.js';
+  installChart(document);
+  installPrint(document);
+</script>
+<style>
+.circuit[hidden]{display:none}
+.circuit{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between;padding:14px 18px;background:#2b2050;border-top:1px dashed #9585be}
+.circuit strong{display:inline-block;font-size:16px;font-weight:900;color:#fff1d8}
+.circuit b{margin-left:10px;color:#caff8d;font-variant-numeric:tabular-nums;font-size:17px;overflow-wrap:anywhere}
+.circuit p{color:#e1ddff;margin:3px 0 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.lap-tools{display:flex;flex-wrap:wrap;gap:8px}
+.lap-tools :is(button,a){min-height:44px;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:9px;font-size:14px;font-weight:800;color:#fff2d4;border:1px solid #9c8fc1}
+.lap-tools a{color:#15122d;background:#b5fff3;border-color:transparent}
+.lap-tools :is(button,a):focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:510px){.circuit{padding:12px}.lap-tools{width:100%}.lap-tools :is(button,a){flex:1;padding:6px 3px}}
+.trip-tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#neon-print-open {white-space:nowrap;display:flex;align-items:center;gap:5px;border:1px solid #736e9d;border-radius:9px;color:#c6fff8;padding:5px 10px;min-height:38px;font-size:14px}
+#neon-print-open:hover {border-color:#c6fff8}
+#neon-print-dialog {margin:auto;width:min(94vw,498px);max-height:96dvh;padding:12px 16px 18px;overflow:auto;border:1px solid #65658a;border-radius:18px;color:#fffaf0;background:#100e2b}
+#neon-print-dialog::backdrop {background:#09061ace}
+#neon-print-dialog [hidden] {display:none}
+.paper-bar,.paper-actions {display:flex;align-items:center;gap:12px;justify-content:space-between}
+.paper-bar {min-height:42px;margin-bottom:8px}
+#neon-print-close {flex:none;width:40px;height:40px;color:white}
+#neon-print-canvas {display:block;object-fit:contain;width:100%;height:auto;max-height:max(180px,calc(96dvh - 190px));margin:auto}
+#neon-print-note {font-size:13px;margin:10px 0;text-align:center;color:#cfcae9}
+.paper-actions :is(a,button) {display:flex;flex:1;align-items:center;justify-content:center;padding:9px;border-radius:10px;background:#ffdf72;color:#16142e;min-height:42px;font-size:15px;font-weight:800}
+.paper-actions button {color:#b9fff0;background:#343057}
+@media(max-width:510px){.trip-tools{width:100%}.trip-tools #neon-card{flex:1}.trip-tools #neon-print-open{min-height:40px}}
+
+.trip { border-top:2px dashed var(--line);padding-top:21px;margin-top:24px;--ticket:#10102b }
+.headline,h2,.stub a { display:flex;align-items:center;gap:8px }
+.headline { justify-content:space-between;margin-bottom:15px;flex-wrap:wrap }
+h2 { margin:0;color:var(--ink);font-size:20px }
+.headline span { font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums }
+.trip-totals{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+#neon-star-total:not(:empty){padding:2px 8px;border-radius:6px;background:#261834;color:#ffdf83;font-size:14px}
+.stub #neon-star-goal{color:#ffdf82;font-variant-numeric:tabular-nums}
+.ticket { background:var(--ticket);color:white;display:grid;grid-template-columns:minmax(0,1fr) 290px;border-radius:19px;overflow:hidden;border:2px solid #18163c }
+.panorama { min-width:0;overflow:hidden;position:relative;min-height:198px;background:#191336 }
+.panorama #neon-atlas { display:block;position:absolute;left:50%;top:0;width:auto;min-width:100%;height:500%;max-width:none;object-fit:fill;image-rendering:pixelated;transform:translateX(-50%) }
+#neon-stamp { position:absolute;top:13px;left:15px;padding:4px 11px;color:#fff9d1;background:#100e2bed;border-left:4px solid currentColor;font:italic 900 15px/1.2 monospace;letter-spacing:1px }
+.seal {position:absolute;top:12px;right:12px;display:grid;justify-items:center;background:#25132af2;color:#ffec9c;border-radius:30px 30px 9px 9px;padding:3px 3px 5px;font-size:13px;line-height:1.2;font-weight:800}
+.seal[hidden] {display:none}
+.seal span {width:clamp(30px,7vw,54px);aspect-ratio:1;overflow:hidden}
+.seal img {width:500%;height:100%;max-width:none;display:block}
+.prize {grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:10px 22px;border-top:1px dashed #675471;background:linear-gradient(105deg,#342032 0%,#231837 45%,#171331 100%)}
+.prize img {width:clamp(94px,15vw,152px);height:auto;flex:none;image-rendering:pixelated}
+.prize strong {color:#ffdf85;font-size:17px;margin-right:10px}
+.prize span {display:inline-block;color:#fff4d6;font-size:14px;font-variant-numeric:tabular-nums}
+.prize p {margin:4px 0 0;color:#e6deef;font-size:14px;line-height:1.5}
+.stub { display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:18px 20px;border-left:1px dashed #8f87ba;gap:12px }
+.stub h3 { margin:0;font-weight:900;font-size:22px;color:white }
+.stub p { margin:4px 0 0;color:#e3ddff;line-height:1.55;font-size:14px }
+.stub #neon-status {color:#86fff3;font-weight:700}
+.stub a { padding:7px 13px;min-height:38px;background:#ffe070;color:#15122d;font-size:14px;border-radius:9px;font-weight:800 }
+.stub a:hover {background:#fff4be}
+.line { grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);padding:10px 0 8px;border-top:1px solid #46456a }
+.line button {position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;width:100%;height:72px;min-width:0;padding:0;font-size:14px;line-height:20px;color:#adaacd;font-weight:700;isolation:isolate}
+.line button::before {content:'';width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 3px var(--ticket);background:var(--ticket);border:2px solid #9392b5}
+.line button::after {content:'';position:absolute;z-index:-1;top:calc(50% - 1px);height:2px;transform:translateY(-22px);left:0;right:0;background:#474669}
+.line button span[data-stars]::after{display:block;content:attr(data-stars);color:#ffdb81;font:700 12px/16px "PingFang SC","Hiragino Sans GB",system-ui,sans-serif;white-space:nowrap}
+.line button[data-visited=false] span::after{color:#9994b8}
+.line button:first-child::after {left:50%}
+.line button:last-child::after {right:50%}
+.line button[data-visited=true]::before {background:var(--stop);border-color:var(--stop)}
+.line button[data-visited=true] {color:white}
+.line button:hover,.line button[aria-pressed=true] {color:var(--stop)}
+.line button[aria-pressed=true]::before {box-shadow:0 0 0 3px var(--ticket),0 0 0 5px var(--stop);border-color:var(--stop)}
+.line button[data-sealed=true]::before {border-color:#ffde81;background:#ffde81;transform:rotate(45deg);border-radius:1px}
+.line button[data-sealed=true] {color:#ffe5a3}
+.line button:focus-visible,.stub a:focus-visible {outline:2px solid #fff;outline-offset:-2px}
+@media(max-width:1020px){
+  .ticket {grid-template-columns:1fr}
+  .panorama {min-height:0;aspect-ratio:640/188}
+  .stub {border:0;border-top:1px dashed #8f87ba;flex-direction:row;align-items:center;justify-content:space-between;padding:14px 18px}
+  .stub a{flex:none}
+  .stub p {font-size:13px}
+}
+@media(max-width:510px){
+  .stub {align-items:flex-start;flex-direction:column;gap:10px;padding:13px 15px}
+  .stub h3 {font-size:18px}
+  .stub a {min-height:40px;align-self:stretch;justify-content:center}
+  #neon-stamp {font-size:11px;left:6px;top:5px;padding:2px 6px}
+  .line button {font-size:13px}
+  .prize {padding:12px;gap:9px;flex-wrap:wrap}
+  .prize div {flex:1 1 125px}
+  .prize strong {font-size:15px}
+  .prize p,.prize span {font-size:12px}
+  .seal {top:5px;right:5px;font-size:11px}
+  .headline span {font-size:12px}
+}
+</style>
