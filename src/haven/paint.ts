@@ -1,5 +1,6 @@
 // One illustration for both the responsive front page and the printed postcard.
 import {skyNames} from './world.mjs';
+import {express} from './express';
 type Brush=CanvasRenderingContext2D;
 export type Scene={model?:HTMLImageElement,moonColor?:string,sky:number,dawn?:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
 const ink='#182353',ivory='#fff5cf',gold='#ffcf55',orange='#ff7045',pink='#ff9ba1',mint='#75f0cf';
@@ -156,6 +157,13 @@ function extra(c:Brush,id:string,t:number){
         });
       }break;
     case 'binary':home(c,true);break;
+    case 'whale':
+      shape(c,'M-24 1L-12 -25L-6 -19L3 -38Q6 -43 9 -36L25 1Z','#67c5bf');
+      shape(c,'M-4 -23L4 -39Q6 -43 9 -36L15 -21L8 -25L4 -20L1 -25Z',ivory,ink,1.1);
+      shape(c,'M-9 1V-5A9 9 0 0 1 9 -5V1Z',ink,ivory,2);
+      shape(c,'M-5 0L-3 -6M5 0L3 -6','',gold,1.4);
+      dot(c,0,-10,1.8,gold);
+      break;
     case 'race':
       shape(c,'M-17 -4L-16 -12L-10 -13L-6 -21H6L12 -13L18 -10V-4Z',orange);
       shape(c,'M-7 -14L-4 -19H4L9 -14Z',mint);
@@ -214,12 +222,21 @@ function surface(c:Brush,s:Scene,angle:number){
   shade.addColorStop(0,'#fff6ad17');shade.addColorStop(.54,'#24308502');shade.addColorStop(.85,'#24258255');shade.addColorStop(1,'#16235e88');
   c.rotate(-angle);dot(c,0,0,94,'#ffffff00',94,ink);c.fillStyle=shade;c.fill();c.rotate(angle);
 }
-export function globe(c:Brush,s:Scene,t:number,angle:number){
+export const landmarks={
+  radio:-.98,particles:.92,race:1.42,light:-.74,rain:-1.36,cloud:-1.74,plane:2.08,whale:2.98
+};
+const locations=Object.entries(landmarks);
+export function globe(c:Brush,s:Scene,t:number,angle:number,print=false){
   // A portrait replaces the terrain only. Gifts rotate with it, satellites keep their own orbits.
   const model=s.model?.naturalWidth?s.model:undefined;
   const radius=model?98:92;
   const place=(a:number,scale:number,paint:()=>void)=>at(c,Math.sin(a)*radius,-Math.cos(a)*radius,scale,a,paint);
   haze(c,0,0,147,'#fff8c7aa');
+  const train=s.seen.has('star-rail');
+  // Put the locomotive in front for the photograph, even when the shutter
+  // catches the train travelling behind the planet.
+  const ride=print?0:t;
+  if(train)express(c,ride,false);
   c.save();c.rotate(angle);
   if(model)c.drawImage(model,-137,-137,274,274);
   else{
@@ -229,7 +246,6 @@ export function globe(c:Brush,s:Scene,t:number,angle:number){
     if(s.age>0)place(.66,.56,()=>tree(c,'#ffe48c'));
   }
   if(!model||s.seen.has('binary'))place(-.51,.85,()=>home(c,s.seen.has('binary')));
-  const locations:[string,number][]=[['radio',-.98],['particles',.92],['race',1.42],['light',-.74],['rain',-1.36],['cloud',-1.74],['plane',1.86]];
   for(const [id,a] of locations){
     if(s.seen.has(id)||s.plants.includes(id))place(a,.88,()=>extra(c,id,t));
   }
@@ -239,7 +255,7 @@ export function globe(c:Brush,s:Scene,t:number,angle:number){
   c.restore();
   if(s.moonColor){
     const color=s.moonColor;
-    at(c,82+4*Math.sin(t*.4),-93+5*Math.cos(t*.83),1,-.15,()=>{
+    at(c,99+4*Math.sin(t*.4),-111+5*Math.cos(t*.83),1,-.15,()=>{
       haze(c,0,0,34,color+'88');
       shape(c,'M-3 -15A16 16 0 1 0 15 5A14 14 0 0 1 -3 -15Z',color,ivory,1.35);
       star(c,8,-6,5,ivory);
@@ -254,33 +270,34 @@ export function globe(c:Brush,s:Scene,t:number,angle:number){
       });
     });
   }
-  if(s.seen.has('hole'))at(c,-148+Math.sin(t*.4)*9,4+Math.cos(t)*5,.85,-.17,()=>{
+  if(train)express(c,ride,true);
+  if(s.seen.has('hole'))at(c,-152+Math.sin(t*.4)*7,(train?-18:4)+Math.cos(t)*4,.85,-.17,()=>{
     shape(c,'M-29 1Q-27 -23 -4 -15Q8 -10 17 -2Q20 -13 33 -11Q33 -2 24 1Q35 3 34 11Q22 13 16 6Q-19 28 -29 1','#85d7ff');
     shape(c,'M-26 4Q-6 12 15 4Q-16 25 -26 4',ivory,'');dot(c,-16,-3,2,ink);
     shape(c,'M-8 -16Q-11 -27 -20 -23M-7 -17Q-8 -30 1 -33','',ivory,2);
   });
   // Keepsakes occupy a separate orbit; they never count as plays or replace the black-hole calf.
-  if(s.seen.has('gift-whales'))at(c,138+Math.cos(t*.46)*8,-48+Math.sin(t*.82)*10,.91,.13*Math.sin(t),()=>{
+  if(s.seen.has('gift-whales'))at(c,142+Math.cos(t*.46)*7,-60+Math.sin(t*.82)*10,.91,.13*Math.sin(t),()=>{
     haze(c,0,0,52,'#56f8ff8c');
     shape(c,'M-35 -4C-30 -26 -1 -15 8 -6Q22 3 28 -5Q29 -14 42 -14Q40 -5 35 -2Q43 -3 46 6Q34 11 26 3C17 17 -37 25 -35 -4','#7583ed','#96fcff',1.6);
     shape(c,'M-34 -1Q-19 11 18 6Q-23 26 -34 -1',ivory,'');
     shape(c,'M-7 3Q4 22 17 16Q4 2 -2 0','#68dddd',ink,1);
     dot(c,-23,-4,2,ink);star(c,-9,-8,3);star(c,1,-3,2,gold);star(c,26,-20,3,mint);
   });
-  if(s.seen.has('gift-snow'))at(c,-72,81,.82,.25,()=>{
+  if(s.seen.has('gift-snow'))at(c,-94,105,.82,.25,()=>{
     dot(c,0,0,13,ivory,13,ink);dot(c,0,-17,10,ivory,10,ink);
     dot(c,-3,-19,1.3,ink);dot(c,3,-19,1.3,ink);dot(c,0,-15,2,orange);
     shape(c,'M-11 -10H11L14 -6L12 4L7 4L6 -5H-11Z',orange);
   });
-  if(s.seen.has('gift-gravity'))at(c,-122,-80+Math.sin(t)*3,1,-.3,()=>{
+  if(s.seen.has('gift-gravity'))at(c,-122,-100+Math.sin(t)*3,1,-.3,()=>{
     haze(c,0,0,22,'#ffb1a9ca');dot(c,0,0,10,'#15103b',10,gold);
     shape(c,'M-19 -1Q-19 8 19 -1Q13 9 -19 2Z',orange,gold,1);
   });
-  if(s.seen.has('gift-ufo'))at(c,120,68+Math.cos(t*1.3)*4,1,-.14,()=>{
+  if(s.seen.has('gift-ufo'))at(c,137,77+Math.cos(t*1.3)*4,1,-.14,()=>{
     dot(c,0,-4,10,mint,9,ink);dot(c,0,0,18,orange,5,ink);
     for(const x of [-10,0,10])dot(c,x,0,2,ivory);
   });
-  if(s.seen.has('gift-blackout'))at(c,51,90,1,0,()=>{
+  if(s.seen.has('gift-blackout'))at(c,54,107,1,0,()=>{
     haze(c,0,0,24,'#ffde63ee');
     shape(c,'M-6 -6Q-9 -17 0 -17Q9 -17 6 -6M-7 -6H7V8H-7Z',gold);
     star(c,0,1,5);dot(c,0,9,8,ink,2);
@@ -309,7 +326,7 @@ export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,pri
       }
     });
   }
-  at(c,cx,cy,scale,0,()=>globe(c,s,t,angle));
+  at(c,cx,cy,scale,0,()=>globe(c,s,t,angle,print));
   if(print){
     c.fillStyle=ink;c.textAlign='center';c.font='bold 15px system-ui';
     c.fillText(skyNames[s.sky],w/2,h-13);

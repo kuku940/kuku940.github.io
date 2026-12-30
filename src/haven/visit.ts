@@ -3,7 +3,7 @@ import {dayOf,skyNames,skyOf,skyIds,stops,restore,key,reply,post,openLetter,gift
 import {activities,launchUrl,recentUrl,race,galaxyKey,railResumeKey} from '../play/catalog';
 import {colors as moonColors,readHome,homeKey,roomKey} from '../moon/state.mjs';
 import {scenes,keepsakeKey} from '../surprises/chance.mjs';
-import {draw,globe,type Scene} from './paint';
+import {draw,globe,landmarks,type Scene} from './paint';
 
 const root=document.querySelector<HTMLElement>('#haven')!;
 const get=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
@@ -206,10 +206,9 @@ historyButton.onclick=()=>{
   show('album','最近收到的信');
 };
 get('#take').onclick=()=>{
-  const pos:Record<string,number>={light:-.74,rain:-1.36,cloud:-1.74,plane:1.86};
   const kind=world.album[picked]?.kind;
   if(kind){
-    angle=-pos[kind];
+    angle=-landmarks[kind as keyof typeof gifts];
     greeting.textContent='收到了'+gifts[kind as keyof typeof gifts].keepsake+'，已经放在星球上了。';
   }
   dialog.close();paint();spin.focus({preventScroll:true});

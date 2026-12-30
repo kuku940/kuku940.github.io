@@ -2829,3 +2829,37 @@ test('the cat falls back once on a broken compact clip and skips it on inefficie
     assert.equal(videos.at(-1),'/orbits/typing.mp4');
   }
 });
+
+test('home planet: railway and mountain tunnel follow their own visits, including with motion off',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url+'#haven');
+  await p.waitForSelector('#spin');
+  const planet=async path=>p.evaluate(path=>{
+    for(const id of ['whale','star-rail']){
+      const key='bubu:recent:/play/'+id+'/';
+      if(path===id)localStorage.setItem(key,String(Date.now()));
+      else localStorage.removeItem(key);
+    }
+    dispatchEvent(new StorageEvent('storage'));
+    const canvas=document.createElement('canvas');
+    canvas.width=400;canvas.height=320;
+    const c=canvas.getContext('2d');
+    c.translate(200,160);
+    document.dispatchEvent(new CustomEvent('bubu:planet',{detail:c}));
+    const count=(x,y,w,h)=>{
+      const pixels=c.getImageData(x,y,w,h).data;
+      let n=0;
+      for(let i=3;i<pixels.length;i+=4)if(pixels[i]>215)n++;
+      return n;
+    };
+    return {rails:count(15,100,35,120),tunnel:count(188,261,54,40)};
+  },path);
+  const empty=await planet('none');
+  const tunnel=await planet('whale');
+  assert.ok(tunnel.tunnel>empty.tunnel+140);
+  assert.equal(tunnel.rails,empty.rails);
+  const train=await planet('star-rail');
+  assert.ok(train.rails>empty.rails+100);
+  assert.equal(train.tunnel,empty.tunnel);
+  assert.deepEqual(await planet('none'),empty);
+});
