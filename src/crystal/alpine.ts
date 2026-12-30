@@ -71,7 +71,6 @@ export function alpine(c:Brush,route:Passage){
     if(i%19===0)spark(c,x,y,3+r);
     else spot(c,x,y,r,'#fffbe6ba');
   }
-  at(c,146,-135,[.65,.69,.54][route],-.08,()=>planet(c,route));
   for(const [x,y,s] of [[-131,44,.93],[121,41,.82],[268,-24,1.2],[-247,-24,1.15],[195,23,1]]){
     at(c,x,y,s,0,()=>peak(c,route===2));
   }
@@ -81,5 +80,16 @@ export function alpine(c:Brush,route:Passage){
   for(let i=0;i<93;i++){
     const x=seed()*680-340,y=146+seed()*61;
     spot(c,x,y,1+seed()*24,seed()>.4?'#ffebc875':'#daffff6c',.4+seed());
+  }
+}
+
+export function orbit(c:Brush,route:Passage,angle:number){
+  const star=Math.sin(angle*Math.PI)**4;
+  const r=[.65,.69,.54][route]*(1-star);
+  const x=146-26*Math.sin(angle*Math.PI*2),y=-135-6*star;
+  if(r>.002)at(c,x,y,r,-.08-angle,()=>planet(c,route));
+  if(star>.01){
+    glow(c,x,y,44*star,'#ffdfaca8');
+    spark(c,x,y,23*star);
   }
 }
