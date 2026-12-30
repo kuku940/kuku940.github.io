@@ -57,3 +57,9 @@ test('the scrubber stays inside the show and its two ends agree',()=>{
   film.tick(60);
   assert.ok(film.position<.04);
 });
+
+test('rounded 60 Hz timestamps do not turn a two-frame gap into three',()=>{
+  const film=reel();
+  const draws=Array.from({length:121},(_,i)=>film.tick(Math.round(i*1000/6)/10));
+  assert.ok(draws.every((active,i)=>active===(i>0&&i%2===0)));
+});

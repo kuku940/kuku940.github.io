@@ -49,9 +49,11 @@ export type Angle={yaw:number;pitch:number};
 export function theatre(){
   const display=projector(),lights=choreography();
   return (c:Brush,w:number,h:number,print=false)=>{
-    const {x,y,scale,bank,city}=view(w,h);
+    const {x,y,scale,bank:horizon,city}=view(w,h);
     const sx=c.canvas.width/w,sy=c.canvas.height/h;
-    const sky=layer(c.canvas.width,Math.ceil(sy*bank));
+    // A fractional device row would mix shoreline light from the last view.
+    const bank=Math.round(sy*horizon)/sy;
+    const sky=layer(c.canvas.width,Math.round(sy*bank));
     sky.scale(sx,sky.canvas.height/bank);
     quay(sky,w,bank,city);
     const reflect=water(w,h,bank,print);
