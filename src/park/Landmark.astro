@@ -1,0 +1,135 @@
+---
+import Tuner from '../assets/Tuner.astro';
+const {id}=Astro.props;
+const paints:Record<string,string[]>={
+  moon:['#fffddd','#ffdb56','#ff8734'], 'star-rail':['#fff2b2','#ff8952','#ad2558'],
+  whale:['#ffffd3','#74ebbc','#197cb2'], particles:['#fffbd4','#fb85db','#8a53e3'],
+  binary:['#ffffb7','#ff9990','#d64c89'], galaxy:['#fffbb0','#ffac53','#ec5857'],
+  race:['#fffcb2','#ff9985','#cc3684'], radio:['#deffff','#6acbee','#465bdd'],
+  'black-hole':['#ffc4ec','#882cce','#16082c']
+};
+const colors=paints[id];
+const fill='url(#land-'+id+')';
+const sparkle='M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9';
+---
+<svg viewBox="-90 -65 180 130" aria-hidden="true" stroke="#10183e" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4" fill="none">
+  <defs>
+    <radialGradient id={'land-'+id} cx=".33" cy=".23" r=".78">
+      <stop stop-color={colors[0]}/><stop offset=".56" stop-color={colors[1]}/><stop offset="1" stop-color={colors[2]}/>
+    </radialGradient>
+  </defs>
+  {id==='moon' && <g>
+    <path d="M17-50C-12-42-10 5 40 6Q50 5 57 0C50 53-28 68-49 16C-66-24-25-62 17-50Z" fill={fill} stroke="#fff5a2"/>
+    <path d="M-46-9Q-38-36-11-43M-48 0l1-3" stroke="#fffde1" stroke-width="4"/>
+    <path d="M-35 32Q12 59 46 18Q15 68-35 32" fill="#ff912f" stroke="none"/>
+    <g fill="#ef922b" opacity=".55" stroke="none">
+      <ellipse cx="-30" cy="10" rx="5" ry="7"/><circle cx="-34" cy="21" r="3"/><ellipse cx="0" cy="34" rx="6" ry="3"/>
+    </g>
+    <path d="M27 8Q62 -54 78 -10L75 24" stroke="#ffeb8e" stroke-width="2"/>
+    <g transform="translate(17 -13) rotate(9)">
+      <path d="M-16 15C-29 12-25 1-33 5C-42 11-25 30-6 24" stroke-width="3" fill="#ffd27a"/>
+      <path d="M-16 2Q-28 29 8 22L20 23Q25 18 15 15L13 4" fill="#fff3cd"/>
+      <path d="M-16 4L-22 -20L-7-13Q1-16 8-14L20-23L21-3Q22 12 1 12Q-13 11-16 4" fill="#fff4d7"/>
+      <path d="M-18-13L-12-10L-17-7M16-16L11-11L16-10" fill="#ff9b77" stroke="none"/>
+      <path d="M-13 10L-29 15L-22 21L-9 13L10 14L14 9Q-2 12-13 7Z" fill="#ff6141"/>
+      <path d="M-4-3v3M11-4v3" stroke-width="3.4"/><path d="M2 1q3 4 5-1"/>
+      <path d="M-13 0h4M15-2h3" stroke="#ff9978" stroke-width="3"/>
+    </g>
+    <path d={sparkle} transform="translate(75 27) scale(1.25)" fill="#fff993" stroke="none"/>
+  </g>}
+  {id==='whale' && <g>
+    <circle cy="8" r="47" fill={fill} stroke="#edffcc"/>
+    <path d="M-45 4Q-22-9-14 2T9 8Q22 7 27 16T43 23Q32 53-3 54Q-44 51-45 4" fill="#2fa6cd" stroke="#b9faef"/>
+    <path d="M-36 -8L-19-41L-5-21L6-49L27-8Z" fill="#6dc7bc"/>
+    <path d="M-26-28L-19-41L-12-29L-18-32L-20-27M-2-29L6-49L16-29L9-33L6-28L3-35" fill="#fff" stroke="none"/>
+    <path d="M-29-2L-28-18L-12-29L4-16V4Z" fill="#ffda66"/>
+    <path d="M-34-15L-14-33L9-16L6-12L-13-25L-31-10Z" fill="#ff7646"/>
+    <path d="M-19 0V-12H-11V1" fill="#974727"/>
+    {[[-37,-6,1],[30,-4,1.4],[16,2,.85],[39,10,.65],[-6,33,.57],[-19,27,.7]].map(([x,y,size])=>
+      <g transform={'translate('+x+' '+y+') scale('+size+')'}>
+        <path d="M0 5v-6M0-27L-9-10H-5L-11 0H11L5-10H9Z" fill="#188375"/>
+        <path d="M0-22L-5-12H0" stroke="#85eb96" stroke-width="2.5"/>
+      </g>)}
+    <path d="M-59 14Q-91 31 -13 21Q64 12 67 -8Q68 -13 52-12" stroke="#fff7b9" stroke-width="2"/>
+    <circle cx="56" cy="4" r="5" fill="#ff825d" stroke="#ffdb7c"/>
+  </g>}
+  {id==='star-rail' && <g transform="rotate(-10)">
+    <path d="M-82 5Q-10 29 87 13L85 24Q7 43-82 16" fill="#ab585e"/>
+    <path d="M-69 12Q-20 32 78 19" stroke="#ffd378" stroke-dasharray="3 6" stroke-width="6"/>
+    <g fill="#ffeacc" stroke="#fff8e0" opacity=".9">
+      <circle cx="23" cy="-42" r="6"/><circle cx="10" cy="-49" r="10"/><circle cx="-7" cy="-47" r="8"/><circle cx="-22" cy="-44" r="5"/>
+    </g>
+    <path d="M-75 4V-17H-45V12Z" fill="#ffaf4a"/><path d="M-78-18H-42" stroke="#fc6853" stroke-width="6"/>
+    <path d="M-69-10H-53V1H-69Z" fill="#fffcb8"/>
+    <path d="M-36-29H2V12H-36Z" fill={fill}/>
+    <path d="M-42-29Q-43-37-30-37H-1Q9-37 8-29Z" fill="#49a7c1"/>
+    <path d="M-28-8V-18Q-28-27-20-25H-15Q-8-25-8-18V-8Z" fill="#fffab5"/>
+    <path d="M14-12V-29L9-33V-37H36V-32L31-28V-12" fill="#ffbd55"/>
+    <path d="M-5-15H39Q55-15 55 4V16H-5Z" fill="#347ab6"/>
+    <path d="M0-11H37M8-13V8M27-13V8" stroke="#ffe5a2" stroke-width="3"/>
+    <path d="M-39 6H55L70 19H-39Z" fill="#ff633b"/>
+    <circle cx="48" cy="-4" r="10" fill="#ffdf53"/><circle cx="48" cy="-4" r="6" fill="#ffffdd" stroke="none"/>
+    {[-24,1,23,44].map(x=><g transform={'translate('+x+' 13)'}><circle r="10" fill="#243965"/><circle r="6" stroke="#efae4e"/></g>)}
+    <path d="M-25 12L23 15" stroke="#fff3bc" stroke-width="4"/>
+    <path d="M62-10L88-19V8L62 0Z" fill="#ffed9e" opacity=".42" stroke="none"/>
+  </g>}
+  {id==='binary' && <g transform="rotate(-22)">
+    <ellipse rx="79" ry="23" stroke="#ffe4a8" stroke-dasharray="6 6" stroke-width="1.5"/>
+    <circle cx="36" cy="11" r="31" fill={fill} stroke="#fff4c1"/>
+    <circle cx="-29" cy="-6" r="36" fill="url(#binary-sky)" stroke="#c5ffff"/>
+    <defs><radialGradient id="binary-sky" cx=".35" cy=".2" r=".8"><stop stop-color="#ebfff2"/><stop offset=".48" stop-color="#50e0e2"/><stop offset="1" stop-color="#397bda"/></radialGradient></defs>
+    <path d="M-55-12Q-51-30-34-33M20-5Q26-14 36-13" stroke="#fff" stroke-width="4"/>
+    <path d="M-79 0C-79 31 79 31 79 0" stroke="#fff5bd"/>
+    <g transform="rotate(40) translate(-2 -2)">
+      <rect x="-22" y="-14" width="44" height="29" rx="4" fill="#fff4d4"/>
+      <path d="M-20-11L0 5L20-11M-20 12L-9 0M20 12L10 0"/>
+      <path d="M0 8C-18-4-4-10 0-4C4-10 18-4 0 8" fill="#fe6145" stroke-width="1.4"/>
+    </g>
+  </g>}
+  {id==='radio' && <g>
+    <path d="M-66-26Q-89 2-69 26M-56-19Q-72 3-58 18M63-29Q85-5 69 22M57-18Q68-3 59 14" stroke="#82f9ff" stroke-width="3"/>
+    <Tuner x="-83" y="-60" width="166" height="122"/>
+  </g>}
+  {id==='race' && <g>
+    <circle cx="8" cy="-7" r="43" fill={fill} stroke="#ffe088"/>
+    <path d="M-39-19H51M-38-10H53M-36-1H54" stroke="#6d2a66" stroke-width="3"/>
+    <path d="M-79 30L79-5M-79 40L79 8" stroke="#ffe495" stroke-width="6"/>
+    <g transform="rotate(-12)">
+      <path d="M-67 23V0L-47-5L-24-25H16L42-5L57-1Q66 1 68 20L62 25H-67Z" fill="#646eff"/>
+      <path d="M-41-5L-23-20H-10V-5ZM-4-20H14L33-5H-4Z" fill="#112145"/>
+      <path d="M-63 4L3 9L60 2L56 16L-65 20Z" fill="#2d3aa8" stroke="none"/>
+      <path d="M-67-13H-45L-49-6H-62Z" fill="#ff7157"/>
+      <path d="M42 3L64 2L66 9H48Z" fill="#fff8bd" stroke="#f8d887"/>
+      <path d="M-58 4H-68M-22 9H19" stroke="#ff7268" stroke-width="4"/>
+      {[-41,36].map(x=><g transform={'translate('+x+' 20)'}><circle r="14" fill="#15204a"/><circle r="8" stroke="#a6bcfb" stroke-width="4"/></g>)}
+    </g>
+  </g>}
+  {id==='galaxy' && <g transform="rotate(-18)">
+    <g stroke="#9ae5fa" stroke-width="1.6"><ellipse rx="80" ry="34"/><ellipse rx="58" ry="24" transform="rotate(64)"/><ellipse rx="78" ry="17" transform="rotate(-10)"/></g>
+    <circle r="28" fill={fill} stroke="#fffda4" stroke-width="3"/>
+    <circle cx="61" cy="-22" r="11" fill="#7aedde"/><circle cx="-58" cy="23" r="9" fill="#ff955d"/>
+    <circle cx="23" cy="50" r="7" fill="#c3a5ff"/>
+    <path d="M-21-6Q-19-15-9-19" stroke="#ffffce" stroke-width="4"/>
+    <path d="M73-21Q91-5 55 7L34 13" stroke="#ebffeb" stroke-width="2"/>
+  </g>}
+  {id==='black-hole' && <g transform="rotate(-19)">
+    <ellipse rx="80" ry="21" stroke="#ea69ba" stroke-width="6"/>
+    <circle r="41" fill={fill} stroke="#fb707c" stroke-width="4"/>
+    <circle r="35" fill="#080b26" stroke="#fff6a2" stroke-width="3.5"/>
+    <path d="M-77 4Q-25-7 80 0Q45 12 12 15Q-55 21-77 4Z" stroke="none" fill="#ff8035"/>
+    <path d="M-76 3Q-11-5 78 0M-65 10Q-3 24 69 7" stroke="#fff3a3" stroke-width="3"/>
+    <path d="M-55-9Q-31-21-25-37M-17 47Q24 61 58 30" stroke="#f57ece"/>
+    <path d={sparkle} transform="translate(49 -24)" fill="#fff2bb" stroke="none"/>
+  </g>}
+  {id==='particles' && <>
+    {[[0,-16,39,'#ffc560'],[-49,2,22,'#fe82cb'],[48,8,26,'#87ffeb']].map(([x,y,r,c])=>
+      <g transform={'translate('+x+' '+y+')'} stroke={c}>
+        {Array.from({length:14},(_,i)=><g transform={'rotate('+i*360/14+')'}>
+          <path d={'M0-8 Q1 -'+(+r*.57)+' 3 -'+(+r*.8)} stroke-width="2.6"/>
+          <circle cx="4" cy={-Number(r)} r="2.25" fill={c} stroke="none"/>
+        </g>)}
+        <path d={sparkle} fill="#fffacd" stroke="none"/>
+      </g>)}
+    <path d="M0 56Q-7 43-2 26M-19 50Q-26 34-35 27M21 50Q26 40 30 37" stroke="#fff4cb" stroke-dasharray="4 5"/>
+  </>}
+</svg>

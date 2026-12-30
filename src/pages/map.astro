@@ -1,0 +1,151 @@
+---
+import Layout from '../Layout.astro';
+import Landmark from '../park/Landmark.astro';
+import {stations,route} from '../park/itinerary';
+import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
+---
+<Layout title="游园地图" active="games/" description="沿着星光航线，和太空猫一起走遍不卜宇宙游乐园的九个站点。">
+  <section class="wrap atlas-book" aria-labelledby="park-name">
+    <header>
+      <h1 id="park-name"><Map size={28}/>游园地图</h1>
+      <a href="/games/"><LayoutList size={17}/>游乐场列表</a>
+    </header>
+    <div class="folio">
+      <div class="chart">
+        <canvas id="night-sky" aria-hidden="true"></canvas>
+        {[false,true].map(mobile=>
+          <svg class:list={['flight-line',{compact:mobile}]} aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
+            <path d={route(mobile)} stroke="#ffcf9170" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <path class="beads" d={route(mobile)} stroke="#ffe9ad" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 9" vector-effect="non-scaling-stroke"/>
+          </svg>)}
+        <div class="waypoints" role="group" aria-label="选择目的地">
+          {stations.map((s,i)=>
+            <a class="station" href={s.link} data-id={s.id} data-key={s.href} data-hint={s.hint}
+              style={`--x:${s.x}%;--y:${s.y}%;--mx:${s.mx}%;--my:${s.my}%;--color:${s.tint};--phase:-${i*.8}s`}>
+              <div class="figure">
+                <Landmark id={s.id}/>
+              </div>
+              <span><Check size={14} stroke-width={3}/><b>{s.name}</b></span>
+            </a>)}
+        </div>
+        <svg id="pilot" viewBox="-30 -28 60 56" aria-hidden="true" style="visibility:hidden">
+          <g stroke="#121d44" stroke-width="2" stroke-linejoin="round">
+            <ellipse rx="19" ry="18" fill="#8ae6f4"/>
+            <path d="M-15-3L-13-16L-5-10Q0-12 6-10L14-16L15 0Q14 11 0 10Q-14 10-15-3Z" fill="#fff6d6"/>
+            <path d="M-6-5v4M7-5v4M-3 0Q0 5 3 0" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M-12-2h4M9-2h4" stroke="#ff9d80"/>
+            <ellipse cy="9" rx="26" ry="7" fill="#f3784b"/>
+            <path d="M-22 10Q0 19 22 10L16 17Q0 23-16 17Z" fill="#ffcf54"/>
+            <circle cy="10" r="3" fill="#69fff0"/><circle cx="-14" cy="8" r="2" fill="#fffa91"/><circle cx="14" cy="8" r="2" fill="#fffa91"/>
+          </g>
+        </svg>
+      </div>
+      <section class="pass" aria-label="游园车票" hidden>
+        <div class="counter">
+          <span><Ticket size={17}/>我的足迹</span>
+          <strong><output id="tally">0</output><i> / {stations.length}</i></strong>
+        </div>
+        <div class="stop-news" aria-live="polite" aria-atomic="true">
+          <h2><small></small><span></span></h2>
+          <p></p>
+        </div>
+        <div class="buttons">
+          <button id="guide"><Compass size={18}/><span>下一站</span></button>
+          <a id="depart"><span>出发</span><ArrowRight size={18}/></a>
+        </div>
+      </section>
+    </div>
+    <p class="legend" hidden>点地图选站，再点一次出发。足迹来自这台设备的游玩记录。</p>
+  </section>
+</Layout>
+<script>
+  import '../park/chart';
+</script>
+<style>
+  .atlas-book{max-width:1180px;container-type:inline-size}
+  header,header a,h1,.counter span,.buttons,.buttons>*{display:flex;align-items:center;gap:8px}
+  header{justify-content:space-between;padding:22px 0 18px}
+  h1{font-size:clamp(22px,3cqw,32px);font-weight:900}
+  h1 svg{color:#16244c;background:#ffda55;border-radius:10px;padding:5px;width:1.25em;height:1.25em;transform:rotate(-9deg)}
+  header a{font-size:14px;font-weight:650;color:var(--muted);min-height:36px}
+  header a:hover{color:var(--accent)}
+  .folio{border:2px solid var(--navy);border-radius:26px;overflow:hidden;background:#fff4ce;box-shadow:0 5px 0 var(--navy),0 16px 36px #27315621}
+  .chart{position:relative;height:clamp(444px,51cqw,604px);isolation:isolate;background:linear-gradient(#081638,#29508e 62%,#9d65a3)}
+  #night-sky,.flight-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .flight-line{opacity:.85}
+  .compact{display:none}
+  .station{position:absolute;left:var(--x);top:var(--y);width:clamp(122px,15.3cqw,178px);aspect-ratio:18/13;transform:translate(-50%,-50%);color:#fff7d9;outline-offset:7px;border-radius:46%;-webkit-tap-highlight-color:transparent}
+  .station:before{content:'';position:absolute;inset:-18% -8%;border-radius:50%;background:radial-gradient(ellipse closest-side,var(--color),transparent);opacity:.4}
+  .figure{height:100%;filter:drop-shadow(0 3px 1px #080c3e77);transition:transform .24s ease}
+  .figure :global(>svg){display:block;width:100%;height:100%;overflow:visible}
+  .station span{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;position:absolute;top:96%;left:50%;transform:translateX(-50%);line-height:1.45;white-space:nowrap;border-radius:32px;border:1px solid #bdcfff75;padding:4px 13px;font-size:clamp(13px,1.5cqw,16px);background:#101c47eb;box-shadow:0 2px 3px #020d324a}
+  .station span svg{display:none}
+  .station[data-visited] span svg{display:block;color:#7fffd6}
+  .station[aria-current] span{background:#ffdf68;border:1px solid #fff391;color:#172047;box-shadow:0 0 0 2px #26183f,0 3px 18px #ffce5b69}
+  .station[aria-current] span svg{color:inherit}
+  .station[aria-current] .figure{transform:scale(1.1)}
+  .station[aria-current]:before{opacity:.76}
+  .station:focus-visible{outline:2px dashed #fff28b}
+  @media(hover:hover){.station:hover{color:#fff}.station:hover .figure{transform:scale(1.12)}.station:hover span{border-color:#ffe39b}}
+  #pilot{position:absolute;width:clamp(38px,5.8cqw,69px);height:auto;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 5px #ffde7b80)}
+  .pass{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(18px,3cqw,36px);padding:0 3.6%;min-height:114px;color:#142049;background:radial-gradient(#cb83431c .85px,transparent .9px) 0 0/5px 5px,#fff7da;border-top:2px solid #142049}
+  .counter{padding-right:3cqw;text-align:center;align-content:center;border-right:2px dashed #cda876;align-self:stretch}
+  .counter span{font-weight:750;font-size:13px;color:#725039}
+  .counter strong{display:block;font-size:29px;line-height:1.2;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .counter i{font-size:18px;font-style:normal}
+  h2{font-size:24px;display:flex;align-items:center;gap:12px;font-weight:900}
+  h2 small{font:800 14px/1.25 ui-monospace,monospace;letter-spacing:.07em;color:#ae421f}
+  .stop-news p{font-size:15px;line-height:1.55;margin-top:4px;color:#414763}
+  .buttons{gap:18px;font-size:15px;white-space:nowrap}
+  .buttons>*{width:auto;min-height:44px;font-weight:750;justify-content:center}
+  #guide:hover{color:#ae421f}
+  #depart{background:#ffda50;border-radius:100px;min-width:106px;color:#131f44;border:2px solid #101d42;box-shadow:1px 3px #101d42}
+  #depart:hover{background:#ffea94;transform:translateY(-2px)}
+  .pass :focus-visible{outline-color:#8d391e}
+  @media(scripting:enabled){
+    .pass[hidden]{visibility:hidden}
+    .legend[hidden]{display:block;visibility:hidden;min-height:1.65em}
+  }
+  @media(scripting:none){.pass[hidden]{display:none}}
+  .legend{font-size:13px;color:var(--muted);margin-top:20px;text-align:center;text-wrap:balance}
+  @media(prefers-reduced-motion:no-preference){
+    .figure :global(>svg){animation:bob 5s ease-in-out var(--phase) infinite}
+
+  }
+  .chart[data-still] *,.chart[data-still] :global(svg){animation-play-state:paused!important}
+  @keyframes bob{50%{transform:translateY(-3.5%)}}
+
+  @container(max-width:760px){
+    .pass{gap:8px 16px;padding:14px 4%;grid-template-columns:auto 1fr}
+    .counter{grid-column:1;grid-row:2;display:flex;align-items:center;gap:8px;border:none;padding-right:0}
+    .counter span{gap:4px}
+    .counter strong,.counter i{font-size:16px}
+    .stop-news{grid-column:1/-1}
+    .buttons{justify-content:flex-end;font-size:14px}
+    .stop-news p{min-height:3.1em;font-size:14px}
+    h2{font-size:20px}
+    #depart{min-width:85px}
+  }
+  @container(max-width:580px){
+    .folio{border-radius:19px}
+    header{padding:11px 0}
+    header a{font-size:13px;gap:5px}
+    .chart{height:clamp(375px,114cqw,523px)}
+    .flight-line:not(.compact){display:none}
+    .compact{display:block}
+    .station{left:var(--mx);top:var(--my);width:29cqw}
+    .station span{font-size:clamp(12px,3.4cqw,14px);padding:4px 7px;gap:1px}
+    .station span svg{width:12px}
+    .buttons{gap:12px}
+    .legend{font-size:12px}
+  }
+  @container(max-width:348px){
+    .counter span{font-size:0}
+    .counter{gap:1px}
+    .station span{padding-inline:5px}
+    .buttons{gap:10px}
+    .buttons>*{gap:4px}
+    .stop-news p{font-size:13px}
+    #depart{min-width:76px}
+  }
+</style>

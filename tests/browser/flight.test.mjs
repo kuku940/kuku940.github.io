@@ -2373,3 +2373,55 @@ test('site review: opening search mid-rewind suspends the clock until closing',a
   assert.ok(parseFloat(await p.innerText('#stamp'))<parseFloat(time));
   assert.equal(await p.getAttribute('#toggle','data-paused'),'true');
 });
+
+test('park map: real stops, guide, arrow keys and mobile hit areas',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.goto(url);
+  await p.click('.tour');
+  await p.waitForURL(url+'map/');
+  const stops=p.locator('.waypoints .station');
+  assert.equal(await stops.count(),9);
+  assert.equal(await p.innerText('#tally'),'0');
+  assert.equal(await p.locator('.station[aria-current]').getAttribute('data-id'),'moon');
+  await p.evaluate(()=>{
+    localStorage.setItem('bubu:recent:/play/star-rail/','1234');
+    dispatchEvent(new StorageEvent('storage',{key:'bubu:recent:/play/star-rail/'}));
+  });
+  assert.equal(await p.innerText('#tally'),'1');
+  await p.click('#guide');
+  assert.equal(await p.locator('#depart').getAttribute('href'),'/play/whale/');
+  await p.locator('[data-id=whale]').press('ArrowDown');
+  await p.waitForURL(url+'map/#binary');
+  await p.reload();
+  await p.waitForSelector('#depart[href="/binary/?play"]');
+  await p.locator('[data-id=binary]').press('ArrowLeft');
+  assert.equal(await p.locator('#depart').getAttribute('href'),'/play/galaxy/');
+  assert.equal(await p.locator('#pilot').evaluate(s=>s.getAnimations().length),0);
+  for(const width of [320,390,580,700,820,1024,1440]){
+    await p.setViewportSize({width,height:900});
+    const ok=await stops.evaluateAll(nodes=>nodes.every(node=>[node,node.querySelector('span')].every(el=>{
+      const r=el.getBoundingClientRect();
+      return r.x>=0 && r.right<=innerWidth && node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    })));
+    assert.ok(ok,'tap targets '+width);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await p.click('.station[data-id=race]');
+  await p.click('#depart');
+  await p.locator('#stage iframe').waitFor();
+});
+
+test('park map: all links work without scripting, no visit is fabricated when storage is unavailable',async t=>{
+  const p=await open(t,{javaScriptEnabled:false});
+  await p.goto(url+'map/');
+  assert.equal(await p.locator('.station[href]:visible').count(),9);
+  assert.equal(await p.locator('.pass:visible').count(),0);
+  const q=await open(t);
+  await q.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('unavailable')}}));
+  await q.goto(url+'map/#radio');
+  await q.waitForSelector('#depart[href="/radio/"]');
+  assert.match(await q.innerText('.legend'),/无法读取/);
+  assert.equal(await q.innerText('#tally'),'0');
+  await q.click('.station[data-id=radio]');
+  await q.waitForURL(url+'radio/');
+});

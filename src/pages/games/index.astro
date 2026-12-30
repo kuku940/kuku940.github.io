@@ -6,7 +6,7 @@ import {destination} from '../../kinds.mjs';
 import PlayRow from '../../play/PlayRow.astro';
 import {activities,race,launchUrl,moonTrip} from '../../play/catalog';
 import {posts} from '../../posts';
-import { History, Bookmark, Zap, Paintbrush, Heart } from '@lucide/astro';
+import { Map, History, Bookmark, Zap, Paintbrush, Heart } from '@lucide/astro';
 const games=posts.filter(p=>p.kind==='game').map(p=>({
   id:'game' as const,mood:'rush' as const,name:p.href===race?'霓虹超车':p.title,href:p.href,route:p.href===race?launchUrl(race):destination(p),
   hint:p.href===race?'穿过霓虹车流，挑战自己的纪录。':p.description,cover:p.cover
@@ -26,6 +26,7 @@ const moods=[
       <button data-games="all" aria-pressed="true">全部 <small>{entries.length}</small></button>
       <button data-games="recent" aria-pressed="false"><History size={16}/>最近玩过</button>
       <button data-games="favorite" aria-pressed="false"><Bookmark size={16}/>我的收藏</button>
+      <a class="park-link" href="/map/" aria-label="游园地图"><Map size={17}/><span>游园地图</span></a>
     </div>
     <div id="arcade">
       <div id="by-mood" class="grid">
@@ -98,6 +99,8 @@ const moods=[
 </script>
 <style>
 #arcade{margin-top:24px}
+.browse .park-link{margin-left:auto;color:var(--accent);gap:5px;padding-inline:9px}
+@media(max-width:438px){.park-link span{display:none}.browse .park-link{padding-inline:6px}.park-link svg{width:20px;height:20px}}
 .feature{grid-column:1/-1;--mood:var(--gold)}
 @media(min-width:681px){
   #arcade .feature :global(.tile:not([hidden])){
