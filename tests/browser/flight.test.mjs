@@ -3334,7 +3334,8 @@ test('park shortcuts: the drawing desk, sky album and suitcase can be found with
   await p.goto(url+'log/');
   await p.waitForSelector('.log a[href="/lake/#draw"]');
   await p.click('#open');
-  for(const [key,href] of [['行李箱','/favorites/'],['星球特写','/#guidebook'],['邮票','/#haven'],
+  for(const [key,href] of [['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
+    ['云鲸座','/lake/#letter'],['行李箱','/favorites/'],['星球特写','/#guidebook'],['邮票','/#haven'],
     ['星湖观景台','/lake/'],['星图册','/lake/#draw'],['画星座','/lake/#draw'],['星座','/lake/#draw']]){
     await p.fill('[data-index] input',key);
     assert.equal(await p.locator('[data-index] section a').first().getAttribute('href'),href,key);
@@ -4434,7 +4435,9 @@ test('home planet: a near-screen still is ready before scrolling and waits for t
 test('night wheel: six direct links, a full first tour and arrow navigation with motion disabled',async t=>{
   const paths=['/voyage/','/lake/','/lake/#draw','/lake/#letter','/#star-room','/crystal/'];
   const p=await open(t,{hasTouch:true,reducedMotion:'reduce',viewport:{width:320,height:760}});
-  await p.goto(url+'games/#wheel');
+  await p.goto(url+'games/?recent');
+  await p.tap('.night-link');
+  await p.waitForURL(url+'games/#wheel');
   await p.waitForSelector('#wheel button');
   assert.deepEqual(await p.locator('.rim a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),paths);
   const tour=new Set();
