@@ -4248,3 +4248,19 @@ test('voyage: late encoding cannot download an abandoned ticket or edit its succ
   assert.equal(await p.inputValue('#inscription'),'');
   assert.match(await p.innerText('#developed'),/这台设备/);
 });
+
+test('journal keeps articles and games in place before scripts run',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true});
+  await p.route('**/journal/',async route=>{
+    const response=await route.fetch();
+    await route.fulfill({response,headers:{...response.headers(),'content-security-policy':"script-src 'none'"}});
+  });
+  await p.goto(url+'journal/');
+  for(const kind of ['article','game'])assert.ok(await p.isVisible('#stream .row[data-kind='+kind+']'));
+  for(const width of [320,390,768,1280]){
+    await p.setViewportSize({width,height:844});
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+      [...document.querySelectorAll('#articles button,#articles .content-action,#articles .shortcuts a')]
+        .every(el=>!el.offsetHeight||(el.offsetWidth>=44&&el.offsetHeight>=44))),String(width));
+  }
+});

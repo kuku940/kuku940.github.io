@@ -92,9 +92,10 @@ import { History, Zap, LayoutGrid, Rows3, Orbit, ChevronDown } from '@lucide/ast
   // Keep each visit's list state local to its history entry, including after a full reload.
   addEventListener('popstate',()=>{if(history.state?.feed)restore()});
   restore();
-  stream.dataset.ready='';
 </script>
 <style>
+  #articles :global(:is(button, .content-action, .shortcuts a)){min-width:44px;min-height:44px}
+  #stream :global(.meta .bookmark){justify-content:center}
   .section{flex-wrap:wrap;gap:12px}
   .entry-links{order:2;position:relative}
   .shortcuts{display:flex;flex-wrap:wrap;gap:10px 24px}

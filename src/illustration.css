@@ -171,10 +171,6 @@
   .chapter.art-systems .chapter-art {width:46%}
   .latest .section::after {display:none}
 }
-/* Apply the mobile default before scripts load to keep the first article in place. */
-@media(max-width:760px) and (scripting:enabled){
-  #stream:not([data-ready]):has([data-kind=article]) .row:not([data-kind=article]){display:none}
-}
 @media(width < 1050px){
   #stream .row:not([hidden]){
     display:grid;grid-template-columns:minmax(0,1fr) clamp(78px,23vw,140px);
@@ -184,7 +180,7 @@
   #stream .summary{display:contents}
   #stream .meta{grid-area:1/1/2/-1;gap:5px 9px;font-size:12px}
   #stream .meta .category{padding:2px 8px;font-size:12px}
-  #stream .meta .bookmark{margin-left:auto;min-width:30px;justify-content:center}
+  #stream .meta .bookmark{margin-left:auto;justify-content:center}
   #stream .bookmark span{display:none}
   #stream .summary h3{grid-area:2/1;margin:0;line-height:1.45;font-size:clamp(17px,4vw,20px)}
   #stream .no-cover h3{grid-column:1/-1}
