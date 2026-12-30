@@ -1,10 +1,10 @@
-// Run with node scripts/midway.mjs to repaint the two static backdrops.
+// Run with node scripts/midway.mjs to repaint the three static backdrops.
 // Neither Playwright nor this drawing program runs in the visitor's browser.
 import { chromium } from 'playwright';
 import { writeFile } from 'node:fs/promises';
 
-function midway({mobile,scale,quality}){
-  const width=mobile?624:1280,height=640,bank=464;
+function midway({width,scale,quality}){
+  const mobile=width===624,mid=width===960,height=640,bank=464;
   const paper=document.createElement('canvas');
   paper.width=width*scale;
   paper.height=height*scale;
@@ -69,13 +69,13 @@ function midway({mobile,scale,quality}){
     dot(x,y,.35+r*.87,'#f8ffff');if(r>.93)star(x,y,1+rand()*3);
   }
   c.globalAlpha=1;
-  place(mobile?width-54:1093,mobile?80:120,mobile?.64:1,()=>{
+  place(mobile?540:mid?807:1093,mobile?74:mid?109:120,mobile?.64:mid?.91:1,()=>{
     glow(0,0,154,'#ff9a488c');glow(0,0,91,'#ffe288cc');
     draw('M10 -46 A48 48 0 1 0 47 8 A39 39 0 0 1 10 -46',fade(-42,40,pearl,lemon,'#ffac4f'),'#fff7a7',2);
     star(23,-20,12);star(42,-45,6);star(-18,28,5);
   });
-  bloom(mobile?44:290,134,mobile?50:105,'#ff94be');
-  bloom(mobile?width-24:1195,255,mobile?44:74,'#bdfdff');
+  bloom(mobile?44:mid?205:290,134,mobile?50:mid?75:105,'#ff94be');
+  bloom(mobile?width-24:width-85,255,mobile?44:74,'#bdfdff');
   if(!mobile)bloom(104,230,60,'#9bf5ff');
   // Distant, overlapping hills and the rooftops on the opposite bank.
   for(let j=0;j<3;j++){
@@ -106,8 +106,8 @@ function midway({mobile,scale,quality}){
     for(let t=0;t<505;t+=5)light(t,y(t)-1,1.4);
   }
   for(const side of [-1,1]){
-    c.save();c.translate(width/2,0);c.scale(side*(mobile?.56:1),1);
-    c.translate(-(mobile?528:709),0);rail();c.restore();
+    c.save();c.translate(width/2,0);c.scale(side*(mobile?.56:mid?.82:1),1);
+    c.translate(-(mobile?528:mid?613:709),0);rail();c.restore();
   }
   function tent(x,z,col){
     place(x,bank,z,()=>{
@@ -119,7 +119,7 @@ function midway({mobile,scale,quality}){
       for(let i=-5;i<=5;i++)light(i*10,-47-i*i*.16,1.8);
     });
   }
-  for(const side of [0,width])for(let i=0;i<(mobile?3:6);i++)tent(side+(side?-1:1)*(i*78-6), (mobile?.39:.55)+rand()*.47,[coral,jade,lemon][i%3]);
+  for(const side of [0,width])for(let i=0;i<(mobile?3:mid?4:6);i++)tent(side+(side?-1:1)*(i*78-6), (mobile?.39:.55)+rand()*.47,[coral,jade,lemon][i%3]);
   // A painted merry-go-round with a crown of light and little wooden horses.
   function carousel(){
     draw('M-112 0V-19Q-90 -23 -91 -43V-119H91V-43Q91 -23 112 -19V0Z',fade(-95,0,'#602757','#a44a61','#361538'),night,4);
@@ -147,7 +147,7 @@ function midway({mobile,scale,quality}){
     draw('M1 -224Q27 -234 46 -218L32 -218L40 -205Q15 -221 1 -211Z',coral,night);
     light(0,-226,3);star(0,-189,13);
   }
-  place(mobile?19:181,bank,mobile?.58:1.12,carousel);
+  place(mobile?19:mid?156:181,bank,mobile?.58:mid?.79:1.12,carousel);
   function fountain(){
     draw('M-32 0Q0 -33 -24 -89H24Q0 -35 32 0Z',fade(-80,0,'#ffd879','#30306b'),night,3);
     for(let j=0;j<2;j++){
@@ -169,7 +169,7 @@ function midway({mobile,scale,quality}){
     glow(0,-132,140,'#85ffff7b');light(0,-202,9);
     star(0,-202,23);
   }
-  place(mobile?width-17:1116,bank,mobile?.6:1,fountain);
+  place(mobile?width-17:mid?811:1116,bank,mobile?.6:mid?.76:1,fountain);
   rect(0,bank-7,width,9,'#281738');
   for(let x=0;x<width;x+=13)light(x,bank-6,1.7);
   // Mirror scanlines, then scatter warm and cold reflections over the water.
@@ -204,9 +204,8 @@ function midway({mobile,scale,quality}){
 const browser=await chromium.launch({headless:true,channel:'chrome'});
 try{
   const page=await browser.newPage();
-  for(const mobile of [false,true]){
-    const image=await page.evaluate(midway,{mobile,scale:1.25,quality:.72});
-    const file=mobile?'fair-tall':'fair';
+  for(const [width,file] of [[1280,'fair'],[960,'fair-mid'],[624,'fair-tall']]){
+    const image=await page.evaluate(midway,{width,scale:1.25,quality:.72});
     await writeFile(new URL('../public/orbits/'+file+'.webp',import.meta.url),Buffer.from(image,'base64'));
   }
 }finally{await browser.close()}
