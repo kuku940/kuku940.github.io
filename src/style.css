@@ -137,6 +137,8 @@ nav a[aria-current]::after {
 .row[hidden],#more[hidden] { display:none }
 .browse { display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:20px }
 .listing .browse { margin:0 0 22px }
+:is(.listing,#atlas) :is(.browse a,.bookmark,.content-action) { min-height:44px;min-width:44px }
+[data-archive-year] h2 a { display:inline-flex;align-items:center;min-height:44px }
 .browse :is(button,a),#more {
   display:flex;align-items:center;justify-content:center;gap:6px;width:auto;height:36px;
   font-size:15px;font-weight:650;color:var(--muted);border-radius:100px;

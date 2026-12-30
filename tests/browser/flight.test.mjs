@@ -191,6 +191,18 @@ test('atlas: no JavaScript retains the chronological archive and taxonomy links'
   assert.equal(await p.locator('.planet:visible').count(),0);
   assert.ok(await p.locator('[data-archive-year] .row:visible').count()>0);
   assert.ok(await p.isVisible('.browse a[href="/tags/"]'));
+  for(const width of [320,390,1280]){
+    await p.setViewportSize({width,height:844});
+    for(const [parent,link] of [['#top','#nav a'],['.chart','.tune']]){
+      assert.ok(await p.evaluate(([parent,link])=>{
+        const box=document.querySelector(parent).getBoundingClientRect();
+        return [...document.querySelectorAll(link)].every(el=>{
+          const b=el.getBoundingClientRect();
+          return b.top>=box.top&&b.bottom<=box.bottom&&b.height>=44&&el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+        });
+      },[parent,link]),link+' at '+width);
+    }
+  }
 });
 
 test('architecture articles and labs stay accessible by link only',async t=>{
