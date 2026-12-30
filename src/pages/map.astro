@@ -5,14 +5,15 @@ import PrintBooth from '../park/PrintBooth.astro';
 import Layout from '../Layout.astro';
 import Landmark from '../park/Landmark.astro';
 import {stations,route} from '../park/itinerary';
-import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
+import {Map,FerrisWheel,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
 ---
 <Layout title="游园地图" active="games/" description="沿着星光航线，和太空猫一起走遍不卜宇宙游乐园的九个站点。">
   <section class="wrap atlas-book" aria-labelledby="park-name">
     <header>
       <h1 id="park-name"><Map size={28}/>游园地图</h1>
       <PrintBooth/>
-      <a href="/games/"><LayoutList size={17}/>游乐场列表</a>
+      <a class="night-link" href="#wheel" aria-label="夜游摩天轮" title="夜游摩天轮"><FerrisWheel size={18}/><span>夜游<b>摩天轮</b></span></a>
+      <a href="/games/" aria-label="游乐场列表"><LayoutList size={17}/><span>游乐场<b>列表</b></span></a>
     </header>
     <div class="folio">
       <div class="chart">
@@ -74,6 +75,13 @@ import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
   h1{font-size:clamp(22px,3cqw,32px);font-weight:900}
   h1 svg{color:#16244c;background:#ffda55;border-radius:10px;padding:5px;width:1.25em;height:1.25em;transform:rotate(-9deg)}
   header a{min-width:44px;justify-content:center;font-size:14px;font-weight:650;color:var(--muted);min-height:44px}
+  header a b{font-weight:inherit}
+  header .night-link{margin-right:12px;color:var(--accent)}
+  @container(max-width:525px){
+    header .night-link{margin-right:0}
+    header a b{display:none}
+  }
+  @container(max-width:405px){header a:last-child :global(svg){display:none}}
   header a:hover{color:var(--accent)}
   .folio{border:2px solid var(--navy);border-radius:26px;overflow:hidden;background:#fff4ce;box-shadow:0 5px 0 var(--navy),0 16px 36px #27315621}
   .chart{position:relative;height:clamp(444px,51cqw,604px);isolation:isolate;background:linear-gradient(#081638,#29508e 62%,#9d65a3)}

@@ -9,7 +9,7 @@ import {destination} from '../../kinds.mjs';
 import PlayRow from '../../play/PlayRow.astro';
 import {activities,race,launchUrl,moonTrip} from '../../play/catalog';
 import {posts} from '../../posts';
-import { Map, History, Bookmark, Zap, Paintbrush, Heart } from '@lucide/astro';
+import { Map, FerrisWheel, History, Bookmark, Zap, Paintbrush, Heart } from '@lucide/astro';
 const games=posts.filter(p=>p.kind==='game').map(p=>({
   id:'game' as const,mood:'rush' as const,name:p.href===race?'霓虹超车':p.title,href:p.href,route:p.href===race?launchUrl(race):destination(p),
   hint:p.href===race?'穿过霓虹车流，挑战自己的纪录。':p.description,cover:p.cover
@@ -32,6 +32,7 @@ const shelfHeight=1+Math.max(...moods.map(({id})=>
       <button aria-controls="arcade empty" data-games="all" aria-pressed="true">全部 <small>{entries.length}</small></button>
       <button aria-controls="arcade empty" data-games="recent" aria-pressed="false"><History size={16}/>最近玩过</button>
       <button aria-controls="arcade empty" data-games="favorite" aria-pressed="false"><Bookmark size={16}/>我的收藏</button>
+      <a class="night-link" href="/games/#wheel" aria-label="夜游摩天轮" title="夜游摩天轮"><FerrisWheel size={19}/><span>夜游<span>摩天轮</span></span></a>
       <a class="park-link" href="/map/" aria-label="游园地图"><Map size={17}/><span>游园地图</span></a>
     </div>
     <div id="arcade">
@@ -122,8 +123,18 @@ const shelfHeight=1+Math.max(...moods.map(({id})=>
 </script>
 <style>
 #arcade{margin-top:24px}
-.browse .park-link{margin-left:auto;color:var(--accent);gap:5px;padding-inline:9px}
-@media(max-width:438px){.park-link span{display:none}.browse .park-link{padding-inline:6px}.park-link svg{width:20px;height:20px}}
+.browse .night-link{margin-left:auto}
+.browse :is(.night-link,.park-link){color:var(--accent);gap:5px;padding-inline:9px}
+@media(max-width:630px){.night-link span span{display:none}}
+@media(max-width:500px){
+  .park-link span{display:none}
+  .browse :is(.night-link,.park-link){padding-inline:4px;font-size:13px;gap:3px}
+  .park-link svg{width:20px;height:20px}
+}
+@media(max-width:319px){
+  .night-link span{display:none}
+  .browse .night-link svg{width:22px;height:22px}
+}
 .feature{grid-column:1/-1;--mood:var(--gold)}
 @media(min-width:681px){
   #arcade .feature :global(.tile:not([hidden])){
@@ -171,5 +182,7 @@ h2::after{content:'';flex:1;margin-left:4px;border-top:2px dashed color-mix(in s
   #arcade{--card-width:min(32%,136px);--card-gap:16px}
   #arcade :global(.tile p){font-size:14px}
 }
-@media(max-width:370px){.browse button svg{display:none}}
+@media(max-width:389px){.browse button svg{display:none}}
+@media(max-width:347px){.browse{gap:1px}.browse button{padding-inline:4px;font-size:12px}}
+@media(max-width:300px){.browse{gap:0}.browse button{padding-inline:2px}}
 </style>
