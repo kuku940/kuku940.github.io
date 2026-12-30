@@ -2983,3 +2983,57 @@ test('planet postcards: six sky stamps, click-time framing and recovery from an 
   assert.deepEqual([width,height],[1600,1120]);
   assert.match(await q.innerText('#greeting'),/无边框/);
 });
+
+test('planet guidebook: the viewfinder visits only owned models, keyboard and drag return to the same page',async t=>{
+  const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce'});
+  await p.goto(url+'#guidebook');
+  await p.waitForSelector('#guidebook [data-pin]');
+  const inspect=p.locator('#guidebook .inspect');
+  const photo=p.locator('.finder canvas');
+  const caption=()=>p.innerText('.field-copy h3');
+  const add=async key=>p.evaluate(key=>{
+    localStorage.setItem(key,'1');
+    window.dispatchEvent(new StorageEvent('storage',{key}));
+  },key);
+  assert.equal(await inspect.isVisible(),false);
+  await add('bubu:recent:/play/star-rail/');
+  await inspect.click();
+  const right=p.locator('.finder button').last();
+  assert.equal(await right.isVisible(),false);
+  await add('bubu:keepsake:v1:ufo');
+  await add('bubu:keepsake:v1:snow');
+  const storage=()=>p.evaluate(()=>JSON.stringify(localStorage));
+  const before=await storage();
+  assert.equal(await right.isVisible(),true);
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await caption(),'小飞碟');
+  assert.match(await photo.getAttribute('aria-label'),/小飞碟/);
+  await right.click();
+  assert.equal(await caption(),'围巾雪人');
+  const box=await photo.boundingBox();
+  await p.mouse.move(box.x+box.width*.8,box.y+box.height/2);
+  await p.mouse.down();
+  await p.mouse.move(box.x+box.width*.2,box.y+box.height/2,{steps:5});
+  await p.mouse.up();
+  assert.equal(await caption(),'星轨特快');
+  await p.waitForFunction(()=>{
+    const c=document.querySelector('.finder canvas');
+    return c.width>180&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]===255;
+  });
+  assert.equal(await storage(),before);
+  for(let i=0;i<4;i++){
+    await p.keyboard.press('Escape');
+    assert.equal(await inspect.evaluate(b=>document.activeElement===b),true);
+    assert.equal(await photo.isVisible(),false);
+    await inspect.click();
+  }
+  await p.evaluate(()=>{
+    localStorage.removeItem('bubu:recent:/play/star-rail/');
+    window.dispatchEvent(new StorageEvent('storage'));
+  });
+  assert.equal(await photo.isVisible(),false);
+  assert.equal(await inspect.isVisible(),false);
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.pin),'star-rail');
+  await p.keyboard.press('Escape');
+  await p.waitForURL(url+'#haven');
+});

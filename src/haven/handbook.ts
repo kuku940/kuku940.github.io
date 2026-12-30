@@ -1,6 +1,8 @@
 import {films} from '../surprises/films';
 import {stops,gifts} from './world.mjs';
 import {launchUrl} from '../play/catalog';
+import {lens} from './lens';
+import type {Scene} from './paint';
 import {pin} from './pins';
 import styles from './handbook.css?inline';
 
@@ -41,7 +43,7 @@ const colors=['#ffd054','#57dec6','#fcaaaf'];
 const check='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8L6.5 12L13 4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"/></svg>';
 const arrow='<svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 
-export function handbook(root:HTMLElement,openMail:()=>void){
+export function handbook(root:HTMLElement,openMail:()=>void,current:()=>Scene){
   // Only local, authored artwork and copy go into the markup. The visitor's
   // inventory is a set of ids and controls checkmarks, never HTML.
   root.innerHTML=`
@@ -52,6 +54,16 @@ export function handbook(root:HTMLElement,openMail:()=>void){
           ${names.map((name,i)=>`<button type="button" style="--tab:${colors[i]}">${name}<b></b></button>`).join('')}
         </div>
         <div class="slots" role="group" aria-label="选择纪念物"></div>
+        <div class="finder" hidden>
+          <canvas role="img"></canvas>
+          <div class="sights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <span aria-hidden="true">✦ 星球特写</span>
+          <div role="group" aria-label="浏览已带回的纪念物">
+            <button type="button" aria-label="上一件纪念物"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button">返回图鉴</button>
+            <button type="button" aria-label="下一件纪念物"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
       </div>
       <div class="specimen">
         <div class="showcase" aria-hidden="true">
@@ -62,7 +74,12 @@ export function handbook(root:HTMLElement,openMail:()=>void){
           <div><small></small><b></b></div>
           <h3></h3><p></p>
         </div>
-        <a class="find-piece"></a>
+        <div class="piece-actions">
+          <button type="button" class="inspect" hidden>
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M13 13L18 18M5 8H11M8 5V11"/></svg>看特写
+          </button>
+          <a class="find-piece"></a>
+        </div>
       </div>
     </div>
     <p class="guide-note"></p>`;
@@ -74,6 +91,77 @@ export function handbook(root:HTMLElement,openMail:()=>void){
   let entries=trips,owned=new Set<string>(),stored=true;
   let selected=-1,buttons:HTMLButtonElement[]=[];
   const picked=chapters.map(()=>-1);
+  const finder=get('.finder'),inspect=get<HTMLButtonElement>('.inspect');
+  const [prev,back,next]=finder.querySelectorAll('button');
+  const canvas=get<HTMLCanvasElement>('.finder canvas');
+  const camera=lens(canvas,current);
+  const collection=()=>chapters.flat().filter(item=>owned.has(item.id));
+
+  function close(){
+    if(finder.hidden)return;
+    finder.hidden=true;
+    camera.close();
+    inspect.hidden=!owned.has(entries[selected].id);
+  }
+  function look(){
+    const item=entries[selected];
+    if(!owned.has(item.id)){
+      close();
+      buttons[selected].focus({preventScroll:true});
+      return;
+    }
+    const many=collection().length>1;
+    if(!many&&finder.contains(document.activeElement))back.focus({preventScroll:true});
+    prev.hidden=next.hidden=!many;
+    finder.hidden=false;
+    inspect.hidden=true;
+    canvas.setAttribute('aria-label',current().model?.naturalWidth?'手捏星球上的'+item.name:'小宇宙里的'+item.name);
+    camera.show(item.id);
+  }
+  function step(offset:number){
+    const items=collection();
+    if(items.length<2)return;
+    const pos=items.indexOf(entries[selected]);
+    const entry=items[(pos+offset+items.length)%items.length];
+    const chapter=chapters.findIndex(list=>list.includes(entry));
+    picked[chapter]=chapters[chapter].indexOf(entry);
+    openPage(chapter);
+  }
+  inspect.onclick=()=>{
+    look();
+    if(!finder.hidden)back.focus({preventScroll:true});
+  };
+  prev.onclick=()=>step(-1);
+  next.onclick=()=>step(1);
+  back.onclick=()=>{
+    close();
+    inspect.focus({preventScroll:true});
+  };
+  const dialog=root.closest('dialog')!;
+  // Native cancel can become non-cancelable after repeated Escape presses.
+  dialog.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!finder.hidden){e.preventDefault();back.click()}
+  });
+  dialog.addEventListener('cancel',e=>{
+    if(e.cancelable&&!finder.hidden){e.preventDefault();back.click()}
+  });
+  let touch:{id:number,x:number,y:number}|undefined;
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    touch={id:e.pointerId,x:e.clientX,y:e.clientY};
+  };
+  canvas.onpointerup=e=>{
+    if(touch?.id!==e.pointerId)return;
+    const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
+    if(Math.abs(dx)>Math.max(34,Math.abs(dy)*1.5))step(dx<0?1:-1);
+  };
+  canvas.onlostpointercapture=()=>{touch=undefined};
+  finder.onkeydown=e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    step(e.key==='ArrowLeft'?-1:1);
+  };
 
   function choose(i:number){
     selected=i;
@@ -93,6 +181,7 @@ export function handbook(root:HTMLElement,openMail:()=>void){
     if(disabled)link.removeAttribute('href');else link.href=item.href;
     link.innerHTML=disabled?'信箱需要本地存储':item.action+arrow;
     page.toggleAttribute('data-found',found);
+    if(finder.hidden)inspect.hidden=!found;else look();
   }
   link.onclick=e=>{
     if(link.getAttribute('href')==='#inbox'){
@@ -129,7 +218,7 @@ export function handbook(root:HTMLElement,openMail:()=>void){
   };
   function update(collected:Set<string>,persistent:boolean){
     owned=collected;stored=persistent;
-    const focused=slots.contains(document.activeElement);
+    const focused=slots.contains(document.activeElement)||document.activeElement===inspect&&!collected.has(entries[selected].id);
     tabs.forEach((b,i)=>{
       const items=chapters[i];
       b.querySelector('b')!.textContent=items.filter(x=>owned.has(x.id)).length+'/'+items.length;
@@ -138,5 +227,5 @@ export function handbook(root:HTMLElement,openMail:()=>void){
     openPage(chapters.indexOf(entries));
     if(focused)buttons[selected].focus({preventScroll:true});
   }
-  return {update};
+  return {update,close,refresh:camera.refresh};
 }

@@ -36,7 +36,7 @@ function haze(c:Brush,x:number,y:number,r:number,color:string){
 function random(seed:number){
   return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 }
-function sky(c:Brush,w:number,h:number,s:Scene,t:number,print:boolean){
+export function sky(c:Brush,w:number,h:number,s:Scene,t:number,print:boolean){
   const k=s.sky,palette=colors[k],rand=random(s.day*711);
   const g=c.createLinearGradient(0,0,0,h);
   palette.forEach((color,i)=>g.addColorStop([0,.47,.83,1][i],color));

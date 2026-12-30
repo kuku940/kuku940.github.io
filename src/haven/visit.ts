@@ -28,7 +28,7 @@ function loadModel(){
   if(!url || url.length>600000 || !/^data:image\/(webp|png);base64,/.test(url)){model=undefined;return}
   if(model?.src===url)return;
   const image=new Image();
-  image.onload=()=>{if(scene&&model===image){scene.model=image;paint()}};
+  image.onload=()=>{if(scene&&model===image){scene.model=image;book?.refresh();paint()}};
   image.src=url;model=image;
 }
 function read(){
@@ -70,7 +70,7 @@ guideButton.onclick=async()=>{
       book??=handbook(get('#sheets'),()=>{
         guide.close();
         mailbox.click();
-      });
+      },()=>scene);
     }catch{
       get('#sheets').textContent='图鉴暂时没能打开，请刷新页面后再试。';
       return;
@@ -81,6 +81,7 @@ guideButton.onclick=async()=>{
 guide.querySelector('button')!.onclick=()=>guide.close();
 guide.onclick=e=>{if(e.target===guide)guide.close()};
 guide.onclose=()=>{
+  book?.close();
   if(location.hash==='#guidebook')history.replaceState(history.state,'','#haven');
   if(!document.querySelector('dialog[open]'))guideButton.focus({preventScroll:true});
 };
@@ -337,6 +338,7 @@ new MutationObserver(()=>{
   if(sky===scene.sky&&dawn===scene.dawn)return;
   scene.dawn=dawn;
   scene.sky=sky;
+  book?.refresh();
   get('.skyline span').textContent=skyNames[sky];
   paint();
 }).observe(document.documentElement,{attributes:true,attributeFilter:['data-skyscape','data-routine','data-shower','data-preview','data-motion']});
