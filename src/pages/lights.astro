@@ -19,6 +19,26 @@ const canonical=new URL('/lights/',Astro.site);
     <title>云鲸灯光秀 | 不卜</title>
     <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
     <link rel="canonical" href={canonical}/>
+    <style is:inline>
+      @media(prefers-reduced-motion:no-preference){
+        @view-transition{navigation:auto}
+        ::view-transition-old(root){animation:none}
+        ::view-transition-new(root){animation:raise-curtain .42s cubic-bezier(.22,.7,.2,1) both}
+        @keyframes raise-curtain{
+          from{clip-path:inset(0 49%);opacity:.72}
+          to{clip-path:inset(0);opacity:1}
+        }
+        :root[data-motion=off]::view-transition-group(*),
+        :root[data-motion=off]::view-transition-new(*),
+        :root[data-motion=off]::view-transition-old(*){animation:none}
+        :root[data-motion=off]::view-transition-old(*){opacity:0}
+      }
+    </style>
+    <script is:inline>
+      try{
+        if(localStorage.getItem('bubu-motion')==='off')document.documentElement.dataset.motion='off';
+      }catch{}
+    </script>
   </head>
   <body>
     <main>

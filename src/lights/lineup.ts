@@ -1,3 +1,4 @@
+import {openSky} from '../lake/gift.mjs';
 import {loans} from '../haven/constellations.mjs';
 import {starlight} from '../haven/starlight';
 import {entry,drawings,capacity,prefix,encoreKey} from '../lake/folios.mjs';
@@ -12,10 +13,11 @@ export function lineup(freeze:()=>void,resume:()=>void,change:(work:Artwork|unde
   const note=document.getElementById('availability')!;
   const status=document.getElementById('changed')!;
   const keys=new WeakMap<Element,string>();
-  let active:Card|undefined;
+  const invited=dialog.querySelector<HTMLButtonElement>('#invited')!;
+  let active:Card|undefined,guest:Card|undefined;
 
   function valid(card:Card){
-    if(loans.some(item=>item.key===card.key))return true;
+    if(card===guest||loans.some(item=>item.key===card.key))return true;
     try{return entry(localStorage,card.key)?.raw===card.raw}catch{return false}
   }
   function show(card?:Card){
@@ -46,6 +48,7 @@ export function lineup(freeze:()=>void,resume:()=>void,change:(work:Artwork|unde
   }
   function refresh(){
     const focused=document.activeElement&&keys.get(document.activeElement);
+    if(guest)invited.setAttribute('aria-pressed',String(active===guest));
     builtins.replaceChildren(...loans.map(preview));
     list.replaceChildren();
     try{
@@ -82,17 +85,27 @@ export function lineup(freeze:()=>void,resume:()=>void,change:(work:Artwork|unde
   addEventListener('pageshow',reconcile);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcile()});
   function arrive(){
-    if(location.hash!=='#cast')return;
-    // Only the album sets a one-use reference. A copied link opens the picker.
+    const hash=location.hash;
+    if(hash!=='#cast'&&!hash.startsWith('#sky='))return;
     let card:Card|null=null;
-    try{
-      const key=sessionStorage.getItem(encoreKey);
-      sessionStorage.removeItem(encoreKey);
-      if(key)card=entry(localStorage,key);
-    }catch{}
+    if(hash==='#cast'){
+      // Only the album sets a one-use reference. A copied link opens the picker.
+      try{
+        const key=sessionStorage.getItem(encoreKey);
+        sessionStorage.removeItem(encoreKey);
+        if(key)card=entry(localStorage,key);
+      }catch{}
+    }else{
+      const gift=openSky(hash);
+      if(gift){
+        guest=card={key:'letter',work:{...gift.work,name:''},raw:''};
+        invited.hidden=false;
+        invited.onclick=()=>show(guest);
+      }
+    }
     try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
     if(card)show(card);
-    else cast.click();
+    else if(hash==='#cast')cast.click();
   }
   return {dialog,arrive};
 }
