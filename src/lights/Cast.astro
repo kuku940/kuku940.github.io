@@ -8,6 +8,7 @@ import {X,Heart,ArrowUpRight} from '@lucide/astro';
   </div>
   <p id="cast-intro">选一幅星座，替换第四幕的爱心。只在本次演出中生效。</p>
   <div class="choices" id="loan"></div>
+  <button id="invited" hidden>来信里的星座</button>
   <div class="line">
     <h3>本机星图册</h3>
     <a href="/lake/#draw">去画星座<ArrowUpRight size={16}/></a>
@@ -37,6 +38,8 @@ import {X,Heart,ArrowUpRight} from '@lucide/astro';
   .choices :global(span){max-width:100%;padding-inline:4px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.8;font-size:13px}
   .line a{border:0;color:#a6eeff;background:none}
   .line a:hover{text-decoration:underline}
+  #invited{margin:12px auto 0;padding-inline:16px;color:#acffff}
+  #invited[aria-pressed=true]{border-color:#ffdd7e;color:#ffdd7e}
   #original{margin:18px auto 0;padding-inline:16px}
   @media(max-width:370px){dialog{padding:10px 13px 16px}.choices{gap:6px}.choices :global(span){font-size:12px}}
 </style>

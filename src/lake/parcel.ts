@@ -1,5 +1,5 @@
 import {whale} from './whale.mjs';
-import {openSky} from './gift.mjs';
+import {openSky,wrapSky} from './gift.mjs';
 import type {Artwork} from './pigments';
 
 interface Host{
@@ -36,6 +36,11 @@ export function deliver(root:HTMLElement,hash:string,host:Host){
   };
   get('again').onclick=()=>host.hang(work);
   get('skip-letter').onclick=get('see-lake').onclick=host.leave;
+  get('show-gift').onclick=()=>{
+    // Only the shape and colour travel in the fragment, never the note or title.
+    const drawing=wrapSky({...work,name:''});
+    if(drawing)location.assign('/lights/'+drawing);
+  };
   get('take-gift').onclick=()=>host.edit(work);
   open.focus({preventScroll:true});
   return true;

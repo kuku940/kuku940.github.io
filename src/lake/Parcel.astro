@@ -1,5 +1,5 @@
 ---
-import {RotateCcw,PencilLine,ArrowRight} from '@lucide/astro';
+import {RotateCcw,PencilLine,ArrowRight,Sparkles} from '@lucide/astro';
 ---
 <section id="parcel" hidden aria-label="星湖来信">
   <div id="sealed">
@@ -47,6 +47,7 @@ import {RotateCcw,PencilLine,ArrowRight} from '@lucide/astro';
     <div class="replies">
       <button id="again"><RotateCcw size={17}/>重播</button>
       <button id="see-lake">逛星湖</button>
+      <button id="show-gift" aria-label="让这幅星座参加灯光秀"><Sparkles size={17}/>灯光秀</button>
       <button id="take-gift"><PencilLine size={17}/>放到画板</button>
     </div>
   </div>
@@ -85,7 +86,20 @@ import {RotateCcw,PencilLine,ArrowRight} from '@lucide/astro';
     #sky-words{padding:9px 13px;font-size:15px}
     #unsealed{gap:10px}
   }
-  @media(max-width:355px){.replies button{padding-inline:11px}.replies button :global(svg){display:none}}
+  .replies{white-space:nowrap}
+  .replies #show-gift{color:#a9fff3;box-shadow:inset 0 0 0 1px #86e4e1}
+  @media(max-width:520px){
+    .replies button{font-size:14px;padding-inline:10px;gap:4px}
+  }
+  @media(max-width:410px){
+    .replies button{padding-inline:8px}
+    .replies #again :global(svg),.replies #take-gift :global(svg){display:none}
+  }
+  @media(max-width:350px){
+    .replies{gap:4px}
+    .replies button{font-size:13px;padding-inline:6px}
+    .replies #show-gift :global(svg){display:none}
+  }
   @media(max-height:490px){
     #untie>svg{width:min(40dvh,210px)}
     #untie span{min-height:44px;margin-top:10px}
