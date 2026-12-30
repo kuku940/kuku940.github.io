@@ -1,7 +1,7 @@
-export function view(w:number,h:number,print=false){
+export function view(w:number,h:number){
   const slim=h<500;
   const bank=Math.round(h*(slim?.735:.704));
-  const top=print?h*.055:slim?12:Math.min(69,h*.095);
+  const top=slim?12:Math.min(69,h*.095);
   const city=Math.min(w/1130,bank/560)*Math.min(1,.74+Math.abs(w/h-1)*.88);
   const depth=bank-top;
   const scale=Math.min((w-12)/700,(depth-city*78)/428);

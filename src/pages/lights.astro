@@ -1,0 +1,64 @@
+---
+import {ArrowLeft,Camera,Pause,Play,ScanEye,Orbit,Cat,Send} from '@lucide/astro';
+import {acts,cycle} from '../lights/reel.mjs';
+import '../lights/stage.css';
+const canonical=new URL('/lights/',Astro.site);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+    <meta name="theme-color" content="#060921"/>
+    <meta property="og:title" content="云鲸灯光秀 · 不卜"/>
+    <meta property="og:image" content={new URL('/orbits/lights.webp',Astro.site)}/>
+    <meta property="og:image:alt" content="九百六十盏灯在摩天轮和钟楼之间升起，照亮一头喷水的云鲸。"/>
+    <meta property="og:url" content={canonical}/>
+    <meta name="description" content="湖畔的四十秒灯光秀。云鲸飞过环星，太空猫挥挥爪子，一架纸飞机穿过心形航线。拖动夜空，可以从另一个角度看。"/>
+    <title>云鲸灯光秀 | 不卜</title>
+    <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
+    <link rel="canonical" href={canonical}/>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="/games/#wheel" aria-label="回夜游摩天轮"><ArrowLeft size={20}/><span>摩天轮</span></a>
+        <h1>云鲸灯光秀</h1>
+        <button id="camera" type="button" aria-label="保存无界面照片" title="保存无界面照片 (S)" hidden><Camera size={20}/><span>拍照</span></button>
+      </header>
+      <canvas id="stage" hidden tabindex="0" aria-label="湖畔灯光秀，拖动调整角度，轻点切换界面。方向键转动视角，空格暂停，数字键一到四换幕。"></canvas>
+      <p id="fallback">灯光秀静帧 · 云鲸喷水</p>
+      <div id="desk" hidden>
+        <div class="deck">
+          <button id="toggle" aria-label="暂停灯光秀"><Pause fill="currentColor" size={19}/><Play fill="currentColor" size={19}/></button>
+          <output id="timer" aria-live="off">0:00</output>
+          <input type="range" min="0" max={cycle} step="0.1" value="0" aria-label="演出进度"/>
+          <span>0:40</span>
+          <button id="front" aria-label="恢复正面视角" title="恢复正面视角 (R)"><ScanEye size={20}/></button>
+        </div>
+        <div role="group" aria-label="选一幕" id="acts">
+          {['云鲸','环星','太空猫','纸飞机'].map((name,i)=>
+            <button data-cue={i} aria-pressed={i===0?'true':'false'} aria-label={acts[i]} title={acts[i]}>
+              {i===0&&<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.85" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 13Q22 6 15 6Q9 6 8 11Q7 14 5 14Q5 9 1 10L2 14L1 17Q3 17 5 16Q15 23 21 16ZM13 4L11 2M16 3L18 2M18 11h.1M14 15l-2 2"/>
+              </svg>}
+              {i===1&&<Orbit size={19}/>}
+              {i===2&&<Cat size={19}/>}
+              {i===3&&<Send size={18}/>}
+              <span>{name}</span>
+            </button>)}
+        </div>
+        <p id="how">拖动夜空换角度，轻点隐藏按钮</p>
+      </div>
+      <p role="status" id="notice" hidden></p>
+    </main>
+    <script is:inline>
+      addEventListener('load',()=>{
+        if(document.getElementById('stage').hidden)document.body.classList.add('poster');
+      },{once:true});
+    </script>
+    <script>
+      import '../lights/director';
+    </script>
+  </body>
+</html>
