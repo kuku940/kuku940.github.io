@@ -14,7 +14,13 @@ const pageTitle=title ? title+' | 不卜' : '不卜 · 宇宙游乐园';
 const canonical=new URL(Astro.url.pathname,Astro.site);
 const image=new URL(cover && cover!=='stack'?cover:takeoff,Astro.site);
 const small=Astro.url.pathname==='/'?await smallCover():null;
-const nav = [['','首页'],['games/','游乐场'],['radio/','星际电台'],['journal/','随笔'],['about/','关于我']];
+const nav = [
+  ['','首页','M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9'],
+  ['games/','游乐场','M7 6h10q3 0 4 6t-1 7q-1 1-5-3H9q-4 4-5 3t-1-7 4-6M6 11h4m-2-2v4m7-1h.1m2-2h.1'],
+  ['radio/','星际电台','M3 8 19 3M2 8h20v13H2zM6 12h6M6 16h2m7-2a2 2 0 1 0 4 0 2 2 0 1 0-4 0'],
+  ['journal/','随笔','M5 18v3h15v-3M6 14 16 4q2-2 4 0t0 4L10 17l-6 1zM14 6l4 4'],
+  ['about/','关于我','M7 8a5 5 0 1 0 10 0A5 5 0 1 0 7 8M3 21q1-7 9-7t9 7']
+];
 const selected=article||['tags/','categories/','archives/','labs/'].includes(active)?'journal/':active;
 ---
 <!doctype html>
@@ -85,7 +91,9 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
  <div class="wrap bar">
   <a class="brand" href={link()} aria-label="不卜"><Avatar size={40}/><b>不卜</b></a>
   <nav id="nav" aria-label="主导航">
-    {nav.map(([path,name])=><a href={link(path)} aria-current={path===selected?'page':undefined}>{name}</a>)}
+    {nav.map(([path,name,mark])=><a href={link(path)} aria-current={path===selected?'page':undefined}>
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d={mark}/></svg>{name}
+    </a>)}
   </nav>
   <div class="tools">
     <a class="shelf" href="/favorites/" title="我的收藏" aria-label="我的收藏" aria-current={active==='favorites/'?'page':undefined}><Bookmark size={19}/></a>
@@ -94,7 +102,7 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
     <button id="display-settings" aria-label="显示设置" title="显示设置" aria-expanded="false" aria-controls="choices"><SlidersHorizontal size={20}/></button>
     <div id="choices" hidden role="group" aria-label="显示设置">
       <label>动态效果<input type="checkbox" id="motion" role="switch"/></label>
-      <label>阅读字号<input type="range" id="reading" min="16" max="20" step="1"/></label>
+      <label><span>阅读字号 <b id="point-size" aria-hidden="true"></b></span><input type="range" id="reading" min="16" max="20" step="1"/></label>
     </div>
     <button id="mobile" title="导航" aria-label="导航" aria-controls="nav" aria-expanded="false"><Menu/><X/></button>
   </div>
@@ -143,17 +151,34 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
   motion.checked=prefs.motion!=='off';
   motion.onchange=()=>setting('motion',motion.checked?'on':'off');
   reading.value=prefs.reading??'17';
-  reading.title=reading.value+' px';
-  reading.oninput=()=>{
+  function readingSize(){
     reading.title=reading.value+' px';
+    reading.setAttribute('aria-valuetext',reading.value+' 像素');
+    document.getElementById('point-size')!.textContent=reading.title;
+  }
+  readingSize();
+  reading.oninput=()=>{
+    readingSize();
     setting('reading',reading.value);
   };
   settings.onclick=()=>toggle(choices,settings,choices.hidden);
   mobile.onclick = () => {
     const open=!nav.classList.contains('expanded');
     toggle(nav,mobile,open);
-    if(open)nav.querySelector('a')?.focus({preventScroll:true});
+    if(open){
+      nav.scrollTop=0;
+      nav.querySelector('a')?.focus({preventScroll:true});
+    }
   };
+  matchMedia('(max-width:700px)').addEventListener('change',e=>{
+    const onLink=nav.contains(document.activeElement);
+    toggle(nav,mobile,false);
+    if(e.matches&&onLink)mobile.focus({preventScroll:true});
+  });
+  choices.addEventListener('focusout',e=>{
+    const next=e.relatedTarget;
+    if(next instanceof Node&&!choices.contains(next)&&next!==settings)toggle(choices,settings,false);
+  });
   nav.addEventListener('focusout',e=>{
     const next=(e as FocusEvent).relatedTarget;
     if(next instanceof Node && !nav.contains(next) && next!==mobile)toggle(nav,mobile,false);

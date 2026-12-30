@@ -3985,3 +3985,36 @@ test('camp: the radio sky badge stays readable and lower navigation fits a thumb
     assert.deepEqual(issues,[],width+'px');
   }
 });
+
+test('header: thumb-sized links, rotation, settings focus and readable size feedback',async t=>{
+  const p=await open(t,{viewport:{width:280,height:650},hasTouch:true});
+  await p.goto(url);
+  for(const width of [280,320,390,680,700]){
+    await p.setViewportSize({width,height:width>=600?320:700});
+    await p.tap('#mobile');
+    const ok=await p.locator('#top').evaluate(top=>{
+      const brand=top.querySelector('.brand');
+      return brand.clientHeight===44&&[...top.querySelectorAll('a,button')].filter(el=>el.offsetWidth).every(el=>{
+        const r=el.getBoundingClientRect();
+        return el.offsetHeight>=44&&el.offsetWidth>=44&&r.right<=innerWidth&&r.bottom<=innerHeight&&
+          el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      });
+    });
+    assert.ok(ok,'width '+width);
+    await p.setViewportSize({width:900,height:600});
+    await p.waitForSelector('#mobile[aria-expanded=false]',{state:'attached'});
+    assert.equal(await p.locator('#nav.expanded').count(),0);
+  }
+  await p.setViewportSize({width:320,height:660});
+  await p.tap('#display-settings');
+  await p.locator('#reading').press('End');
+  assert.equal(await p.innerText('#point-size'),'20 px');
+  assert.equal(await p.getAttribute('#reading','aria-valuetext'),'20 像素');
+  await p.keyboard.press('Tab');
+  assert.equal(await p.isVisible('#choices'),false);
+  await p.reload();
+  await p.tap('#display-settings');
+  assert.equal(await p.innerText('#point-size'),'20 px');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#display-settings:focus');
+});
