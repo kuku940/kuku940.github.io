@@ -1,4 +1,5 @@
 import {type Brush,at,glow,height,ink,layer,origin,random,shore,span,spark,spot,stroke,width} from './brush';
+import type {Magic} from './magic';
 import {night} from './night';
 import {bank,fire,light} from './bank';
 import {rangeAndWater} from './range';
@@ -41,7 +42,7 @@ function campfire(c:Brush,t:number){
   });
 }
 
-export function draw(c:Brush,layers:ReturnType<typeof landscape>,x:number,t:number){
+export function draw(c:Brush,layers:ReturnType<typeof landscape>,x:number,t:number,magic:Magic){
   const {width:w,height:h}=c.canvas;
   const view=camera(w,h,x);
   const left=view.x-view.w/2,top=view.y-view.h/2;
@@ -66,6 +67,7 @@ export function draw(c:Brush,layers:ReturnType<typeof landscape>,x:number,t:numb
     c.fillRect(px+9*Math.cos(phase),py,14+8*Math.cos(phase*.71),1.5);
   }
   c.globalAlpha=1;
+  magic.paint(c,view.x,view.w,t);
   c.translate(view.x-view.front,0);
   if(view.front+view.w/2>light.x-500){
     at(c,light.x,light.y,1,-.16+Math.sin(t*.5)*.19,()=>{

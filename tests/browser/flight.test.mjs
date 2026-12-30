@@ -2649,3 +2649,35 @@ test('lake lookout: static panorama remains available without scripting or canva
     assert.equal(await p.getAttribute('header a','href'),'/');
   }
 });
+
+test('lake lookout: light a constellation, release lanterns and greet the whale with motion off',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true});
+  await p.addInitScript(()=>localStorage.setItem('bubu-motion','off'));
+  await p.goto(url+'lake/#dome');
+  await p.waitForSelector('#motion[data-still]');
+  const lake=p.locator('#lake');
+  const frame=()=>lake.evaluate(el=>el.toDataURL('image/jpeg',.62));
+  const before=await frame();
+  for(const name of ['猫咪座','纸飞机座','帆船座','已收起星图']){
+    await lake.press('Space');
+    assert.ok((await p.innerText('#response')).includes(name));
+    if(name==='猫咪座')assert.ok(await frame()!==before);
+  }
+  assert.equal(await p.innerText('#action'),'点亮星座');
+  await p.tap('[data-view=camp]');
+  const camp=await frame();
+  await p.tap('#action');
+  const lamps=await frame();
+  assert.ok(lamps!==camp);
+  assert.match(await p.innerText('#response'),/星灯/);
+  await p.tap('[data-view=beacon]');
+  await p.tap('#action');
+  const whale=await frame();
+  assert.equal(await p.innerText('#action'),'告别星鲸');
+  await p.tap('#action');
+  assert.ok(await frame()!==whale);
+  await p.tap('[data-view=camp]');
+  await p.touchscreen.tap(170,360);
+  assert.ok(await frame()!==lamps);
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:recent:/lake/')),null);
+});

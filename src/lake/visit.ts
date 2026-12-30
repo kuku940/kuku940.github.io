@@ -1,24 +1,31 @@
 import {camera,draw,landscape} from './view';
 import {span} from './brush';
+import {Magic} from './magic';
 
 const canvas=document.querySelector<HTMLCanvasElement>('#lake')!;
 const guide=document.querySelector<HTMLElement>('.guide')!;
 const motion=document.querySelector<HTMLButtonElement>('#motion')!;
 const buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view]'));
+const action=document.querySelector<HTMLButtonElement>('#action')!;
+const note=document.querySelector<HTMLElement>('#response')!;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 
 function launch(c:CanvasRenderingContext2D){
-  const layers=landscape();
+  const layers=landscape(),magic=new Magic();
   let x=0,t=0,last=0,frame=0,paused=false,selected=-1;
-  let ready=false;
+  let ready=false,caption='';
+  const label=action.querySelector('span')!;
   let travel:{from:number,to:number,start:number,ms:number}|null=null;
-  let drag:{id:number,x:number,origin:number}|null=null;
+  let drag:{id:number,x:number,y:number,origin:number,moved:boolean}|null=null;
   const limit=(n:number)=>Math.max(-1,Math.min(1,n));
   function render(){
-    draw(c,layers,x,t);
-    const next=Math.round(x+1);
+    draw(c,layers,x,t,magic);
+    const next=Math.round((travel?.to??x)+1);
+    const text=magic.label(next,t);
+    if(caption!==text)label.textContent=caption=text;
     if(selected!==next){
       selected=next;
+      note.textContent='';
       buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
     }
   }
@@ -83,6 +90,13 @@ function launch(c:CanvasRenderingContext2D){
     go(index-1);
   }
   for(const [i,b] of buttons.entries())b.onclick=()=>choose(i);
+  function activate(){
+    if(travel){x=travel.to;travel=null;render()}
+    const view=camera(canvas.width,canvas.height,x);
+    note.textContent=magic.act(selected,view.x,view.w,t,paused);
+    render();
+  }
+  action.onclick=activate;
   motion.onclick=()=>{
     paused=!paused;
     if(paused&&travel){x=travel.to;travel=null}
@@ -91,13 +105,22 @@ function launch(c:CanvasRenderingContext2D){
   canvas.onpointerdown=e=>{
     if(drag||e.button!==0)return;
     canvas.setPointerCapture(e.pointerId);
-    travel=null;drag={id:e.pointerId,x:e.clientX,origin:x};
+    travel=null;drag={id:e.pointerId,x:e.clientX,y:e.clientY,origin:x,moved:false};
   };
   canvas.onpointermove=e=>{
     if(drag?.id!==e.pointerId)return;
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    drag.moved=true;
     const visible=camera(canvas.clientWidth,canvas.clientHeight,x);
     x=limit(drag.origin+(drag.x-e.clientX)/(span*visible.scale));
     if(!frame)frame=requestAnimationFrame(step);
+  };
+  canvas.onpointerup=e=>{
+    if(drag?.id!==e.pointerId||drag.moved)return;
+    const box=canvas.getBoundingClientRect();
+    const view=camera(box.width,box.height,x);
+    magic.touch(view.x+(e.clientX-box.x-box.width/2)/view.scale,view.y+(e.clientY-box.y-box.height/2)/view.scale,t,paused);
+    render();
   };
   canvas.onlostpointercapture=e=>{
     if(drag?.id!==e.pointerId)return;
@@ -107,6 +130,11 @@ function launch(c:CanvasRenderingContext2D){
   };
   window.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.code==='Space'&&(e.target===canvas||e.target===document.body)){
+      e.preventDefault();
+      if(!e.repeat)activate();
+      return;
+    }
     const keys={ArrowLeft:Math.ceil(x+.999)-1,ArrowRight:Math.floor(x+1.001)+1,Home:0,End:2};
     if(!Object.hasOwn(keys,e.key))return;
     e.preventDefault();
