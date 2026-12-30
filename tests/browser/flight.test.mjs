@@ -3455,3 +3455,46 @@ test('logbook is a readable itinerary without JavaScript',async t=>{
   assert.equal(await p.locator('.log article:visible a[href]').count(),await entries.count());
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
 });
+
+test('logbook shares one release without query parameters and falls back to selectable text',async t=>{
+  const p=await open(t,{viewport:{width:375,height:720},reducedMotion:'reduce'});
+  await p.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{async writeText(text){
+      if(window.deny)throw Error('no clipboard');
+      window.lastLink=text;
+    }}});
+  });
+  await p.goto(url+'log/?source=private');
+  await p.click('[data-event="网站更新"]');
+  const entries=p.locator('.log article');
+  const names=await entries.evaluateAll(list=>list.map(row=>row.id));
+  assert.ok(names.every(Boolean));
+  assert.equal(names.length,new Set(names).size);
+  assert.equal(await p.locator('.log article:not([hidden])').evaluateAll(rows=>rows.every(row=>{
+    const copy=row.querySelector('.copy').getBoundingClientRect();
+    const title=row.querySelector('h3 a').getBoundingClientRect();
+    return copy.height>=44&&title.height>=44&&copy.right<=title.left;
+  })),true);
+  const entry=entries.filter({hasText:'小猫的旅行箱'});
+  const target=await entry.getAttribute('id');
+  await entry.locator('.copy').click();
+  await p.waitForFunction(()=>!!window.lastLink);
+  assert.equal(await p.evaluate(()=>window.lastLink),url+'log/#'+target);
+  assert.match(await entry.locator('.copy').innerText(),/已复制/);
+  await p.goto(url+'log/#'+target);
+  await p.waitForFunction(id=>document.activeElement.id===id,target);
+  assert.ok(await entry.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    return el.matches(':target')&&box.top>=document.querySelector('.log .browse').getBoundingClientRect().bottom&&box.bottom<=innerHeight;
+  }));
+  await p.evaluate(()=>window.deny=true);
+  await entry.locator('.copy').click();
+  const field=p.locator('#log-link[open] input');
+  await field.waitFor();
+  assert.equal(await field.inputValue(),url+'log/#'+target);
+  assert.ok(await field.evaluate(el=>el.selectionStart===0&&el.selectionEnd===el.value.length));
+  await p.keyboard.press('Escape');
+  assert.ok(await entry.locator('.copy:focus').count());
+  await entry.locator('h3 a').click();
+  await p.waitForURL(url+'favorites/');
+});

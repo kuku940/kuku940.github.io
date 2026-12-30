@@ -2,7 +2,15 @@
 import Layout from '../Layout.astro';
 import AirMail from '../components/AirMail.astro';
 import {events} from '../posts';
-import {CalendarDays} from '@lucide/astro';
+import {CalendarDays,Link2} from '@lucide/astro';
+import {createHash} from 'node:crypto';
+
+// Keep links stable across inserted days, release notes and description edits.
+function entryId(item:typeof events[number]){
+  const key=[item.date,item.kind,item.href,item.summary??item.title];
+  return 'note-'+createHash('sha256').update(JSON.stringify(key)).digest('hex').slice(0,12);
+}
+
 const days=Array.from(new Set(events.map(e=>e.date.slice(0,10))),date=>({
   date, rows:events.filter(e=>e.date.startsWith(date)),
 }));
@@ -31,13 +39,25 @@ const compact:Record<string,string>={网站更新:'小站',游戏更新:'升级'
       {days.map(({date,rows})=><section class="day" id={'d'+date} aria-label={date} tabindex="-1">
         <time datetime={date}><span>{date.slice(0,7).replace('-','.')}</span><strong>{date.slice(-2)}</strong></time>
         <div>{rows.map(e=>
-          <article data-kind={e.kind}>
-            <small>{e.kind}</small>
+          <article data-kind={e.kind} id={entryId(e)} tabindex="-1">
+            <button class="copy" disabled title="复制这条日志的链接" aria-label={'复制日志链接，'+(e.summary??e.title)}>
+              <small>{e.kind}<svg width="14" height="14" aria-hidden="true"><use href="#log-chain"/></svg></small>
+              <span>已复制 ✓</span>
+            </button>
             <h3><a href={e.href}>{e.title}{e.summary && ' · '+e.summary}</a></h3>
             <p>{e.description}</p>
           </article>)}</div>
       </section>)}
     </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="log-chain" viewBox="0 0 24 24"><Link2 size={24} stroke-width={2.6}/></symbol>
+    </svg>
+    <dialog id="log-link" aria-labelledby="log-link-title">
+      <h3 id="log-link-title">这条日志的链接</h3>
+      <p>浏览器没有允许自动复制。可以复制下方选中的网址。</p>
+      <input readonly aria-label="日志链接"/>
+      <form method="dialog"><button>完成</button></form>
+    </dialog>
     <span class="result" role="status"></span>
   </section>
 </Layout>
@@ -68,7 +88,8 @@ const compact:Record<string,string>={网站更新:'小站',游戏更新:'升级'
     status.textContent=kind+'，共 '+total+' 条日志';
     select.replaceChildren(...options.filter(opt=>shown.has(opt.value)));
     select.value='';
-    return days.find(day=>!day.hidden&&'#'+day.id===url.hash);
+    const target=document.getElementById(url.hash.slice(1));
+    if(target?.matches('.log .day:not([hidden]),.log article:not([hidden])'))return target;
   }
   function jump(day:HTMLElement){
     day.focus({preventScroll:true});
@@ -92,6 +113,30 @@ const compact:Record<string,string>={网站更新:'小站',游戏更新:'升级'
     select.value='';
     jump(day);
   };
+  const fallback=document.querySelector<HTMLDialogElement>('#log-link')!;
+  const field=fallback.querySelector('input')!;
+  let attempt=0;
+  for(const button of document.querySelectorAll<HTMLButtonElement>('.day .copy')){
+    button.disabled=false;
+    const row=button.closest('article')!;
+    button.addEventListener('click',async()=>{
+      const current=++attempt;
+      const link=new URL(location.pathname+'#'+row.id,location.origin).href;
+      document.querySelector('.log .copied')?.classList.remove('copied');
+      try{
+        await navigator.clipboard.writeText(link);
+        if(current!==attempt||row.hidden)return;
+        status.textContent='已复制链接，'+row.querySelector('h3')!.textContent;
+        button.classList.add('copied');
+      }catch{
+        if(current!==attempt||row.hidden)return;
+        field.value=link;
+        fallback.showModal();
+        field.select();
+      }
+    });
+    button.addEventListener('blur',()=>button.classList.remove('copied'));
+  }
   // On back/forward keep native scroll restoration, including trips away to a game.
   addEventListener('popstate',render);
   const target=render();
@@ -112,16 +157,29 @@ const compact:Record<string,string>={网站更新:'小站',游戏更新:'升级'
   time span{background:var(--gold);color:var(--navy);width:100%;text-align:center;padding:6px 0;font:750 13px/1 ui-monospace,monospace;border-bottom:1.6px solid var(--navy)}
   time strong{font:850 32px/1.35 system-ui;letter-spacing:-.04em}
   .day:target time{transform:rotate(3deg);background:var(--mint);color:var(--navy)}
-  article{--color:var(--mint);border-left:2px dashed var(--stripe);padding:0 0 28px 32px;position:relative;display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap}
+  article{--color:var(--mint);border-left:2px dashed var(--stripe);padding:0 0 16px 32px;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:0 12px}
   article[hidden]{display:none}
   article[data-kind^="游戏"]{--color:var(--gold)}
   article[data-kind^="文章"]{--color:var(--lilac)}
-  article:before{content:'';position:absolute;left:-8px;top:6px;width:11px;height:11px;background:var(--color);border:1.5px solid var(--ink);border-radius:50%}
-  article small{color:var(--navy);background:var(--color);padding:2px 10px;border-radius:20px;line-height:20px;font-weight:700}
+  article:before{content:'';position:absolute;left:-8px;top:16px;width:11px;height:11px;background:var(--color);border:1.5px solid var(--ink);border-radius:50%}
+  article{scroll-margin:calc(var(--bar) + 24px);outline:none}
+  article:target{border-color:var(--accent);border-left-style:solid}
+  article:target:before{background:var(--accent);outline:4px solid var(--wash)}
+  article:target h3 a{color:var(--accent);background:var(--wash);box-shadow:4px 0 var(--wash),-4px 0 var(--wash);border-radius:5px}
+  .copy{width:auto;min-height:44px;border-radius:14px;scroll-margin:calc(var(--bar) + 12px)}
+  .copy :is(small,span){display:inline-flex;align-items:center;gap:4px;justify-content:center;grid-area:1/1;color:var(--navy);background:var(--color);padding:2px 10px;border-radius:20px;line-height:20px;font-size:13px;font-weight:700}
+  .copy svg{transform:rotate(-42deg)}
+  .copy:not(.copied) span,.copy.copied small{visibility:hidden}
+  .copy:hover small,.copy.copied span{background:var(--ink);color:var(--paper)}
+  #log-link{margin:auto;width:min(92%,410px);padding:23px}
+  #log-link p{margin-block:10px}
+  #log-link input{display:block;width:100%;font-size:16px;padding:12px;border-radius:8px;background:var(--wash)}
+  #log-link button{width:auto;height:44px;font-weight:700;padding-inline:20px;margin:16px 0 0 auto;border-radius:22px;background:var(--gold);color:var(--navy)}
+  @media(scripting:none){.copy{pointer-events:none}.copy svg{display:none}}
   h3{font-size:19px;margin:0}
   h3 a:after{content:'↗';display:inline-block;font:700 .85em system-ui;margin-left:6px}
-  h3 a{display:inline-block;padding-block:10px;margin-block:-10px;scroll-margin-top:calc(var(--bar) + 16px)}
-  p{flex-basis:100%;color:var(--body);font-size:15px;line-height:1.75}
+  h3 a{display:inline-block;padding-block:10px;min-height:44px;scroll-margin-top:calc(var(--bar) + 16px)}
+  p{grid-column:1/-1;color:var(--body);font-size:15px;line-height:1.75}
   @media(hover:hover){article:has(a:hover):before{background:var(--ink)}}
   @media(max-width:920px){
     .log .browse button{padding-inline:10px;gap:5px;font-size:14px}
@@ -139,9 +197,9 @@ const compact:Record<string,string>={网站更新:'小站',游戏更新:'升级'
     time span{padding:7px 9px;border-bottom:none;border-right:1.5px solid var(--navy)}
     time strong{padding-inline:7px;font-size:18px}
     .day:target time{transform:none}
-    article{margin-left:10px;padding:0 0 23px 20px;gap:6px 9px}
+    article{margin-left:10px;padding:0 0 14px 20px;gap:0 9px}
     h3{font-size:17px}
-    article small{font-size:12px;padding-inline:8px}
+    .copy :is(small,span){font-size:12px;padding-inline:7px}
   }
   @media(max-width:445px){.browse small{display:none}}
   @media(max-width:350px){.log .browse{gap:1px}.log .browse button{font-size:13px}}
