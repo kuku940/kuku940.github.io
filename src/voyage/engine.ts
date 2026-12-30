@@ -2,6 +2,7 @@ import {layer,type Brush} from './art';
 import {type Passage} from './sky';
 import {type Scene,landscape,scenery} from './scene';
 import {duration,flight,signal} from './lights';
+import {company,lead,shower} from './parade';
 
 export type Logbook={
   route:Passage;
@@ -28,6 +29,7 @@ export function takeoff(canvas:HTMLCanvasElement,initial:Logbook,update:(s:Logbo
   const log={...initial};
   let scene:Scene|null=null,previous:HTMLCanvasElement|null=null;
   let frame=0,last=0,time=1.4,age=-1,transition=0,direction=1;
+  let finale=initial.lights===7?8:-1;
   let altitude=0,goal=0,velocity=0;
   let hidden=document.hidden,covered=false,repeat=false,stopped=false;
   const active=()=>!log.paused&&!hidden&&!covered&&!stopped;
@@ -54,6 +56,7 @@ export function takeoff(canvas:HTMLCanvasElement,initial:Logbook,update:(s:Logbo
     if(age>=0)log.arrived=true;
     previous=null;age=-1;
     altitude=goal;velocity=0;
+    if(log.lights===7)finale=8;
   }
   function advance(dt:number){
     time+=dt;
@@ -64,9 +67,14 @@ export function takeoff(canvas:HTMLCanvasElement,initial:Logbook,update:(s:Logbo
     altitude=clamp(goal+(delta+slope*dt)*decay);
     velocity=(velocity-rate*slope*dt)*decay;
     if(previous&&(transition+=dt)>=crossing)previous=null;
+    if(finale>=0)finale=Math.min(8,finale+dt);
     if(age<0)return;
     age+=dt;
-    if(age>=1.58&&!log.arrived){log.arrived=true;publish()}
+    if(age>=1.58&&!log.arrived){
+      log.arrived=true;
+      if(log.lights===7)finale=0;
+      publish();
+    }
     if(age>=duration){age=-1;log.sending=false;publish()}
   }
   function draw(){
@@ -80,7 +88,11 @@ export function takeoff(canvas:HTMLCanvasElement,initial:Logbook,update:(s:Logbo
       c.drawImage(previous,0,0);
       c.restore();
     }
-    flight(c,scene,time,altitude,clamp(velocity*.19)*.084,state);
+    if(finale>=0){
+      shower(c,scene,finale);
+      company(c,scene,time,finale,altitude);
+    }
+    flight(c,scene,time,lead(altitude,finale),clamp(velocity*.19)*.084,state);
   }
   function tick(stamp:number){
     frame=0;
@@ -133,6 +145,7 @@ export function takeoff(canvas:HTMLCanvasElement,initial:Logbook,update:(s:Logbo
           previous=still.canvas;
         }
         direction=dir;transition=0;age=-1;
+        if(log.lights===7)finale=8;
         log.route=route;log.arrived=burning();log.sending=false;
         goal=0;
         if(!active()){altitude=0;velocity=0}
@@ -157,6 +170,7 @@ export function takeoff(canvas:HTMLCanvasElement,initial:Logbook,update:(s:Logbo
       log.lights|=1<<log.route;
       log.sending=active();log.arrived=!log.sending;
       age=log.sending?0:-1;
+      if(log.lights===7)finale=log.sending?-1:8;
       draw();publish();
     },
     pause(value:boolean){

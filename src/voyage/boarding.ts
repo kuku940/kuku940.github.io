@@ -48,7 +48,7 @@ function describe(s:Logbook){
     btn.setAttribute('aria-label',btn.textContent!.trim()+(on?'，已点亮':'，未点亮'));
   });
   const complete=lights===7&&arrived;
-  const note=complete?'三座岛都亮了，今晚的星海有你一份。':
+  const note=complete?'三座岛都亮了，小鲸们来接你啦！':
     arrived?replies[route]:sending?'星光正飞过云海…':greetings[route];
   if(story.textContent!==note)story.textContent=note;
   send.toggleAttribute('data-next',!sending&&arrived&&!complete);
