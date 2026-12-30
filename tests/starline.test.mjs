@@ -56,7 +56,7 @@ test('one stroke is one edit, clear can be undone, and a fresh branch drops redo
   s.undo();s.undo();s.undo();assert.equal(s.canUndo,false);
 });
 
-import {drawings,forget,keep,prefix,capacity,pinKey,pinned,pin} from '../src/lake/folios.mjs';
+import {drawings,forget,keep,prefix,capacity,pinKey} from '../src/lake/folios.mjs';
 
 function sampleStore(){
   const items=new Map();
@@ -145,4 +145,30 @@ test('unrelated, outdated and malformed home constellation references cannot be 
   assert.equal(pinned(store),null);
   assert.ok(!pin(store,{...entry,raw:'{'},null));
   assert.equal(store.getItem('outside'),entry.raw);
+});
+
+import {loans,pinned,pin} from '../src/haven/constellations.mjs';
+
+test('the three borrowed constellations work without making an album or trusting a matching storage key',()=>{
+  const store=sampleStore();
+  const keys=new Set();
+  assert.equal(loans.length,3);
+  for(const item of loans){
+    assert.equal(keep(sampleStore(),item.work),'saved');
+    assert.ok(pin(store,item,pinned(store)));
+    keys.add(item.key);
+    assert.deepEqual(pinned(store),item);
+    assert.equal(store.length,1);
+    assert.deepEqual(drawings(store),[]);
+  }
+  assert.equal(keys.size,3);
+  const [whale]=loans;
+  store.setItem(whale.key,JSON.stringify({at:1,name:'别的东西',ink:1,lines:[[[0,0]]]}));
+  assert.ok(pin(store,whale,pinned(store)));
+  assert.deepEqual(pinned(store).work,whale.work);
+  assert.deepEqual(drawings(store),[]);
+  assert.equal(forget(store,whale),false);
+  assert.ok(pin(store,null,whale));
+  store.setItem(pinKey,'bubu:borrow:v1:other');
+  assert.equal(pinned(store),null);
 });

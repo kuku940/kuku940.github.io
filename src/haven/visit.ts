@@ -5,7 +5,8 @@ import {colors as moonColors,readHome,homeKey,roomKey} from '../moon/state.mjs';
 import {scenes,keepsakeKey} from '../surprises/chance.mjs';
 import {draw,globe,landmarks,type Scene} from './paint';
 import {starlight} from './starlight';
-import {pinned,pinKey,prefix as skyPrefix} from '../lake/folios.mjs';
+import {pinned} from './constellations.mjs';
+import {pinKey,prefix as skyPrefix} from '../lake/folios.mjs';
 
 const root=document.querySelector<HTMLElement>('#haven')!;
 const get=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
