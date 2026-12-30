@@ -4280,3 +4280,62 @@ test('journal keeps articles and games in place before scripts run',async t=>{
         .every(el=>!el.offsetHeight||(el.offsetWidth>=44&&el.offsetHeight>=44))),String(width));
   }
 });
+
+test('crystal: tap for snow, swipe to the next island and navigate across the seam in quiet mode',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'crystal/#beacon');
+  await p.waitForSelector('#glass');
+  const scene=()=>p.locator('[data-scene]:visible').getAttribute('data-scene');
+  assert.equal(await scene(),'beacon');
+  assert.equal(await p.getAttribute('#pause','aria-label'),'开启动效');
+  const picture=()=>p.locator('#bay').evaluate(c=>c.toDataURL('image/jpeg',.8));
+  const before=await picture();
+  await p.tap('#glass');
+  assert.match(await p.innerText('#feedback'),/第 1 次/);
+  const after=await picture();
+  assert.notEqual(before===after,true);
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  assert.ok(after===await picture());
+  const {x,y,width,height}=await p.locator('#glass').boundingBox();
+  await p.mouse.move(x+width*.71,y+height*.5);
+  await p.mouse.down();
+  await p.mouse.move(x+width*.23,y+height*.6,{steps:5});
+  await p.mouse.up();
+  assert.equal(await scene(),'mill');
+  assert.ok(p.url().endsWith('#mill'));
+  await p.keyboard.press('ArrowLeft');
+  assert.equal(await scene(),'beacon');
+  await p.tap('#next');
+  await p.tap('#previous');
+  assert.equal(await scene(),'beacon');
+  await p.reload();
+  await p.waitForSelector('#glass');
+  assert.equal(await scene(),'beacon');
+});
+
+test('crystal: no scripting or missing canvas keeps the winter illustration and exit',async t=>{
+  for(const javaScriptEnabled of [true,false]){
+    const p=await open(t,{javaScriptEnabled,viewport:{width:320,height:568}});
+    if(javaScriptEnabled)await p.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null});
+    await p.goto(url+'crystal/');
+    assert.ok(await p.isHidden('#bay'));
+    assert.ok(await p.isHidden('#dial'));
+    assert.match(await p.locator('.shelf').evaluate(el=>getComputedStyle(el).backgroundImage),/crystal\.jpg/);
+    assert.equal(await p.getAttribute('header a','href'),'/');
+  }
+});
+
+test('crystal: a background load draws on reveal and pause survives a landscape resize',async t=>{
+  const p=await open(t,{viewport:{width:375,height:812},reducedMotion:'no-preference'});
+  await p.addInitScript(()=>Object.defineProperty(document,'hidden',{get:()=>!window.revealed}));
+  await p.goto(url+'crystal/#grove');
+  await p.evaluate(()=>{window.revealed=true;document.dispatchEvent(new Event('visibilitychange'))});
+  await p.waitForFunction(()=>document.querySelector('#bay').height>=812);
+  await p.waitForSelector('[data-scene=grove]:visible');
+  await p.keyboard.press('p');
+  await p.waitForSelector('#pause[data-off]');
+  await p.setViewportSize({width:812,height:375});
+  await p.waitForFunction(()=>document.querySelector('#bay').width>=812);
+  assert.ok(await p.isVisible('[data-scene=grove]'));
+  assert.ok(await p.isVisible('#pause[data-off]'));
+});

@@ -1,0 +1,31 @@
+---
+import Cabinet from '../crystal/Cabinet.astro';
+const canonical=new URL('/crystal/',Astro.site);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+    <meta name="theme-color" content="#0e0d26"/>
+    <meta property="og:title" content="云鲸水晶球 · 不卜"/>
+    <meta property="og:image" content={new URL('/orbits/crystal.jpg',Astro.site)}/>
+    <meta property="og:image:alt" content="猫咪和云鲸飘在风车港上空。一枚猫脸金徽，镶在水晶球的蓝色底座上。"/>
+    <meta property="og:url" content={canonical}/>
+    <meta name="description" content="摇一摇，让风车港、萤火树和月亮灯塔下一场雪。拨动云鲸水晶球，看看谁在雪地上留下了脚印。"/>
+    <title>云鲸水晶球 | 不卜</title>
+    <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
+    <link rel="canonical" href={canonical}/>
+  </head>
+  <body>
+    <Cabinet/>
+    <script is:inline>
+      addEventListener('load',()=>{
+        if(document.getElementById('bay').hidden)document.getElementById('rest').hidden=false;
+      },{once:true});
+    </script>
+    <script>
+      import '../crystal/play';
+    </script>
+  </body>
+</html>
