@@ -1,5 +1,4 @@
 // One illustration for both the responsive front page and the printed postcard.
-import {skyNames} from './world.mjs';
 import {express} from './express';
 type Brush=CanvasRenderingContext2D;
 export type Scene={model?:HTMLImageElement,moonColor?:string,sky:number,dawn?:number,seed:number,day:number,age:number,seen:Set<string>,plants:string[],mail:boolean};
@@ -37,7 +36,7 @@ function haze(c:Brush,x:number,y:number,r:number,color:string){
 function random(seed:number){
   return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 }
-function sky(c:Brush,w:number,h:number,s:Scene,t:number){
+function sky(c:Brush,w:number,h:number,s:Scene,t:number,print:boolean){
   const k=s.sky,palette=colors[k],rand=random(s.day*711);
   const g=c.createLinearGradient(0,0,0,h);
   palette.forEach((color,i)=>g.addColorStop([0,.47,.83,1][i],color));
@@ -79,7 +78,10 @@ function sky(c:Brush,w:number,h:number,s:Scene,t:number){
   if(k===1||k===4){
     for(let i=0;i<(k===1?6:1);i++){
       const phase=(i*.337+t*(k===1?.17:.036))%1;
-      const x=w*((k===1?.2+i*.16:.54)-phase*.24),y=h*(.04+phase*.58);
+      // Keep the single comet away from the trim and the planet in print.
+      const fixed=print&&k===4;
+      const x=fixed?w*.18:w*((k===1?.2+i*.16:.54)-phase*.24);
+      const y=fixed?h*.29:h*(.04+phase*.58);
       const len=k===1?44:92,glow=k===1?gold:'#b0eaff';
       at(c,x,y,1,-.56,()=>{
         const tail=c.createLinearGradient(0,0,len,0);
@@ -305,7 +307,7 @@ export function globe(c:Brush,s:Scene,t:number,angle:number,print=false){
 }
 export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,print=false){
   c.lineJoin='round';c.lineCap='round';
-  sky(c,w,h,s,t);
+  sky(c,w,h,s,t,print);
   const wide=w>h*2.05,scale=Math.min(h/320,w/(wide?730:390))*(print?.85:1);
   const cx=w*(wide?.735:.5),cy=h*(print?.48:.53);
   if(s.dawn!==undefined){
@@ -327,8 +329,4 @@ export function draw(c:Brush,w:number,h:number,s:Scene,t:number,angle:number,pri
     });
   }
   at(c,cx,cy,scale,0,()=>globe(c,s,t,angle,print));
-  if(print){
-    c.fillStyle=ink;c.textAlign='center';c.font='bold 15px system-ui';
-    c.fillText(skyNames[s.sky],w/2,h-13);
-  }
 }

@@ -2950,3 +2950,36 @@ test('planet guidebook: browsing is still possible without local storage',async 
   await p.locator('.chapters button').first().click();
   assert.equal(await p.getAttribute('#guidebook .find-piece','href'),'/play/star-rail/');
 });
+
+test('planet postcards: six sky stamps, click-time framing and recovery from an unavailable print module',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const helpers=[];
+  p.on('request',r=>{if(/\/postcard\..*\.js/.test(r.url()))helpers.push(r.url())});
+  await p.goto(url+'#haven');
+  await p.waitForSelector('#spin');
+  assert.equal(helpers.length,0);
+  const stamps=new Set();
+  for(const sky of ['aurora','honey','halo','snow','comet','eclipse']){
+    const waiting=p.waitForEvent('download');
+    await p.evaluate(async id=>{
+      document.documentElement.dataset.skyscape=id;
+      await Promise.resolve();
+      document.querySelector('#souvenir').click();
+      document.documentElement.dataset.skyscape='aurora';
+    },sky);
+    const file=await waiting;
+    assert.match(file.suggestedFilename(),/-星球明信片\.png$/);
+    const stamp=await sharp(await file.path()).extract({left:1400,top:855,width:100,height:129}).resize(30).removeAlpha().raw().toBuffer();
+    stamps.add(stamp.toString('base64'));
+  }
+  assert.equal(stamps.size,6,'all printed stamps differ');
+  assert.equal(helpers.length,1);
+  const q=await open(t,{reducedMotion:'reduce'});
+  await q.route('**/postcard.*.js',r=>r.abort());
+  await q.goto(url+'#haven');
+  const [file]=await Promise.all([q.waitForEvent('download'),q.click('#souvenir')]);
+  assert.match(file.suggestedFilename(),/-星球照片\.png$/);
+  const {width,height}=await sharp(await file.path()).metadata();
+  assert.deepEqual([width,height],[1600,1120]);
+  assert.match(await q.innerText('#greeting'),/无边框/);
+});

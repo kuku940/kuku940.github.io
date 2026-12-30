@@ -289,17 +289,39 @@ spin.onkeydown=e=>{
   angle=e.key==='Home'?0:angle+(e.key==='ArrowLeft'?-1:1)*Math.PI/8;
   if(width&&height)draw(ctx,width,height,scene,time,angle);
 };
-get('#souvenir').onclick=()=>{
-  const card=document.createElement('canvas');
-  card.width=1600;card.height=1120;
-  const c=card.getContext('2d')!;
-  c.scale(2.5,2.5);c.fillStyle='#fff5dc';c.fillRect(0,0,640,448);
-  c.save();c.translate(14,14);c.beginPath();c.rect(0,0,612,354);c.clip();
-  draw(c,612,354,scene,time,angle,true);c.restore();
-  c.fillStyle='#172149';c.font='900 28px system-ui';c.fillText(world.name,26,418,350);
-  c.textAlign='right';c.font='600 15px system-ui';c.fillText('不卜宇宙邮局   ✦   '+new Date(day*86400000).toISOString().slice(0,10),612,413);
-  const a=document.createElement('a');
-  a.href=card.toDataURL('image/png');a.download=world.name+'-星球明信片.png';a.click();
+const print=get<HTMLButtonElement>('#souvenir');
+const printError='明信片没能印出来，请稍后再试。';
+let beforeError:string|null=null;
+print.onclick=async()=>{
+  if(print.getAttribute('aria-busy')==='true')return;
+  if(greeting.textContent===printError)greeting.textContent=beforeError;
+  const snapshot={scene:{...scene},time,angle,name:world.name,day};
+  print.setAttribute('aria-busy','true');
+  try{
+    const module=await import('./postcard').catch(()=>null);
+    let card;
+    if(module){
+      card=module.postcard(snapshot.scene,snapshot.time,snapshot.angle,snapshot.name,snapshot.day);
+    }else{
+      // Offline after loading the planet: still offer a borderless picture.
+      card=document.createElement('canvas');
+      card.width=1600;card.height=1120;
+      draw(card.getContext('2d')!,card.width,card.height,snapshot.scene,snapshot.time,snapshot.angle,true);
+      greeting.textContent='邮票暂时没寄到，先给你一张无边框的星球照片。';
+    }
+    const blob=await new Promise<Blob|null>(done=>card.toBlob(done,'image/png'));
+    if(!blob)throw Error('print unavailable');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=snapshot.name+(module?'-星球明信片.png':'-星球照片.png');
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+  }catch{
+    beforeError=greeting.textContent;
+    greeting.textContent=printError;
+  }finally{
+    print.removeAttribute('aria-busy');
+  }
 };
 
 root.hidden=false;
