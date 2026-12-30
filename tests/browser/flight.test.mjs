@@ -4120,3 +4120,29 @@ test('voyage: no canvas or no script still offers a picture and a way home',asyn
     assert.equal(await p.getAttribute('header a','href'),'/');
   }
 });
+
+test('voyage: board from the lantern or the whale without covering the other destinations',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  const requests=[];
+  p.on('request',req=>{if(/\/(?:voyage\/|[^/]*voyage[^/]*\.(?:js|jpg))/.test(req.url()))requests.push(req.url())});
+  await p.goto(url);
+  await p.waitForSelector('#murmur');
+  for(const width of [280,320,390,501,768,942,1280]){
+    await p.setViewportSize({width,height:900});
+    const ok=await p.evaluate(()=>{
+      const b=document.querySelector('.home-front').getBoundingClientRect();
+      const a=document.querySelector('a.boarding');
+      const r=a.getBoundingClientRect();
+      if(!a.contains(document.elementFromPoint(b.x+.16*b.width,r.y-.047*b.width)))return false;
+      return [...document.querySelectorAll('.boarding,.camp-link,.snapshots,.cta,#paper-tab,#murmur')].every(el=>{
+        const box=el.getBoundingClientRect();
+        return box.width>=44&&box.height>=44&&el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+      });
+    });
+    assert.ok(ok,width+'px');
+  }
+  assert.deepEqual(requests,[]);
+  await p.tap('.boarding');
+  await p.waitForURL(url+'voyage/');
+  await p.waitForSelector('#helm');
+});

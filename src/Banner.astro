@@ -1,6 +1,7 @@
 ---
 import Backstage from './whale/Backstage.astro';
 import Snapshots from './lake/Snapshots.astro';
+import Invitation from './voyage/Invitation.astro';
 import {getImage} from 'astro:assets';
 import whale from '../public/orbits/cloud-whale.webp';
 import {cover,smallCover,smallScreen} from './assets/home-cover';
@@ -84,6 +85,7 @@ const middle=home?await getImage({src:whale,width:1303,format:'webp',quality:87}
       </div>
       <a class="camp-link" href="#haven"><span>我的小宇宙 <ArrowUpRight size={15}/></span></a>
     </div>
+    <Invitation/>
     <Snapshots/>
     </div>
     <Backstage/>

@@ -1,0 +1,34 @@
+<a class="boarding" href="/voyage/" aria-label="骑云鲸夜航，给三座岛送星光">
+  <svg class="lamp" width="48" height="56" viewBox="0 0 48 56" stroke="#17244c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path fill="none" d="M14 14C14-2 34-2 34 14"/>
+    <path fill="#ed753b" d="M6 18L16 10H32L42 18L38 46H10Z"/>
+    <path fill="#ffdf61" d="M8 19H40L36 45H12Z"/>
+    <path fill="#fff9cd" stroke="none" d="M24 19Q26 30 35 31Q25 33 24 44Q22 33 13 31Q23 29 24 19Z"/>
+    <path fill="#f48143" d="M6 17H42V21H6ZM9 44H39V48H9Z"/>
+    <path d="M14 24L15 28M16 39V41" stroke="#fff8c5" stroke-width="3"/>
+    <path d="M17 49H31V52H17Z" fill="#ffcb36"/>
+  </svg>
+  <span class="label">骑云鲸<span>夜航</span></span>
+  <svg class="arrow" viewBox="0 0 50 38" width="47" height="36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 29C18 39 47 24 36 17C26 11 22 30 16 5M7 14 16 4 28 10"/>
+  </svg>
+</a>
+<style>
+  .boarding{position:absolute;top:100%;left:1.5%;height:clamp(44px,6.3vw,80px);border-radius:10px;display:flex;gap:5px;align-items:center;font-size:clamp(13px,1.32vw,16px);color:var(--ink);font-weight:800}
+  /* Include the whale’s forehead without covering the camp or the ticket. */
+  .boarding:before{content:'';position:absolute;left:1.8cqw;top:-8.8cqw;width:24cqw;height:10.6cqw;border-radius:45%}
+  .lamp{width:clamp(31px,4.1vw,52px);height:auto;transform-origin:50% 10%;transform:rotate(10deg);filter:drop-shadow(0 2px 1px #05113433)}
+  .arrow{width:clamp(26px,3.6vw,44px)}
+  .label{position:relative;isolation:isolate;white-space:nowrap;line-height:1.46;transform:rotate(-3deg)}
+  .label:before{content:'';position:absolute;inset:59% -2px 3% -3px;z-index:-1;background:#6cddc8;opacity:.9;clip-path:polygon(1% 20%,83% 5%,100% 0,96% 44%,100% 72%,43% 93%,0 98%,4% 62%)}
+  :global([data-theme=night]) .label:before{opacity:.34}
+  .boarding:hover{color:var(--accent)}
+  @media(max-width:940px){.boarding{height:max(44px,8.7vw);gap:3px}}
+  @media(max-width:695px){.label span{display:none}}
+  @media(max-width:500px){.boarding{top:calc(100% - 3px);left:0}.label{margin-top:6px}.arrow{margin-top:2px}}
+  @media(max-width:330px){.boarding{gap:0}}
+  @media(prefers-reduced-motion:no-preference) and (hover:hover){
+    :global(html:not([data-motion=off])) .boarding:is(:hover,:focus-visible) .lamp{animation:swing .9s ease-in-out}
+    @keyframes swing{28%{transform:rotate(-24deg)}58%{transform:rotate(17deg)}84%{transform:rotate(3deg)}}
+  }
+</style>
