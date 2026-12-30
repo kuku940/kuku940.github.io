@@ -1,4 +1,5 @@
 ---
+import PrintBooth from '../park/PrintBooth.astro';
 import Layout from '../Layout.astro';
 import Landmark from '../park/Landmark.astro';
 import {stations,route} from '../park/itinerary';
@@ -8,6 +9,7 @@ import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
   <section class="wrap atlas-book" aria-labelledby="park-name">
     <header>
       <h1 id="park-name"><Map size={28}/>游园地图</h1>
+      <PrintBooth/>
       <a href="/games/"><LayoutList size={17}/>游乐场列表</a>
     </header>
     <div class="folio">
@@ -140,6 +142,9 @@ import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
     .legend{font-size:12px}
   }
   @container(max-width:348px){
+    header a :global(svg){display:none}
+    header a{font-size:12px}
+    h1{font-size:19px;gap:5px}
     .counter span{font-size:0}
     .counter{gap:1px}
     .station span{padding-inline:5px}

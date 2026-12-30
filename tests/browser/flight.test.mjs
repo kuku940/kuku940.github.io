@@ -2425,3 +2425,37 @@ test('park map: all links work without scripting, no visit is fabricated when st
   await q.click('.station[data-id=radio]');
   await q.waitForURL(url+'radio/');
 });
+
+test('souvenir ticket: local name, stamp count, download and short screens',async t=>{
+  const p=await open(t,{viewport:{width:320,height:640}});
+  await p.goto(url+'map/');
+  await p.evaluate(()=>{
+    for(const link of document.querySelectorAll('.waypoints a'))localStorage.setItem('bubu:recent:'+link.dataset.key,'123456');
+    dispatchEvent(new StorageEvent('storage'));
+  });
+  await p.waitForFunction(()=>document.querySelector('#tally').textContent==='9');
+  await p.click('#print-pass');
+  await p.waitForSelector('#save-pass:enabled');
+  const preview=p.locator('#print-booth canvas');
+  const data=()=>preview.evaluate(canvas=>canvas.toDataURL());
+  const initial=await data();
+  assert.ok(initial.length>100000);
+  await p.fill('#print-booth input','云朵小队');
+  const after=await data();
+  assert.notEqual(initial,after);
+  for(const [width,height] of [[320,640],[667,320],[1280,720]]){
+    await p.setViewportSize({width,height});
+    const box=await p.locator('#save-pass').boundingBox();
+    assert.ok(box.x>=0 && box.y>=0 && box.x+box.width<=width && box.y+box.height<=height);
+    assert.equal(await p.locator('#print-booth').evaluate(el=>el.scrollWidth-el.clientWidth),0);
+  }
+  const download=p.waitForEvent('download');
+  await p.click('#save-pass');
+  const png=await download;
+  const meta=await sharp(await png.path()).metadata();
+  assert.deepEqual([meta.format,meta.width,meta.height],['png',1080,1440]);
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#print-booth',{state:'hidden'});
+  assert.equal(await p.inputValue('#print-booth input'),'');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:recent:/radio/')),'123456');
+});
