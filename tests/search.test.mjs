@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rankDestinations} from '../src/search.mjs';
+import {rankDestinations,namedStop} from '../src/search.mjs';
 
 const items=[
   ['星际自动贩卖机','售货机 月背末班车 车票'],
@@ -33,4 +33,13 @@ test('park search joins split titles, folds full-width letters and matches all w
   assert.deepEqual(search('... ！！'),[]);
   assert.deepEqual(search('<img>'),[]);
   assert.deepEqual(search('明信片星球'),[]);
+});
+
+test('scenic search selects a single named stop without spilling between routes',()=>{
+  assert.deepEqual(namedStop('/voyage/','云鲸　月亮 灯塔'),{id:'beacon',name:'月亮灯塔'});
+  assert.deepEqual(namedStop('/lake/','星湖 灯塔'),{id:'beacon',name:'灯塔湾'});
+  assert.equal(namedStop('/voyage/','萤火虫').id,'grove');
+  assert.equal(namedStop('/voyage/','风车 萤火树'),undefined);
+  assert.equal(namedStop('/lake/','星湖'),undefined);
+  assert.equal(namedStop('/map/','萤火树'),undefined);
 });

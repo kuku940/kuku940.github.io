@@ -131,7 +131,7 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
 </dialog>
 <script>
   import './surprises/visit';
-  import {rankDestinations} from './search.mjs';
+  import {rankDestinations,namedStop} from './search.mjs';
   const settings = document.querySelector<HTMLButtonElement>('#display-settings')!;
   const choices = document.querySelector<HTMLElement>('#choices')!;
   const mobile = document.querySelector<HTMLButtonElement>('#mobile')!;
@@ -292,7 +292,13 @@ const selected=article||['tags/','categories/','archives/','labs/'].includes(act
     for(const {entry} of rankDestinations(destinations,query)){
       if(seen.has(entry.href))continue;
       seen.add(entry.href);
-      results.append(entry.cloneNode(true));
+      const hit=entry.cloneNode(true) as HTMLAnchorElement;
+      const stop=namedStop(entry.pathname,query);
+      if(stop){
+        hit.setAttribute('href',entry.pathname+'#'+stop.id);
+        hit.append(' · '+stop.name);
+      }
+      results.append(hit);
     }
     const status=document.createElement('span');
     status.textContent='搜索中…';
