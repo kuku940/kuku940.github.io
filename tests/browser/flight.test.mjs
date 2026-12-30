@@ -2774,3 +2774,27 @@ test('lake snapshots: the album opens from the cover without blocking the paper 
   await p.click('#shutter');
   await p.waitForSelector('#studio[open]');
 });
+
+test('the home preload, banner and article thumbnail use one cover per screen size',async t=>{
+  for(const [width,dpr] of [[390,3],[720,2],[721,2],[1440,1]]){
+    const p=await open(t,{viewport:{width,height:900},deviceScaleFactor:dpr,reducedMotion:'reduce'});
+    const covers=[];
+    p.on('request',r=>{if(r.url().includes('/takeoff')&&r.resourceType()==='image')covers.push(r.url())});
+    await p.goto(url);
+    await p.locator('.scene-art img').evaluate(img=>img.decode());
+    await p.locator('.note img').evaluateAll(async images=>{
+      await Promise.all(images.map(img=>{img.loading='eager';return img.decode()}));
+    });
+    const info=await p.evaluate(()=>{
+      const img=document.querySelector('.scene-art img');
+      const resources=[...document.querySelectorAll('link[rel=preload][as=image]')];
+      return {
+        width:img.naturalWidth,src:img.currentSrc,
+        preloaded:resources.filter(l=>matchMedia(l.media).matches).map(l=>l.href)
+      };
+    });
+    assert.deepEqual(info.preloaded,[info.src]);
+    assert.deepEqual(covers,[info.src]);
+    assert.ok(width<=720?info.width>=1200&&info.width<=1500:info.width===2041);
+  }
+});

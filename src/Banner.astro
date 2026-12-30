@@ -1,6 +1,9 @@
 ---
 import Backstage from './whale/Backstage.astro';
 import Snapshots from './lake/Snapshots.astro';
+import {getImage} from 'astro:assets';
+import whale from '../public/orbits/cloud-whale.webp';
+import {cover,smallCover,smallScreen} from './assets/home-cover';
 import { Shuffle, Sparkle, ArrowUpRight } from '@lucide/astro';
 import Wanderer from './sky/Wanderer.astro';
 import Horizon from './sky/Horizon.astro';
@@ -22,7 +25,10 @@ const designs:Record<string,string>={
 const section=designs[label]??'stars';
 const illustrations:Record<string,typeof Stars>={systems:Systems,stars:Stars};
 const Illustration=illustrations[section];
-const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
+const cat={src:cover,alt:'',width:2041,height:770};
+const small=home?await smallCover():null;
+// Match the transparent whale's original proportions at integer pixels.
+const middle=home?await getImage({src:whale,width:1303,format:'webp',quality:87}):null;
 ---
 <Margins/>
 {home ?
@@ -30,7 +36,10 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
     <div class="home-front">
     <div class="scene-art">
       <div class="cat-frame">
-        <img {...cat} fetchpriority="high"/>
+        <picture>
+          <source media={smallScreen} srcset={small?.src}/>
+          <img {...cat} fetchpriority="high"/>
+        </picture>
         <video muted loop playsinline preload="none" aria-hidden="true" disablepictureinpicture tabindex="-1" width="1272" height="480"></video>
         <CatWave/>
         <Dream/>
@@ -53,7 +62,7 @@ const cat={src:'/orbits/takeoff.webp',alt:'',width:2041,height:770};
       <Horizon/>
     </div>
     <img class="cloud-whale" src="/orbits/cloud-whale.webp" width="1792" height="601"
-      srcset="/orbits/cloud-whale-small.webp 896w, /orbits/cloud-whale.webp 1792w"
+      srcset={`/orbits/cloud-whale-small.webp 896w, ${middle?.src} 1303w, /orbits/cloud-whale.webp 1792w`}
       sizes="(max-width: 860px) 92vw, (max-width: 1300px) 86vw, 1120px"
       fetchpriority="high" alt="一头闭着眼睛的白鲸游过云海，背上载着帐篷、篝火和小邮筒"/>
     <StarRail/>

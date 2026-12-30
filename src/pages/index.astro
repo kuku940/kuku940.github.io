@@ -10,11 +10,13 @@ import PostTitle from '../components/PostTitle.astro';
 import {latest} from '../posts';
 import {destination} from '../kinds.mjs';
 import {catalogCover} from '../components/posters';
+import {smallCover,smallScreen} from '../assets/home-cover';
 import Haven from '../haven/Haven.astro';
 import {stops} from '../haven/world.mjs';
 import Portal from '../play/Portal.astro';
 import Weather from '../components/Weather.astro';
 const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
+const small=await smallCover();
 ---
 <Layout>
   <Banner title="不卜" home/>
@@ -52,7 +54,10 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
       {notes.map(p=>{
         const date=p.update?.date??p.date;
         return <div class="row note" data-kind={p.kind}>
-          {p.cover&&<img alt="" src={catalogCover(p.cover)} loading="lazy" width="94" height="57"/>}
+          {p.cover&&<picture>
+            {p.cover==='stack'&&<source media={smallScreen} srcset={small.src}/>}
+            <img alt="" src={catalogCover(p.cover)} loading="lazy" width="94" height="57"/>
+          </picture>}
           <div>
             <time datetime={date}>{p.update?'更新于 ':''}{date.slice(0,10)} · {p.category}</time>
             <h3><a href={destination(p)}><PostTitle title={p.title}/></a></h3>
@@ -93,6 +98,7 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
   h2 :global(svg){color:var(--navy);background:var(--gold);padding:4px;border-radius:10px;width:34px;height:34px;transform:rotate(-8deg)}
   #notes :global(svg){background:var(--mint)}
   #articles .row.note{position:relative;display:flex;align-items:center;gap:17px;margin:0;padding:17px 2px;border-radius:0;border:0;border-bottom:1px dashed var(--line);background:none}
+  .note picture{display:contents}
   .note img{border-radius:11px;object-fit:cover}
   .note time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .note h3{font-size:19px;margin-top:3px}

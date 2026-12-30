@@ -6,13 +6,15 @@ import { isUnlisted, listArchitecture } from './publication.mjs';
 import Views from './Views.astro';
 import Camp from './components/Camp.astro';
 import Avatar from './assets/Avatar.astro';
+import {cover as takeoff,smallCover,smallScreen} from './assets/home-cover';
 import { Radio, Stars, Tags, Folder, UserRound, Home } from '@lucide/astro';
 import './style.css';
 import './illustration.css';
 const {title,cover,article=false,active='',description='不卜的宇宙游乐园，来玩一局、听听星际电台，或翻翻随笔。'} = Astro.props;
 const pageTitle=title ? title+' | 不卜' : '不卜 · 宇宙游乐园';
 const canonical=new URL(Astro.url.pathname,Astro.site);
-const image=new URL(cover && cover!=='stack'?cover:'/orbits/takeoff.webp',Astro.site);
+const image=new URL(cover && cover!=='stack'?cover:takeoff,Astro.site);
+const small=Astro.url.pathname==='/'?await smallCover():null;
 const nav = [['','首页'],['games/','游乐场'],['radio/','星际电台'],['journal/','随笔'],['about/','关于我']];
 const selected=article||['tags/','categories/','archives/','labs/'].includes(active)?'journal/':active;
 function searchHref(path:string){
@@ -58,7 +60,10 @@ function searchHref(path:string){
   <link rel="apple-touch-icon" href="/orbits/cat.png"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>{pageTitle}</title>
-  {Astro.url.pathname==='/'&&<link rel="preload" as="image" href="/orbits/takeoff.webp" fetchpriority="high"/>}
+  {small&&<>
+    <link rel="preload" as="image" href={small.src} media={smallScreen} fetchpriority="high"/>
+    <link rel="preload" as="image" href={takeoff} media={'not all and '+smallScreen} fetchpriority="high"/>
+  </>}
   {active!=='404' && <>
     <meta property="og:title" content={pageTitle}/>
     <meta property="og:description" content={description}/>
