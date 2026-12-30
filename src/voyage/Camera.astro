@@ -1,0 +1,103 @@
+---
+import {X,Ticket,Image,Download} from '@lucide/astro';
+---
+<dialog id="darkroom" aria-labelledby="darkroom-title">
+  <div class="desk">
+    <header>
+      <h2 id="darkroom-title">夜航照相馆</h2>
+      <button id="leave" aria-label="回到云鲸背上" autofocus><X size={22}/></button>
+    </header>
+    <div class="proof">
+      <canvas id="sample" role="img" aria-label="夜航纪念票预览"></canvas>
+    </div>
+    <div class="tools">
+      <div class="choice" role="group" aria-label="出片样式">
+        <button id="paper" aria-pressed="true"><Ticket size={18}/>纪念票</button>
+        <button id="photo" aria-pressed="false"><Image size={18}/>纯风景</button>
+      </div>
+      <label>在票面写一句话
+        <input id="inscription" aria-label="在票面写一句话" autocomplete="off" maxlength="22" placeholder="留一句话给今晚"/>
+      </label>
+      <p id="detail"></p>
+      <button id="download" disabled><Download size={20}/><span>保存纪念票</span></button>
+      <p id="developed" role="status">正在准备相纸…</p>
+    </div>
+  </div>
+</dialog>
+<style>
+  #darkroom{width:min(95vw,1070px);max-width:none;max-height:94dvh;overscroll-behavior:contain;overflow:auto;padding:0;border:1px solid #9ab7cf74;border-radius:25px;background:#101a43;color:#fff5db;box-shadow:0 16px 68px #030b2c9a}
+  #darkroom.loading :is(.proof,.tools>*:not(#developed)){visibility:hidden}
+  #darkroom::backdrop{background:#050b23ba;backdrop-filter:blur(9px)}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  button{color:inherit;background:none;min-width:44px;min-height:44px;border:none;font:inherit;border-radius:40px;cursor:pointer;display:flex;gap:7px;align-items:center;justify-content:center}
+  button:disabled{cursor:wait}
+  button:focus-visible,input:focus-visible{outline:3px solid #79f4ef;outline-offset:2px}
+  .desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,31%);gap:14px;align-items:center;padding:17px}
+  header{display:flex;align-items:center;justify-content:space-between;padding-left:9px;gap:10px;grid-area:1/2}
+  h2{font-size:23px;margin:0}
+  #leave{background:#21305b}
+  #leave:hover{background:#485689}
+  .proof{grid-area:1/1/3/2;align-self:stretch;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 10%,#536daf,#25346b 49%,#132050);padding:27px;border-radius:17px;overflow:hidden;min-height:320px}
+  #sample{display:block;width:auto;height:auto;max-height:calc(94dvh - 96px);max-width:100%;object-fit:contain;filter:drop-shadow(0 9px 15px #080d386b)}
+  .tools{display:grid;align-content:start;gap:17px;padding:0 10px 12px;min-width:0}
+  .choice{display:flex;align-items:stretch;padding:4px;background:#263566;border-radius:42px;gap:3px}
+  .choice button{flex:1}
+  .choice [aria-pressed=true]{background:#fff5d4;color:#151f49}
+  .choice button:hover:not([aria-pressed=true]){color:#ffda66}
+  input{background:#182757;color:#fff9ef;font:500 16px system-ui;padding:0 13px;display:block;width:100%;height:47px;border:1px solid #a6bfe471;border-radius:13px;margin-top:8px}
+  input::placeholder{color:#bdcbea;font-size:14px}
+  #download{background:#ffda5a;color:#16204d;font-size:16px;font-weight:800;min-height:49px;box-shadow:inset 0 -3px #e99c40}
+  #download:hover{background:#ffe594}
+  p{margin:0;line-height:1.5;font-weight:500;font-size:14px;color:#d0dcff}
+  #developed{text-align:center;font-size:13px;color:#bbece2}
+  @media(max-width:725px){
+    .desk{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+    header,.proof{grid-area:auto}
+    h2{font-size:20px}
+    .proof{min-height:100px;padding:10px}
+    #sample{max-height:max(90px,min(34dvh,94dvh - 396px))}
+    .tools{padding:0 3px 6px;gap:12px}
+    #detail{text-align:center;font-size:13px}
+  }
+  @media(max-height:625px){
+    .tools{gap:8px}
+    .desk{gap:8px;padding:9px}
+    .proof{min-height:60px}
+    header{padding-left:5px}
+    h2{font-size:18px}
+  }
+  @media(max-width:345px){
+    .choice button{font-size:13px;gap:4px}
+    #darkroom{width:97vw}
+  }
+  @media(max-height:625px){
+    .tools{padding:0 2px 2px;gap:6px}
+    .choice{padding:2px}
+    .choice button{font-size:14px}
+    .desk{padding:8px;gap:6px}
+    #detail,#developed{font-size:12px}
+    #download{min-height:44px}
+    input{margin-top:3px;height:44px}
+    .proof{padding:7px;min-height:0}
+    #sample{max-height:max(78px,min(34dvh,94dvh - 320px))}
+  }
+  @media(max-height:625px) and (min-width:470px){
+    .desk{grid-template-columns:minmax(0,1fr) minmax(234px,36%)}
+    header{grid-area:1/2}
+    .proof{grid-area:1/1/3/2}
+    #sample{max-height:calc(94dvh - 40px)}
+  }
+  @media(max-height:460px){
+    .tools label{font-size:0}
+    input{margin-top:0}
+    #sample{max-width:100%}
+  }
+  @media(max-height:388px) and (max-width:469px){
+    #detail{display:none}
+    .desk,.tools{gap:4px}
+    .desk{padding-block:4px}
+    .proof{padding:1px}
+    #sample{max-height:58px}
+  }
+</style>

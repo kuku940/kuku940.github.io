@@ -1,5 +1,6 @@
 ---
-import {ArrowLeft,ArrowRight,Pause,Play,Sparkles,Star,MoveVertical} from '@lucide/astro';
+import Camera from '../voyage/Camera.astro';
+import {ArrowLeft,ArrowRight,Pause,Play,Sparkles,Star,MoveVertical,Camera as Lens} from '@lucide/astro';
 import Badge from '../voyage/Badge.astro';
 const stations=[['mill','风车港'],['grove','萤火树'],['beacon','月亮灯塔']];
 ---
@@ -25,6 +26,7 @@ const stations=[['mill','风车港'],['grove','萤火树'],['beacon','月亮灯�
         <a href="/" aria-label="回首页"><ArrowLeft size={20}/><span>首页</span></a>
         <h1><i></i>云鲸夜航<i></i></h1>
         <div class="tools">
+          <button id="shutter" hidden aria-label="夜航照相馆" aria-haspopup="dialog" aria-keyshortcuts="S" title="拍照或印纪念票 (S)"><Lens size={21}/></button>
           <button id="motion" hidden aria-label="暂停动效" aria-keyshortcuts="P"><Pause size={19} fill="currentColor"/><Play size={19} fill="currentColor"/></button>
         </div>
       </header>
@@ -43,6 +45,7 @@ const stations=[['mill','风车港'],['grove','萤火树'],['beacon','月亮灯�
       <p id="still" hidden>暂时不能起飞，先看看风车港的晚霞吧。</p>
       <noscript>打开浏览器脚本，骑上云鲸，点亮三座浮岛。</noscript>
     </main>
+    <Camera/>
     <script>
       import '../voyage/boarding';
     </script>
@@ -107,6 +110,11 @@ const stations=[['mill','风车港'],['grove','萤火树'],['beacon','月亮灯�
     .hint{font-size:12px}
   }
   @media(max-width:365px){
+    header{grid-template-columns:auto 1fr auto}
+    h1{font-size:18px;justify-self:center}
+    h1 i{display:none}
+    .tools{gap:4px}
+
     .controls{gap:3px}
     nav button{width:56px}
     #send{padding:0 7px;font-size:13px;gap:0}

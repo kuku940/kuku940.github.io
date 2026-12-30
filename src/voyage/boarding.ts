@@ -4,6 +4,8 @@ import {type Passage} from './sky';
 const canvas=document.querySelector<HTMLCanvasElement>('#flight')!;
 const helm=document.querySelector<HTMLElement>('#helm')!;
 const still=document.querySelector<HTMLElement>('#still')!;
+const shutter=document.querySelector<HTMLButtonElement>('#shutter')!;
+const dialog=document.querySelector<HTMLDialogElement>('#darkroom')!;
 const motion=document.querySelector<HTMLButtonElement>('#motion')!;
 const send=document.querySelector<HTMLButtonElement>('#send')!;
 const ports=[...document.querySelectorAll<HTMLButtonElement>('[data-port]')];
@@ -56,7 +58,7 @@ function describe(s:Logbook){
   send.querySelector('span')!.textContent=sending?'点灯中…':!arrived?'送出星光':complete?'再送一颗':'飞往下一站';
 }
 function fallback(){
-  motion.hidden=helm.hidden=canvas.hidden=true;
+  shutter.hidden=motion.hidden=helm.hidden=canvas.hidden=true;
   still.hidden=false;
 }
 function move(route:Passage,dir=route>current.route?1:-1){
@@ -64,7 +66,37 @@ function move(route:Passage,dir=route>current.route?1:-1){
   engine.visit(route,dir);
   try{history.replaceState(history.state,'','#'+ports[route].dataset.port)}catch{}
 }
+let session=0,release:(()=>void)|undefined;
+async function photo(){
+  if(dialog.open||canvas.hidden)return;
+  const turn=++session;
+  const moment=engine.moment();
+  const aspect=canvas.width/canvas.height;
+  const now=new Date();
+  const day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('.');
+  engine.cover(true);
+  dialog.classList.add('loading');
+  dialog.showModal();dialog.scrollTop=0;
+  try{
+    const {develop}=await import('./camera');
+    if(turn!==session||!dialog.open)return;
+    release=develop(moment,day,aspect);
+    dialog.classList.remove('loading');
+  }catch{
+    if(turn===session&&dialog.open)document.querySelector('#developed')!.textContent='相纸没有准备好，请回到云鲸背上再试一次。';
+  }
+}
 function bind(){
+  shutter.onclick=photo;
+  dialog.querySelector<HTMLButtonElement>('#leave')!.onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  dialog.onclose=()=>{
+    if(dialog.open)return;
+    session++;
+    release?.();release=undefined;
+    engine.cover(false);
+    shutter.focus({preventScroll:true});
+  };
   ports.forEach((btn,i)=>btn.addEventListener('click',()=>move(i as Passage)));
   motion.addEventListener('click',()=>engine.pause(!current.paused));
   send.addEventListener('click',()=>{
@@ -97,7 +129,7 @@ function bind(){
   canvas.addEventListener('lostpointercapture',()=>{held=null});
   canvas.addEventListener('click',e=>{if(e.detail===0)engine.send()});
   addEventListener('keydown',e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.isComposing||e.defaultPrevented)return;
+    if(dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.isComposing||e.defaultPrevented)return;
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       e.preventDefault();
       if(e.repeat)return;
@@ -106,6 +138,8 @@ function bind(){
       if(ports.includes(document.activeElement as HTMLButtonElement))ports[current.route].focus();
     }else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
       e.preventDefault();engine.steer(e.key==='ArrowUp'?-1:1);
+    }else if(e.key==='s'||e.key==='S'){
+      if(!e.repeat)photo();
     }else if(e.key==='p'||e.key==='P'){
       if(!e.repeat)engine.pause(!current.paused);
     }else if(e.key===' '||e.key==='Enter'){
@@ -114,11 +148,11 @@ function bind(){
     }
   });
   addEventListener('keyup',e=>{
-    if(e.key==='ArrowUp'||e.key==='ArrowDown')engine.steer(0);
+    if(!dialog.open&&(e.key==='ArrowUp'||e.key==='ArrowDown'))engine.steer(0);
   });
 }
 try{
-  motion.hidden=helm.hidden=canvas.hidden=false;
+  shutter.hidden=motion.hidden=helm.hidden=canvas.hidden=false;
   engine=takeoff(canvas,current,describe,fallback);
   if(still.hidden)bind();
 }catch{fallback()}
