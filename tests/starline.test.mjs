@@ -56,7 +56,7 @@ test('one stroke is one edit, clear can be undone, and a fresh branch drops redo
   s.undo();s.undo();s.undo();assert.equal(s.canUndo,false);
 });
 
-import {drawings,forget,keep,prefix,capacity} from '../src/lake/folios.mjs';
+import {drawings,forget,keep,prefix,capacity,pinKey,pinned,pin} from '../src/lake/folios.mjs';
 
 function sampleStore(){
   const items=new Map();
@@ -99,4 +99,50 @@ test('personal sky collection: corrupted browser data never reaches the painter'
   assert.deepEqual(drawings(store),[]);
   assert.equal(keep(store,valid),'saved');
   assert.equal(drawings(store).length,1);
+});
+
+test('a home constellation is opt-in and only references a saved drawing',()=>{
+  const store=sampleStore();
+  const work={name:'环',ink:2,lines:[[[16,23]]]};
+  keep(store,work);
+  keep(store,{...work,name:'一朵云'});
+  const [first,second]=drawings(store);
+  assert.equal(pinned(store),null);
+  assert.ok(pin(store,first,null));
+  assert.equal(store.getItem(pinKey),first.key);
+  assert.deepEqual(pinned(store),first);
+  assert.ok(pin(store,second,first));
+  assert.ok(!pin(store,null,first),'a previous tab cannot remove a new choice');
+  assert.ok(!pin(store,first,null),'another tab has already pinned a star');
+  assert.deepEqual(pinned(store),second);
+  assert.ok(forget(store,first));
+  assert.deepEqual(pinned(store),second);
+  assert.ok(!pin(store,first,second),'cannot pin a deleted image');
+  assert.ok(pin(store,null,second));
+  assert.equal(store.getItem(pinKey),null);
+  assert.deepEqual(drawings(store),[second]);
+  assert.ok(pin(store,second,null));
+  assert.ok(forget(store,second));
+  assert.equal(pinned(store),null);
+  assert.equal(store.length,0);
+});
+
+test('unrelated, outdated and malformed home constellation references cannot be pinned',()=>{
+  const store=sampleStore(),work={name:'猫猫',ink:1,lines:[[[16,23]]]};
+  keep(store,work);
+  const [entry]=drawings(store);
+  store.setItem('outside',entry.raw);
+  store.setItem(pinKey,'outside');
+  assert.equal(pinned(store),null);
+  assert.ok(!pin(store,{...entry,key:'outside'},null));
+  assert.ok(pin(store,entry,null));
+  store.setItem(entry.key,entry.raw.replace('猫猫','星星'));
+  assert.ok(!pin(store,null,entry));
+  assert.ok(pin(store,null,pinned(store)));
+  assert.ok(!pin(store,entry,null));
+  store.setItem(entry.key,'{');
+  store.setItem(pinKey,entry.key);
+  assert.equal(pinned(store),null);
+  assert.ok(!pin(store,{...entry,raw:'{'},null));
+  assert.equal(store.getItem('outside'),entry.raw);
 });

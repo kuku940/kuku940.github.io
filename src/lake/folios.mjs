@@ -1,6 +1,7 @@
 import {field,limits,count} from './starline.mjs';
 
 export const prefix='bubu:sky-drawing:v1:';
+export const pinKey='bubu:haven-drawing:v1';
 export const capacity=6;
 function point(p){
   return Array.isArray(p)&&p.length===2&&Number.isInteger(p[0])&&Number.isInteger(p[1])&&
@@ -17,16 +18,34 @@ function read(raw){
   }catch{return null}
 }
 
+function entry(store,key){
+  if(typeof key!=='string'||!key.startsWith(prefix))return null;
+  const raw=store.getItem(key);
+  const item=read(raw);
+  return item?{...item,raw,key}:null;
+}
+// Keep only a reference, so deleting a drawing removes it from the sky too.
+export function pinned(store){
+  return entry(store,store.getItem(pinKey));
+}
+export function pin(store,next,previous){
+  const current=pinned(store);
+  if(current?.key!==previous?.key||current?.raw!==previous?.raw)return false;
+  if(next){
+    const saved=entry(store,next.key);
+    if(!saved||saved.raw!==next.raw)return false;
+    store.setItem(pinKey,next.key);
+  }else store.removeItem(pinKey);
+  return true;
+}
+
 // Each drawing has its own key. Saving or removing one never rewrites the
 // rest of the album or a different tab's work.
 export function drawings(store){
   const entries=[];
   for(let i=0;i<store.length;i++){
-    const key=store.key(i);
-    if(!key?.startsWith(prefix))continue;
-    const raw=store.getItem(key);
-    const item=read(raw);
-    if(item)entries.push({...item,raw,key});
+    const item=entry(store,store.key(i));
+    if(item)entries.push(item);
   }
   return entries.sort((a,b)=>b.at-a.at);
 }
@@ -47,6 +66,7 @@ export function keep(store,work){
 }
 export function forget(store,record){
   if(!record.key.startsWith(prefix)||store.getItem(record.key)!==record.raw)return false;
+  if(store.getItem(pinKey)===record.key)store.removeItem(pinKey);
   store.removeItem(record.key);
   return true;
 }
