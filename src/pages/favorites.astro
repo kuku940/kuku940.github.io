@@ -1,12 +1,9 @@
 ---
 import Layout from '../Layout.astro';
-import List from '../List.astro';
-import PlayRow from '../play/PlayRow.astro';
-import {activities} from '../play/catalog';
+import Shelf from '../components/Shelf.astro';
 import Sync from '../Sync.astro';
 import {Cloud, Bookmark, ArrowRight, X, Undo2} from '@lucide/astro';
 import Banner from '../Banner.astro';
-import { posts } from '../posts';
 ---
 <Layout title="我的收藏" active="favorites/" description="查看保存在这台设备上的文章与游戏，继续阅读或管理收藏。">
   <Banner title="我的收藏" label="BOOKMARKS"/>
@@ -23,10 +20,7 @@ import { posts } from '../posts';
       <a href="/journal/" class="cta">浏览随笔 <ArrowRight size={17}/></a>
       <a href="/games/" class="cta">去玩玩 <ArrowRight size={17}/></a>
     </div>
-    <div id="shelf-items">
-      <List items={posts}/>
-      {activities.map(entry=><PlayRow entry={entry}/>)}
-    </div>
+    <Shelf/>
     <div class="restore" hidden>
       <span role="status"></span>
       <button type="button" data-undo><Undo2 size={16}/>撤销</button>
@@ -52,7 +46,16 @@ import { posts } from '../posts';
             let total=0;
             for(const [i,{at,row}] of items.entries()){
               row.hidden=!at;
-              if(at)total++;
+              if(at){
+                total++;
+                const time=row.querySelector('time');
+                const date=new Date(at);
+                time.hidden=!Number.isFinite(date.getTime())||date.getFullYear()<2000;
+                if(!time.hidden){
+                  time.dateTime=date.toISOString();
+                  time.textContent=(date.getFullYear()===new Date().getFullYear()?'':date.getFullYear()+' 年 ')+(date.getMonth()+1)+' 月 '+date.getDate()+' 日收藏';
+                }
+              }
               if(list.children[i]!==row)list.insertBefore(row,list.children[i]);
             }
             if(focus instanceof HTMLElement&&list.contains(focus)&&focus!==document.activeElement)focus.focus({preventScroll:true});
@@ -103,5 +106,5 @@ import { posts } from '../posts';
   [data-empty] a {display:inline-flex;margin-top:20px}
   [data-empty] svg:first-child {transform:rotate(10deg)}
   [data-favorites] :global(.row[hidden]){display:none}
-  @media(scripting:none){#shelf-items,.bag-bar{display:none}}
+  @media(scripting:none){[data-favorites] :global(#shelf-items),.bag-bar{display:none}}
 </style>

@@ -3092,3 +3092,28 @@ test('favorites: stale undo does not overwrite a later action in another tab',as
   assert.equal(await p.isVisible('[data-empty]'),true);
   await other.close();
 });
+
+test('favorites: ticket stubs keep the game, its discussion and the essay independently reachable',async t=>{
+  const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce',hasTouch:true});
+  await p.addInitScript(()=>{
+    localStorage.setItem('bubu:favorite:/articles/neon-overpass.html','1777000000023');
+    localStorage.setItem('bubu:favorite:/2026/12/12/relaunch/','1777000000001');
+  });
+  await p.goto(url+'favorites/');
+  const race=p.locator('[data-entry=race]');
+  const dest='/games/neon-overpass/';
+  assert.deepEqual(await race.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),[dest,dest+'?play',dest+'#discussion']);
+  for(const width of [320,390,820,1024]){
+    await p.setViewportSize({width,height:640});
+    const ok=await p.locator('#shelf-items .row:visible').evaluateAll(rows=>rows.every(row=>{
+      const button=row.querySelector('button'),img=row.querySelector('.stub svg');
+      const hit=e=>{const r=e.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)};
+      return row.querySelector('time').dateTime&&img.getBBox().width>30&&button.offsetHeight>=44&&button.offsetWidth>=44
+        &&button.contains(hit(button))&&hit(img).closest('a')===row.querySelector('h3 a')
+        &&[...row.querySelectorAll('.extras a')].every(a=>a.contains(hit(a)));
+    }));
+    assert.equal(ok,true,'independent hit areas at '+width);
+  }
+  await p.locator('#shelf-items .row:visible').last().locator('h3 a').tap();
+  await p.waitForURL(url+'2026/12/12/relaunch/');
+});
