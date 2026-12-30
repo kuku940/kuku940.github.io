@@ -3156,3 +3156,75 @@ test('favorites: the travel case draws all nine rides before repeating, and save
   assert.equal(await p.isVisible('#draw-ticket'),true);
   assert.equal(await p.isVisible('#case .offer'),false);
 });
+
+test('lake drawing: hang a hand-drawn star chart, undo a clear, rotate and photograph it',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  const loaded=[];
+  p.on('request',r=>{if(r.url().includes('/observatory.'))loaded.push(r.url())});
+  await p.goto(url+'lake/#dome');
+  await p.waitForSelector('#motion[data-still]');
+  const lake=p.locator('#lake');
+  const pixels=()=>lake.evaluate(c=>c.toDataURL('image/jpeg',.45));
+  const before=await pixels();
+  assert.equal(loaded.length,0);
+  await p.tap('#starmaker');
+  const board=p.locator('#slate');
+  await board.waitFor();
+  assert.equal(await p.isDisabled('#hang'),true);
+  const r=await board.boundingBox();
+  const move=(x,y)=>p.mouse.move(r.x+x*r.width,r.y+y*r.height,{steps:3});
+  await move(.22,.3);await p.mouse.down();
+  await move(.5,.7);await move(.8,.3);await move(.22,.3);await p.mouse.up();
+  const title=()=>p.innerText('#balance');
+  const n=await title();
+  assert.ok(parseInt(n)>3);
+  await p.touchscreen.tap(r.x+r.width*.5,r.y+r.height*.17);
+  assert.equal(parseInt(await title()),parseInt(n)+1);
+  await p.tap('#wipe');assert.equal(await p.isDisabled('#hang'),true);
+  await p.tap('#step-back');await p.tap('#step-back');assert.equal(await title(),n);
+  await p.tap('#step-forward');
+  await p.setViewportSize({width:1170,height:320});
+  await p.tap('#hang');
+  await p.waitForURL(url+'lake/#dome');
+  await p.waitForFunction(()=>document.querySelector('#action span').textContent==='收起星图');
+  await p.setViewportSize({width:390,height:844});
+  await p.waitForFunction(()=>document.getElementById('lake').width===390);
+  assert.notEqual(await pixels(),before);
+  await p.tap('#shutter');
+  await p.waitForSelector('#studio[open]');
+  const offer=p.waitForEvent('download');
+  await p.tap('#keep-photo');
+  assert.match((await offer).suggestedFilename(),/观星台/);
+  await p.tap('#leave-studio');
+  for(const name of ['已收起星图','猫咪座','纸飞机座','帆船座','我的星座']){
+    await p.tap('#action');
+    assert.ok((await p.innerText('#response')).includes(name));
+  }
+  await p.tap('#starmaker');
+  assert.equal(parseInt(await title()),parseInt(n)+1);
+  assert.equal(loaded.length,1);
+});
+
+test('lake drawing: the keyboard operates the chart independently of the lake, without storage',async t=>{
+  const p=await open(t,{viewport:{width:450,height:350},reducedMotion:'reduce'});
+  await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}}));
+  await p.goto(url+'lake/#draw');
+  await p.waitForSelector('#observatory[open]');
+  const chart=p.locator('#slate');
+  await chart.focus();
+  for(const key of ['Space','ArrowLeft','ArrowLeft','ArrowUp','Space'])await p.keyboard.press(key);
+  assert.equal(await p.innerText('#balance'),'3 / 72');
+  await p.keyboard.press('Control+z');
+  assert.equal(await p.isDisabled('#hang'),true);
+  await p.keyboard.press('Control+Shift+z');
+  assert.equal(await p.isDisabled('#hang'),false);
+  await p.keyboard.press('s');
+  assert.equal(await p.isVisible('#studio'),false);
+  await p.keyboard.press('Escape');
+  await p.waitForURL(url+'lake/#camp');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'starmaker');
+  await p.keyboard.press('d');
+  await p.waitForSelector('#slate');
+  assert.equal(await p.innerText('#balance'),'3 / 72');
+  assert.equal(await p.locator('#observatory').evaluate(d=>d.scrollHeight<=d.clientHeight+1),true);
+});

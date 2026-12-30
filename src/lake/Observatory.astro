@@ -1,0 +1,85 @@
+---
+import {Undo2,Redo2,Trash2,X,Orbit,Stars} from '@lucide/astro';
+---
+<dialog id="observatory" aria-labelledby="draw-title">
+  <div class="book">
+    <div class="head">
+      <h2 id="draw-title"><Orbit size={22}/>星座画室</h2>
+      <output id="balance" aria-label="已用星点">0 / 72</output>
+      <button id="leave-desk" aria-label="回到星湖" autofocus><X size={20}/></button>
+    </div>
+    <div class="chart">
+      <canvas id="slate" width="1140" height="780" tabindex="0" aria-label="星座画板" aria-describedby="pen-hint"></canvas>
+      <i></i><i></i><i></i><i></i>
+    </div>
+    <div class="desk">
+      <p id="pen-hint">轻点落星，拖动画线。松手时，星星会停在每个转弯处。</p>
+      <div class="edits">
+        <button id="step-back" title="撤销" aria-label="撤销"><Undo2 size={21}/></button>
+        <button id="step-forward" title="重做" aria-label="重做"><Redo2 size={21}/></button>
+        <button id="wipe" title="清空" aria-label="清空"><Trash2 size={18}/></button>
+        <button id="hang" disabled><Stars size={18}/>挂上夜空</button>
+      </div>
+      <p id="drawing-status" role="status"></p>
+    </div>
+  </div>
+</dialog>
+<style>
+  *{box-sizing:border-box}
+  dialog{padding:0;color:#fff1c9;background:#0e1e46;border:1px solid #97a7d4;box-shadow:0 20px 60px #0006;
+    width:min(95vw,690px,calc(143dvh - 285px));min-width:min(95vw,350px);max-width:none;
+    max-height:98dvh;border-radius:26px;overscroll-behavior:contain}
+  dialog::backdrop{background:#030c2cb8;backdrop-filter:blur(8px)}
+  .book{display:grid;gap:12px;padding:10px 19px 14px;background:radial-gradient(ellipse at 50% 0,#213866,transparent 72%)}
+  .head,.edits,h2,button{display:flex;align-items:center;gap:8px}
+  h2{font:800 clamp(19px,3vw,24px)/1.2 system-ui;margin:0}
+  h2 :global(svg){color:#ffd95e}
+  output{margin-left:auto;font:700 14px ui-monospace,monospace;letter-spacing:.04em}
+  button{font:inherit;justify-content:center;flex:none;gap:6px;cursor:pointer;color:#fffcdd;background:#213868;
+    border:1px solid #486099;min-height:44px;min-width:44px;border-radius:14px}
+  button:disabled{cursor:auto;opacity:.46}
+  button:enabled:hover{background:#394e8a}
+  button:focus-visible,canvas:focus-visible{outline:3px solid #ffda76;outline-offset:2px}
+  #leave-desk{background:transparent;border-color:transparent;border-radius:50%}
+  #leave-desk:hover{background:#364e7f}
+  #hang{margin-left:auto;background:#ffda62;color:#111e43;border:0;box-shadow:0 3px #ee9542;font-weight:800;padding-inline:20px}
+  #hang:enabled:hover{background:#ffed99}
+  .chart{position:relative;align-self:center;box-shadow:0 2px 0 #355694;isolation:isolate}
+  canvas{display:block;touch-action:none;width:100%;height:auto;aspect-ratio:19/13;border-radius:13px;
+    box-shadow:0 0 0 2px #a7bde1,0 0 0 6px #071431;cursor:crosshair;background:#0b163e;user-select:none;-webkit-user-select:none}
+  .chart i{position:absolute;background:linear-gradient(50deg,#fff8c6 10%,#ffb95f 45%,#91603a 50%,#ffc66a 58%,#fff0ad);
+    border-radius:50%;width:9px;height:9px;box-shadow:0 0 0 1px #170f2c;pointer-events:none}
+  .chart i:nth-child(2){top:5px;left:5px}
+  .chart i:nth-child(3){top:5px;right:5px}
+  .chart i:nth-child(4){bottom:5px;left:5px}
+  .chart i:last-child{bottom:5px;right:5px}
+  .desk{display:grid;gap:9px;align-content:center}
+  p{font:500 14px/1.5 system-ui;color:#c5d5fe;margin:0}
+  #pen-hint{min-height:1.5em}
+  #drawing-status{font-size:13px;min-height:1.5em;color:#ffde7f}
+  @media(max-width:530px){
+    dialog{width:95vw;border-radius:18px}
+    .book{padding:4px 12px 10px}
+    .edits{gap:5px}
+    #hang{padding:0 13px;font-size:14px}
+    #pen-hint{font-size:13px;min-height:3em}
+  }
+  @media(max-height:465px) and (max-width:404px){
+    .chart{width:min(100%,calc(140dvh - 280px));margin:auto}
+    .book{gap:7px}
+    .desk{gap:4px}
+    #pen-hint{font-size:12px;min-height:1.5em}
+    #drawing-status{font-size:12px}
+  }
+  @media(max-height:528px) and (min-width:405px){
+    dialog{width:min(97vw,926px);min-width:0;border-radius:17px}
+    .book{grid-template-columns:minmax(0,1fr) minmax(159px,30%);gap:8px 17px;padding:7px 13px 15px}
+    .head{grid-column:1/-1}
+    .chart{width:100%;max-width:calc(141dvh - 110px);margin-inline:auto}
+    .desk{gap:6px}
+    .edits{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    #hang{margin:0;grid-column:1/-1}
+    #pen-hint{font-size:13px;min-height:4.5em}
+    #drawing-status{font-size:12px;min-height:3em}
+  }
+</style>

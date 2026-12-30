@@ -1,4 +1,4 @@
-import {at,glow,ink,random,shore,spark,spot,stroke,tau,wash,type Brush} from './brush';
+import {at,glow,ink,origin,random,shore,spark,spot,stroke,tau,wash,type Brush} from './brush';
 import {leviathan} from '../surprises/leviathan';
 
 const constellations=[
@@ -17,17 +17,22 @@ const constellations=[
   ]}
 ];
 type Moment={x:number;start:number};
-type StarMap=Moment&{pattern:number};
+type StarMap={position:number;start:number;pattern:number};
 type Lamp=Moment&{y:number;phase:number;size:number;speed:number};
 type Touch=Moment&{y:number};
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 
-function chart(c:Brush,m:StarMap,w:number,t:number){
+function chart(c:Brush,m:StarMap,center:number,w:number,h:number,t:number,item:typeof constellations[number]){
   const elapsed=t-m.start;
-  const item=constellations[m.pattern];
   const points=item.lines.reduce((sum,l)=>sum+l.length,0);
   let advance=clamp(elapsed/2.2)*points;
-  at(c,m.x,231,Math.min(1,w/435),-.09,()=>{
+  // Keep the uppermost star clear of the toolbar on wide, short screens.
+  const own=m.pattern===constellations.length;
+  const compact=w>h*1.25;
+  const y=compact?450-h*.19:231;
+  const size=Math.min(1,w/435,compact?h/965:1);
+  const brightness=own?Math.min(1,Math.sqrt(22/points)):1;
+  at(c,center,y,size,own?0:-.09,()=>{
     glow(c,0,0,304,'#05133edf');
     glow(c,0,0,222,'#16194de0');
     for(const line of item.lines){
@@ -46,8 +51,8 @@ function chart(c:Brush,m:StarMap,w:number,t:number){
       for(const [x,y] of line){
         const r=clamp(advance--);
         if(!r)continue;
-        glow(c,x,y,27,'#77f7ffaa');
-        spark(c,x,y,(9+1.7*Math.sin(t*3+x))*r);
+        glow(c,x,y,27*brightness,'#77f7ffaa');
+        spark(c,x,y,(9+1.7*Math.sin(t*3+x))*r*brightness);
         spot(c,x,y,3*r,'#fffad6');
       }
     }
@@ -117,26 +122,31 @@ function whale(c:Brush,m:Moment,w:number,t:number){
 
 export class Magic {
   private map?:StarMap;
+  private charts=constellations.slice();
+  hang(lines:number[][][],t:number,paused:boolean){
+    this.charts[constellations.length]={name:'我的星座',lines};
+    this.map={position:-1,start:t-(paused?3:0),pattern:constellations.length};
+  }
   private lamps:Lamp[]=[];
   private visitor?:Moment;
   private touches:Touch[]=[];
   private batch=0;
 
   label(index:number,t:number){
-    if(index===0)return !this.map?'点亮星座':this.map.pattern===constellations.length-1?'收起星图':'换个星座';
+    if(index===0)return !this.map?'点亮星座':this.map.pattern===this.charts.length-1?'收起星图':'换个星座';
     if(index===1)return '放飞星灯';
     return this.visitor&&t-this.visitor.start<16?'告别星鲸':'唤来星鲸';
   }
 
-  act(index:number,x:number,w:number,t:number,paused:boolean){
+  act(index:number,x:number,w:number,t:number,paused:boolean,position=-1){
     if(index===0){
       const pattern=(this.map?.pattern??-1)+1;
-      if(pattern===constellations.length){
+      if(pattern===this.charts.length){
         this.map=undefined;
         return '已收起星图';
       }
-      this.map={x,start:t-(paused?3:0),pattern};
-      return '点亮了'+constellations[pattern].name;
+      this.map={position,start:t-(paused?3:0),pattern};
+      return '点亮了'+this.charts[pattern].name;
     }
     if(index===1){
       const rand=random(++this.batch*81);
@@ -166,8 +176,12 @@ export class Magic {
     this.touches=this.touches.slice(-8);
   }
 
-  paint(c:Brush,x:number,w:number,t:number){
-    if(this.map&&Math.abs(this.map.x-x)<w/2+280)chart(c,this.map,w,t);
+  paint(c:Brush,x:number,w:number,t:number,h:number,reach:number){
+    if(this.map){
+      // Anchor a hand-drawn pattern to the lookout after the device rotates.
+      const center=origin+this.map.position*reach;
+      if(Math.abs(center-x)<w/2+280)chart(c,this.map,center,w,h,t,this.charts[this.map.pattern]);
+    }
     if(this.visitor&&t-this.visitor.start<16&&Math.abs(this.visitor.x-x)<w/2+600)whale(c,this.visitor,w,t);
     for(const l of this.lamps){
       if(t-l.start<24&&Math.abs(l.x-x)<w/2+240)lamp(c,l,t);

@@ -1,6 +1,7 @@
 ---
+import Observatory from '../lake/Observatory.astro';
 import Studio from '../lake/Studio.astro';
-import {ArrowLeft, Camera, Pause, Play, TentTree, Telescope, Sailboat, MoveHorizontal, Sparkles} from '@lucide/astro';
+import {ArrowLeft, Camera, Pause, Play, TentTree, Telescope, Sailboat, MoveHorizontal, Sparkles, PencilLine} from '@lucide/astro';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -41,7 +42,12 @@ import {ArrowLeft, Camera, Pause, Play, TentTree, Telescope, Sailboat, MoveHoriz
     <main>
       <canvas id="lake" tabindex="0" aria-label="星湖全景。拖动或按左右方向键漫游。按空格与当前景点互动。"></canvas>
       <header>
-        <a href="/" aria-label="回首页"><ArrowLeft size={19}/><span>首页</span></a>
+        <div class="paths">
+          <a href="/" aria-label="回首页"><ArrowLeft size={19}/><span>首页</span></a>
+          <button id="starmaker" title="画星座 (D)" aria-label="画星座" aria-keyshortcuts="D" aria-haspopup="dialog" hidden>
+            <PencilLine size={19}/><span>画星座</span>
+          </button>
+        </div>
         <h1>星湖观景台</h1>
         <div class="tools">
           <button id="shutter" aria-label="拍照" aria-haspopup="dialog" aria-keyshortcuts="S" title="拍照 (S)" hidden><Camera size={21}/></button>
@@ -63,6 +69,7 @@ import {ArrowLeft, Camera, Pause, Play, TentTree, Telescope, Sailboat, MoveHoriz
       <noscript>打开浏览器脚本，和小猫一起沿湖漫游。</noscript>
     </main>
     <Studio/>
+    <Observatory/>
     <script>
       import '../lake/visit';
     </script>
@@ -81,8 +88,15 @@ import {ArrowLeft, Camera, Pause, Play, TentTree, Telescope, Sailboat, MoveHoriz
   canvas:focus-visible{outline:2px solid #ffdd88;outline-offset:-2px}
   header{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;padding:max(19px,env(safe-area-inset-top)) max(4%,env(safe-area-inset-left)) 0}
   h1{margin:0;font-size:clamp(18px,2vw,26px);text-shadow:0 2px 6px #13103b;letter-spacing:.1em}
-  header a,.tools button,nav{background:#0a164ace;border:1px solid #e5e5ff66;box-shadow:0 3px 14px #050c3029}
-  header a{justify-self:start}
+  header a,header button,nav{background:#0a164ace;border:1px solid #e5e5ff66;box-shadow:0 3px 14px #050c3029}
+  .paths{display:flex;align-items:center;gap:8px}
+  #starmaker{color:#ffdf75}
+  #starmaker:hover{background:#314568}
+  @media(max-width:700px){
+    header .paths{gap:4px}
+    header .paths span{display:none}
+    header .paths :is(a,button){padding:0;width:44px}
+  }
   .tools{justify-self:end;display:flex;align-items:center;gap:8px}
   .tools button{padding:0}
   #motion:not([data-still]) :global(svg:last-child),#motion[data-still] :global(svg:first-child){display:none}

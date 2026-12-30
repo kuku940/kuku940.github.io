@@ -12,10 +12,15 @@ const note=document.querySelector<HTMLElement>('#response')!;
 const shutter=document.querySelector<HTMLButtonElement>('#shutter')!;
 const warning=document.querySelector<HTMLElement>('#camera-warning')!;
 const dialog=document.querySelector<HTMLDialogElement>('#studio')!;
+const starmaker=document.querySelector<HTMLButtonElement>('#starmaker')!;
+const observatory=document.querySelector<HTMLDialogElement>('#observatory')!;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 
 function launch(c:CanvasRenderingContext2D){
   const layers=landscape(),magic=new Magic();
+  const covered=()=>dialog.open||observatory.open;
+  let showDrawing:(()=>void)|undefined;
+  let hung=false;
   const showPhoto=studio(dialog,()=>{
     sync();
     shutter.focus({preventScroll:true});
@@ -39,7 +44,7 @@ function launch(c:CanvasRenderingContext2D){
   }
   function step(now:number){
     frame=0;
-    if(dialog.open||document.hidden)return;
+    if(covered()||document.hidden)return;
     const moving=!!travel;
     if(travel){
       const p=Math.min(1,Math.max(0,(now-travel.start)/travel.ms));
@@ -56,7 +61,7 @@ function launch(c:CanvasRenderingContext2D){
   function sync(){
     cancelAnimationFrame(frame);
     frame=0;
-    if(!ready||dialog.open||document.hidden)return;
+    if(!ready||covered()||document.hidden)return;
     motion.toggleAttribute('data-still',paused);
     motion.setAttribute('aria-label',paused?'播放动效':'暂停动效');
     last=performance.now();
@@ -86,6 +91,7 @@ function launch(c:CanvasRenderingContext2D){
     const index=buttons.findIndex(b=>b.dataset.view===id);
     x=index<0?0:index-1;
     travel=null;sync();
+    if(id==='draw')starmaker.click();
   }
   function preference(){
     paused=reduced.matches;
@@ -101,12 +107,43 @@ function launch(c:CanvasRenderingContext2D){
   function activate(){
     if(travel){x=travel.to;travel=null;render()}
     const view=camera(canvas.width,canvas.height,x);
-    note.textContent=magic.act(selected,view.x,view.w,t,paused);
+    note.textContent=magic.act(selected,view.x,view.w,t,paused,x);
     render();
   }
   action.onclick=activate;
+  starmaker.onclick=async()=>{
+    if(covered()||starmaker.hasAttribute('aria-busy'))return;
+    starmaker.setAttribute('aria-busy','true');
+    try{
+      if(!showDrawing){
+        const {observatory:desk}=await import('./observatory');
+        showDrawing=desk(observatory,lines=>{
+          travel=null;x=-1;hung=true;
+          magic.hang(lines,t,paused);
+          history.replaceState(history.state,'','#dome');
+        });
+      }
+      if(covered())return;
+      hung=false;drag=null;
+      warning.hidden=true;
+      showDrawing();
+      sync();
+    }catch{
+      if(observatory.open)observatory.close();
+      warning.textContent='画室没能打开，请稍后再试。';
+      warning.hidden=false;
+    }finally{
+      starmaker.removeAttribute('aria-busy');
+    }
+  };
+  observatory.addEventListener('close',()=>{
+    if(location.hash==='#draw')history.replaceState(history.state,'','#camp');
+    sync();
+    if(hung)note.textContent='你的星座挂上了夜空。可以拍照留念。';
+    (hung?action:starmaker).focus({preventScroll:true});
+  });
   shutter.onclick=()=>{
-    if(dialog.open)return;
+    if(covered())return;
     warning.hidden=true;
     drag=null;
     cancelAnimationFrame(frame);frame=0;
@@ -119,6 +156,7 @@ function launch(c:CanvasRenderingContext2D){
       });
     }catch{
       if(dialog.open)dialog.close();
+      warning.textContent='没能拍下这张照片，请稍后再试。';
       warning.hidden=false;
     }finally{
       if(finish!==undefined)x=finish;
@@ -158,7 +196,10 @@ function launch(c:CanvasRenderingContext2D){
     render();
   };
   window.addEventListener('keydown',e=>{
-    if(dialog.open||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(covered()||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key.toLowerCase()==='d'&&!e.repeat){
+      e.preventDefault();starmaker.click();return;
+    }
     if(e.key.toLowerCase()==='s'&&!e.repeat){
       e.preventDefault();shutter.click();return;
     }
@@ -181,7 +222,7 @@ function launch(c:CanvasRenderingContext2D){
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',preference);
   new ResizeObserver(resize).observe(canvas);
-  guide.hidden=motion.hidden=shutter.hidden=false;
+  guide.hidden=motion.hidden=shutter.hidden=starmaker.hidden=false;
   preference();load();resize();
 }
 const context=canvas.getContext('2d',{alpha:false});

@@ -16,8 +16,9 @@ export function landscape(){
 }
 export function camera(w:number,h:number,x:number){
   const scale=Math.max(w/3800,h/height);
-  const shift=x*Math.min(span,(width-w/scale)/2);
-  return {scale,x:origin+shift*.9,front:origin+shift,y:height*.5,w:w/scale,h:h/scale};
+  const reach=Math.min(span,(width-w/scale)/2);
+  const shift=x*reach;
+  return {scale,reach:reach*.9,x:origin+shift*.9,front:origin+shift,y:height*.5,w:w/scale,h:h/scale};
 }
 
 function campfire(c:Brush,t:number){
@@ -67,7 +68,7 @@ export function draw(c:Brush,layers:ReturnType<typeof landscape>,x:number,t:numb
     c.fillRect(px+9*Math.cos(phase),py,14+8*Math.cos(phase*.71),1.5);
   }
   c.globalAlpha=1;
-  magic.paint(c,view.x,view.w,t);
+  magic.paint(c,view.x,view.w,t,view.h,view.reach);
   c.translate(view.x-view.front,0);
   if(view.front+view.w/2>light.x-500){
     at(c,light.x,light.y,1,-.16+Math.sin(t*.5)*.19,()=>{
