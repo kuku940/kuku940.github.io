@@ -3793,3 +3793,85 @@ test('a chosen star drawing lights up the home sky and print, removal in another
   assert.ok((await print()).equals(paper));
   await other.close();
 });
+
+test('star room: a preview is temporary, an explicit loan persists and can be returned',async t=>{
+  const {pinKey,prefix}=await import('../../src/lake/folios.mjs');
+  const {loans}=await import('../../src/haven/constellations.mjs');
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'#star-room');
+  const slots=p.locator('#exhibit .rack button');
+  await slots.first().waitFor();
+  assert.equal(await slots.count(),3);
+  const preview=()=>p.locator('#star-window').evaluate(c=>c.toDataURL());
+  const first=await preview();
+  await slots.first().press('ArrowRight');
+  assert.equal(await slots.nth(1).getAttribute('aria-pressed'),'true');
+  assert.match(await p.innerText('#star-note'),/眯眼猫座/);
+  assert.notEqual(await preview(),first);
+  await p.keyboard.press('Escape');
+  await p.waitForURL(url+'#haven');
+  await p.waitForSelector('#pick-star:focus');
+  const pin=()=>p.evaluate(k=>localStorage.getItem(k),pinKey);
+  assert.equal(await pin(),null);
+  await p.tap('#pick-star');
+  await slots.last().tap();
+  await p.tap('#place-star');
+  await p.waitForSelector('#haven[data-starred]');
+  assert.equal(await pin(),loans[2].key);
+  assert.equal(await p.evaluate(prefix=>Object.keys(localStorage).some(k=>k.startsWith(prefix)),prefix),false);
+  await p.reload();
+  await p.waitForSelector('#haven[data-starred]');
+  assert.match(await p.getAttribute('#pick-star','aria-label'),/晚风帆船座/);
+  await p.tap('#pick-star');
+  assert.equal(await slots.last().getAttribute('aria-pressed'),'true');
+  assert.equal(await p.innerText('#place-star'),'摘下星座');
+  await p.tap('#place-star');
+  await p.waitForSelector('#haven:not([data-starred])');
+  assert.equal(await pin(),null);
+});
+
+test('star room: select a local drawing, switch shelves, handle stale changes and keep the original',async t=>{
+  const {pinKey,prefix}=await import('../../src/lake/folios.mjs');
+  const {loans}=await import('../../src/haven/constellations.mjs');
+  const p=await open(t,{viewport:{width:568,height:320},reducedMotion:'reduce'});
+  await p.goto(url+'#haven');
+  const own=prefix+'mine',name='<i>小猫</i>';
+  await p.evaluate(({own,name})=>localStorage.setItem(own,JSON.stringify({name,at:1,ink:2,lines:[[[12,13]]]})),{own,name});
+  await p.click('#pick-star');
+  const act=p.locator('#place-star'),selected=p.locator('#exhibit .rack [aria-pressed=true]');
+  assert.equal(await selected.innerText(),name);
+  assert.equal(await selected.locator('i').count(),0);
+  await p.click('#borrowed');
+  assert.equal(await selected.innerText(),loans[0].work.name);
+  await p.click('#own-stars');
+  await act.click();
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),pinKey),own);
+  await p.click('#pick-star');
+  await p.evaluate(({key,value})=>{
+    localStorage.setItem(key,value);
+    dispatchEvent(new StorageEvent('storage',{key,newValue:value}));
+  },{key:pinKey,value:loans[0].key});
+  assert.match(await p.innerText('#star-note'),/重新选择/);
+  assert.ok(await act.isDisabled());
+  await p.click('#own-stars');
+  assert.ok(await act.isEnabled());
+  await act.click();
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),pinKey),own);
+  await p.click('#pick-star');
+  await act.click();
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),pinKey),null);
+  assert.ok(await p.evaluate(k=>localStorage.getItem(k),own));
+});
+
+test('star room: no storage still allows previews and a trip to the lake',async t=>{
+  const p=await open(t,{viewport:{width:320,height:580},reducedMotion:'reduce'});
+  await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('unavailable')}}));
+  await p.goto(url+'#star-room');
+  const art=p.locator('#exhibit .rack button');
+  await art.last().click();
+  assert.match(await p.innerText('#star-note'),/存储不可用/);
+  assert.equal(await p.locator('#place-star').isDisabled(),true);
+  await p.click('#exhibit a');
+  await p.waitForURL(url+'lake/#draw');
+  await p.waitForSelector('#slate');
+});

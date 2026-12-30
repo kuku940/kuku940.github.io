@@ -18,6 +18,8 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const shortcut=document.getElementById('post-alert')!;
 const guideButton=get<HTMLButtonElement>('#open-guidebook');
 const guide=get<HTMLDialogElement>('#guidebook');
+const picker=get<HTMLButtonElement>('#pick-star'),room=get<HTMLDialogElement>('#star-room');
+let gallery:ReturnType<typeof import('./gallery').gallery>|undefined;
 const size=stops.length+scenes.length+Object.keys(gifts).length;
 let book:ReturnType<typeof import('./handbook').handbook>|undefined;
 let world=restore(null),day=dayOf(),scene:Scene,persistent=true;
@@ -88,7 +90,37 @@ guide.onclose=()=>{
   if(location.hash==='#guidebook')history.replaceState(history.state,'','#haven');
   if(!document.querySelector('dialog[open]'))guideButton.focus({preventScroll:true});
 };
-function showGuide(){
+picker.onclick=async()=>{
+  if(room.open)return;
+  room.showModal();
+  room.scrollTop=0;
+  if(!gallery){
+    try{
+      const {gallery:create}=await import('./gallery');
+      gallery??=create(get('#exhibit'),()=>({scene,time,angle}),()=>{
+        update();
+        room.close();
+      });
+    }catch{
+      get('#exhibit').textContent='星座馆暂时没能打开，请稍后再试。';
+      return;
+    }
+  }
+  if(room.open)gallery.open();
+};
+room.querySelector('button')!.onclick=()=>room.close();
+room.onclick=e=>{if(e.target===room)room.close()};
+room.onclose=()=>{
+  if(location.hash==='#star-room')history.replaceState(history.state,'','#haven');
+  if(!document.querySelector('dialog[open]'))picker.focus({preventScroll:true});
+};
+function showGallery(){
+  if(room.open&&location.hash!=='#star-room')room.close();
+  if(guide.open&&location.hash!=='#guidebook')guide.close();
+  if(location.hash==='#star-room'){
+    root.scrollIntoView({block:'center',behavior:'instant'});
+    picker.click();
+  }
   if(location.hash==='#guidebook'){
     root.scrollIntoView({block:'center',behavior:'instant'});
     guideButton.click();
@@ -155,13 +187,18 @@ function update(){
   const ready=!!world.pending&&world.pending.day<day;
   const caught=readHome()?.caught;
   const moonColor=caught==null?undefined:moonColors[caught];
-  let art;
+  let art,starName='';
   try{
     const record=pinned(localStorage);
-    if(record)art=starlight(record.work);
+    if(record){
+      art=starlight(record.work);
+      starName=record.work.name||'未命名星座';
+    }
   }catch{}
   scene={art,model,moonColor,sky:currentSky(),dawn:morning(),seed:world.seed,age:day-world.born,day,seen,plants:world.plants,mail:ready};
   root.toggleAttribute('data-starred',!!art);
+  get('#pick-star span').textContent=art?'换星座':'挂星座';
+  picker.setAttribute('aria-label',art?'换星座，当前是'+starName:'挂星座，打开星座馆');
   inventory();
   get('time').textContent=(now.getMonth()+1)+' 月 '+now.getDate()+' 日';
   get('.skyline span').textContent=skyNames[scene.sky];
@@ -337,8 +374,8 @@ print.onclick=async()=>{
 
 root.hidden=false;
 refresh();
-showGuide();
-addEventListener('hashchange',showGuide);
+showGallery();
+addEventListener('hashchange',showGallery);
 if(location.hash==='#haven')root.scrollIntoView();
 new ResizeObserver(resize).observe(canvas);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);

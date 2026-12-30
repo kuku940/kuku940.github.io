@@ -1,5 +1,5 @@
 ---
-import {MoonStar,Globe2, Download, PencilLine, Mail, ArrowUpRight, MoveHorizontal, X, Cloud, Sunset, Droplets, Send, BookHeart} from '@lucide/astro';
+import {MoonStar,Globe2, Download, PencilLine, Mail, ArrowUpRight, MoveHorizontal, X, Cloud, Sunset, Droplets, Send, BookHeart, Stars} from '@lucide/astro';
 import {gifts} from './world.mjs';
 ---
 <section id="haven" aria-labelledby="my-universe" hidden>
@@ -16,6 +16,7 @@ import {gifts} from './world.mjs';
     <button id="spin" aria-label="点击捏星球，拖动或用方向键旋转">
       <span><MoveHorizontal size={16}/>拖动旋转</span>
     </button>
+    <button id="pick-star" type="button" aria-haspopup="dialog" title="星座馆"><Stars size={16}/><span>挂星座</span></button>
     <div class="address">
       <div class="skyline"><i></i><time></time><span></span>
         <button type="button" id="open-guidebook" aria-haspopup="dialog" title="星球图鉴">
@@ -66,6 +67,13 @@ import {gifts} from './world.mjs';
     </header>
     <div id="sheets"><p role="status">正在翻开图鉴…</p></div>
   </dialog>
+  <dialog id="star-room" aria-labelledby="room-title">
+    <header>
+      <Stars size={22}/><h2 id="room-title">星座馆</h2>
+      <button type="button" aria-label="离开星座馆" autofocus><X size={22}/></button>
+    </header>
+    <div id="exhibit"><p role="status">正在点亮星星…</p></div>
+  </dialog>
 </section>
 <script>
   import './visit';
@@ -90,6 +98,21 @@ import {gifts} from './world.mjs';
   #spin:active{cursor:grabbing}
   #spin span{pointer-events:none;position:absolute;bottom:12px;right:15px;background:#0b1c4f94;border-radius:80px;padding:5px 12px;color:#fffdfa;font-size:12px;font-weight:600}
   #spin:hover span{background:#0b1c4fbd}
+  #pick-star{position:absolute;z-index:1;bottom:2px;left:44%;isolation:isolate;border-radius:18px;height:44px;padding:0 13px;gap:5px;font-size:13px;color:#fff0c4}
+  #pick-star:before{position:absolute;content:"";z-index:-1;inset:7px 0;border-radius:22px;background:#0d1c51cc;border:1px solid #ffecbb85}
+  #pick-star svg{color:#ffdc6b}
+  #pick-star:is(:hover,:focus-visible):before{border-color:#ffe277;background:#3d4787}
+  @container(max-width:660px){
+    #pick-star{left:8px;top:calc(var(--space) - 44px);bottom:auto;font-size:12px;padding-inline:10px}
+  }
+  @container(max-width:310px){#pick-star{font-size:11px;padding-inline:7px;gap:3px}}
+  #star-room{width:min(94vw,560px);margin:auto;max-width:none;max-height:96dvh;padding:0;overflow:auto;overscroll-behavior:contain;border:2px solid #14214c;color:#16234b;background:#fff6db;border-radius:22px;box-shadow:0 22px 90px #080e27aa}
+  #star-room header{background:#152249;color:#fff6d5;display:flex;align-items:center;gap:9px;padding:3px 8px 3px 19px}
+  #star-room header>svg{color:#ffdc6b}
+  #room-title{font:850 20px/1.3 system-ui}
+  #star-room header button{margin-left:auto;width:44px;height:44px;border-radius:50%}
+  #star-room header button:is(:hover,:focus-visible){background:#354783;color:#ffdc6b;outline-color:#ffdc6b}
+  #exhibit>p{padding:22px}
   .address{padding-left:5%;height:100%;width:48%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
   .skyline{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#f3ecff}
   .skyline i{width:7px;height:7px;border-radius:50%;background:#fbe474;box-shadow:0 0 10px #ffee9a}

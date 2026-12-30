@@ -1,0 +1,59 @@
+#exhibit{--blue:#18234d;--cream:#fff5d7;--gold:#ffdb66;--mint:#97f2dc}
+#exhibit [hidden]{display:none}
+#exhibit .preview{position:relative;background:var(--blue)}
+#star-window{display:block;width:100%;height:auto}
+#exhibit .preview span{position:absolute;left:4%;bottom:6%;font:700 12px/1.7 system-ui;letter-spacing:.04em;color:#fff7d7;background:#101e4abf;padding:2px 10px;border:1px solid #f8f9ff80;border-radius:16px}
+#exhibit .portfolio{padding:6px 18px 16px;background:radial-gradient(#dcb8734a .85px,transparent 1px) 0 0/8px 8px,#fff6df}
+#exhibit button,#exhibit a{font:750 14px/1.35 system-ui;display:flex;align-items:center;justify-content:center;min-height:44px;height:auto;width:auto;border-radius:12px;color:var(--blue);text-align:center}
+#exhibit button:focus-visible,#exhibit a:focus-visible{outline:3px solid #344fbb;outline-offset:2px}
+#exhibit .shelves,#exhibit .decision{display:flex;align-items:center;gap:8px}
+#exhibit .shelves button{padding:0 11px;position:relative;isolation:isolate;white-space:nowrap}
+#exhibit .shelves button:before{content:"";position:absolute;inset:7px 0;border:1px solid transparent;z-index:-1;border-radius:30px}
+#exhibit .shelves button[aria-pressed=true]:before{background:var(--mint);border-color:#2b7593}
+#exhibit .shelves button:hover:before{border-color:var(--blue)}
+#exhibit .shelves a{margin-left:auto;color:#314ba4;white-space:nowrap}
+#exhibit .shelves a:hover{text-decoration:underline}
+#exhibit .rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:5px 0 16px}
+#exhibit .rack button{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);border:2px solid #364777;background:#fffef6;box-shadow:0 3px #998d7d;padding:0}
+#exhibit .rack button[aria-pressed=true]{border-color:var(--blue);background:var(--gold);box-shadow:0 3px #d67433,0 0 0 2px #ffb43d}
+#exhibit .rack button:is(:hover,:focus-visible){border-color:#c3751f}
+#exhibit .rack button[data-current]:after{content:'★';position:absolute;top:0;right:4px;display:grid;place-items:center;width:20px;height:23px;font-size:12px;color:#111d48;background:#ffe171;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);padding-bottom:4px}
+#exhibit .rack canvas{display:block;width:100%;height:clamp(48px,11dvh,96px);object-fit:contain;background:linear-gradient(145deg,#2b4878,#141e48 74%)}
+#exhibit .rack b{display:block;width:100%;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:4px 3px;font-size:14px}
+#exhibit .decision{justify-content:space-between}
+#star-note{color:#34426c;font:600 14px/1.55 system-ui}
+#exhibit #place-star{padding:0 18px;background:var(--gold);box-shadow:0 3px #ea8842;white-space:nowrap}
+#exhibit #place-star[data-remove]{background:#dbe5fa;box-shadow:0 3px #9cafd2}
+#exhibit #place-star:enabled:hover{background:#ffe992}
+#exhibit #place-star:disabled{opacity:.55;cursor:default}
+@media(max-height:790px){
+  #star-room:has(.rack button:nth-child(4)){width:min(94vw,560px,max(344px,128dvh - 443px))}
+}
+@media(max-width:539px),(max-height:610px){
+  #exhibit .portfolio{padding:4px 11px 13px}
+  #exhibit .rack{gap:8px;margin:3px 0 13px}
+  #exhibit .rack canvas{height:clamp(42px,15vw,75px)}
+  #exhibit .rack b,#star-note{font-size:12px}
+  #exhibit .shelves{gap:3px}
+  #exhibit button,#exhibit a{font-size:13px}
+  #exhibit .shelves button{padding:0 8px}
+  #exhibit #place-star{padding:0 11px}
+  #exhibit .preview span{font-size:11px;padding:1px 7px}
+}
+@media(min-width:540px) and (max-height:720px){
+  #star-room,#star-room:has(.rack button:nth-child(4)){width:min(96vw,940px)}
+  #exhibit{display:grid;grid-template-columns:46% 54%}
+  #exhibit .preview{display:grid;place-items:center}
+  #exhibit .portfolio{align-self:center}
+  #exhibit .rack canvas{height:clamp(40px,13dvh,77px)}
+  #exhibit .preview span{bottom:9px;left:9px}
+}
+@media(max-width:345px),(min-width:540px) and (max-width:610px) and (max-height:720px){
+  #exhibit button,#exhibit a{font-size:12px}
+  #exhibit .shelves button{padding:0 6px}
+}
+@media(max-height:380px){
+  #exhibit .rack{gap:5px;margin:2px 0 10px}
+  #exhibit .rack canvas{height:33px}
+  #exhibit .rack b{padding:2px 1px}
+}
