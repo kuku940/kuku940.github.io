@@ -3334,7 +3334,7 @@ test('park shortcuts: the drawing desk, sky album and suitcase can be found with
   await p.goto(url+'log/');
   await p.waitForSelector('.log a[href="/lake/#draw"]');
   await p.click('#open');
-  for(const [key,href] of [['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
+  for(const [key,href] of [['灯光秀','/lights/'],['无人机','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
     ['云鲸座','/lake/#letter'],['行李箱','/favorites/'],['星球特写','/#guidebook'],['邮票','/#haven'],
     ['星湖观景台','/lake/'],['星图册','/lake/#draw'],['画星座','/lake/#draw'],['星座','/lake/#draw']]){
     await p.fill('[data-index] input',key);
@@ -4621,4 +4621,21 @@ test('light show: all four cues fit above a short screen edge and the system set
     }));
     assert.ok(ok,String(width));
   }
+});
+
+
+test('light show: both midway entrances go back to their own wheel and the log also reaches the show',async t=>{
+  const p=await open(t,{viewport:{width:320,height:680},hasTouch:true,reducedMotion:'reduce'});
+  for(const path of ['games/','map/']){
+    await p.goto(url+path+'#wheel');
+    await p.tap('#wheel .lights');
+    await p.waitForSelector('#stage:visible');
+    assert.equal(await p.getAttribute('header a','href'),'/'+path+'#wheel');
+    await p.tap('header a');
+    await p.waitForURL(url+path+'#wheel');
+    await p.waitForSelector('#wheel button');
+  }
+  await p.goto(url+'log/');
+  await p.tap('.day a[href="/lights/"]');
+  await p.waitForSelector('#stage:visible');
 });

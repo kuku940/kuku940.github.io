@@ -1,5 +1,5 @@
 ---
-import {FerrisWheel,ArrowRight} from '@lucide/astro';
+import {FerrisWheel,ArrowRight,Sparkles} from '@lucide/astro';
 const cars=[
   ['云鲸夜航','/voyage/','骑上云鲸，把三颗星送到海岛。'],
   ['星湖观景台','/lake/','坐到篝火边，放一盏天灯。'],
@@ -12,7 +12,8 @@ const cars=[
 <section id="wheel" aria-labelledby="wheel-name">
   <header>
     <h2 id="wheel-name"><FerrisWheel size={23}/>夜游摩天轮</h2>
-    <span>点座舱出发</span>
+    <span>点座舱出发，或让太空猫选一站</span>
+    <a class="lights" href="/lights/" aria-label="看云鲸灯光秀"><Sparkles size={16}/>看灯光秀</a>
   </header>
   <div class="fair">
     <picture>
@@ -65,6 +66,10 @@ const cars=[
   #wheel{container-type:inline-size;margin-top:40px;scroll-margin-block-start:12px}
   header,h2{display:flex;align-items:center;gap:9px}
   header{margin:0 0 14px;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:14px}
+  header span{margin-right:auto;margin-left:6px}
+  .lights{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;font-weight:750;color:var(--accent)}
+  .lights:hover{text-decoration:underline;text-underline-offset:4px}
+  @container (max-width:550px){header span{display:none}}
   h2{font-size:clamp(19px,4.8cqw,24px);font-weight:900;color:var(--ink)}
   h2 svg{color:#291438;transform:rotate(-9deg);background:#ffbfa1;padding:5px;width:1.4em;height:1.4em;border-radius:9px}
   .fair{--d:min(71cqw,100cqw - 84px,418px);position:relative;isolation:isolate;display:grid;place-items:start center;height:calc(var(--d)*1.32 + 44px);background:linear-gradient(#0d1641,#704d9f 60%,#ffac84 72%,#362762 73%,#0e0e30);border-radius:26px;border:2px solid var(--navy);box-shadow:0 5px 0 var(--navy),0 16px 36px #27315621;overflow:hidden}
