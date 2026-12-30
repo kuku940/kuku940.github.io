@@ -26,6 +26,7 @@ import {X,Ticket,Image,Download} from '@lucide/astro';
 </dialog>
 <style>
   #darkroom{width:min(95vw,1070px);max-width:none;max-height:94dvh;overscroll-behavior:contain;overflow:auto;padding:0;border:1px solid #9ab7cf74;border-radius:25px;background:#101a43;color:#fff5db;box-shadow:0 16px 68px #030b2c9a}
+  #darkroom.simple :is(.choice,label){display:none}
   #darkroom.loading :is(.proof,.tools>*:not(#developed)){visibility:hidden}
   #darkroom::backdrop{background:#050b23ba;backdrop-filter:blur(9px)}
   *{box-sizing:border-box}

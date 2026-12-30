@@ -46,6 +46,11 @@ const stations=[['mill','风车港'],['grove','萤火树'],['beacon','月亮灯�
       <noscript>打开浏览器脚本，骑上云鲸，点亮三座浮岛。</noscript>
     </main>
     <Camera/>
+    <script is:inline>
+      addEventListener('load',()=>{
+        if(document.getElementById('flight').hidden)document.getElementById('still').hidden=false;
+      },{once:true});
+    </script>
     <script>
       import '../voyage/boarding';
     </script>

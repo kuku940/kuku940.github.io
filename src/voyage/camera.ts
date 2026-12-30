@@ -1,3 +1,4 @@
+import {download} from './download';
 import {type Moment,expose} from './exposure';
 import {names,scenePrint,ticket} from './ticket';
 
@@ -15,7 +16,7 @@ export function develop(moment:Moment,day:string,aspect:number){
   if(!c)throw Error('no canvas');
   const place=names[moment.route],number=names.filter((_,i)=>moment.lights&(1<<i)).length;
   const picture=scenePrint(moment);
-  let landscape=false,open=true;
+  let landscape=false;
   const project=()=>ticket(c,picture,moment,day,title.value);
   function render(view:boolean){
     landscape=view;
@@ -35,34 +36,15 @@ export function develop(moment:Moment,day:string,aspect:number){
   }
   title.value='';
   render(false);
-  keep.disabled=false;
   paper.onclick=()=>render(false);
   plain.onclick=()=>render(true);
   title.oninput=()=>{if(!landscape){text.textContent=privacy;project()}};
-  keep.onclick=()=>{
-    keep.disabled=paper.disabled=plain.disabled=title.disabled=true;
-    const filename='云鲸夜航-'+place+'-'+(landscape?'照片':'纪念票')+'-'+day+'.png';
-    const done=(img:Blob|null)=>{
-      if(!open)return;
-      keep.disabled=paper.disabled=plain.disabled=title.disabled=false;
-      if(!img){text.textContent='这张没有生成，请再试一次。';return}
-      const link=document.createElement('a');
-      link.href=URL.createObjectURL(img);
-      link.download=filename;
-      link.click();
-      setTimeout(()=>URL.revokeObjectURL(link.href),15000);
-      text.textContent='已生成 '+canvas.width+' × '+canvas.height+' 的 PNG 图片。';
-    };
-    try{canvas.toBlob(done,'image/png')}catch{done(null)}
-  };
+  const dispose=download(canvas,()=>'云鲸夜航-'+place+'-'+(landscape?'照片':'纪念票')+'-'+day+'.png');
   return ()=>{
-    open=false;
+    dispose();
     picture.width=picture.height=canvas.width=canvas.height=1;
-    paper.onclick=plain.onclick=keep.onclick=title.oninput=null;
+    paper.onclick=plain.onclick=title.oninput=null;
     title.value='';
-    keep.disabled=true;
-    paper.disabled=plain.disabled=title.disabled=false;
     detail.textContent='';
-    text.textContent='正在准备相纸…';
   };
 }

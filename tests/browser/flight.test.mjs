@@ -4180,3 +4180,71 @@ test('search: quick links and typing work before the layout script finishes load
   await p.keyboard.press('Enter');
   await p.waitForSelector('[data-port=grove][aria-pressed=true]');
 });
+
+test('voyage: photograph the reunion, switch formats and leave with no text or extra file',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'voyage/');
+  for(let i=0;i<5;i++)await p.tap('#send');
+  assert.match(await p.innerText('#story'),/小鲸们/);
+  await p.keyboard.press('s');
+  await p.waitForSelector('#download:enabled');
+  assert.match(await p.innerText('#detail'),/三枚/);
+  await p.fill('#inscription','星星落在第 3 站');
+  await p.locator('#inscription').press('p');
+  await p.locator('#inscription').press('s');
+  const note=await p.inputValue('#inscription');
+  assert.equal(note,'星星落在第 3 站ps');
+  await p.tap('#photo');
+  assert.equal(await p.isVisible('#inscription'),false);
+  const size=()=>p.locator('#sample').evaluate(el=>[el.width,el.height]);
+  assert.deepEqual(await size(),[946,2048]);
+  await p.tap('#paper');
+  assert.equal(await p.inputValue('#inscription'),note);
+  assert.deepEqual(await size(),[1800,1120]);
+  const [download]=await Promise.all([p.waitForEvent('download'),p.tap('#download')]);
+  assert.match(download.suggestedFilename(),/^云鲸夜航-月亮灯塔-纪念票-.*\.png$/);
+  const meta=await sharp(await download.path()).metadata();
+  assert.deepEqual([meta.format,meta.width,meta.height],['png',1800,1120]);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.id==='shutter');
+  assert.equal(await p.inputValue('#inscription'),'');
+  assert.deepEqual(await size(),[1,1]);
+  assert.equal(await p.getAttribute('#motion','aria-label'),'开启动效');
+  assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+});
+
+test('voyage: a missing camera module still leaves a downloadable snapshot',async t=>{
+  const p=await open(t,{viewport:{width:640,height:360},reducedMotion:'reduce'});
+  await p.route(/\/_astro\/camera[^/]+\.js/,route=>route.abort());
+  await p.goto(url+'voyage/');
+  await p.click('#shutter');
+  await p.waitForSelector('#darkroom.simple #download:enabled');
+  assert.equal(await p.isVisible('#inscription'),false);
+  const [download]=await Promise.all([p.waitForEvent('download'),p.click('#download')]);
+  const meta=await sharp(await download.path()).metadata();
+  assert.deepEqual([meta.width,meta.height],[640,360]);
+  await p.click('#leave');
+  await p.click('[data-port=grove]');
+  assert.equal(new URL(p.url()).hash,'#grove');
+});
+
+test('voyage: late encoding cannot download an abandoned ticket or edit its successor',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.addInitScript(()=>{
+    HTMLCanvasElement.prototype.toBlob=receive=>{window.late=()=>receive(new Blob(['expired']))};
+    HTMLAnchorElement.prototype.click=()=>{window.saved=true};
+  });
+  await p.goto(url+'voyage/');
+  await p.click('#shutter');
+  await p.fill('#inscription','旧照片');
+  await p.click('#download');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(()=>document.activeElement.id==='shutter');
+  await p.click('[data-port=grove]');
+  await p.click('#shutter');
+  await p.waitForSelector('#download:enabled');
+  assert.equal(await p.evaluate(()=>{window.late();return !!window.saved}),false);
+  assert.match(await p.getAttribute('#sample','aria-label'),/萤火树/);
+  assert.equal(await p.inputValue('#inscription'),'');
+  assert.match(await p.innerText('#developed'),/这台设备/);
+});

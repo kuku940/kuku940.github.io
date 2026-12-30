@@ -1,3 +1,4 @@
+import {screenshot} from './download';
 import {type Engine,type Logbook,takeoff} from './engine';
 import {type Passage} from './sky';
 
@@ -69,6 +70,7 @@ function move(route:Passage,dir=route>current.route?1:-1){
 let session=0,release:(()=>void)|undefined;
 async function photo(){
   if(dialog.open||canvas.hidden)return;
+  release?.();release=undefined;
   const turn=++session;
   const moment=engine.moment();
   const aspect=canvas.width/canvas.height;
@@ -83,7 +85,7 @@ async function photo(){
     release=develop(moment,day,aspect);
     dialog.classList.remove('loading');
   }catch{
-    if(turn===session&&dialog.open)document.querySelector('#developed')!.textContent='相纸没有准备好，请回到云鲸背上再试一次。';
+    if(turn===session&&dialog.open)release=screenshot(canvas,day);
   }
 }
 function bind(){
