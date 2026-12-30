@@ -4430,3 +4430,68 @@ test('home planet: a near-screen still is ready before scrolling and waits for t
   });
   assert.ok(quiet);
 });
+
+test('night wheel: six direct links, a full first tour and arrow navigation with motion disabled',async t=>{
+  const paths=['/voyage/','/lake/','/lake/#draw','/lake/#letter','/#star-room','/crystal/'];
+  const p=await open(t,{hasTouch:true,reducedMotion:'reduce',viewport:{width:320,height:760}});
+  await p.goto(url+'games/#wheel');
+  await p.waitForSelector('#wheel button');
+  assert.deepEqual(await p.locator('.rim a').evaluateAll(as=>as.map(a=>a.getAttribute('href'))),paths);
+  const tour=new Set();
+  for(let i=0;i<paths.length;i++){
+    if(i)await p.tap('#wheel button');
+    const car=p.locator('.rim [data-picked]');
+    tour.add(await car.getAttribute('href'));
+    assert.equal(await p.innerText('#recommend strong'),await car.innerText());
+    assert.equal(await p.locator('#recommend a').evaluate(a=>a.href),await car.evaluate(a=>a.href));
+  }
+  assert.deepEqual(tour,new Set(paths));
+  assert.equal(await p.locator('.rim').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+  await p.click('[data-games=recent]');
+  assert.ok(await p.isHidden('#wheel'));
+  await p.click('[data-games=all]');
+  await p.focus('.rim a');
+  await p.keyboard.press('ArrowLeft');
+  assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('href')),'/crystal/');
+  await p.keyboard.press('Enter');
+  await p.waitForURL(url+'crystal/');
+  const plain=await open(t,{javaScriptEnabled:false});
+  await plain.goto(url+'map/#wheel');
+  assert.equal(await plain.locator('#wheel .rim a:visible').count(),6);
+  assert.ok(await plain.isHidden('#wheel button'));
+});
+
+test('night wheel: aligned cabins and interruption when switching off animations',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'no-preference'});
+  await p.goto(url+'map/#wheel');
+  await p.waitForSelector('#wheel button');
+  await p.focus('#wheel button');
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await p.getAttribute('.rim [data-picked]','href'),'/lake/');
+  const counts=await p.evaluate(()=>{
+    const wheel=document.querySelector('#wheel');
+    const rim=wheel.querySelector('.rim');
+    wheel.querySelector('button').click();
+    const flights=rim.getAnimations({subtree:true});
+    for(const a of flights){a.pause();a.currentTime=237}
+    const level=[...rim.querySelectorAll('a')].every(a=>Math.abs(a.getBoundingClientRect().width-a.offsetWidth)<=1);
+    document.documentElement.dataset.motion='off';
+    return [flights.length,level];
+  });
+  assert.deepEqual(counts,[7,true]);
+  assert.equal(await p.locator('.rim').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+  await p.press('#wheel button','ArrowLeft');
+  assert.equal(await p.locator('.rim').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+  for(const width of [280,320,390,720,1120]){
+    await p.setViewportSize({width,height:844});
+    const hits=await p.evaluate(()=>{
+      const wheel=document.querySelector('#wheel');
+      wheel.scrollIntoView({behavior:'instant',block:'center'});
+      return [...wheel.querySelectorAll('a,button')].every(a=>{
+        const r=a.getBoundingClientRect();
+        return r.width>=44&&r.height>=44&&a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      });
+    });
+    assert.ok(hits,'night wheel targets at '+width);
+  }
+});
