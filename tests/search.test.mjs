@@ -39,6 +39,9 @@ test('scenic search selects a single named stop without spilling between routes'
   assert.deepEqual(namedStop('/voyage/','云鲸　月亮 灯塔'),{id:'beacon',name:'月亮灯塔'});
   assert.deepEqual(namedStop('/lake/','星湖 灯塔'),{id:'beacon',name:'灯塔湾'});
   assert.equal(namedStop('/voyage/','萤火虫').id,'grove');
+  assert.equal(namedStop('/crystal/','水晶球 萤火树').id,'grove');
+  assert.equal(namedStop('/crystal/','手机壁纸 灯塔').id,'beacon');
+  assert.equal(namedStop('/crystal/','壁纸'),undefined);
   assert.equal(namedStop('/voyage/','风车 萤火树'),undefined);
   assert.equal(namedStop('/lake/','星湖'),undefined);
   assert.equal(namedStop('/map/','萤火树'),undefined);

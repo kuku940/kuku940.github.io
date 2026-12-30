@@ -4166,11 +4166,13 @@ test('voyage: board from the lantern or the whale without covering the other des
 test('voyage: search names a destination and the log opens the full trip',async t=>{
   const p=await open(t,{viewport:{width:320,height:520},reducedMotion:'reduce'});
   await p.goto(url+'log/');
+  assert.ok(await p.isVisible('.day a[href="/crystal/"]'));
   await p.click('.day a[href="/voyage/"]');
   await p.waitForSelector('[data-port=mill][aria-pressed=true]');
   await p.click('header a');
   await p.click('#open');
-  for(const [q,dest] of [['骑云鲸','/voyage/'],['VOYAGE','/voyage/'],['星湖 望远镜','/lake/#dome'],
+  for(const [q,dest] of [['手机壁纸','/crystal/'],['水晶球 萤火树','/crystal/#grove'],['壁纸 灯塔','/crystal/#beacon'],
+    ['骑云鲸','/voyage/'],['VOYAGE','/voyage/'],['星湖 望远镜','/lake/#dome'],
     ['篝火营地','/lake/#camp'],['星湖 灯塔','/lake/#beacon'],['风车港','/voyage/#mill'],
     ['云鲸 灯塔','/voyage/#beacon'],['萤火虫','/voyage/#grove']]){
     await p.fill('[data-index] input',q);

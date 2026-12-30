@@ -26,12 +26,14 @@ export function rankDestinations(items,query){
 
 // Narrow a scenic route only when the visitor asked for a single stop.
 // A generic or ambiguous search should still open the whole trip.
+const islands=[
+  ['mill','风车港','风车'],
+  ['grove','萤火树','萤火','树屋'],
+  ['beacon','月亮灯塔','灯塔'],
+];
 const landmarks=new Map([
-  ['/voyage/',[
-    ['mill','风车港','风车'],
-    ['grove','萤火树','萤火','树屋'],
-    ['beacon','月亮灯塔','灯塔'],
-  ]],
+  ['/voyage/',islands],
+  ['/crystal/',islands],
   ['/lake/',[
     ['dome','观星台','望远镜'],
     ['camp','篝火营地','篝火'],
