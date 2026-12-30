@@ -1,0 +1,52 @@
+[
+  {
+    "name": "落日高架",
+    "seal": "cleanStop0",
+    "arrival": 0,
+    "guardian": "落日重装",
+    "trial": "完美过门",
+    "record": "best_perfect",
+    "goal": 4,
+    "paint": "落日橘"
+  },
+  {
+    "name": "蓝湾跨海桥",
+    "seal": "cleanStop1",
+    "arrival": 90,
+    "guardian": "逐浪双翼",
+    "trial": "快速四杀",
+    "record": "best_sweep",
+    "goal": 5,
+    "paint": "潮汐青"
+  },
+  {
+    "name": "赤砂废土",
+    "seal": "cleanStop2",
+    "arrival": 180,
+    "guardian": "熔岩堡垒",
+    "trial": "击破精英",
+    "record": "best_break",
+    "goal": 7,
+    "paint": "赤砂铜"
+  },
+  {
+    "name": "极光冰原",
+    "seal": "cleanStop3",
+    "arrival": 270,
+    "guardian": "极光棱镜",
+    "trial": "换列连射",
+    "record": "best_echo",
+    "goal": 3,
+    "paint": "冰川紫"
+  },
+  {
+    "name": "星环轨道",
+    "seal": "cleanStop4",
+    "arrival": 360,
+    "guardian": "星环主宰",
+    "trial": "精准破翼",
+    "record": "best_weak",
+    "goal": 2,
+    "paint": "星环银"
+  }
+]
