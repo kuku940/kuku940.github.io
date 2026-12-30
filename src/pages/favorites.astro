@@ -4,14 +4,18 @@ import List from '../List.astro';
 import PlayRow from '../play/PlayRow.astro';
 import {activities} from '../play/catalog';
 import Sync from '../Sync.astro';
-import {Cloud, Bookmark, ArrowRight} from '@lucide/astro';
+import {Cloud, Bookmark, ArrowRight, X, Undo2} from '@lucide/astro';
 import Banner from '../Banner.astro';
 import { posts } from '../posts';
 ---
 <Layout title="我的收藏" active="favorites/" description="查看保存在这台设备上的文章与游戏，继续阅读或管理收藏。">
   <Banner title="我的收藏" label="BOOKMARKS"/>
   <section class="wrap listing" data-favorites>
-    <button id="backup"><Cloud size={18}/>云同步</button>
+    <div class="bag-bar">
+      <p data-total aria-live="polite"></p>
+      <button id="backup"><Cloud size={18}/>云同步</button>
+    </div>
+    <p data-unavailable hidden>浏览器未开启本地存储，暂时无法查看收藏。</p>
     <div data-empty>
       <Bookmark size={42} stroke-width={1.8} fill="var(--gold)" color="var(--navy)"/>
       <h2>还没有收藏</h2>
@@ -19,17 +23,85 @@ import { posts } from '../posts';
       <a href="/journal/" class="cta">浏览随笔 <ArrowRight size={17}/></a>
       <a href="/games/" class="cta">去玩玩 <ArrowRight size={17}/></a>
     </div>
-    <List items={posts}/>
-    {activities.map(entry=><PlayRow entry={entry}/>)}
+    <div id="shelf-items">
+      <List items={posts}/>
+      {activities.map(entry=><PlayRow entry={entry}/>)}
+    </div>
+    <div class="restore" hidden>
+      <span role="status"></span>
+      <button type="button" data-undo><Undo2 size={16}/>撤销</button>
+      <button type="button" data-dismiss aria-label="关闭撤销提示"><X size={17}/></button>
+    </div>
+    <script is:inline>
+      (()=>{
+        // Paint the current shelf before deferred modules load. Keep visual, Tab
+        // and reading order identical, even when two saves share the same second.
+        const bag=document.querySelector('[data-favorites]');
+        const get=s=>bag.querySelector(s);
+        const list=get('#shelf-items');
+        const rows=Array.from(list.querySelectorAll('.row'),row=>({
+          row,key:'bubu:favorite:'+row.querySelector('[data-bookmark]').dataset.bookmark
+        }));
+        function arrange(){
+          try{
+            const items=rows.map(item=>{
+              const stamp=Number(localStorage.getItem(item.key));
+              return {...item,at:Number.isSafeInteger(stamp)&&stamp>0?stamp:0};
+            }).sort((a,b)=>b.at-a.at);
+            const focus=document.activeElement;
+            let total=0;
+            for(const [i,{at,row}] of items.entries()){
+              row.hidden=!at;
+              if(at)total++;
+              if(list.children[i]!==row)list.insertBefore(row,list.children[i]);
+            }
+            if(focus instanceof HTMLElement&&list.contains(focus)&&focus!==document.activeElement)focus.focus({preventScroll:true});
+            get('[data-unavailable]').hidden=true;
+            get('#backup').hidden=false;
+            get('[data-empty]').hidden=total>0;
+            get('[data-total]').textContent=total?'共 '+total+' 项 · 最近收藏在前':'';
+          }catch{
+            for(const {row} of rows)row.hidden=true;
+            get('[data-unavailable]').hidden=false;
+            get('#backup').hidden=true;
+            get('[data-empty]').hidden=true;
+            get('[data-total]').textContent='';
+          }
+        }
+        document.addEventListener('bubu:favorite',arrange);
+        addEventListener('storage',arrange);
+        addEventListener('pageshow',arrange);
+        arrange();
+      })();
+    </script>
+    <noscript>查看这台设备上的收藏需要启用 JavaScript。</noscript>
   </section>
   <Sync kind="favorites"/>
 </Layout>
+<script>
+  import '../favorites';
+</script>
 <style>
   [data-favorites] { display:flex;flex-direction:column }
-  #backup { width:auto;display:flex;gap:6px;align-self:flex-end;color:var(--accent);order:-2147483648 }
+  [data-favorites] [hidden],#backup[hidden]{display:none}
+  .bag-bar{display:flex;align-items:center;justify-content:space-between}
+  [data-total],[data-unavailable]{font-size:14px;color:var(--muted)}
+  #backup{width:auto;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--accent)}
+  .restore{
+    position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    z-index:99;display:flex;gap:6px;align-items:center;background:#192650;color:#fffbe9;
+    width:max-content;max-width:min(94vw,560px);border-radius:16px;padding:6px 5px 6px 15px;
+    box-shadow:0 4px 0 #101735,0 8px 28px #050c3866;font-size:14px
+  }
+  .restore span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .restore button{flex:none;width:auto;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:12px}
+  .restore button:focus-visible{outline-color:#94f3e4}
+  .restore button[data-undo]{font-weight:800;background:#ffdc78;color:#172248;padding-inline:12px}
+  @media(max-width:500px){.restore{font-size:13px}.restore button[data-undo]{padding-inline:9px}}
   [data-empty] {padding:4vh 0;text-align:center}
   [data-empty] p {margin:8px auto 0;color:var(--muted);text-wrap:balance}
   [data-empty] a {display:inline-flex;margin-top:20px}
   [data-empty] svg:first-child {transform:rotate(10deg)}
-  [data-favorites] :global(.row[hidden]), [data-favorites] :global(.row:not(:has([aria-pressed=true]))) {display:none}
+  [data-favorites] :global(.row[hidden]){display:none}
+  @media(scripting:none){#shelf-items,.bag-bar{display:none}}
 </style>

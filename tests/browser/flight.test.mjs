@@ -3037,3 +3037,58 @@ test('planet guidebook: the viewfinder visits only owned models, keyboard and dr
   await p.keyboard.press('Escape');
   await p.waitForURL(url+'#haven');
 });
+
+test('favorites: visual, reading and keyboard order agree within a second, removal can be undone',async t=>{
+  const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce',hasTouch:true});
+  const paths=['/play/star-rail/','/radio/','/binary/'];
+  await p.addInitScript(paths=>{
+    paths.forEach((path,i)=>localStorage.setItem('bubu:favorite:'+path,String(1777000000012-i)));
+    localStorage.setItem('bubu:favorite:/play/moon/','Infinity');
+  },paths);
+  await p.goto(url+'favorites/');
+  const buttons=p.locator('#shelf-items .row:visible [data-bookmark]');
+  const keys=()=>buttons.evaluateAll(all=>all.map(b=>b.dataset.bookmark));
+  assert.deepEqual(await keys(),paths);
+  const second=buttons.nth(1);
+  assert.match(await second.getAttribute('aria-label'),/星际电台/);
+  await second.press('Enter');
+  const undo=p.locator('[data-undo]');
+  assert.equal(await undo.evaluate(b=>document.activeElement===b),true);
+  assert.deepEqual(await keys(),[paths[0],paths[2]]);
+  assert.match(await p.innerText('.restore'),/星际电台/);
+  await undo.press('Enter');
+  assert.deepEqual(await keys(),[paths[1],paths[0],paths[2]]);
+  assert.equal(await buttons.first().evaluate(b=>document.activeElement===b),true);
+  assert.equal(await undo.isVisible(),false);
+  await buttons.first().tap();
+  await p.tap('[data-dismiss]');
+  assert.equal(await undo.isVisible(),false);
+  await buttons.first().tap();
+  await buttons.first().tap();
+  assert.equal(await p.isVisible('[data-empty]'),true);
+  await undo.tap();
+  assert.deepEqual(await keys(),[paths[2]]);
+  assert.equal(await p.isVisible('[data-empty]'),false);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+});
+
+test('favorites: stale undo does not overwrite a later action in another tab',async t=>{
+  const context=await browser.newContext({reducedMotion:'reduce'});
+  context.setDefaultTimeout(9000);
+  const errors=[];
+  context.on('weberror',e=>errors.push(e.error().message));
+  t.after(async()=>{await context.close();assert.deepEqual(errors,[])});
+  const p=await context.newPage();
+  const key='bubu:favorite:/radio/';
+  await p.goto(url+'favorites/');
+  const other=await context.newPage();
+  await other.goto(url+'favorites/');
+  await other.evaluate(k=>localStorage.setItem(k,'123'),key);
+  await p.click('.row:visible [data-bookmark]');
+  await p.waitForSelector('[data-undo]');
+  await other.evaluate(k=>localStorage.setItem(k,'-1900000000111'),key);
+  await p.waitForSelector('[data-undo]',{state:'hidden'});
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),'-1900000000111');
+  assert.equal(await p.isVisible('[data-empty]'),true);
+  await other.close();
+});

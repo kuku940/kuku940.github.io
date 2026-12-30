@@ -7,29 +7,22 @@ const {href}=Astro.props;
 </button>
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-bookmark]');
-  const shelf = document.querySelector<HTMLElement>('[data-favorites]');
   const prefix = 'bubu:favorite:';
   function sync(){
-    let total = 0;
     for(const button of buttons){
-      const saved = Number(localStorage.getItem(prefix+button.dataset.bookmark))>0;
-      button.setAttribute('aria-pressed',String(!!saved));
+      const stamp=Number(localStorage.getItem(prefix+button.dataset.bookmark));
+      const saved=Number.isSafeInteger(stamp)&&stamp>0;
+      button.disabled=false;
+      button.setAttribute('aria-pressed',String(saved));
       button.title = saved?'取消收藏':'收藏到本机';
-      button.setAttribute('aria-label',button.title);
+      const title=button.closest('[data-favorites] .row')?.querySelector('h3')?.textContent?.trim();
+      button.setAttribute('aria-label',button.title+(title?'「'+title+'」':''));
       button.querySelector('span')!.textContent = saved?'已收藏':'收藏';
-      if(shelf){
-        const row = button.closest<HTMLElement>('.row')!;
-        row.hidden = !saved;
-        row.style.order = String(-Math.floor(Number(localStorage.getItem(prefix+button.dataset.bookmark))/1000));
-        if(saved) total++;
-      }
     }
-    if(shelf) shelf.querySelector<HTMLElement>('[data-empty]')!.hidden = total>0;
   }
   function refresh(){
     try { sync() } catch {
       buttons.forEach(button=>{button.disabled=true;button.title='浏览器未开启本地存储'});
-      if(shelf) shelf.textContent='浏览器未开启本地存储';
     }
   }
   function celebrate(button:HTMLButtonElement){
@@ -52,13 +45,20 @@ const {href}=Astro.props;
     ],{duration:inView?660:480,easing:'ease-out'});
     flight.onfinish=flight.oncancel=()=>star.remove();
   }
-  buttons.forEach(button=>button.onclick=()=>{
+  buttons.forEach(button=>button.onclick=e=>{
     const key = prefix+button.dataset.bookmark;
     try {
-      const add=!(Number(localStorage.getItem(key))>0);
-      localStorage.setItem(key,String(add?Date.now():-Date.now()));
+      const old=Number(localStorage.getItem(key));
+      const add=!(Number.isSafeInteger(old)&&old>0);
+      // A removal and its undo can happen in one clock tick. Cloud merge
+      // compares absolute timestamps, so the later action must win the tie.
+      const at=Date.now(),last=Math.abs(old);
+      const next=Number.isSafeInteger(last)&&last>=at&&last-at<1000?last+1:at;
+      const stamp=add?next:-next;
+      localStorage.setItem(key,String(stamp));
       sync();
       if(add)celebrate(button);
+      document.dispatchEvent(new CustomEvent('bubu:favorite',{detail:{button,stamp,key,keyboard:e.detail===0}}));
     } catch { window.alert('无法保存收藏，请检查浏览器存储设置。') }
   });
   refresh();
