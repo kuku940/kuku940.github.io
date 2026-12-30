@@ -49,12 +49,12 @@ export function scenery(c:Brush,s:Scene,t:number,lit:number,travel=0){
   const {w,h,route,sky,scale,station,island,l,top}=s;
   c.drawImage(sky,0,0);
   twinkle(c,t,w,h,route);
-  drift(c,s.middle,h*.006*t+travel*w*.41);
+  drift(c,s.middle,h*.006*t-travel*w*.41);
   const pin=anchorage(s,t);
   const x=pin.x+travel*w;
   c.drawImage(island,x-l,pin.y-top);
   at(c,x,pin.y,scale,0,()=>station.move(c,t,lit));
-  drift(c,s.near,h*.018*t+travel*w*.69);
+  drift(c,s.near,h*.018*t-travel*w*.69);
 }
 export function pilot(s:ReturnType<typeof layout>,t:number,height=0,pitch=0,call=0){
   const {body,wX,wY,reach}=s;
