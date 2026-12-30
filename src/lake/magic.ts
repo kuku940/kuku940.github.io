@@ -40,21 +40,33 @@ function chart(c:Brush,m:StarMap,center:number,w:number,h:number,t:number,item:t
     glow(c,0,0,304,'#05133edf');
     glow(c,0,0,222,'#16194de0');
     for(const line of item.lines){
-      c.lineJoin='round';
-      c.beginPath();
-      for(let i=0;i<line.length;i++){
-        const [x,y]=line[i];
-        if(i===0)c.moveTo(x,y);
-        else{
-          const [a,b]=line[i-1],r=clamp(advance-i);
-          c.lineTo(a+(x-a)*r,b+(y-b)*r);
+      if(advance<=0)break;
+      const progress=advance;
+      advance-=line.length;
+      // Never move to a future segment. Even a zero-length interpolation
+      // would connect the pen to the start of that future segment.
+      if(progress>1&&line.length>1){
+        c.lineJoin='round';
+        c.beginPath();
+        c.moveTo(line[0][0],line[0][1]);
+        let tipX=0,tipY=0;
+        for(let i=1;i<line.length&&i<progress;i++){
+          const [x,y]=line[i],[a,b]=line[i-1],r=clamp(progress-i);
+          tipX=a+(x-a)*r;tipY=b+(y-b)*r;
+          c.lineTo(tipX,tipY);
+        }
+        c.lineWidth=6;c.strokeStyle=own?light+'35':'#4dcdff35';c.stroke();
+        c.lineWidth=1.8;c.strokeStyle=thread;c.stroke();
+        if(progress<line.length){
+          glow(c,tipX,tipY,32,light+'cc');
+          spark(c,tipX,tipY,9);
+          spot(c,tipX,tipY,3,'#fff');
         }
       }
-      c.lineWidth=6;c.strokeStyle=own?light+'35':'#4dcdff35';c.stroke();
-      c.lineWidth=1.8;c.strokeStyle=thread;c.stroke();
-      for(const [x,y] of line){
-        const r=clamp(advance--);
-        if(!r)continue;
+      for(let i=0;i<line.length&&i<progress;i++){
+        const r=i?clamp((progress-i-.65)/.35):clamp(progress);
+        if(!r)break;
+        const [x,y]=line[i];
         glow(c,x,y,27*brightness,light+'aa');
         spark(c,x,y,(9+1.7*Math.sin(t*3+x))*r*brightness);
         spot(c,x,y,3*r,'#fffad6');

@@ -3564,3 +3564,31 @@ test('lake gift: invalid, replaced and skipped gifts leave a navigable lake',asy
   await p.waitForURL(url+'lake/#beacon');
   assert.equal(await p.evaluate(()=>document.getElementById('lake').inert),false);
 });
+
+test('lake gift: the first frame and replay do not reveal future strokes',async t=>{
+  const {wrapSky}=await import('../../src/lake/gift.mjs');
+  const p=await open(t,{viewport:{width:360,height:690},reducedMotion:'no-preference'});
+  const work={name:'小山',ink:1,lines:[[[-112,62],[-57,-90],[-8,40]],[[0,72],[52,-94],[131,72]]]};
+  await p.addInitScript(()=>{
+    const proto=CanvasRenderingContext2D.prototype;
+    const {beginPath,lineTo,stroke}=proto;
+    window.chartSegments=[];
+    proto.beginPath=function(){this.giftEdges=0;return beginPath.call(this)};
+    proto.lineTo=function(...xy){this.giftEdges++;return lineTo.apply(this,xy)};
+    proto.stroke=function(...args){
+      if(this.canvas.id==='lake'&&this.strokeStyle==='#81ffe2')window.chartSegments.push(this.giftEdges);
+      return stroke.apply(this,args);
+    };
+  });
+  await p.goto(url+'lake/'+wrapSky(work));
+  await p.waitForSelector('#untie');
+  const reveal=id=>p.evaluate(id=>{
+    window.chartSegments=[];
+    document.getElementById(id).click();
+    return window.chartSegments.reduce((a,b)=>a+b,0);
+  },id);
+  assert.equal(await reveal('untie'),0);
+  await p.waitForFunction(()=>window.chartSegments.filter(n=>n===2).length>0);
+  assert.ok(await p.evaluate(()=>window.chartSegments.includes(1)));
+  assert.equal(await reveal('again'),0);
+});
