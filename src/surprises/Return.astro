@@ -1,0 +1,34 @@
+---
+import {Clapperboard,X} from '@lucide/astro';
+---
+<aside id="film-return" hidden aria-label="奇遇放映室">
+  <span role="status">放映中</span>
+  <a href="/map/#cinema"><Clapperboard size={17}/>回放映室</a>
+  <button aria-label="关闭放映提示"><X size={18}/></button>
+</aside>
+<script>
+  import {scenes} from './chance.mjs';
+  const params=new URLSearchParams(location.search);
+  const id=params.get('event');
+  if(params.get('from')==='cinema'&&id&&scenes.includes(id)){
+    const bar=document.querySelector<HTMLElement>('#film-return')!;
+    const status=bar.querySelector('span')!;
+    bar.querySelector('a')!.href='/map/?film='+id+'#cinema';
+    bar.hidden=false;
+    const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off';
+    if(quiet)status.textContent='已关闭动效';
+    document.addEventListener('bubu:screening-end',()=>{
+      status.textContent='放映已结束';
+    },{once:true});
+    document.addEventListener('bubu:keepsake',()=>{
+      status.textContent='收到纪念物';
+    },{once:true});
+    bar.querySelector('button')!.onclick=()=>{bar.hidden=true};
+  }
+</script>
+<style>
+  #film-return:not([hidden]){position:fixed;z-index:13;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#111e42f5;color:#fff8d8;padding:3px 3px 3px 16px;border:1px solid #9eaff391;border-radius:36px;box-shadow:0 6px 24px #121b454d;white-space:nowrap;font-size:14px}
+  a{display:flex;align-items:center;gap:5px;min-height:40px;color:#ffe36b;padding:0 6px;font-weight:800}
+  button:hover,a:hover{color:#78e6e6}
+  #film-return :focus-visible{outline:2px solid #ffe36b;outline-offset:0;border-radius:24px}
+</style>

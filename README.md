@@ -50,6 +50,8 @@
 
 [鲸落星河](https://kuku940.github.io/?event=whales) · [宇宙停电](https://kuku940.github.io/?event=blackout) · [失重事件](https://kuku940.github.io/?event=gravity) · [飞碟偷字](https://kuku940.github.io/?event=ufo) · [宇宙初雪](https://kuku940.github.io/?event=snow)
 
+在[奇遇放映室](https://kuku940.github.io/map/#cinema)点一格胶片就能选片。关掉动效时可以翻阅图文版，读完后点一下收下纪念物。
+
 平时，奇遇会在你闲逛时偶尔出现。用上面的链接预览，不影响下次随机遇见的机会。看完一场，星球上就会多一件对应的纪念物。按 Esc 或滚动页面可以提前退出。关闭站内动态效果或启用系统的「减少动态效果」后，预览也不会播放。
 
 星球、回信、纪念物和最近玩过的记录都保存在当前浏览器。清除站点数据前，记得先保存喜欢的明信片。
@@ -86,7 +88,7 @@ npm run dev
 | 月背末班车 | [车站](src/pages/play/vending.astro)、[商品](src/vending/products.ts)、[演出](src/vending/effects.ts) |
 | 云鲸出逃记 | [幕后机关](src/whale/Backstage.astro)、[地形与水路](src/whale/world.mjs)、[车厢与相机](src/whale/scene.js)、[触控与存档](src/whale/game.js) |
 | 我的小宇宙 | [明信片与回礼](src/haven/world.mjs)、[星球绘制](src/haven/paint.ts)、[浏览器存档](src/haven/visit.ts) |
-| 宇宙奇遇 | [概率和冷却时间](src/surprises/chance.mjs)、[触发与退出](src/surprises/visit.ts)、[五场动画](src/surprises/scenes.ts) |
+| 宇宙奇遇 | [概率和冷却时间](src/surprises/chance.mjs)、[触发与退出](src/surprises/visit.ts)、[五场动画](src/surprises/scenes.ts)、[奇遇放映室](src/surprises/Screening.astro) |
 | 关于我 | [航行轨迹](src/pages/about.astro)、[宇航员证](src/components/CrewCard.astro) |
 | 更新记录 | [游戏版本](src/game-releases.json)和[小站更新](src/site-releases.json)汇入[航行日志](https://kuku940.github.io/log/) |
 

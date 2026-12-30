@@ -2465,3 +2465,72 @@ test('souvenir ticket: local name, stamp count, download and short screens',asyn
   assert.equal(await p.inputValue('#print-booth input'),'');
   assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:recent:/radio/')),'123456');
 });
+
+test('screening room: switch reels, finish on the homepage and return to the selected print',async t=>{
+  const p=await open(t,{viewport:{width:360,height:740},hasTouch:true,reducedMotion:'no-preference'});
+  await p.clock.install();
+  await p.goto(url+'map/#cinema');
+  const strip=p.locator('#cinema .strip');
+  const picks=strip.locator('button');
+  assert.equal(await picks.count(),5);
+  const stripY=()=>strip.evaluate(el=>el.getBoundingClientRect().y+scrollY);
+  const h=await stripY();
+  await picks.first().press('ArrowRight');
+  assert.equal(await p.innerText('[data-shown] h3'),'谁关了星星');
+  assert.equal(await p.locator('[data-film=blackout]').getAttribute('aria-pressed'),'true');
+  assert.ok(Math.abs(await stripY()-h)<1,'changing stories keeps the strip in place');
+  await p.tap('[data-shown] .watch a');
+  await p.waitForURL(url+'?event=blackout&from=cinema');
+  await p.clock.fastForward(650);
+  await p.tap('#reconnect');
+  await p.clock.fastForward(1600);
+  assert.equal(await p.innerText('#film-return span'),'收到纪念物');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:surprise:v1')),null);
+  await p.tap('#film-return a');
+  await p.waitForURL(url+'map/?film=blackout#cinema');
+  await p.waitForSelector('[data-reel=blackout][data-shown][data-seen]');
+  assert.equal(await p.innerText('#collection strong'),'1');
+  assert.equal(await p.innerText('#tally'),'0');
+  assert.equal(await p.innerText('[data-shown] .watch a'),'重映');
+  await p.tap('[data-film=whales]');
+  await p.tap('[data-shown] .watch a');
+  await p.waitForURL(url+'?event=whales&from=cinema');
+  await p.clock.fastForward(700);
+  await p.waitForSelector('#flyby');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.innerText('#film-return span'),'放映已结束');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:keepsake:v1:whales')),null);
+  await p.tap('#film-return button');
+  assert.equal(await p.isVisible('#film-return'),false);
+});
+
+test('screening room: quiet illustrated editions, storage failure and no JavaScript',async t=>{
+  const p=await open(t,{viewport:{width:320,height:667},reducedMotion:'reduce'});
+  await p.goto(url+'map/?film=snow#cinema');
+  await p.waitForSelector('[data-reel=snow][data-shown] .read button');
+  assert.equal(await p.locator('.watch a:visible').count(),0);
+  for(const button of await p.locator('[data-film]').all()){
+    await button.click();
+    await p.locator('[data-shown] img').evaluate(img=>img.decode());
+    await p.click('[data-shown] .read button');
+    assert.equal(await p.locator('[data-shown] .read button').isDisabled(),true);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+  }
+  await p.reload();
+  await p.waitForSelector('#collection:visible');
+  assert.equal(await p.innerText('#collection strong'),'5');
+  assert.equal(await p.innerText('#tally'),'0');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.waitForSelector('[data-shown] .watch a');
+  await p.evaluate(()=>document.documentElement.dataset.motion='off');
+  await p.waitForSelector('[data-shown] .read button');
+  const q=await open(t,{reducedMotion:'reduce'});
+  await q.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('unavailable')}}));
+  await q.goto(url+'map/?film=__proto__#cinema');
+  await q.click('[data-shown] .read button');
+  assert.match(await q.innerText('#cinema .instructions'),/无法保存/);
+  const plain=await open(t,{javaScriptEnabled:false,viewport:{width:360,height:720}});
+  await plain.goto(url+'map/#cinema');
+  assert.equal(await plain.locator('#cinema article:visible').count(),5);
+  assert.equal(await plain.locator('#cinema button:visible,#cinema .watch a:visible').count(),0);
+});

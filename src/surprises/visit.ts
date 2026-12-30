@@ -1,4 +1,5 @@
-import {choose, scenes, keepsakeKey} from './chance.mjs';
+import {collect} from './keepsake';
+import {choose, scenes} from './chance.mjs';
 
 // Only browsing surfaces. No articles, editors, live games or other immersive views.
 const places = ['/', '/games/', '/journal/', '/about/', '/favorites/', '/log/', '/archives/', '/tags/', '/categories/', '/stats/'];
@@ -48,8 +49,7 @@ function schedule(){
         if(signal.aborted)return;
         cancel();
         // Preview links can bring a keepsake home too. They leave the next random draw intact.
-        try { localStorage.setItem(keepsakeKey+name,'1') } catch {}
-        document.dispatchEvent(new CustomEvent('bubu:keepsake',{detail:name}));
+        collect(name);
       };
       const scene = play(name,finish);
       tap = scene.tap;
@@ -63,7 +63,7 @@ function schedule(){
   let timer = window.setTimeout(start, preview ? 450 : 6500 + Math.random() * 6500);
   function interact(event:Event){
     const target=event.target;
-    if(target instanceof Element && target.closest('#reconnect') &&
+    if(target instanceof Element && target.closest('#reconnect, #film-return button') &&
         (event instanceof PointerEvent || event instanceof KeyboardEvent && ['Enter',' '].includes(event.key)))return;
     if(event instanceof PointerEvent && event.isPrimary && event.button===0 && target instanceof Element &&
        !target.closest('button,a,input,textarea,select,[contenteditable]') && tap?.(event.clientX,event.clientY))return;
@@ -72,10 +72,12 @@ function schedule(){
   }
 
   function cancel(){
+    if(signal.aborted)return;
     clearTimeout(timer);
     controller.abort();
     observer.disconnect();
     stop?.();
+    if(preview)document.dispatchEvent(new Event('bubu:screening-end'));
   }
   const observer = new MutationObserver(() => { if (busy()) cancel() });
   observer.observe(root,{attributes:true,attributeFilter:['data-motion','data-preview','data-shower']});

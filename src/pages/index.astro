@@ -1,5 +1,6 @@
 ---
 import {ArrowRight, Gamepad2, PenLine, Map, Mail, History, Play} from '@lucide/astro';
+import Return from '../surprises/Return.astro';
 import Banner from '../Banner.astro';
 import Layout from '../Layout.astro';
 import Launchpad from '../Launchpad.astro';
@@ -61,6 +62,7 @@ const notes=latest.filter(p=>!['game','lab'].includes(p.kind)).slice(0,3);
       })}
     </section>
   </div>
+  <Return/>
 </Layout>
 <style>
   .latest section[aria-labelledby=today] .section{margin-top:clamp(10px,1.25vw,17px)}
