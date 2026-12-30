@@ -55,3 +55,48 @@ test('one stroke is one edit, clear can be undone, and a fresh branch drops redo
   s.redo();assert.deepEqual(s.lines.at(-1),[[115,84]]);
   s.undo();s.undo();s.undo();assert.equal(s.canUndo,false);
 });
+
+import {drawings,forget,keep,prefix,capacity} from '../src/lake/folios.mjs';
+
+function sampleStore(){
+  const items=new Map();
+  return {
+    get length(){return items.size},
+    setItem(k,v){items.set(k,v)},
+    getItem(k){return items.get(k)??null},
+    key(i){return [...items.keys()][i]},
+    removeItem(k){items.delete(k)}
+  };
+}
+
+test('personal sky collection: opt-in, deduplication, capacity and stale deletes',()=>{
+  const store=sampleStore(),moon={name:'口袋',ink:1,lines:[[[-15,-12],[22,35]]]};
+  store.setItem('outside','other');
+  assert.equal(keep(store,moon),'saved');
+  assert.equal(keep(store,moon),'duplicate');
+  const first=drawings(store)[0];
+  for(let i=1;i<capacity;i++)assert.equal(keep(store,{...moon,name:'月亮'+i}),'saved');
+  assert.equal(keep(store,{...moon,ink:2}),'full');
+  store.setItem(first.key,first.raw.replace('口袋','星星'));
+  assert.equal(forget(store,first),false);
+  assert.equal(drawings(store).length,capacity);
+  assert.equal(forget(store,drawings(store).find(i=>i.key===first.key)),true);
+  assert.equal(keep(store,{...moon,ink:2}),'saved');
+  assert.equal(forget(store,{key:'outside',raw:'other'}),false);
+  assert.equal(store.getItem('outside'),'other');
+});
+
+test('personal sky collection: corrupted browser data never reaches the painter',()=>{
+  const store=sampleStore(),valid={at:15,name:'好',ink:0,lines:[[[3,4]]]};
+  for(const [i,item] of [{ink:3},{ink:null},{name:0},{lines:[[]]},{lines:null},{at:-1},
+    {lines:[[[1,117]]]},{lines:[[['3',4]]]},{lines:[[[4,0,0]]]},{lines:[Array(73).fill([4,4])]},
+    {lines:Array(17).fill([[4,4]])},{name:'x'.repeat(13)}].entries()){
+    store.setItem(prefix+i,JSON.stringify({...valid,...item}));
+  }
+  store.setItem(prefix+'damaged','{');
+  store.setItem(prefix+'empty','null');
+  store.setItem(prefix+'long',' '.repeat(4100)+JSON.stringify(valid));
+  assert.deepEqual(drawings(store),[]);
+  assert.equal(keep(store,valid),'saved');
+  assert.equal(drawings(store).length,1);
+});

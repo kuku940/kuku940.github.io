@@ -102,6 +102,7 @@ export function sketch(initial=[]){
       commit([...frames[cursor],line]);
       return true;
     },
+    replace(lines){commit(lines)},
     clear(){if(frames[cursor].length)commit([])},
     undo(){if(cursor>0)cursor--},
     redo(){if(cursor<frames.length-1)cursor++}

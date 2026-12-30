@@ -1,12 +1,14 @@
 ---
+import Folio from './Folio.astro';
 import {pigments} from './pigments';
-import {Undo2,Redo2,Trash2,X,Orbit,Stars} from '@lucide/astro';
+import {Undo2,Redo2,Trash2,X,Orbit,Stars,BookHeart} from '@lucide/astro';
 ---
 <dialog id="observatory" aria-labelledby="draw-title">
   <div class="book">
     <div class="head">
       <h2 id="draw-title"><Orbit size={22}/>星座画室</h2>
       <output id="balance" aria-label="已用星点">0 / 72</output>
+      <button id="open-folio" aria-label="星图册" title="星图册"><BookHeart size={18}/><span>星图册</span></button>
       <button id="leave-desk" aria-label="回到星湖" autofocus><X size={20}/></button>
     </div>
     <div class="chart">
@@ -30,6 +32,7 @@ import {Undo2,Redo2,Trash2,X,Orbit,Stars} from '@lucide/astro';
       <p id="drawing-status" role="status"></p>
     </div>
   </div>
+  <Folio/>
 </dialog>
 <style>
   *{box-sizing:border-box}
@@ -37,6 +40,14 @@ import {Undo2,Redo2,Trash2,X,Orbit,Stars} from '@lucide/astro';
     width:min(95vw,690px,calc(140dvh - 363px));min-width:min(95vw,350px);max-width:none;
     max-height:98dvh;border-radius:26px;overscroll-behavior:contain}
   dialog::backdrop{background:#030c2cb8;backdrop-filter:blur(8px)}
+  .book[hidden]{display:none}
+  #open-folio{color:#ffde7d;padding-inline:11px;font-size:14px}
+  @media(max-width:485px),(max-height:570px) and (max-width:420px){
+    #open-folio span{display:none}
+    .head{gap:4px}
+    #open-folio{padding:0}
+    h2 :global(svg){display:none}
+  }
   .book{display:grid;gap:12px;padding:10px 19px 14px;background:radial-gradient(ellipse at 50% 0,#213866,transparent 72%)}
   .head,.edits,h2,button,.signature,.pigments{display:flex;align-items:center;gap:8px}
   h2{font:800 clamp(19px,3vw,24px)/1.2 system-ui;margin:0}

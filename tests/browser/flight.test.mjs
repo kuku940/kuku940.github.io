@@ -3256,3 +3256,58 @@ test('lake drawing: palette and optional name reach the sky without changing the
   assert.equal(images.size,3);
   assert.equal(await storage(),before);
 });
+
+test('lake drawing: a local album survives reload, restores the previous draft and confirms removal',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'lake/#draw');
+  const board=p.locator('#slate'),ink=p.locator('.pigments button');
+  const name=p.locator('#star-name');
+  await board.tap();await ink.nth(2).tap();
+  await name.fill('星湖月色');
+  await p.tap('#open-folio');
+  await p.tap('#file-work');
+  assert.equal(await p.isDisabled('#file-work'),true);
+  assert.equal(await p.locator('.sheet:enabled').count(),1);
+  await p.reload();
+  await board.tap({position:{x:60,y:50}});
+  await board.tap({position:{x:80,y:60}});
+  await name.fill('原稿');
+  await p.tap('#open-folio');
+  await p.tap('.sheet:enabled');
+  assert.equal(await name.inputValue(),'星湖月色');
+  assert.equal(await ink.nth(2).getAttribute('aria-pressed'),'true');
+  assert.equal(await p.innerText('#balance'),'1 / 72');
+  await p.tap('#step-back');
+  assert.equal(await name.inputValue(),'原稿');
+  assert.equal(await p.innerText('#balance'),'2 / 72');
+  await p.tap('#step-forward');
+  assert.equal(await name.inputValue(),'星湖月色');
+  await p.tap('#open-folio');await p.tap('#manage');await p.tap('.sheet:enabled');
+  await p.tap('#leave-file');
+  assert.equal(await p.locator('.sheet:enabled').count(),1);
+  await p.tap('.sheet:enabled');await p.tap('#remove-file');
+  assert.equal(await p.locator('.sheet:enabled').count(),0);
+  await p.keyboard.press('Escape');
+  assert.equal(await board.isVisible(),true);
+  await p.tap('#hang');
+  await p.waitForFunction(()=>document.querySelector('#response').textContent.includes('星湖月色'));
+});
+
+test('lake drawing: a missing or read-only local album does not destroy the current drawing',async t=>{
+  for(const mode of ['blocked','quota']){
+    const p=await open(t,{viewport:{width:480,height:320},reducedMotion:'reduce'});
+    await p.addInitScript(mode=>{
+      if(mode==='blocked')Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}});
+      else Storage.prototype.setItem=()=>{throw new DOMException('quota','QuotaExceededError')};
+    },mode);
+    await p.goto(url+'lake/#draw');
+    await p.click('#slate');
+    await p.click('#open-folio');
+    if(mode==='quota')await p.click('#file-work');
+    assert.match(await p.innerText('#file-note'),/存储不可用|未能保存/);
+    await p.click('#folio-back');
+    assert.equal(await p.innerText('#balance'),'1 / 72');
+    await p.click('#hang');
+    await p.waitForFunction(()=>document.querySelector('#action span').textContent==='收起星图');
+  }
+});

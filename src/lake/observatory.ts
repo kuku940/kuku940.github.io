@@ -1,3 +1,4 @@
+import {folio} from './folio';
 import {pigments,type Artwork} from './pigments';
 import {count,field,limits,sample,sketch,trace} from './starline.mjs';
 import {glow,random,spark,spot,tau,type Brush} from './brush';
@@ -94,8 +95,8 @@ export function observatory(dialog:HTMLDialogElement,hang:(work:Artwork)=>void){
     get<HTMLElement>('#balance').textContent=n+' / '+limits.points;
     undo.disabled=!book.canUndo;redo.disabled=!book.canRedo;
     send.disabled=wipe.disabled=!n;
-    status.textContent=message||(n?'画好了就去观星台看一看。':
-      matchMedia('(max-height:385px) and (min-width:405px)').matches?'轻点落星，拖动画线。':'星图暂留在本次游览中。');
+    status.textContent=message||(n?'想留在本机？点右上角的星图册。':
+      matchMedia('(max-height:385px) and (min-width:405px)').matches?'轻点落星，拖动画线。':'可在星图册中保存作品。');
     refresh();
   }
   function cancel(){
@@ -126,13 +127,41 @@ export function observatory(dialog:HTMLDialogElement,hang:(work:Artwork)=>void){
   };
   board.onlostpointercapture=e=>{if(pointer===e.pointerId)cancel()};
   board.onpointercancel=cancel;
-  undo.onclick=()=>{cancel();book.undo();update()};
-  redo.onclick=()=>{cancel();book.redo();update()};
+  const current=():Artwork=>({lines:book.lines,ink,name:name.value.trim()});
+  // An imported sky is a single reversible edit, including the label and ink.
+  const imports=new WeakMap<number[][][],{before:Artwork,after:Artwork}>();
+  function style(work?:Artwork){
+    if(work){name.value=work.name;color(work.ink)}
+  }
+  function load(work:Artwork){
+    cancel();
+    const before=current();
+    book.replace(work.lines);
+    imports.set(book.lines,{before,after:work});
+    style(work);
+    update('已放回画板。撤销可找回上一幅。');
+  }
+  function miniature(canvas:HTMLCanvasElement,work:Artwork){
+    const ctx=canvas.getContext('2d')!;
+    ctx.resetTransform();
+    ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+    ctx.translate(190,130);
+    for(const path of work.lines)line(ctx,path,pigments[work.ink].thread);
+  }
+  folio(dialog,{current,load,miniature});
+  undo.onclick=()=>{
+    cancel();
+    const previous=imports.get(book.lines)?.before;
+    book.undo();style(previous);update();
+  };
+  redo.onclick=()=>{
+    cancel();book.redo();style(imports.get(book.lines)?.after);update();
+  };
   wipe.onclick=()=>{cancel();book.clear();update('已清空，可以撤销。')};
   get('#leave-desk').onclick=()=>dialog.close();
   send.onclick=()=>{
     if(!book.lines.length)return;
-    hang({lines:book.lines,ink,name:name.value.trim()});
+    hang(current());
     dialog.close();
   };
   board.onfocus=()=>{
@@ -160,7 +189,7 @@ export function observatory(dialog:HTMLDialogElement,hang:(work:Artwork)=>void){
     refresh();
   };
   dialog.onkeydown=e=>{
-    if(e.target===name||e.isComposing)return;
+    if(e.target===name||e.isComposing||board.closest('[hidden]'))return;
     if(e.key==='Escape'&&trail.length){e.preventDefault();cancel();return}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
       e.preventDefault();

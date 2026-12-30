@@ -1,0 +1,90 @@
+---
+import {ChevronLeft,BookHeart,Trash2,Check} from '@lucide/astro';
+import {capacity} from './folios.mjs';
+---
+<section id="folio" hidden>
+  <div class="bar">
+    <button id="folio-back" aria-label="返回画板"><ChevronLeft size={20}/></button>
+    <h2 id="folio-title">星图册 <small></small></h2>
+    <button id="manage" aria-pressed="false"><Trash2 size={16}/><span>整理</span></button>
+  </div>
+  <div class="pages">
+    {Array.from({length:capacity},(_,i)=>
+      <button class="sheet" type="button" disabled>
+        <span class="sky-thumb">
+          <i>{'0'+(i+1)}</i><canvas width="380" height="260"></canvas>
+        </span>
+        <b></b>
+      </button>
+    )}
+  </div>
+  <div class="foot">
+    <p id="file-note" role="status"></p>
+    <button id="file-work"><BookHeart size={17}/>存入本机</button>
+    <div id="file-confirm" hidden>
+      <button id="leave-file">保留</button>
+      <button id="remove-file"><Check size={17}/>删除</button>
+    </div>
+  </div>
+</section>
+<style>
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  #folio{padding:12px 18px 20px;background:linear-gradient(163deg,#213765,#101739);color:#fff4d2}
+  .bar,.foot,#file-confirm,button{display:flex;align-items:center;gap:8px}
+  .bar{margin-bottom:15px}
+  h2{font:850 22px/1.35 system-ui;margin:0;display:flex;align-items:center;gap:10px}
+  h2 small{font:650 14px ui-monospace,monospace;color:#ffde7d}
+  button{color:inherit;background:#263e70;border-radius:13px;cursor:pointer;font:700 14px system-ui;
+    padding:0 13px;min-width:44px;min-height:44px;border:1px solid #6679a4;justify-content:center;
+    -webkit-tap-highlight-color:transparent}
+  #folio-back{padding:0;border-radius:50%}
+  button:focus-visible{outline:3px solid #ffda76;outline-offset:2px}
+  button:enabled:hover{border-color:#ffde83}
+  #manage{margin-left:auto}
+  #manage[aria-pressed=true]{background:#ffb1a0;color:#172042}
+  .pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .sheet{display:grid;grid-template-columns:minmax(0,1fr);padding:6px;gap:5px;background:#fff4d5;border:1px solid #eeb66c;
+    color:#162149;box-shadow:0 3px #b19678;border-radius:13px}
+  .sheet:enabled:hover{background:#ffe293}
+  .sheet:disabled{cursor:default;color:#bccefb;background:#101d40;border:1px dashed #62749b;box-shadow:none}
+  .sheet:disabled :is(canvas,b),.sheet:not(:disabled) i{display:none}
+  .sheet b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+  .sky-thumb{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:9px;height:clamp(68px,17dvh,149px)}
+  .sheet:disabled .sky-thumb{height:clamp(94px,17dvh + 26px,175px)}
+  .sky-thumb canvas{display:block;position:absolute;width:100%;height:100%;object-fit:contain;background:#122956}
+  .sky-thumb i{font:700 17px ui-monospace,monospace;display:grid;place-items:center;transform:rotate(-14deg);
+    border:3px double #87a2d5;border-radius:50%;width:46px;height:46px}
+  #folio[data-managing] .sheet:enabled{background:#ffcfbb}
+  #folio[data-managing] .sheet:enabled .sky-thumb:after{content:'移除';z-index:1;background:#792140;border-radius:20px;padding:4px 12px;color:#fff}
+  .foot{margin-top:19px;justify-content:space-between}
+  .foot>*{flex:none}
+  .foot p{font:500 14px/1.5 system-ui;margin:0;color:#dce6ff;flex:1;min-width:0;overflow-wrap:anywhere}
+  #file-work{background:#ffde76;color:#142444}
+  #file-work:disabled,#manage:disabled{opacity:.6;cursor:default}
+  #remove-file{background:#ffad94;color:#142444}
+  @media(max-width:540px) and (min-height:431px){
+    .pages{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    #folio{padding:9px 11px 12px}
+    h2{font-size:18px;gap:6px}
+    .sky-thumb{height:clamp(47px,calc(30dvh - 95px),120px)}
+    .sheet:disabled .sky-thumb{height:clamp(73px,calc(30dvh - 69px),146px)}
+    .bar{margin-bottom:10px}
+    .foot{margin-top:12px}
+    .foot p{font-size:12px}
+    .foot button,#manage{font-size:13px;padding-inline:8px}
+  }
+  @media(max-height:528px){
+    #folio{padding:4px 10px 9px}
+    .pages{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .bar{margin-bottom:5px}
+    button,#manage{font-size:13px;padding-inline:8px}
+    h2{font-size:18px}
+    .sheet{padding:3px;gap:3px}
+    .sky-thumb{height:clamp(49px,calc(40dvh - 74px),121px)}
+    .sheet:disabled .sky-thumb{height:clamp(70px,calc(40dvh - 53px),142px)}
+    .sheet b{font-size:12px}
+    .foot{margin-top:8px}
+    .foot p{font-size:12px}
+  }
+</style>
