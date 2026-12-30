@@ -3,11 +3,12 @@ import {whale} from './whale';
 import {planet} from './planet';
 import {pilot} from './pilot';
 import {letter} from './letter';
+import type {Artwork} from '../lake/pigments';
 
 import {acts,duration,cycle} from './reel.mjs';
 const still=6.8;
 const smooth=(p:number)=>p<=0?0:p>=1?1:p*p*(3-2*p);
-const cast=[whale,planet,pilot,letter];
+
 
 // Split both casts at the same median, alternating the axis with the
 // largest remaining extent. Nearby lanterns take off in related groups.
@@ -101,8 +102,8 @@ function pose(n:number,src:Bulb[],out:Bulb[],time:number){
 }
 
 const blank=()=>Array.from({length:count},()=>({x:0,y:0,z:0,power:0,tint:0,joint:0}));
-export function choreography(){
-  const shapes=cast.map(make=>make());
+export function choreography(work?:Artwork){
+  const shapes=[whale(),planet(),pilot(),letter(work)];
   const a=blank(),b=blank();
   const paths=shapes.map((shape,i)=>{
     const next=(i+1)%shapes.length;
