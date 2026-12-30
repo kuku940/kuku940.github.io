@@ -2,51 +2,149 @@
 import Layout from '../Layout.astro';
 import Banner from '../Banner.astro';
 import {events} from '../posts';
-import {ArrowUpRight} from '@lucide/astro';
-const days=[...new Set(events.map(e=>e.date.slice(0,10)))];
+import {CalendarDays} from '@lucide/astro';
+const days=Array.from(new Set(events.map(e=>e.date.slice(0,10))),date=>({
+  date, rows:events.filter(e=>e.date.startsWith(date)),
+}));
+const types=['全部',...new Set(events.map(e=>e.kind))];
+const compact:Record<string,string>={网站更新:'小站',游戏更新:'升级',游戏发布:'新游',文章发布:'文章',文章修订:'修订'};
 ---
 <Layout title="航行日志" active="log/" description="按时间回看文章发布与修订、游戏升级和网站更新。">
   <Banner title="航行日志" label="FLIGHT LOG"/>
   <section class="wrap log" data-pagefind-body>
     <h2 data-pagefind-meta="title">航行日志</h2>
-    <div class="browse" role="group" aria-label="日志类型">
-      {['全部',...new Set(events.map(e=>e.kind))].map((kind,i)=>
-        <button data-event={kind} aria-pressed={i===0?'true':'false'}>{kind}</button>)}
+    <div class="browse" role="group" aria-label="日志类型" data-pagefind-ignore>
+      {types.map((kind,i)=>
+        <button data-event={kind} aria-label={kind} aria-pressed={i===0?'true':'false'}>
+          <span>{kind}</span><b>{compact[kind]??kind}</b>
+          <small>{i===0?events.length:events.filter(e=>e.kind===kind).length}</small>
+        </button>)}
+      <label title="跳到指定日期">
+        <CalendarDays size={18}/><span>跳到日期</span>
+        <select id="log-day" aria-label="跳到指定日期">
+          <option value="">跳到日期</option>
+          {days.map(({date})=><option value={'d'+date}>{date}</option>)}
+        </select>
+      </label>
     </div>
     <div data-pagefind-ignore>
-      {days.map(day=><section class="day">
-        <time datetime={day}>{day}</time>
-        <div>{events.filter(e=>e.date.startsWith(day)).map(e=>
+      {days.map(({date,rows})=><section class="day" id={'d'+date} aria-label={date} tabindex="-1">
+        <time datetime={date}><span>{date.slice(0,7).replace('-','.')}</span><strong>{date.slice(-2)}</strong></time>
+        <div>{rows.map(e=>
           <article data-kind={e.kind}>
             <small>{e.kind}</small>
-            <h3><a href={e.href}>{e.title} {e.summary && ' · '+e.summary} <ArrowUpRight size={16}/></a></h3>
+            <h3><a href={e.href}>{e.title}{e.summary && ' · '+e.summary}</a></h3>
             <p>{e.description}</p>
           </article>)}</div>
       </section>)}
     </div>
+    <span class="result" role="status"></span>
   </section>
 </Layout>
 <script>
-  const buttons=document.querySelectorAll<HTMLButtonElement>('.log [data-event]');
+  const bar=document.querySelector<HTMLElement>('.log .browse')!;
+  const buttons=Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-event]'));
+  const days=Array.from(document.querySelectorAll<HTMLElement>('.log .day'));
+  const select=bar.querySelector<HTMLSelectElement>('#log-day')!;
+  const options=Array.from(select.options);
+  const status=document.querySelector<HTMLElement>('.log .result')!;
+  function render(){
+    const url=new URL(location.href);
+    const active=buttons.find(b=>b.dataset.event===url.searchParams.get('kind'))??buttons[0];
+    const kind=active.dataset.event!;
+    for(const b of buttons)b.setAttribute('aria-pressed',String(b===active));
+    let total=0;
+    const shown=new Set(['']);
+    for(const day of days){
+      let count=0;
+      for(const row of day.querySelectorAll<HTMLElement>('article')){
+        row.hidden=kind!=='全部'&&row.dataset.kind!==kind;
+        if(!row.hidden)count++;
+      }
+      day.hidden=!count;
+      if(count)shown.add(day.id);
+      total+=count;
+    }
+    status.textContent=kind+'，共 '+total+' 条日志';
+    select.replaceChildren(...options.filter(opt=>shown.has(opt.value)));
+    select.value='';
+    return days.find(day=>!day.hidden&&'#'+day.id===url.hash);
+  }
+  function jump(day:HTMLElement){
+    day.focus({preventScroll:true});
+    day.scrollIntoView({block:'start',behavior:'instant'});
+  }
   for(const button of buttons)button.onclick=()=>{
-    for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
-    for(const row of document.querySelectorAll<HTMLElement>('.day article'))
-      row.hidden=button.dataset.event!=='全部' && row.dataset.kind!==button.dataset.event;
+    const url=new URL(location.href);
+    const kind=button.dataset.event!;
+    if(kind==='全部')url.searchParams.delete('kind');
+    else url.searchParams.set('kind',kind);
+    url.hash='';
+    const pinned=bar.getBoundingClientRect().top<=2;
+    if(location.href!==url.href)history.pushState(null,'',url);
+    render();
+    if(pinned)bar.parentElement!.scrollIntoView({block:'start',behavior:'instant'});
   };
+  select.onchange=()=>{
+    const day=days.find(d=>!d.hidden&&d.id===select.value);
+    if(!day)return;
+    if(location.hash!=='#'+day.id)history.pushState(null,'','#'+day.id);
+    select.value='';
+    jump(day);
+  };
+  // On back/forward keep native scroll restoration, including trips away to a game.
+  addEventListener('popstate',render);
+  const target=render();
+  if(target)jump(target);
 </script>
 <style>
-  .log{max-width:900px;margin-top:36px}
-  h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  .browse{margin-bottom:30px}
-  .day{display:grid;grid-template-columns:140px 1fr}
-  .day:not(:has(article:not([hidden]))){display:none}
-  time{font:700 16px/1.6 ui-monospace,monospace}
-  article{border-left:2px dashed var(--line);padding:0 0 32px 32px;position:relative}
-  article:before{content:'';position:absolute;left:-7px;top:6px;width:10px;height:10px;background:var(--pop);border:1px solid var(--ink);border-radius:50%}
-  small{display:inline-block;color:var(--navy);background:var(--mint);padding:2px 10px;border-radius:20px;font-weight:700}
-  [data-kind^="游戏"] small{background:var(--gold)}
-  [data-kind^="文章"] small{background:var(--lilac)}
-  h3{margin:5px 0;font-size:20px}
-  p{color:var(--body);font-size:15px}
-  @media(max-width:650px){.day{display:block}time{display:block;margin-bottom:12px}article{padding:0 0 24px 18px;margin-left:6px}h3{font-size:18px}}
+  .log{max-width:960px;margin-top:19px;--stripe:var(--line);--bar:60px}
+  h2,.result{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .browse{position:sticky;top:0;z-index:2;padding:8px 0;margin:0 0 21px;gap:5px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);box-shadow:0 1px var(--line);border-radius:14px}
+  .log .browse button{height:44px;min-width:44px;gap:8px;white-space:nowrap}
+  .browse b,.day[hidden]{display:none}
+  .browse small{font:700 12px/1 ui-monospace,monospace}
+  .browse label{display:flex;align-items:center;justify-content:center;position:relative;gap:7px;margin-left:auto;background:var(--wash);color:var(--accent);height:44px;min-width:44px;padding-inline:14px;border-radius:16px;font-weight:650;font-size:14px}
+  .browse label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+  select{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+  .day{position:relative;display:grid;grid-template-columns:115px minmax(0,1fr);align-items:start;scroll-margin:calc(var(--bar) + 15px);outline:none}
+  time{display:grid;justify-items:center;background:var(--panel);width:80px;border:1.6px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:2px 3px var(--ink);margin:3px 0 18px 2px;transform:rotate(-3deg)}
+  time span{background:var(--gold);color:var(--navy);width:100%;text-align:center;padding:6px 0;font:750 13px/1 ui-monospace,monospace;border-bottom:1.6px solid var(--navy)}
+  time strong{font:850 32px/1.35 system-ui;letter-spacing:-.04em}
+  .day:target time{transform:rotate(3deg);background:var(--mint);color:var(--navy)}
+  article{--color:var(--mint);border-left:2px dashed var(--stripe);padding:0 0 28px 32px;position:relative;display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap}
+  article[hidden]{display:none}
+  article[data-kind^="游戏"]{--color:var(--gold)}
+  article[data-kind^="文章"]{--color:var(--lilac)}
+  article:before{content:'';position:absolute;left:-8px;top:6px;width:11px;height:11px;background:var(--color);border:1.5px solid var(--ink);border-radius:50%}
+  article small{color:var(--navy);background:var(--color);padding:2px 10px;border-radius:20px;line-height:20px;font-weight:700}
+  h3{font-size:19px;margin:0}
+  h3 a:after{content:'↗';display:inline-block;font:700 .85em system-ui;margin-left:6px}
+  h3 a{display:inline-block;padding-block:10px;margin-block:-10px;scroll-margin-top:calc(var(--bar) + 16px)}
+  p{flex-basis:100%;color:var(--body);font-size:15px;line-height:1.75}
+  @media(hover:hover){article:has(a:hover):before{background:var(--ink)}}
+  @media(max-width:920px){
+    .log .browse button{padding-inline:10px;gap:5px;font-size:14px}
+    .browse label{padding-inline:8px}
+    .browse label span{display:none}
+  }
+  @media(max-width:670px){
+    .log{margin-top:12px}
+    .log .browse{gap:3px;margin-bottom:16px}
+    .log .browse button{flex:1;padding-inline:4px}
+    .browse button span{display:none}
+    .browse b{display:inline}
+    .day{display:block}
+    time{display:flex;align-items:center;width:max-content;margin:0 0 15px;border-radius:8px;transform:none;box-shadow:1px 2px var(--ink)}
+    time span{padding:7px 9px;border-bottom:none;border-right:1.5px solid var(--navy)}
+    time strong{padding-inline:7px;font-size:18px}
+    .day:target time{transform:none}
+    article{margin-left:10px;padding:0 0 23px 20px;gap:6px 9px}
+    h3{font-size:17px}
+    article small{font-size:12px;padding-inline:8px}
+  }
+  @media(max-width:445px){.browse small{display:none}}
+  @media(max-width:350px){.log .browse{gap:1px}.log .browse button{font-size:13px}}
+  @media(max-height:400px){.log{--bar:0px}.log .browse{position:relative}}
+  @media(scripting:none){.log .browse{display:none}}
 </style>

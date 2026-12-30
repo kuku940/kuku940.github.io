@@ -3397,3 +3397,61 @@ test('search handles multi-word destinations and lets a visitor recover from an 
   await p.keyboard.press('Enter');
   await p.waitForURL(url+'play/particles/');
 });
+
+test('logbook filters, date jumps and back navigation share the same history',async t=>{
+  const p=await open(t,{viewport:{width:360,height:640},reducedMotion:'reduce'});
+  await p.goto(url+'log/?source=test');
+  const days=p.locator('.log .day:visible');
+  const initial=await days.count();
+  const select=p.locator('#log-day');
+  const choices=p.locator('#log-day option');
+  assert.ok(initial>=5);
+  assert.equal(await choices.count(),initial+1);
+  await p.click('[data-event="游戏更新"]');
+  const filtered=await days.count();
+  assert.ok(filtered>1&&filtered<initial);
+  assert.equal(await choices.count(),filtered+1);
+  assert.equal(new URL(p.url()).searchParams.get('kind'),'游戏更新');
+  assert.equal(new URL(p.url()).searchParams.get('source'),'test');
+  const target=await days.nth(1).getAttribute('id');
+  await select.selectOption(target);
+  const shared=p.url();
+  assert.equal(new URL(shared).hash,'#'+target);
+  const reached=()=>p.waitForFunction(id=>{
+    const heading=document.getElementById(id);
+    const pos=heading.getBoundingClientRect();
+    return pos.top>=document.querySelector('.log .browse').getBoundingClientRect().bottom-1&&pos.top<innerHeight;
+  },target);
+  await reached();
+  assert.equal(await p.evaluate(()=>document.activeElement.closest('.day')?.id),target);
+  await p.click('[data-event="全部"]');
+  assert.equal(await days.count(),initial);
+  assert.equal(new URL(p.url()).hash,'');
+  await p.goBack();
+  await reached();
+  assert.equal(await days.count(),filtered);
+  await p.goto(url);
+  await p.goto(shared);
+  await reached();
+  assert.equal(await days.count(),filtered);
+  assert.equal(await p.locator('.log article:not([data-kind="游戏更新"]):visible').count(),0);
+  assert.equal(await p.locator('.log .browse [aria-pressed=true]').getAttribute('data-event'),'游戏更新');
+  await p.locator('#'+target+' article:visible a').first().click();
+  await p.waitForURL(url+'games/neon-overpass/');
+  await p.goBack();
+  await reached();
+  assert.equal(await days.count(),filtered);
+  await p.goto(url+'log/?kind=不存在#d2000-01-01');
+  assert.equal(await days.count(),initial);
+  assert.equal(await p.locator('.log .browse [aria-pressed=true]').getAttribute('data-event'),'全部');
+});
+
+test('logbook is a readable itinerary without JavaScript',async t=>{
+  const p=await open(t,{javaScriptEnabled:false,viewport:{width:320,height:620}});
+  await p.goto(url+'log/');
+  assert.equal(await p.locator('.log .browse:visible').count(),0);
+  const entries=p.locator('.log article');
+  assert.ok(await entries.count()>20);
+  assert.equal(await p.locator('.log article:visible a[href]').count(),await entries.count());
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+});
