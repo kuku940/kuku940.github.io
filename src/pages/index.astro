@@ -80,18 +80,19 @@ const small=await smallCover();
   }
   #return-trip:has(#continue-play:not([href])){visibility:hidden}
   #return-trip:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:0 14px;border-radius:13px;background:var(--wash);font-size:14px}
-  #return-trip a{display:flex;align-items:center;gap:7px;min-height:42px;color:var(--muted)}
+  #return-trip a{display:flex;align-items:center;gap:7px;min-height:44px;color:var(--muted)}
   #return-trip b{color:var(--ink)}
   #continue-play svg,#return-trip a:hover,#return-trip a:hover b{color:var(--accent)}
   @media(max-width:520px){#return-trip:not([hidden]){margin-top:8px;font-size:12px;padding:0 10px}#return-trip a{gap:5px}}
   #post-alert[hidden]{display:none}
-  #post-alert{white-space:nowrap;color:#17204a;font-size:14px;font-weight:750;background:#ffe18a;border-radius:24px;padding:6px 13px;gap:6px;margin-right:10px}
-  #post-alert svg{fill:#ff975f}
-  #post-alert:hover{background:#ffcf44}
+  #post-alert{position:relative;isolation:isolate;white-space:nowrap;color:#17204a;font-size:14px;font-weight:750;border-radius:24px;padding:6px 13px;gap:6px;margin-right:10px}
+  #post-alert:before{content:'';position:absolute;inset:6px 0;background:#ffe18a;border-radius:24px;z-index:-1}
+  #post-alert svg :global(path){fill:#ff975f}
+  #post-alert:hover:before{background:#ffcf44}
   @media(max-width:700px){#post-alert{font-size:12px;gap:4px;padding:5px 9px;margin:0}}
   @media(max-width:355px){#post-alert{padding:5px 7px;gap:0}#post-alert svg{display:none}}
-  .section a{color:var(--muted)}
-  .section .tour{gap:3px;min-height:34px;margin-right:10px;color:var(--accent)}
+  .section a{min-width:44px;min-height:44px;justify-content:center;white-space:nowrap;color:var(--muted)}
+  .section .tour{gap:3px;margin-right:10px;color:var(--accent)}
   .tour span{margin-right:-3px}
   @media(max-width:535px){.section .tour{margin:0}.tour span{display:none}}
   @media(max-width:455px){.section:has(#post-alert:not([hidden])) .tour{display:none}}
@@ -105,7 +106,7 @@ const small=await smallCover();
   .note time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .note h3{font-size:19px;margin-top:3px}
   .note h3 a:after{content:'';position:absolute;inset:0}
-  .note :global(button){margin-left:auto;position:relative}
+  .note :global(button){margin-left:auto;position:relative;min-height:44px}
   @media(max-width:700px){
     h2 :global(svg){width:26px;height:26px;border-radius:7px;padding:3px}
     .section a{font-size:13px;gap:2px}
@@ -113,9 +114,16 @@ const small=await smallCover();
     .note img{width:64px;height:55px}
     .note time{font-size:11px}
     .note h3{font-size:16px}
-    .note :global(button){min-width:30px;justify-content:center}
+    .note :global(button){min-width:44px;justify-content:center}
     .note :global(button span){display:none}
   }
   @media(max-width:420px){html .latest .section h2{font-size:18px;gap:6px}.note img{display:none}}
   @media(max-width:355px){.section a :global(svg){display:none}}
+  @media(max-width:330px){
+    html .latest .section h2{font-size:16px;gap:4px}
+    .section{gap:3px}
+    h2 :global(svg){width:22px;height:22px}
+    #post-alert{font-size:11px;padding-inline:5px}
+    #return-trip{padding-inline:5px}
+  }
 </style>

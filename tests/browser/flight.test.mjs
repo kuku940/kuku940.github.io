@@ -3932,3 +3932,31 @@ test('star room: follow a changelog link or search for an activity by its name',
   await p.keyboard.press('Enter');
   await p.waitForSelector('#star-room[open] #place-star');
 });
+
+test('homepage controls: room for touch targets with a pending reply, the sky dial and a return trip',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.addInitScript(()=>{
+    localStorage.setItem('bubu:recent:/play/star-rail/',Date.now().toString());
+    localStorage.setItem('bubu:haven:v1',JSON.stringify({seed:45678,born:20020,name:'小猫岛',pending:{day:20022,kind:'cloud'}}));
+  });
+  await p.goto(url);
+  await p.waitForSelector('#post-alert');
+  await p.tap('#look-up');
+  await p.waitForSelector('#live-sky');
+  for(const width of [280,320,360,390,430,568,768,960,1280]){
+    await p.setViewportSize({width,height:1900});
+    const miss=await p.evaluate(()=>{
+      const items=document.querySelectorAll('.forecast button,.latest .section a,.souvenirs-bar>*,#return-trip a,.vista button,.actions a,#articles .bookmark');
+      return [...items].filter(el=>{
+        const {width:w,height:h,x,y}=el.getBoundingClientRect();
+        if(!w||!h)return false;
+        return w<44||h<44||!el.contains(document.elementFromPoint(x+w/2,y+h/2));
+      }).map(el=>el.id||el.className||el.innerText);
+    });
+    assert.deepEqual(miss,[],width+'px');
+  }
+  await p.tap('#live-sky');
+  assert.equal(await p.locator('#look-up').evaluate(el=>el===document.activeElement),true);
+  await p.tap('#weather');
+  assert.equal(await p.getAttribute('#weather','aria-pressed'),'true');
+});
