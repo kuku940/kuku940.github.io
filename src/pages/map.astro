@@ -71,7 +71,7 @@ import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
   header{justify-content:space-between;padding:20px 0 16px}
   h1{font-size:clamp(22px,3cqw,32px);font-weight:900}
   h1 svg{color:#16244c;background:#ffda55;border-radius:10px;padding:5px;width:1.25em;height:1.25em;transform:rotate(-9deg)}
-  header a{font-size:14px;font-weight:650;color:var(--muted);min-height:44px}
+  header a{min-width:44px;justify-content:center;font-size:14px;font-weight:650;color:var(--muted);min-height:44px}
   header a:hover{color:var(--accent)}
   .folio{border:2px solid var(--navy);border-radius:26px;overflow:hidden;background:#fff4ce;box-shadow:0 5px 0 var(--navy),0 16px 36px #27315621}
   .chart{position:relative;height:clamp(444px,51cqw,604px);isolation:isolate;background:linear-gradient(#081638,#29508e 62%,#9d65a3)}
@@ -137,7 +137,7 @@ import {Map,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
     .chart{height:clamp(375px,114cqw,523px)}
     .flight-line:not(.compact){display:none}
     .compact{display:block}
-    .station{left:var(--mx);top:var(--my);width:29cqw}
+    .station{left:var(--mx);top:var(--my);width:min(29cqw,139px)}
     .station span{font-size:clamp(12px,3.4cqw,14px);padding:4px 7px;gap:1px}
     .station span svg{width:12px}
     .buttons{gap:12px}

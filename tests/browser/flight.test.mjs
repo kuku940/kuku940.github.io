@@ -2410,7 +2410,8 @@ test('park map: real stops, guide, arrow keys and mobile hit areas',async t=>{
   await p.locator('[data-id=binary]').press('ArrowLeft');
   assert.equal(await p.locator('#depart').getAttribute('href'),'/play/galaxy/');
   assert.equal(await p.locator('#pilot').evaluate(s=>s.getAnimations().length),0);
-  for(const width of [320,390,580,700,820,1024,1440]){
+  const narrow=await p.addStyleTag({content:'.atlas-book header *{letter-spacing:-.4em!important}'});
+  for(const width of [320,390,580,610,620,621,700,820,1024,1440]){
     await p.setViewportSize({width,height:900});
     const ok=await stops.evaluateAll(nodes=>nodes.every(node=>[node,node.querySelector('span')].every(el=>{
       const r=el.getBoundingClientRect();
@@ -2421,6 +2422,7 @@ test('park map: real stops, guide, arrow keys and mobile hit areas',async t=>{
       links.every(el=>el.offsetWidth>=44&&el.offsetHeight>=44)));
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
+  await narrow.evaluate(el=>el.remove());
   await p.click('.station[data-id=race]');
   await p.click('#depart');
   await p.locator('#stage iframe').waitFor();
