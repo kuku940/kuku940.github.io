@@ -4764,3 +4764,45 @@ test('light show: a missing drawing or unavailable session opens a picker instea
     assert.equal(await p.inputValue('#desk input'),'30');
   }
 });
+
+test('light show: a gift carries only lines and ink through the curtain, with no storage or upload',async t=>{
+  const {wrapSky,openSky}=await import('../../src/lake/gift.mjs');
+  const work={name:'我的画',ink:2,lines:[[[-55,-76],[20,68],[40,-76]],[[0,12]]]};
+  for(const motion of ['reduce','no-preference']){
+    const p=await open(t,{viewport:{width:320,height:568},hasTouch:true,reducedMotion:motion});
+    await p.addInitScript(()=>{window.arrival=location.hash});
+    const requests=[];
+    p.on('request',r=>requests.push([r.url(),r.method()]));
+    await p.goto(url+'lake/'+wrapSky(work,'只给收信人的留言'));
+    await p.tap('#untie');
+    await p.tap('#show-gift');
+    await p.waitForSelector('[data-cue="3"][aria-label="星座加演"]');
+    assert.equal(p.url(),url+'lights/');
+    assert.deepEqual(openSky(await p.evaluate(()=>window.arrival)),{work:{...work,name:''},message:''});
+    assert.equal(await p.evaluate(()=>sessionStorage.length+localStorage.length),0);
+    assert.ok(requests.every(([path,method])=>method==='GET'&&path.startsWith(url)&&!path.includes('sky=')));
+    await p.tap('#cast');
+    assert.equal(await p.getAttribute('#invited','aria-pressed'),'true');
+    await p.tap('#original');
+    await p.tap('#cast');
+    assert.equal(await p.getAttribute('#invited','aria-pressed'),'false');
+    await p.tap('#invited');
+    assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'星座加演');
+    await p.reload();
+    await p.tap('#cast');
+    assert.ok(await p.isHidden('#invited'));
+    assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'心形航线');
+  }
+});
+
+test('light show: an invalid fragment leaves the regular performance intact',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url+'lights/#sky=1.broken');
+  await p.waitForSelector('#stage:visible');
+  assert.equal(p.url(),url+'lights/');
+  assert.equal(await p.inputValue('#desk input'),'0');
+  assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'心形航线');
+  await p.click('#cast');
+  assert.ok(await p.isHidden('#invited'));
+  assert.equal(await p.locator('#loan button').count(),3);
+});
