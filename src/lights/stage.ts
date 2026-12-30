@@ -3,6 +3,7 @@ import {projector} from './prism';
 import {choreography} from './choreography';
 import {quay} from './quay';
 import {view} from './view';
+import type {Artwork} from '../lake/pigments';
 
 function water(w:number,h:number,bank:number,print:boolean){
   const depth=h-bank;
@@ -46,8 +47,8 @@ function water(w:number,h:number,bank:number,print:boolean){
 }
 
 export type Angle={yaw:number;pitch:number};
-export function theatre(){
-  const display=projector(),lights=choreography();
+export function theatre(work?:Artwork){
+  const display=projector(),lights=choreography(work);
   return (c:Brush,w:number,h:number,print=false)=>{
     const {x,y,scale,bank:horizon,city}=view(w,h);
     const sx=c.canvas.width/w,sy=c.canvas.height/h;

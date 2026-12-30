@@ -1,0 +1,42 @@
+---
+import {X,Heart,ArrowUpRight} from '@lucide/astro';
+---
+<dialog id="casting" aria-labelledby="cast-title" aria-describedby="cast-intro">
+  <div class="banner">
+    <h2 id="cast-title">星座加演</h2>
+    <button id="close-cast" aria-label="返回演出" autofocus><X size={19}/></button>
+  </div>
+  <p id="cast-intro">选一幅星座，替换第四幕的爱心。只在本次演出中生效。</p>
+  <div class="choices" id="loan"></div>
+  <div class="line">
+    <h3>本机星图册</h3>
+    <a href="/lake/#draw">去画星座<ArrowUpRight size={16}/></a>
+  </div>
+  <div class="choices" id="works"></div>
+  <p id="availability"></p>
+  <p role="status" id="changed"></p>
+  <button id="original"><Heart size={17}/>恢复心形航线</button>
+</dialog>
+<style>
+  dialog{border:1px solid #7b84b6;border-radius:23px;width:min(482px,94vw);padding:15px 22px 21px;margin:auto;max-height:91dvh;overscroll-behavior:contain;scrollbar-width:thin;color:#fff6ce;background:radial-gradient(ellipse at 30% -25%,#35467b,#111636 62%);box-shadow:0 20px 60px #0005}
+  dialog::backdrop{background:#040618b8}
+  .banner,.line{display:flex;align-items:center;justify-content:space-between}
+  .line{margin-top:11px}
+  h2,h3,p{margin:0}
+  h2{font-size:22px}
+  h3{font-size:16px}
+  p{color:#d3dbf3;font-size:14px;line-height:1.65}
+  p:empty,.choices:empty{display:none}
+  #cast-intro{margin:6px 0 13px}
+  #changed{color:#ffce79}
+  .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .choices :global(button){width:100%;min-width:0;flex-direction:column;gap:0;overflow:hidden;border-radius:13px;padding:0 0 7px;color:#fff9dd;background:#0e1233}
+  .choices :global(button:hover){border-color:#99eeff}
+  .choices :global([aria-pressed=true]){border-color:#ffdd7e;box-shadow:0 0 0 1px #ffdd7e;color:#ffdd7e}
+  .choices :global(canvas){display:block;position:static;width:100%;height:auto;aspect-ratio:1.8;pointer-events:none}
+  .choices :global(span){max-width:100%;padding-inline:4px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.8;font-size:13px}
+  .line a{border:0;color:#a6eeff;background:none}
+  .line a:hover{text-decoration:underline}
+  #original{margin:18px auto 0;padding-inline:16px}
+  @media(max-width:370px){dialog{padding:10px 13px 16px}.choices{gap:6px}.choices :global(span){font-size:12px}}
+</style>

@@ -79,3 +79,18 @@ input::-moz-range-thumb{width:13px;height:13px;border:2px solid #fff7ce;backgrou
   #acts{gap:1px}
   .deck{gap:3px}
 }
+.extras{pointer-events:auto;display:flex;align-items:center;gap:8px}
+#cast{color:#ffdc84}
+#cast b{font-weight:750}
+@media(max-width:610px){
+  #cast{padding-inline:9px;gap:4px;font-size:13px}
+  .extras{gap:5px}
+}
+@media(max-width:490px){
+  h1{position:static;transform:none;letter-spacing:.04em}
+  h1::before,h1::after{display:none}
+}
+@media(max-width:345px),(max-height:499px){
+  #cast b{display:none}
+  #cast{padding:0}
+}

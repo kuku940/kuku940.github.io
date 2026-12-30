@@ -3334,7 +3334,7 @@ test('park shortcuts: the drawing desk, sky album and suitcase can be found with
   await p.goto(url+'log/');
   await p.waitForSelector('.log a[href="/lake/#draw"]');
   await p.click('#open');
-  for(const [key,href] of [['灯光秀','/lights/'],['无人机','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
+  for(const [key,href] of [['灯光秀','/lights/'],['无人机','/lights/'],['星座加演','/lights/'],['加演','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
     ['云鲸座','/lake/#letter'],['行李箱','/favorites/'],['星球特写','/#guidebook'],['邮票','/#haven'],
     ['星湖观景台','/lake/'],['星图册','/lake/#draw'],['画星座','/lake/#draw'],['星座','/lake/#draw']]){
     await p.fill('[data-index] input',key);
@@ -4642,4 +4642,125 @@ test('light show: both midway entrances go back to their own wheel and the log a
   await p.goto(url+'log/');
   await p.tap('.day a[href="/lights/"]');
   await p.waitForSelector('#stage:visible');
+});
+
+test('light show: drawings stay local and changing the album in a second tab preserves keyboard focus',async t=>{
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  const errors=[];
+  context.on('weberror',event=>errors.push(event.error().message));
+  context.setDefaultTimeout(9000);
+  t.after(async()=>{await context.close();assert.deepEqual(errors,[])});
+  const p=await context.newPage();
+  const prefix='bubu:sky-drawing:v1:';
+  const saved=JSON.stringify({at:1,name:'夏季三角',ink:1,lines:[[[-34,60],[27,60],[1,-48],[-34,60]]]});
+  await p.goto(url+'lights/');
+  const other=await context.newPage();
+  await other.goto(url+'lights/');
+  await other.evaluate(([key,raw])=>localStorage.setItem(key,raw),[prefix+'first',saved]);
+  await p.tap('#cast');
+  await p.focus('#works button');
+  await other.evaluate(([key,raw])=>localStorage.setItem(key,raw),[prefix+'later',saved.replace('夏季三角','晚星').replace('"at":1','"at":2')]);
+  await p.waitForFunction(()=>document.querySelectorAll('#works button').length===2);
+  assert.equal(await p.evaluate(()=>document.activeElement.title),'夏季三角');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('#casting',{state:'hidden'});
+  assert.equal(await p.inputValue('#desk input'),'30');
+  assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'星座加演');
+  assert.equal(await p.evaluate(([key])=>localStorage.getItem(key),[prefix+'first']),saved);
+  assert.equal(p.url(),url+'lights/');
+  assert.ok(!await p.evaluate(()=>document.body.textContent.includes('夏季三角')));
+  const [photo]=await Promise.all([p.waitForEvent('download'),p.tap('#camera')]);
+  assert.equal(photo.suggestedFilename(),'云鲸灯光秀-星座加演.png');
+  const meta=await sharp(await photo.path()).metadata();
+  assert.deepEqual([meta.width,meta.height,meta.exif,meta.xmp],[887,1920,undefined,undefined]);
+  await other.evaluate(key=>localStorage.removeItem(key),prefix+'first');
+  await p.waitForSelector('[data-cue="3"][aria-label="心形航线"]');
+  await p.tap('#cast');
+  assert.deepEqual(await p.locator('#works button').allTextContents(),['晚星']);
+  await p.focus('#works button');
+  await other.evaluate(key=>localStorage.removeItem(key),prefix+'later');
+  await p.waitForSelector('#works button',{state:'detached'});
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'original');
+  await other.close();
+});
+
+test('light show: presets work with storage blocked and the picker pauses a running show',async t=>{
+  const p=await open(t,{viewport:{width:568,height:320},reducedMotion:'no-preference'});
+  await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('private')}}));
+  await p.goto(url+'lights/');
+  await p.waitForFunction(()=>Number(document.querySelector('#desk input').value)>.1);
+  await p.click('#cast');
+  const position=await p.inputValue('#desk input');
+  assert.match(await p.innerText('#availability'),/读不到/);
+  assert.equal(await p.locator('#loan button').count(),3);
+  await p.keyboard.press('4');
+  await p.keyboard.press('p');
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
+  assert.equal(await p.inputValue('#desk input'),position);
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(old=>Number(document.querySelector('#desk input').value)>Number(old),position);
+  await p.click('#toggle');
+  await p.click('#cast');
+  await p.locator('#loan button').last().click();
+  assert.equal(await p.inputValue('#desk input'),'30');
+  assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'星座加演');
+  await p.click('#cast');
+  assert.equal(await p.locator('#loan button').last().getAttribute('aria-pressed'),'true');
+  await p.click('#original');
+  assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'心形航线');
+  assert.ok(await p.isVisible('#toggle[data-paused]'));
+});
+
+test('light show: take one drawing straight from the album, never another work, then reload the regular show',async t=>{
+  const {pinKey,prefix,previewKey,encoreKey}=await import('../../src/lake/folios.mjs');
+  const p=await open(t,{viewport:{width:320,height:568},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'lake/#draw');
+  await p.tap('#slate');
+  assert.ok(await p.isVisible('#open-folio span'));
+  assert.ok(await p.isVisible('#give span'));
+  await p.fill('#star-name','我的王冠');
+  await p.tap('#open-folio');
+  assert.ok(await p.isHidden('#send-to-show'));
+  await p.tap('#file-work');
+  assert.equal(await p.getAttribute('#send-to-show','href'),'/lights/#cast');
+  await p.evaluate(prefix=>{
+    localStorage.setItem(prefix+'new',JSON.stringify({at:Date.now()+1000,name:'雪花',ink:1,lines:[[[0,0],[30,-40]]]}));
+    window.dispatchEvent(new StorageEvent('storage',{key:prefix+'new'}));
+  },prefix);
+  assert.equal(await p.locator('.sheet b').first().innerText(),'雪花');
+  await p.tap('#manage');
+  assert.ok(await p.isHidden('#send-to-show'));
+  await p.tap('#manage');
+  await p.tap('#send-to-show');
+  await p.waitForSelector('[data-cue="3"][aria-pressed=true]');
+  assert.equal(p.url(),url+'lights/');
+  assert.equal(await p.inputValue('#desk input'),'30');
+  assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'星座加演');
+  assert.deepEqual(await p.evaluate(([a,b,c])=>[localStorage.getItem(a),sessionStorage.getItem(b),sessionStorage.getItem(c)],
+    [pinKey,previewKey,encoreKey]),[null,null,null]);
+  await p.tap('#cast');
+  assert.equal(await p.innerText('#works [aria-pressed=true]'),'我的王冠');
+  await p.reload();
+  await p.waitForSelector('#stage:visible');
+  assert.equal(await p.inputValue('#desk input'),'0');
+  assert.equal(await p.getAttribute('[data-cue="3"]','aria-label'),'心形航线');
+});
+
+test('light show: a missing drawing or unavailable session opens a picker instead of guessing',async t=>{
+  const {prefix,encoreKey}=await import('../../src/lake/folios.mjs');
+  for(const blocked of [true,false]){
+    const p=await open(t,{viewport:{width:280,height:320},hasTouch:true,reducedMotion:'reduce'});
+    await p.addInitScript(({blocked,prefix,encoreKey})=>{
+      localStorage.setItem(prefix+'other',JSON.stringify({at:8,name:'纸船',ink:0,lines:[[[0,0]]]}));
+      if(blocked)Object.defineProperty(window,'sessionStorage',{get(){throw Error('unavailable')}});
+      else sessionStorage.setItem(encoreKey,prefix+'gone');
+    },{blocked,prefix,encoreKey});
+    await p.goto(url+'lights/#cast');
+    await p.waitForSelector('#casting[open]');
+    assert.equal(p.url(),url+'lights/');
+    assert.equal(await p.locator('#works [aria-pressed=true]').count(),0);
+    assert.equal(await p.innerText('#works button'),'纸船');
+    await p.tap('#works button');
+    assert.equal(await p.inputValue('#desk input'),'30');
+  }
 });

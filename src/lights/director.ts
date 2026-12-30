@@ -1,3 +1,4 @@
+import {lineup} from './lineup';
 import {theatre} from './stage';
 import {reel,acts,cycle} from './reel.mjs';
 import {layer} from '../voyage/art';
@@ -10,6 +11,7 @@ const fallback=document.getElementById('fallback')!;
 const link=document.querySelector('header a')!;
 const clock=document.querySelector('output')!;
 const seek=document.querySelector('input')!;
+const extras=document.querySelector<HTMLElement>('.extras')!;
 const camera=document.querySelector<HTMLButtonElement>('#camera')!;
 const front=document.querySelector<HTMLButtonElement>('#front')!;
 const toggle=document.querySelector<HTMLButtonElement>('#toggle')!;
@@ -19,6 +21,21 @@ function quiet(){
   try{return motion.matches||localStorage.getItem('bubu-motion')==='off'}catch{return motion.matches}
 }
 const film=reel(quiet());
+const titles=acts.slice();
+const {dialog:casting,arrive}=lineup(stop,run,(work,focus)=>{
+  const title=work?'星座加演':acts[3];
+  titles[3]=title;
+  cues[3].setAttribute('aria-label',title);
+  cues[3].title=title;
+  cues[3].querySelector('span')!.textContent=work?'星座':'纸飞机';
+  if(focus){
+    film.front();film.select(3);
+    if(quiet())pause(true);
+  }
+  make=theatre(work);width=0;
+  resize();
+  if(!focus)announce('星图已移除，恢复心形航线');
+});
 let make:ReturnType<typeof theatre>,paint:ReturnType<ReturnType<typeof theatre>>|undefined;
 let width=0,height=0,ratio=0,request=0,failed=false,stamp=0;
 let dragging:{id:number;x:number;y:number;moved:boolean}|undefined;
@@ -38,7 +55,7 @@ function poster(){
   main.classList.remove('clean');
   document.body.classList.add('poster');
   fallback.hidden=false;
-  stage.hidden=camera.hidden=desk.hidden=true;
+  stage.hidden=extras.hidden=desk.hidden=true;
 }
 const seconds=(value:number)=>'0:'+String(Math.floor(value)).padStart(2,'0');
 function render(){
@@ -50,7 +67,7 @@ function render(){
   if(clock.textContent!==text)clock.textContent=text;
   if(Math.abs(seek.valueAsNumber-t)>=.05)seek.value=String(t);
   seek.style.setProperty('--head',(t/cycle*100).toFixed(2)+'%');
-  const label=acts[film.index]+'，'+Math.floor(t)+' 秒';
+  const label=titles[film.index]+'，'+Math.floor(t)+' 秒';
   if(seek.getAttribute('aria-valuetext')!==label)seek.setAttribute('aria-valuetext',label);
   cues.forEach((cue,i)=>{
     const selected=String(i===film.index);
@@ -58,7 +75,7 @@ function render(){
   });
 }
 function run(){
-  if(!request&&!film.paused&&!document.hidden&&paint)request=requestAnimationFrame(tick);
+  if(!casting.open&&!request&&!film.paused&&!document.hidden&&paint)request=requestAnimationFrame(tick);
 }
 function tick(now:number){
   request=0;
@@ -91,7 +108,7 @@ function resize(){
     paint=make(c,w,h);
     document.body.classList.remove('poster');
     fallback.hidden=true;
-    stage.hidden=camera.hidden=desk.hidden=false;
+    stage.hidden=extras.hidden=desk.hidden=false;
     render();run();
   }catch{poster()}
 }
@@ -118,7 +135,7 @@ function announce(text:string){
 function picture(){
   if(!paint||camera.disabled)return;
   const factor=Math.min(1920/Math.max(width,height),Math.sqrt(2400000/(width*height)));
-  const title=acts[film.index];
+  const title=titles[film.index];
   camera.disabled=true;
   const fail=()=>{camera.disabled=false;announce('未能生成照片，请重试')};
   try{
@@ -165,7 +182,7 @@ stage.onpointerup=e=>{
 stage.onlostpointercapture=stage.onpointercancel=e=>{if(dragging?.id===e.pointerId)release()};
 stage.addEventListener('contextlost',poster);
 window.addEventListener('keydown',e=>{
-  if(!paint||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+  if(!paint||casting.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
   if(e.key==='Escape'){clean(false);return}
   if(e.target===seek&&e.key!==' ')return;
   if(e.key===' '||e.code==='KeyP'){
@@ -186,7 +203,8 @@ document.addEventListener('visibilitychange',visibility);
 window.addEventListener('pagehide',stop);
 window.addEventListener('pageshow',e=>{if(e.persisted)visibility()});
 window.addEventListener('resize',resize);
-window.addEventListener('storage',()=>{if(quiet())pause(true)});
+window.addEventListener('storage',e=>{if(e.key==='bubu-motion'&&quiet())pause(true)});
 motion.addEventListener('change',()=>{if(quiet())pause(true)});
 new ResizeObserver(resize).observe(main);
 pause(film.paused);resize();
+if(paint)arrive();

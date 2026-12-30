@@ -20,7 +20,7 @@ import {Undo2,Redo2,Trash2,X,Orbit,Stars,BookHeart,Gift} from '@lucide/astro';
     <div class="desk">
       <p id="pen-hint">轻点落星，拖动画线。松手时，星星会停在每个转弯处。</p>
       <div class="signature">
-        <input type="text" id="star-name" maxlength="12" aria-label="星座名字" placeholder="星座名字（选填）" autocomplete="off" spellcheck="false"/>
+        <input type="text" id="star-name" maxlength="12" aria-label="星座名字" placeholder="星名（选填）" autocomplete="off" spellcheck="false"/>
         <div class="pigments" role="group" aria-label="星光颜色">
           {pigments.map((p,i)=><button data-ink={i} aria-pressed={String(i===0)} title={p.name} aria-label={p.name} style={'--tint:'+p.thread}><i></i></button>)}
         </div>
@@ -48,11 +48,10 @@ import {Undo2,Redo2,Trash2,X,Orbit,Stars,BookHeart,Gift} from '@lucide/astro';
   #open-folio,#give{color:#ffde7d;padding-inline:11px;font-size:14px}
   #give{color:#98f9de}
   @container(max-width:500px){
-    #open-folio span,#give span,h2 :global(svg){display:none}
-    #open-folio,#give{padding:0}
+    h2 :global(svg){display:none}
+    #open-folio,#give{flex-direction:column;font-size:12px;line-height:1.15;gap:2px;padding:0}
   }
   @media(max-width:485px),(max-height:570px) and (max-width:420px){
-    #open-folio span{display:none}
     .head{gap:2px}
     #open-folio{padding:0}
     h2 :global(svg){display:none}
@@ -133,6 +132,16 @@ import {Undo2,Redo2,Trash2,X,Orbit,Stars,BookHeart,Gift} from '@lucide/astro';
   }
   .head h2,.head output{white-space:nowrap}
   @media(max-width:425px){.book .head{gap:3px}}
+  @media(max-width:315px){
+    .book{padding-inline:9px}
+    .book .head{gap:1px}
+    #hang{padding-inline:5px}
+    #star-name{padding-inline:4px}
+    #star-name::placeholder{font-size:12px}
+  }
+  @container(max-width:255px){
+    .head #balance{letter-spacing:-1px}
+  }
   @container(max-width:305px){
     .head h2{font-size:16px}
     .head output{font-size:12px;letter-spacing:0}
