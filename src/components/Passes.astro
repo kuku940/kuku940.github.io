@@ -1,0 +1,56 @@
+---
+import {ArrowUpRight} from '@lucide/astro';
+const passes=[
+  {art:'whale-mail',title:'云鲸座来信',line:'给小鲸鱼添一颗星',href:'/lake/#letter'},
+  {art:'reel',title:'奇遇放映室',line:'五场奇遇，任你挑',href:'/map/#cinema'}
+];
+---
+<aside class="passes" aria-label="游园赠票">
+  {passes.map(({art,title,line,href})=>
+    <a href={href} class={art}>
+      <img src={'/orbits/'+art+'.svg'} alt="" loading="lazy" width="176" height="122"/>
+      <span><strong>{title}</strong>{line}</span>
+      <i aria-hidden="true"><ArrowUpRight/></i>
+    </a>
+  )}
+</aside>
+<style>
+  .passes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin-top:clamp(14px,1.6vw,20px)}
+  a{--tab:clamp(48px,5.5vw,74px);position:relative;isolation:isolate;display:flex;align-items:center;line-height:1.5;min-height:92px;color:var(--navy);border-radius:16px}
+  a::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;
+    mask:radial-gradient(circle at calc(100% - var(--tab)) 0,transparent 7px,#000 7.6px) 0 0/100% 51% no-repeat,
+      radial-gradient(circle at calc(100% - var(--tab)) 100%,transparent 7px,#000 7.6px) left bottom/100% 51% no-repeat}
+  .whale-mail::before{
+    background:repeating-linear-gradient(-36deg,#f27253 0 10px,#fff5d9 10px 17px,#5185ad 17px 27px,#fff5d9 27px 34px) 0 0/9px 100% no-repeat,
+      radial-gradient(ellipse at 8% 0,#ffe4a7,transparent 76%),#ffedcf}
+  .reel{color:#fffbe7}
+  .reel::before{background:radial-gradient(ellipse at 10% 80%,#816fc8,transparent 65%),linear-gradient(110deg,#544489,#282957)}
+  .reel::after{content:"";position:absolute;z-index:-1;inset:8px 16px;
+    background:repeating-linear-gradient(90deg,#fff3 0 8px,transparent 8px 15px) 0 0/100% 5px repeat-x,
+      repeating-linear-gradient(90deg,#fff3 0 8px,transparent 8px 15px) 0 100%/100% 5px repeat-x}
+  img{flex:none;width:32%;max-width:176px;height:auto;margin:0 3%}
+  span{padding-block:18px;font-size:clamp(13px,1.12vw,15px);font-weight:550}
+  strong{display:block;font-size:clamp(19px,1.7vw,24px);letter-spacing:.02em;font-weight:850;margin-bottom:3px}
+  i{width:var(--tab);margin-left:auto;align-self:stretch;display:grid;place-items:center;flex:none;position:relative}
+  i::before{position:absolute;content:"";left:-1px;inset-block:12px;border-left:2px dashed currentColor;opacity:.3}
+  i :global(svg){border-radius:50%;padding:5px;width:32px;height:32px;background:var(--navy);color:#fff}
+  .reel i :global(svg){background:var(--gold);color:var(--navy)}
+  a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:4px}
+  @media(prefers-reduced-motion:no-preference){
+    img{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+    :global(html:not([data-motion=off])) a:is(:hover,:focus-visible) img{transform:translateY(-4px) rotate(-6deg)}
+  }
+  @media(max-width:720px){
+    .passes{grid-template-columns:1fr}
+    img{max-width:140px;margin-inline:5%}
+    a{--tab:15%;min-height:88px}
+  }
+  @media(max-width:420px){
+    img{margin-inline:3%}
+    span{font-size:12px}
+    strong{font-size:18px}
+    a{--tab:44px}
+    i :global(svg){width:27px;height:27px}
+  }
+  @media(max-width:339px){img{width:28%}}
+</style>

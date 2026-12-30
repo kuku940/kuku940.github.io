@@ -3738,3 +3738,18 @@ test('lake gift: the public whale letter can be redrawn and sent again as a stan
   assert.equal(gift.message,'');
   assert.equal(await p.evaluate(()=>localStorage.length),0);
 });
+
+test('the two illustrated passes open the whale letter and the screening room from home',async t=>{
+  const p=await open(t,{viewport:{width:320,height:660},reducedMotion:'reduce'});
+  await p.goto(url);
+  const passes=p.locator('.passes a');
+  assert.deepEqual(await passes.locator('strong').allTextContents(),['云鲸座来信','奇遇放映室']);
+  await passes.first().press('Enter');
+  await p.waitForURL(url+'lake/#letter');
+  await p.waitForSelector('#untie');
+  await p.goBack();
+  await p.setViewportSize({width:1024,height:740});
+  await passes.last().click();
+  await p.waitForURL(url+'map/#cinema');
+  assert.equal(await p.locator('#cinema .strip button').count(),5);
+});

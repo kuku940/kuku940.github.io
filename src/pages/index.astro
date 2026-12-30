@@ -12,6 +12,7 @@ import {destination} from '../kinds.mjs';
 import {catalogCover} from '../components/posters';
 import {smallCover,smallScreen} from '../assets/home-cover';
 import Haven from '../haven/Haven.astro';
+import Passes from '../components/Passes.astro';
 import {stops} from '../haven/world.mjs';
 import Portal from '../play/Portal.astro';
 import Weather from '../components/Weather.astro';
@@ -44,6 +45,7 @@ const small=await smallCover();
       <Launchpad/>
     </section>
     <Haven/>
+    <Passes/>
     <Portal/>
     <section id="articles" aria-labelledby="notes">
       <div class="section">
