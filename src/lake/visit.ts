@@ -20,7 +20,7 @@ function launch(c:CanvasRenderingContext2D){
   const layers=landscape(),magic=new Magic();
   const covered=()=>dialog.open||observatory.open;
   let showDrawing:(()=>void)|undefined;
-  let hung=false;
+  let hung='';
   const showPhoto=studio(dialog,()=>{
     sync();
     shutter.focus({preventScroll:true});
@@ -117,14 +117,14 @@ function launch(c:CanvasRenderingContext2D){
     try{
       if(!showDrawing){
         const {observatory:desk}=await import('./observatory');
-        showDrawing=desk(observatory,lines=>{
-          travel=null;x=-1;hung=true;
-          magic.hang(lines,t,paused);
+        showDrawing=desk(observatory,work=>{
+          travel=null;x=-1;hung=work.name?'「'+work.name+'」':'你的星座';
+          magic.hang(work,t,paused);
           history.replaceState(history.state,'','#dome');
         });
       }
       if(covered())return;
-      hung=false;drag=null;
+      hung='';drag=null;note.textContent='';
       warning.hidden=true;
       showDrawing();
       sync();
@@ -137,9 +137,10 @@ function launch(c:CanvasRenderingContext2D){
     }
   };
   observatory.addEventListener('close',()=>{
+    if(observatory.open)return;
     if(location.hash==='#draw')history.replaceState(history.state,'','#camp');
     sync();
-    if(hung)note.textContent='你的星座挂上了夜空。可以拍照留念。';
+    if(hung)note.textContent=hung+'挂上了夜空。可以拍照留念。';
     (hung?action:starmaker).focus({preventScroll:true});
   });
   shutter.onclick=()=>{

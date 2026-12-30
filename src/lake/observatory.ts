@@ -1,8 +1,8 @@
+import {pigments,type Artwork} from './pigments';
 import {count,field,limits,sample,sketch,trace} from './starline.mjs';
 import {glow,random,spark,spot,tau,type Brush} from './brush';
 
 type Point=number[];
-type Lines=Point[][];
 function plate(c:Brush){
   const rand=random(473);
   const night=c.createLinearGradient(0,-130,60,130);
@@ -47,7 +47,7 @@ function line(c:Brush,stroke:Point[],color:string){
     spot(c,x,y,1.65,'#fffef2');
   }
 }
-export function observatory(dialog:HTMLDialogElement,hang:(lines:Lines)=>void){
+export function observatory(dialog:HTMLDialogElement,hang:(work:Artwork)=>void){
   const get=<T extends HTMLElement=HTMLButtonElement>(s:string)=>dialog.querySelector<T>(s)!;
   const board=get<HTMLCanvasElement>('#slate');
   const c=board.getContext('2d')!;
@@ -57,6 +57,15 @@ export function observatory(dialog:HTMLDialogElement,hang:(lines:Lines)=>void){
   backdrop.setTransform(3,0,0,3,570,390);
   plate(backdrop);
   const book=sketch();
+  const name=get<HTMLInputElement>('#star-name');
+  const colors=Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-ink]'));
+  let ink=0;
+  function color(i:number){
+    ink=i;
+    colors.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    refresh();
+  }
+  colors.forEach((b,i)=>b.onclick=()=>color(i));
   const status=get<HTMLElement>('#drawing-status'),hint=get<HTMLElement>('#pen-hint');
   const help=hint.textContent;
   const undo=get('#step-back'),redo=get('#step-forward'),wipe=get('#wipe'),send=get('#hang');
@@ -68,7 +77,7 @@ export function observatory(dialog:HTMLDialogElement,hang:(lines:Lines)=>void){
     c.resetTransform();c.drawImage(bg,0,0);
     c.setTransform(3,0,0,3,570,390);
     c.lineCap=c.lineJoin='round';
-    for(const path of book.lines)line(c,path,'#ffdf79');
+    for(const path of book.lines)line(c,path,pigments[ink].thread);
     if(trail.length)line(c,trace(trail,book.lines),'#82f5ff');
     if(cursor){
       const [x,y]=cursor;
@@ -85,7 +94,8 @@ export function observatory(dialog:HTMLDialogElement,hang:(lines:Lines)=>void){
     get<HTMLElement>('#balance').textContent=n+' / '+limits.points;
     undo.disabled=!book.canUndo;redo.disabled=!book.canRedo;
     send.disabled=wipe.disabled=!n;
-    status.textContent=message||(n?'画好了就去观星台看一看。':'星座会留在本次游览中。');
+    status.textContent=message||(n?'画好了就去观星台看一看。':
+      matchMedia('(max-height:385px) and (min-width:405px)').matches?'轻点落星，拖动画线。':'星图暂留在本次游览中。');
     refresh();
   }
   function cancel(){
@@ -122,7 +132,7 @@ export function observatory(dialog:HTMLDialogElement,hang:(lines:Lines)=>void){
   get('#leave-desk').onclick=()=>dialog.close();
   send.onclick=()=>{
     if(!book.lines.length)return;
-    hang(book.lines);
+    hang({lines:book.lines,ink,name:name.value.trim()});
     dialog.close();
   };
   board.onfocus=()=>{
@@ -150,6 +160,7 @@ export function observatory(dialog:HTMLDialogElement,hang:(lines:Lines)=>void){
     refresh();
   };
   dialog.onkeydown=e=>{
+    if(e.target===name||e.isComposing)return;
     if(e.key==='Escape'&&trail.length){e.preventDefault();cancel();return}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
       e.preventDefault();

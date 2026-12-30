@@ -1,7 +1,9 @@
 import {at,glow,ink,origin,random,shore,spark,spot,stroke,tau,wash,type Brush} from './brush';
+import {pigments,type Artwork} from './pigments';
 import {leviathan} from '../surprises/leviathan';
 
-const constellations=[
+type Pattern={name:string;lines:number[][][];work?:Artwork};
+const constellations:Pattern[]=[
   {name:'猫咪座',lines:[
     [[-131,-28],[-125,-117],[-75,-78],[6,-90],[70,-76],[132,-116],[126,-26],[156,29],[103,92],[14,119],[-84,104],[-157,36],[-131,-28]],
     [[-78,1],[-52,14],[-37,1]],[[36,1],[53,14],[80,0]],[[-14,42],[0,50],[14,42]]
@@ -27,7 +29,9 @@ function chart(c:Brush,m:StarMap,center:number,w:number,h:number,t:number,item:t
   const points=item.lines.reduce((sum,l)=>sum+l.length,0);
   let advance=clamp(elapsed/2.2)*points;
   // Keep the uppermost star clear of the toolbar on wide, short screens.
-  const own=m.pattern===constellations.length;
+  const own=item.work;
+  const thread=own?pigments[own.ink].thread:'#fff8bd';
+  const light=own?pigments[own.ink].light:'#77f7ff';
   const compact=w>h*1.25;
   const y=compact?450-h*.19:231;
   const size=Math.min(1,w/435,compact?h/965:1);
@@ -46,15 +50,24 @@ function chart(c:Brush,m:StarMap,center:number,w:number,h:number,t:number,item:t
           c.lineTo(a+(x-a)*r,b+(y-b)*r);
         }
       }
-      c.lineWidth=6;c.strokeStyle='#4dcdff35';c.stroke();
-      c.lineWidth=1.8;c.strokeStyle='#fff8bd';c.stroke();
+      c.lineWidth=6;c.strokeStyle=own?light+'35':'#4dcdff35';c.stroke();
+      c.lineWidth=1.8;c.strokeStyle=thread;c.stroke();
       for(const [x,y] of line){
         const r=clamp(advance--);
         if(!r)continue;
-        glow(c,x,y,27*brightness,'#77f7ffaa');
+        glow(c,x,y,27*brightness,light+'aa');
         spark(c,x,y,(9+1.7*Math.sin(t*3+x))*r*brightness);
         spot(c,x,y,3*r,'#fffad6');
       }
+    }
+    if(own?.name&&elapsed>1.8){
+      c.globalAlpha=clamp((elapsed-1.8)*2);
+      c.font='700 18px system-ui';c.textAlign='center';c.textBaseline='middle';
+      const w=Math.min(236,c.measureText(own.name).width)+60;
+      c.beginPath();c.roundRect(-w/2,135,w,33,17);c.fillStyle='#0d153fcc';c.fill();
+      c.strokeStyle=thread+'bb';c.lineWidth=1;c.stroke();
+      c.fillStyle='#fffbdb';c.fillText(own.name,0,151,236);
+      for(const side of [-1,1])spark(c,side*(w/2-15),151,5,thread);
     }
   });
 }
@@ -123,8 +136,8 @@ function whale(c:Brush,m:Moment,w:number,t:number){
 export class Magic {
   private map?:StarMap;
   private charts=constellations.slice();
-  hang(lines:number[][][],t:number,paused:boolean){
-    this.charts[constellations.length]={name:'我的星座',lines};
+  hang(work:Artwork,t:number,paused:boolean){
+    this.charts[constellations.length]={name:work.name||'我的星座',lines:work.lines,work};
     this.map={position:-1,start:t-(paused?3:0),pattern:constellations.length};
   }
   private lamps:Lamp[]=[];

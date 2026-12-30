@@ -3228,3 +3228,31 @@ test('lake drawing: the keyboard operates the chart independently of the lake, w
   assert.equal(await p.innerText('#balance'),'3 / 72');
   assert.equal(await p.locator('#observatory').evaluate(d=>d.scrollHeight<=d.clientHeight+1),true);
 });
+
+test('lake drawing: palette and optional name reach the sky without changing the photograph or local data early',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'lake/#draw');
+  const slate=p.locator('#slate');
+  await slate.waitFor();
+  const storage=()=>p.evaluate(()=>JSON.stringify(localStorage));
+  const before=await storage();
+  await slate.tap();
+  const images=new Set();
+  for(let i=0;i<3;i++){
+    const drop=p.locator('.pigments button').nth(i);
+    await drop.tap();
+    assert.equal(await drop.getAttribute('aria-pressed'),'true');
+    const input=p.locator('#star-name');
+    await input.fill('<b>长尾星</b>');
+    await input.press('ArrowLeft');
+    assert.equal(await p.isVisible('#studio'),false);
+    await p.tap('#hang');
+    await p.waitForFunction(()=>document.querySelector('#response').textContent.includes('长尾星'));
+    assert.equal(await p.locator('#response b').count(),0);
+    images.add(await p.locator('#lake').evaluate(c=>c.toDataURL('image/png')));
+    await p.tap('#starmaker');
+    assert.equal(await input.inputValue(),'<b>长尾星</b>');
+  }
+  assert.equal(images.size,3);
+  assert.equal(await storage(),before);
+});
