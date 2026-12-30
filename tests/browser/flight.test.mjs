@@ -4517,3 +4517,28 @@ test('night wheel: return to the same stop after a document reload without chang
   await p.waitForSelector('#wheel button');
   assert.equal(await p.getAttribute('.rim [data-picked]','href'),'/voyage/');
 });
+
+test('sky toys: toolbar targets and galaxy tilt survive compact immersive mode',async t=>{
+  const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce',hasTouch:true});
+  for(const id of ['galaxy','particles','black-hole']){
+    await p.setViewportSize({width:320,height:568});
+    await p.goto(url+'play/'+id+'/');
+    await p.waitForSelector('#toggle[data-paused]');
+    assert.ok(await p.locator('.toy').evaluate(root=>
+      [...root.querySelectorAll('a,button,input')].every(el=>!el.offsetHeight||Math.min(el.offsetWidth,el.offsetHeight)>=44)));
+    await p.tap('#wide');
+    for(const [width,height] of [[320,280],[390,320],[568,320],[844,390],[390,844]]){
+      await p.setViewportSize({width,height});
+      const ok=await p.locator('.player.expanded').evaluate(player=>{
+        const controls=[...player.querySelectorAll('button,input')].filter(el=>el.offsetHeight);
+        return player.querySelector('canvas').offsetHeight>=140&&controls.every(el=>{
+          const d=el.getBoundingClientRect();
+          return Math.min(d.width,d.height)>=43.99&&[.2,.5,.8].every(f=>el.contains(document.elementFromPoint(d.x+d.width*f,d.y+d.height/2)));
+        });
+      });
+      assert.ok(ok,id+' '+width);
+      if(id==='galaxy')assert.ok(await p.isVisible('#tilt'));
+    }
+    await p.tap('#wide');
+  }
+});
