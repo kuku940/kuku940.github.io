@@ -4,8 +4,7 @@ import {planet} from './planet';
 import {pilot} from './pilot';
 import {letter} from './letter';
 
-export const acts=['云鲸喷水','环星之舞','太空猫招手','心形航线'];
-export const duration=10,cycle=duration*acts.length;
+import {acts,duration,cycle} from './reel.mjs';
 const still=6.8;
 const smooth=(p:number)=>p<=0?0:p>=1?1:p*p*(3-2*p);
 const cast=[whale,planet,pilot,letter];
