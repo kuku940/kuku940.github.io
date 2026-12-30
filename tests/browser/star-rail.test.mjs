@@ -1,3 +1,4 @@
+import './annotations.mjs';
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { preview } from 'astro'

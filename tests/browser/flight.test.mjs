@@ -1,3 +1,4 @@
+import './annotations.mjs';
 import {test, before, after} from 'node:test';
 import assert from 'node:assert/strict';
 import {preview} from 'astro';
@@ -2437,12 +2438,14 @@ test('souvenir ticket: local name, stamp count, download and short screens',asyn
   await p.click('#print-pass');
   await p.waitForSelector('#save-pass:enabled');
   const preview=p.locator('#print-booth canvas');
-  const data=()=>preview.evaluate(canvas=>canvas.toDataURL());
-  const initial=await data();
-  assert.ok(initial.length>100000);
-  await p.fill('#print-booth input','云朵小队');
-  const after=await data();
-  assert.notEqual(initial,after);
+  const namePixels=()=>preview.evaluate(canvas=>
+    Array.from(canvas.getContext('2d').getImageData(182,315,488,74).data));
+  const initial=await namePixels();
+  // A system without CJK fonts draws both four-character names as four
+  // identical boxes. Use a mixed name and compare just the printed name.
+  await p.fill('#print-booth input','云朵 42');
+  const after=await namePixels();
+  assert.ok(after.some((value,i)=>value!==initial[i]),'the name is printed on the ticket');
   for(const [width,height] of [[320,640],[667,320],[1280,720]]){
     await p.setViewportSize({width,height});
     const box=await p.locator('#save-pass').boundingBox();
@@ -2452,7 +2455,10 @@ test('souvenir ticket: local name, stamp count, download and short screens',asyn
   const download=p.waitForEvent('download');
   await p.click('#save-pass');
   const png=await download;
-  const meta=await sharp(await png.path()).metadata();
+  const file=await png.path();
+  const meta=await sharp(file).metadata();
+  const printed=await sharp(file).extract({left:182,top:315,width:488,height:74}).ensureAlpha().raw().toBuffer();
+  assert.ok(printed.equals(Buffer.from(after)),'the download matches the named preview');
   assert.deepEqual([meta.format,meta.width,meta.height],['png',1080,1440]);
   await p.keyboard.press('Escape');
   await p.waitForSelector('#print-booth',{state:'hidden'});
