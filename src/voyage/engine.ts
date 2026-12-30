@@ -180,6 +180,10 @@ export function takeoff(canvas:HTMLCanvasElement,initial:Logbook,update:(s:Logbo
       else schedule();
       publish();
     },
+    moment(){
+      const lights=log.sending&&!log.arrived&&!repeat?log.lights&~(1<<log.route):log.lights;
+      return {route:log.route,lights,time,height:altitude,pitch:clamp(velocity*.19)*.084,age,finale,repeat};
+    },
     cover(value:boolean){
       covered=value;
       if(value)cancel();else schedule();
