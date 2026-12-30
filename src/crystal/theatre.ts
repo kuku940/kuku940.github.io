@@ -1,6 +1,7 @@
 import {type Brush,layer} from '../voyage/art';
 import {type Passage} from '../voyage/sky';
 import {alpine,orbit} from './alpine';
+import {atStop} from './dial.mjs';
 import {drifts} from './drifts';
 import {inside,glass} from './glass';
 import {room} from './room';
@@ -14,7 +15,7 @@ export type Moment={
   turn:number,time:number,lift:number,
   flakes:ReturnType<typeof snow>['flakes']
 };
-export const stopAt=(n:number)=>((n%3+3)%3) as Passage;
+const stopAt=(n:number)=>atStop(n) as Passage;
 export function centered(width:number,height:number):Frame{
   const s=Math.min(width/677,height/762);
   return {x:width/2,y:height/2-50*s,s};
