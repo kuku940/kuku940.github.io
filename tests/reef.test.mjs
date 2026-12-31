@@ -298,3 +298,29 @@ test('reef: every sample fits the same drawing tools and leaves room to paint',(
   }
   assert.equal(names.size,6);
 });
+
+import {friends,capacity,arrivalTime} from '../src/reef/friends.mjs';
+test('reef: new arrivals stay in view, use stable slots and return without spinning',()=>{
+  for(const [w,h] of [[280,568],[812,375],[820,1024],[1366,768],[920,280]]){
+    const v=windowAt(w,h,1,-1);
+    for(const [start,index] of [[2.92,4],[6.57,3],[31.39,1]]){
+      let prev;
+      for(let frame=0;frame<=184;frame++){
+        const time=start+frame/30;
+        const list=friends(v,time,capacity+1,{index,start});
+        assert.equal(list.length,capacity);
+        const r=list[index];
+        assert.equal(r[10],index+1);
+        assert.ok(r[8]>1000&&r.every(Number.isFinite));
+        const p=onGlass(v,{x:r[0],y:r[1],z:r[2]});
+        assert.ok(p.x>0&&p.x<w&&p.y>0&&p.y<h);
+        if(prev){
+          const d=prev[4]-r[4];
+          assert.ok(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<.14);
+        }
+        if(frame/30>=arrivalTime)assert.deepEqual(r,friends(v,time,capacity)[index]);
+        prev=r;
+      }
+    }
+  }
+});
