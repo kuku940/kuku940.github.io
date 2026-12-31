@@ -168,3 +168,31 @@ test('zero: the smallest escort keeps to the open side of the lead whale at the 
     }
   }
 });
+
+import {stations,course,itinerary,nextPort,position} from '../src/zero/route.mjs';
+test('zero: every handwritten trip visits all eight ports and starts on its own arm',()=>{
+  const orders=new Set(),first=new Set();
+  for(let j=0;j<54;j++){
+    const d=design(arc(j*TAU/54,j%2?1.1:-1.22));
+    const order=itinerary(d);
+    orders.add(order.join(''));first.add(order[0]);
+    assert.deepEqual([...order].sort(),stations.map((_,i)=>i));
+    let marks=0;
+    for(const index of order){
+      assert.equal(nextPort(d,marks),index);
+      marks|=1<<index;
+      for(const [w,h] of [[360,780],[768,768],[1440,810]]){
+        const box=format(w,h),{point,branch}=course(box,d,index);
+        const [a,b]=d.arm(.629*.21,branch);
+        approx(point(.21)[0],box.seed[0]+a*w*box.m(.475,.512));
+        approx(point(.21)[1],box.seed[1]+b*h*box.m(.443,.441));
+        assert.deepEqual(point(0),box.seed);
+        const {x,y}=position(box,index);approx(point(1)[0],x);approx(point(1)[1],y);
+        for(let k=0;k<=25;k++){
+          const [x,y]=point(k/25);assert.ok(x>0&&x<w&&y>0&&y<h);
+        }
+      }
+    }
+  }
+  assert.equal(first.size,3);assert.ok(orders.size>=6);
+});
