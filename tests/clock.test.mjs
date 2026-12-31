@@ -126,3 +126,22 @@ test('clock: all three hands keep correct ratios between ticks',()=>{
   const degrees=x=>Math.round(x*180/Math.PI*1e6)/1e6;
   assert.deepEqual([degrees(p.hour),degrees(p.minute),degrees(p.second)],[105.129167,181.55,93]);
 });
+
+import {contact,mechanism} from '../src/tower/ringer.mjs';
+
+test('clock: the mallet hits the lip of the bell before it swings, then both settle',()=>{
+  const s=mechanism(contact);
+  assert.ok(Math.abs(s.x+14-(176-54))<1);
+  assert.ok(Math.abs(s.y-(-101+75))<1);
+  for(let ms=-50;ms<contact*1000;ms++){
+    const r=mechanism(ms/1000);
+    assert.equal(Math.abs(r.swing),0);
+    assert.equal(r.pulse,0);
+    assert.ok(r.x+14<=123);
+  }
+  assert.ok(mechanism(contact+.05).swing<-.1);
+  assert.ok(mechanism(contact+.05).clapper>.1);
+  const settled=mechanism(3);
+  assert.ok(Math.abs(settled.swing)+Math.abs(settled.clapper)<.0001);
+  assert.equal(settled.angle,mechanism(-1).angle);
+});
