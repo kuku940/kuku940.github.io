@@ -31,7 +31,9 @@ export function painting(tank:Tank,announce:(text:string)=>void){
     try{
       await box.update();
       room?.updated();
-      if(!tank.covered)await stock();
+      // Keep the scene current behind a frozen print. The next uncover
+      // draws the new school without re-rendering the captured photo.
+      await stock();
     }catch{/* Keep the last usable list while another tab holds the database. */}
   }
   function changed(){
