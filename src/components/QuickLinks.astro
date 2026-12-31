@@ -5,6 +5,7 @@ import {isUnlisted} from '../publication.mjs';
 
 // Each destination gets one pen stroke group, shared by the menu and its search hits.
 const glyphs={
+  zero:"M19 12a7 7 0 1 1-7-7M3 18Q-2 18 7 12M2 18Q12 18 22 8M17 1l1.2 3.8L22 6l-3.8 1.2L17 11l-1.2-3.8L12 6l3.8-1.2Z",
   tour:'M2 17C-1 11 4 8 8 10M14 7C17 4 23 7 22 12C22 18 13 22 7 21M5 15H18M6 13V7H3V4H10V8H16V4H19V10L21 13ZM9 17H9.2M16 17H16.2',
   wheel:'M12 2a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17M6 22l6-12 6 12M4 7l16 7M4 14l16-7M12 2v8M4 22h16',
   letter:'M2 8l10-6 10 6v13H2zM2 8l10 7 10-7M9 13l-7 8M15 13l7 8M10 8h4m-2-2v4',
@@ -62,7 +63,7 @@ function searchHref(path:string){
     ['archives','探索星图',glyphs.sky,'归档 时间归档 文章列表'],
     ['games','宇宙游乐场',glyphs.games,'游乐场 奇趣实验室 像素星港 游戏 小游戏 电玩 宇宙 互动 玩具 随机传送门 想玩游戏 游戏推荐 小游戏推荐 games arcade'],
     ['map','游园地图',glyphs.map,'地图 游园 导览 航线 九站 足迹 游园路线 打卡 旅游 map'],
-    ['zero','宇宙的第零秒',glyphs.show,'第零秒 黑洞 星环 时间 倒流 银河 星系 星云 星光 送星 鲸群 手绘航线 空间站 zero'],
+    ['zero','宇宙的第零秒',glyphs.zero,'第零秒 黑洞 星环 时间 倒流 银河 星系 星云 星光 送星 鲸群 手绘航线 空间站 zero'],
     ['tour','星光环线',glyphs.tour,'环线 观光列车 小猫列车 九座浮岛 乘车 观光地图 立体模型 兜一圈 tour'],
     ['voyage','云鲸夜航',glyphs.lamp,'夜航 骑云鲸 骑鲸 云海 小猫骑鲸 飞行 送星光 送出星光 浮岛 点灯 星灯 风车港 萤火树 萤火虫 树屋 月亮灯塔 帆船 voyage'],
     ['crystal','云鲸水晶球',glyphs.crystal,'水晶球 雪景球 下雪 雪花 摇一摇 冬夜 手机壁纸 电脑壁纸 做壁纸 星空挂饰 风车港 萤火树 月亮灯塔 crystal snow globe wallpaper'],
