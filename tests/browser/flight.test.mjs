@@ -5620,7 +5620,7 @@ test('月港防线：手机从游乐场启动，选卡时退出可接着选，�
   await p.goto(url+'games/');
   await p.tap('#arcade h3 a[href="/games/lunar-watch/?play"]');
   const game=p.frameLocator('#stage iframe');
-  await game.locator('#go').tap();
+  await game.getByRole('button',{name:'开始守卫'}).tap();
   await game.locator('#speed').tap();
   await game.locator('#pick0').waitFor();
   const initial=await game.locator('.option strong').allTextContents();
@@ -5631,8 +5631,11 @@ test('月港防线：手机从游乐场启动，选卡时退出可接着选，�
   await p.tap('#quit');
   assert.equal(await p.getAttribute('.game-tools a[download]','download'),'月港防线.html');
   await p.tap('#play');
+  // The iframe's static #go exists before the save has been read and the label populated.
+  await game.getByRole('button',{name:'继续守卫'}).waitFor();
   assert.match(await game.locator('#go').innerText(),/继续守卫/);
   await game.locator('#go').tap();
+  await game.locator('#pick0').waitFor();
   assert.deepEqual(await game.locator('.option strong').allTextContents(),choices);
   await game.locator('#pick0').tap();
   await game.locator('#pause').tap();
