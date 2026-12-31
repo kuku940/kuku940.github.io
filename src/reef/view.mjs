@@ -7,7 +7,7 @@ export function windowAt(width,height,pan=0,lift=0){
   const aspect=width/height;
   const hy=Math.max(2.55,Math.min(4.4,3.15/Math.pow(aspect,.27)));
   const hx=hy*aspect;
-  return {width,height,hx,hy,px:Math.max(-1,Math.min(1,pan))*1.65,
+  return {width,height,hx,hy,px:Math.max(-1,Math.min(1,pan))*Math.min(1.65,.377*hx),
     py:Math.max(-1,Math.min(1,lift))*.79,d:distance};
 }
 
