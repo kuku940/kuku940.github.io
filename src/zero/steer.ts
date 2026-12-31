@@ -12,6 +12,7 @@ type Callbacks={
   finish:(mark:number[][])=>void;
   small:()=>void;
   visit:(id:number)=>void;
+  pick?:(box:Sky,u:number,x:number,y:number)=>number;
   enabled:()=>boolean;
 };
 interface Grip{
@@ -20,7 +21,6 @@ interface Grip{
   sky:Sky;
   x:number;
   y:number;
-  whale:number;
   points?:number[][];
 }
 
@@ -46,7 +46,7 @@ export function steer(surface:HTMLElement,events:Callbacks){
     const near=Math.hypot(x-sky.seed[0],y-sky.seed[1])<Math.max(44,.147*sky.unit);
     const writing=clock.u===1&&near;
     if(!writing&&!clock.take(e.pointerId,Math.atan2(y-sky.y,x-sky.x)))return;
-    grip={id:e.pointerId,sky,x,y,start:e.timeStamp,whale:whaleAt(sky,clock.u,x,y)};
+    grip={id:e.pointerId,sky,x,y,start:e.timeStamp};
     surface.setPointerCapture(e.pointerId);
     if(writing){grip.points=[[0,0]];events.ink(grip.points)}
     events.update();
@@ -76,7 +76,7 @@ export function steer(surface:HTMLElement,events:Callbacks){
     if(grip?.id!==e.pointerId)return;
     move(e);
     if(!grip)return;
-    const {id,whale,points,x,y,start}=grip;
+    const {id,sky,points,x,y,start}=grip;
     const [a,b]=position(e);
     grip=undefined;
     if(points){
@@ -85,7 +85,10 @@ export function steer(surface:HTMLElement,events:Callbacks){
       else events.small();
     }else{
       const dragged=clock.release(id);
-      if(!dragged&&whale>=0&&e.timeStamp-start<600&&Math.hypot(x-a,y-b)<11)events.visit(whale);
+      if(!dragged&&clock.chapter==='river'&&e.timeStamp-start<600&&Math.hypot(x-a,y-b)<11){
+        const whale=(events.pick||whaleAt)(sky,clock.u,x,y);
+        if(whale>=0)events.visit(whale);
+      }
     }
     events.update();
   }

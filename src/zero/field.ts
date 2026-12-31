@@ -85,5 +85,5 @@ export function field(gl:GL){
     cat.paint(box,f);
   }
   function dispose(){whales.dispose();cat.dispose();gyres.dispose();motes.dispose();shader.dispose();gl.deleteTexture(plate)}
-  return {paint,dispose};
+  return {paint,pick:whales.pick,dispose};
 }

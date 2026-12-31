@@ -59,6 +59,7 @@ flat in float part;
 uniform float beat;
 uniform float level;
 uniform float arrival;
+uniform float id;
 out vec4 pixel;
 ${ormolu}
 vec3 ivory(vec3 n,vec2 p,float gate){
@@ -93,6 +94,7 @@ vec3 midnight(vec2 p,vec3 n,float grain){
   return sea;
 }
 void main(){
+  if(id>0.){pixel=vec4(id/255.,0.,0.,1.);return;}
   vec3 n=normalize(N);
   if(n.z<0.)n=-n;
   float grain=fract(dust(gl_FragCoord.xy)+ore(gl_FragCoord.xy/512.).a);
@@ -151,8 +153,50 @@ export function procession(gl:GL){
   const shader=program(gl,vertex,fragment);
   const {at}=shader;
   const placement=at('placement'),beat=at('beat'),level=at('level'),heading=at('heading'),arrival=at('arrival');
-  const close=upload(gl,true),far=upload(gl,false);
-  function paint(box:Sky,f:Moment){
+  const close=upload(gl,true),far=upload(gl,false),id=at('id');
+  const radius=14,side=radius*2+1;
+  let fb:WebGLFramebuffer|null=null;
+  const buffers:WebGLRenderbuffer[]=[];
+  const samples=new Uint8Array(side*side*4);
+  function attach(slot:number,format:number){
+    const layer=gl.createRenderbuffer();
+    if(!layer)throw Error('No whale surface');
+    buffers.push(layer);gl.bindRenderbuffer(gl.RENDERBUFFER,layer);
+    gl.renderbufferStorage(gl.RENDERBUFFER,format,side,side);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,slot,gl.RENDERBUFFER,layer);
+  }
+  // Render only a fingertip-sized tile on a tap. The actual bent mesh
+  // and depth test decide which animal is visible under the pointer.
+  function pick(box:Sky,f:Moment,x:number,y:number){
+    if(f.river<.27||f.u<.332||gl.isContextLost())return -1;
+    const w=Math.round(box.w),h=Math.round(box.h);
+    try{
+      if(!fb){
+        fb=gl.createFramebuffer();
+        if(!fb)throw Error('No picking surface');
+        gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+        attach(gl.COLOR_ATTACHMENT0,gl.RGBA8);
+        attach(gl.DEPTH_ATTACHMENT,gl.DEPTH_COMPONENT16);
+        gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+        if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('No whale depth');
+      }else gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+      gl.viewport(radius-Math.floor(x),radius+1+Math.floor(y)-h,w,h);
+      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+      paint(box,f,true);
+      gl.readPixels(0,0,side,side,gl.RGBA,gl.UNSIGNED_BYTE,samples);
+      let best=radius*radius+1,result=-1;
+      for(let j=0,k=0;j<side;j++)for(let i=0;i<side;i++,k+=4){
+        const d=(i-radius)**2+(j-radius)**2;
+        if(d>=best||!samples[k]||samples[k]>6)continue;
+        best=d;result=samples[k]-1;
+      }
+      return result;
+    }finally{
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+    }
+  }
+  function paint(box:Sky,f:Moment,identify=false){
     if(!f.river)return;
     const {w,h}=box;
     gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -163,11 +207,16 @@ export function procession(gl:GL){
       const {x,y,width,angle,depth}=whale;
       gl.uniform4f(placement,2*x/w-1,1-2*y/h,2*width/w,2*width/h);
       gl.uniform1f(heading,angle);gl.uniform1f(beat,whale.beat);
+      gl.uniform1f(id,identify?whale.id+1:0);
       gl.uniform1f(level,depth);gl.uniform1f(arrival,f.river);
       (depth===1?close:far).paint();
     }
     gl.bindVertexArray(null);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
   }
-  function dispose(){close.dispose();far.dispose();shader.dispose()}
-  return {paint,dispose};
+  function dispose(){
+    close.dispose();far.dispose();shader.dispose();
+    for(const layer of buffers)gl.deleteRenderbuffer(layer);
+    gl.deleteFramebuffer(fb);
+  }
+  return {paint,pick,dispose};
 }
