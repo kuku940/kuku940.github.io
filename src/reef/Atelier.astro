@@ -1,5 +1,5 @@
 ---
-import {Pencil,Star,Heart,Bubbles,Eraser,Undo2,Redo2,BrushCleaning,Palette,
+import {Camera,Pencil,Star,Heart,Bubbles,Eraser,Undo2,Redo2,BrushCleaning,Palette,
   X,Fish,Paintbrush,Waves,Trash,Plus} from '@lucide/astro';
 import {coats,paints,brushes,quota} from './scales.mjs';
 import {patterns} from './patterns.mjs';
@@ -60,7 +60,10 @@ const names=['奶油白','柠檬黄','橘子橙','西瓜红','兰花紫','宝石
     </div>
     <div id="my-fish" hidden>
       <div id="school-list"></div>
-      <button id="one-more"><Plus size={21}/>画一条新鱼</button>
+      <div class="school-actions">
+        <button id="one-more"><Plus size={21}/>画一条新鱼</button>
+        <button id="pose-together" hidden><Camera size={20}/>一起合影</button>
+      </div>
       <template id="one-fish">
         <article>
           <h3></h3>

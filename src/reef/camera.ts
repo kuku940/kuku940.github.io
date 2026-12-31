@@ -13,7 +13,7 @@ const keep=keeper('reef',studio,info);
 
 type Shot={photo:HTMLCanvasElement;deep:boolean;scene:Scene};
 export function review({photo,deep,scene}:Shot,when:Date,finish:()=>void,
-    take:(frame:Scene)=>HTMLCanvasElement){
+    take:(frame:Scene)=>HTMLCanvasElement,together=false){
   const gather=byId('gather');
   let portrait:HTMLCanvasElement|undefined,posing=false;
   gather.hidden=!scene.skins?.length;
@@ -99,7 +99,7 @@ export function review({photo,deep,scene}:Shot,when:Date,finish:()=>void,
   }
   note.placeholder=motto(deep);
   link.onclick=()=>{downloaded=true};
-  gather.onclick=()=>{
+  function arrange(){
     try{
       // Always use the fish and water from the shutter press, even if
       // a second tab has just edited or removed one of these fish.
@@ -110,7 +110,8 @@ export function review({photo,deep,scene}:Shot,when:Date,finish:()=>void,
     }catch{
       info.textContent='合影暂时不可用，仍可保存原来的照片';
     }
-  };
+  }
+  gather.onclick=arrange;
   plain.onclick=()=>select(false);
   ticket.onclick=()=>select(true);
   note.oninput=()=>{if(edit){edit(note.value);prepare()}};
@@ -118,5 +119,10 @@ export function review({photo,deep,scene}:Shot,when:Date,finish:()=>void,
   studio.oncancel=e=>{e.preventDefault();close()};
   studio.onclose=()=>{if(!studio.open)close()};
   studio.showModal();
+  message.hidden=false;
+  if(together&&!gather.hidden){
+    arrange();
+    if(posing)return;
+  }
   select(true);
 }

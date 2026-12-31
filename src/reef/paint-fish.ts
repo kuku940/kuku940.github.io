@@ -4,7 +4,7 @@ import type {stage} from './stage';
 import type {workshop} from './workshop';
 
 type Tank=ReturnType<typeof stage>;
-export function painting(tank:Tank,announce:(text:string)=>void){
+export function painting(tank:Tank,announce:(text:string)=>void,together:()=>void){
   const button=document.getElementById('brush')!;
   const loading=drawer();
   let room:ReturnType<typeof workshop>|undefined;
@@ -39,7 +39,7 @@ export function painting(tank:Tank,announce:(text:string)=>void){
   function changed(){
     try{changes?.postMessage('update')}catch{}
   }
-  async function leave(fish?:Fish){
+  async function leave(fish?:Fish,pose=false){
     try{
       if(pending){pending=false;await receive()}
       await stock(fish);
@@ -54,6 +54,7 @@ export function painting(tank:Tank,announce:(text:string)=>void){
       tank.cover(false);
       button.focus({preventScroll:true});
       if(location.hash==='#paint')history.replaceState(history.state,'',location.pathname+location.search);
+      if(pose)together();
     }
   }
   async function open(){

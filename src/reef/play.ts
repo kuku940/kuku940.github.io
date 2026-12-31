@@ -36,21 +36,21 @@ function feed(x?:number,y?:number){
   }
   aquarium.expire();aquarium.action();
 }
-async function shoot(){
+async function shoot(together=false){
   if(aquarium.covered||aquarium.failed)return;
   const when=new Date();
   aquarium.cover(true);
   try{
     const shot=aquarium.capture();
     const {review}=await import('./camera');
-    review(shot,when,()=>aquarium.cover(false),s=>aquarium.capture(s).photo);
+    review(shot,when,()=>aquarium.cover(false),s=>aquarium.capture(s).photo,together);
   }catch{
     aquarium.cover(false);
     hint.textContent='相机暂时不可用，可以截屏留念';
     say(hint.textContent);
   }
 }
-el('camera').addEventListener('click',shoot);
+el('camera').addEventListener('click',()=>void shoot());
 pause.addEventListener('click',()=>aquarium.pause(!clock.quiet));
 deep.addEventListener('click',()=>zone(true));
 shoal.addEventListener('click',()=>zone(false));
@@ -103,4 +103,4 @@ aquarium.start();
 const drawFish=painting(aquarium,text=>{
   hint.textContent=text;
   say(text);
-});
+},()=>void shoot(true));

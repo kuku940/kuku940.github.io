@@ -6,7 +6,7 @@ import type {Drawer,Fish} from './drawer';
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const btn=(id:string)=>el<HTMLButtonElement>(id);
 type Host={
-  returnToWater:(fish?:Fish)=>void;
+  returnToWater:(fish?:Fish,pose?:boolean)=>void;
   changed:()=>void;
 };
 
@@ -14,7 +14,7 @@ export function workshop(box:Drawer,host:Host){
   const modal=el<HTMLDialogElement>('atelier'),ask=el<HTMLDialogElement>('send-away');
   const room=modal.querySelector<HTMLElement>('.room')!;
   const title=el('atelier-title'),list=el('school-list'),more=btn('one-more');
-  let removing:Fish|undefined,visitor:Fish|undefined,busy=false,inPool=false;
+  let removing:Fish|undefined,visitor:Fish|undefined,busy=false,inPool=false,pose=false;
   function say(text?:string){
     el('paint-status').textContent=text||
       (box.temporary?'浏览器无法保存，小鱼只在本页停留':'小鱼只住在这个浏览器里，最多六条');
@@ -52,6 +52,7 @@ export function workshop(box:Drawer,host:Host){
       list.append(entry);
     }
     more.hidden=box.list.length>=capacity;
+    btn('pose-together').hidden=!box.list.length;
     if(!box.list.length)say('还没有小鱼，画好后点「放进水里」');
     else if(more.hidden)say('六个位置都住满了，可以改画已有的小鱼');
   }
@@ -98,6 +99,7 @@ export function workshop(box:Drawer,host:Host){
     }
   }
   btn('switch-desk').onclick=()=>view(!inPool);
+  btn('pose-together').onclick=()=>{pose=true;exit()};
   more.onclick=()=>{pad.select();view(false)};
   btn('leave-desk').onclick=()=>exit();
   btn('keep-fish').onclick=()=>ask.close();
@@ -109,8 +111,8 @@ export function workshop(box:Drawer,host:Host){
   ask.addEventListener('close',()=>{removing=undefined});
   modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
   modal.addEventListener('close',()=>{
-    host.returnToWater(visitor);
-    visitor=undefined;
+    host.returnToWater(visitor,pose);
+    visitor=undefined;pose=false;
   });
   return {
     open(){

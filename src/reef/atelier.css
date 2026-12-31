@@ -82,7 +82,13 @@
 #atelier article div,#send-away div{display:flex;align-items:center;justify-content:center;gap:5px}
 #atelier article button{padding:0 10px;font-size:14px}
 #atelier [data-call]{color:var(--sea);background:var(--aqua)}
-#atelier #one-more{min-width:min(268px,100%);margin:16px auto 0}
+#atelier .school-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:14px}
+#atelier .school-actions button{width:min(100%,196px)}
+#atelier #pose-together{min-height:51px;color:var(--aqua);font-size:16px}
+@media(max-width:475px){
+  #atelier .school-actions button{width:auto;flex:1;max-width:210px}
+  #atelier .school-actions :is(#one-more,#pose-together){font-size:14px;min-height:45px;padding:0 7px;letter-spacing:0;gap:4px}
+}
 #send-away{padding:21px;width:min(94vw,357px);text-align:center}
 #send-away h2{font-size:19px}
 #send-away canvas{max-width:224px;margin:10px auto}
