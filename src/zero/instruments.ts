@@ -1,3 +1,4 @@
+import {pose} from './pose.mjs';
 import type {Moment} from './field';
 import type {Sky} from './steer';
 import {TAU,mix,fade} from './time.mjs';
@@ -31,8 +32,16 @@ export function dial(c:Brush,box:Sky,f:Moment){
   const gap=m(.21,.37);
   const shift=-gap+turn*.157-u*5.385;
   c.save();
-  c.translate(ring.x-ring.width*m(0,.133)*(1-turn),ring.y);
-  c.rotate(mix(-.218,ring.roll,turn));
+  const actor=pose(box,f);
+  const ox=ring.x-ring.width*m(0,.133)*(1-turn);
+  const roll=mix(-.218,ring.roll,turn);
+  const dx=actor.x-ox,dy=actor.y-ring.y+.086*f.scale;
+  const edge=Math.atan2((dy*Math.cos(roll)-dx*Math.sin(roll))/ry,
+    (dx*Math.cos(roll)+dy*Math.sin(roll))/rx);
+  const reach=Math.hypot(rx*Math.sin(edge),ry*Math.cos(edge));
+  const opening=.659*f.scale/reach*(1-turn);
+  c.translate(ox,ring.y);
+  c.rotate(roll);
   c.globalAlpha*=1-f.vanish;
   const weight=Math.min(1.34,Math.max(.76,unit/824));
   c.lineWidth=.74*weight;
@@ -41,9 +50,10 @@ export function dial(c:Brush,box:Sky,f:Moment){
   ]);
   c.strokeStyle=gold;
   c.beginPath();
-  c.ellipse(0,0,rx,ry,0,0,TAU);c.stroke();
+  c.ellipse(0,0,rx,ry,0,edge+opening,edge+TAU-opening);c.stroke();
   for(let i=0;i<24;i++){
     const t=shift+TAU*i/24;
+    if(opening>0&&Math.cos(t-edge)>Math.cos(opening+.026))continue;
     if(i%3===0){
       const x=Math.cos(t)*rx,y=Math.sin(t)*ry;
       mist(c,x,y,weight*14,'#ef931a55');
@@ -106,10 +116,13 @@ export function orrery(c:Brush,box:Sky,f:Moment){
     [m(.805,.841),m(.803,.87),.012,.821,.71,.013]
   ];
   c.save();c.globalAlpha*=1-f.vanish;
+  const actor=pose(box,f);
+  const opacity=c.globalAlpha;
   for(let i=0;i<moons.length;i++){
     const [x,y,r,a,b,s]=moons[i];
     const px=w*mix(x,a,drift)-(.189-u)*unit*r*.714;
     const py=h*mix(y,b,drift)+Math.sin(u*10+i)*unit*r*.42;
+    c.globalAlpha=opacity*fade(.52,.71,Math.hypot(px-actor.x,py-actor.y-f.scale*.113)/f.scale);
     moon(c,px,py,mix(r,s,drift)*unit,Math.atan2(f.ring.y-py,f.ring.x-px),.084+i*.023+.148*river,false);
   }
   c.restore();

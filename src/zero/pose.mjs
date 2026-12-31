@@ -20,7 +20,7 @@ export function pose(box,f){
   const spin=1.53*u+Math.sin(u*9);
   const torso=part(rotation(-.221*lean+.128*Math.sin(u*13),-.278+.14*Math.sin(u*9),
     -.247*lean+.087*Math.sin(u*19)));
-  const head=joint(torso,[0,13.3,-1.61],-.219*lean+.16*Math.sin(spin),.06,-.171*lean);
+  const head=joint(torso,[0,13.3,-1.61],-.219*lean+.16*Math.sin(spin),-.128,.219*lean);
   function arm(sign,extension){
     const lift=mix(-1.128,.745,extension)+.084*Math.sin(17*u+sign);
     return joint(torso,[sign*11.42,-6.35,0],sign*(.23+.21*(1-extension)),0,

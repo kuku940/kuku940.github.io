@@ -58,12 +58,12 @@ function fabric(m,start,end,width,tip,waves){
   function radius(t,u,v){
     const phase=t*waves*2*Math.PI+1.28*u*Math.sin(9*t)+.78*v;
     const crease=Math.pow((1+Math.cos(phase))/2,3);
-    return mix(width,tip,t)+.72*Math.sin(t*Math.PI)-crease*.59;
+    return mix(width,tip,t)+.72*Math.sin(t*Math.PI)-crease*.366;
   }
   m.strip(cloth,waves*7,18,(t,u,v)=>{
     const r=radius(t,u,v);
     const slope=(radius(t-.004,u,v)-radius(t+.004,u,v))/(.008*h);
-    return [[u*r,start+t*h,v*r],unit([u,slope*.67,v])];
+    return [[u*r,start+t*h,v*r],unit([u,slope*.51,v])];
   });
 }
 
@@ -91,7 +91,7 @@ function boot(){
     m.hoop(brass,0,y-.53,0,r,.216,22);
   }
   m.ball(0xaa7c54,0,-26,0,5.74,7.36,5.66);
-  m.local(0,-31,0,[0,.334,0],()=>{
+  m.local(0,-31,0,[-.131,.489,0],()=>{
     m.rounded(trim,0,0,-1.82,10.42,10.39,16.08,4.04);
     m.rounded(brass,0,-3.15,-1.82,10.64,4.23,16.23,2.06);
     m.rounded(rubber,0,-4.14,-1.82,10,3.42,15.67,1.66);
@@ -102,13 +102,13 @@ function boot(){
 
 function tabby(){
   const m=model();
-  m.ball(cream,0,-1.82,0,14.85,12.82,12.51,32);
+  m.ball(cream,0,-1.82,0,15.34,13.11,12.51,32);
   for(let side of [-1,1]){
-    m.local(side*8.09,5.84,1.03,[side*.292,-.137,-side*.439],()=>{
+    m.local(side*8.197,6.83,1.853,[side*.292,-.137,-side*.439],()=>{
       m.strip(orange,9,18,(t,u,v)=>{
         const depth=1-fade(.12,.98,t);
         const width=.45+6.06*(1-t);
-        return [[u*width,10.7*t-1.796,3.68*depth*v+t*t],unit([u,.437,v*1.52])];
+        return [[u*width,11.78*t-1.796,3.68*depth*v+t*t],unit([u,.437,v*1.52])];
       });
     });
     m.ball(cream,side*8.68,-4.95,-1.22,6.8,6.73,9.46,16);
