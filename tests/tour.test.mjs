@@ -199,3 +199,26 @@ test('sightseeing: carriages stay clear of the island bulbs even on the tightest
     }
   }
 });
+
+import {trainView,nearest,focus,between} from '../src/tour/ride.mjs';
+test('sightseeing: ride keeps all three cars on screen and wraps continuously',()=>{
+  for(const [w,h] of [[300,650],[768,768],[1536,722],[811,320]]){
+    const map=islandMap(w,h),track=rail(map.dx,map.dz);
+    for(const [i,d] of track.marks.entries()){
+      assert.equal(nearest(track,d),i);
+      const target=focus(map,i);
+      const p=project(between(map.view,target,1),map.sites[i]);
+      assert.ok(Math.abs(p.x-w/2)<1e-5);
+    }
+    for(let j=0;j<360;j++){
+      const d=track.length*j/360;
+      const view=trainView(map,track,d);
+      for(const {pos} of cars(track,d)){
+        const p=project(view,pos);
+        assert.ok(p.x>w*.121&&p.x<w*.879&&p.y>h*.144&&p.y<h*.889);
+      }
+    }
+    const a=trainView(map,track,0),b=trainView(map,track,track.length);
+    assert.ok(a.matrix.every((n,i)=>Math.abs(n-b.matrix[i])<1e-5));
+  }
+});
