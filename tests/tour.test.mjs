@@ -154,3 +154,25 @@ test('sightseeing: conservative camera bounds never hide a station that enters t
   }
   assert.ok(omitted>100);
 });
+
+import {rail} from '../src/tour/rail.mjs';
+test('sightseeing: all nine stops are in sequence on a tangent loop clear of the platforms',()=>{
+  for(const [w,h] of [[320,760],[390,620],[720,720],[1366,710],[1980,320]]){
+    const {dx,dz,sites}=islandMap(w,h);
+    const {at,length,marks}=rail(dx,dz);
+    assert.equal(marks.length,sites.length);
+    function check(d){
+      const {pos,yaw}=at(d);
+      const delta=scale(diff(at(d+.0001).pos,at(d-.0001).pos),5000);
+      assert.ok(Math.abs(dot(delta,[Math.sin(yaw),0,Math.cos(yaw)])-1)<1e-6);
+      return Math.min(...sites.map(p=>Math.hypot(p[0]-pos[0],p[2]-pos[2])));
+    }
+    for(const [i,s] of marks.entries()){
+      assert.ok(i===0||s>marks[i-1]);
+      const p=at(s).pos;
+      assert.ok(Math.abs(Math.hypot(p[0]-sites[i][0],p[2]-sites[i][2])-1.684)<1e-6);
+      check(s);
+    }
+    for(let n=0;n<1000;n++)assert.ok(check(length*n/1000)>1.683);
+  }
+});
