@@ -156,3 +156,15 @@ test('zero: whale flukes lead a travelling wave while the eyes stay steady',()=>
     assert.ok(Math.abs(spine(-.391,t)[0])<=.086);
   }
 });
+
+test('zero: the smallest escort keeps to the open side of the lead whale at the stop',()=>{
+  for(let w=148;w<=960;w+=8){
+    const box=format(w,432);
+    for(const u of [.484,.512,migration,.592,.62]){
+      const school=pod(box,u),lead=school[5],q=school[1];
+      const lateral=(q.x-lead.x)*Math.sin(lead.angle)+(q.y-lead.y)*Math.cos(lead.angle);
+      assert.ok(lateral>.047*lead.width);
+      for(const {x,y} of school)assert.ok(x>0&&y>0&&x<w&&y<432);
+    }
+  }
+});
