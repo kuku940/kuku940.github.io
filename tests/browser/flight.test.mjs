@@ -3334,7 +3334,7 @@ test('park shortcuts: the drawing desk, sky album and suitcase can be found with
   await p.goto(url+'log/');
   await p.waitForSelector('.log a[href="/lake/#draw"]');
   await p.click('#open');
-  for(const [key,href] of [['灯光秀','/lights/'],['无人机','/lights/'],['星座加演','/lights/'],['加演','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
+  for(const [key,href] of [['钟楼','/clock/'],['跨年','/clock/#midnight'],['倒计时','/clock/#midnight'],['灯光秀','/lights/'],['无人机','/lights/'],['星座加演','/lights/'],['加演','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
     ['云鲸座','/lake/#letter'],['行李箱','/favorites/'],['星球特写','/#guidebook'],['邮票','/#haven'],
     ['星湖观景台','/lake/'],['星图册','/lake/#draw'],['画星座','/lake/#draw'],['星座','/lake/#draw']]){
     await p.fill('[data-index] input',key);
@@ -4155,7 +4155,7 @@ test('voyage: board from the lantern or the whale without covering the other des
       const a=document.querySelector('a.boarding');
       const r=a.getBoundingClientRect();
       if(!a.contains(document.elementFromPoint(b.x+.16*b.width,r.y-.047*b.width)))return false;
-      return [...document.querySelectorAll('.boarding,.camp-link,.snapshots,.cta,#paper-tab,#murmur')].every(el=>{
+      return [...document.querySelectorAll('.boarding,.camp-link,.snapshots,.home-front a[href="/clock/"],.cta,#paper-tab,#murmur')].every(el=>{
         const box=el.getBoundingClientRect();
         return box.width>=44&&box.height>=44&&el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
       });
@@ -4947,4 +4947,25 @@ test('clock: rehearsal and hourly bells are silent, explicit taps work even with
   assert.equal(await p.evaluate(()=>window.starts),1);
   assert.match(await p.innerText('#status'),/铜铃/);
   assert.ok(await p.isVisible('#snow-town'));
+});
+
+test('clock: the pocket watch sits between the cover shortcuts without loading the tower',async t=>{
+  const p=await open(t,{viewport:{width:280,height:844},hasTouch:true,reducedMotion:'reduce'});
+  const requested=[];
+  p.on('request',r=>{if(/clock|tower|midnight/i.test(r.url()))requested.push(r.url())});
+  await p.goto(url);
+  const pocket=p.locator('.home-front a[href="/clock/"]');
+  for(const width of [280,320,350,351,390,501,700,701,1024,1366]){
+    await p.setViewportSize({width,height:920});
+    const ok=await pocket.evaluate(a=>{
+      const r=a.getBoundingClientRect(),box=s=>document.querySelector(s).getBoundingClientRect();
+      return r.height>=44&&r.width>=44&&box('.boarding').right<r.left&&r.right<box('.snapshots').left
+        &&a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    assert.ok(ok,width+'px');
+  }
+  assert.deepEqual(requested,[]);
+  await pocket.tap();
+  await p.waitForURL(url+'clock/');
+  await p.locator('#clock-face').waitFor();
 });

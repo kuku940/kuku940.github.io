@@ -1,5 +1,6 @@
 ---
 import Backstage from './whale/Backstage.astro';
+import Pocket from './tower/Pocket.astro';
 import Snapshots from './lake/Snapshots.astro';
 import Invitation from './voyage/Invitation.astro';
 import {getImage} from 'astro:assets';
@@ -86,6 +87,7 @@ const middle=home?await getImage({src:whale,width:1303,format:'webp',quality:87}
       <a class="camp-link" href="#haven"><span>我的小宇宙 <ArrowUpRight size={15}/></span></a>
     </div>
     <Invitation/>
+    <Pocket/>
     <Snapshots/>
     </div>
     <Backstage/>
