@@ -274,3 +274,47 @@ test('clock: fireworks arrive before midnight, burn out before live mode and kee
     assert.ok(Math.abs(end.x-mid.x)<=Math.abs(mid.x));
   }
 });
+
+import {controller,stamp} from '../src/tower/control.mjs';
+
+test('clock: a gesture is a draft until release, Escape returns to the actual time',()=>{
+  const clock=controller(),t=newYear-3600000;
+  assert.ok(clock.down(4,0,-94,100,t,0));
+  assert.equal(clock.down(5,75,0,100,t,1),false);
+  assert.equal(clock.move(5,95,0),false);
+  assert.equal(clock.read(t,2).mode,'live');
+  clock.move(4,94,0);
+  assert.equal(stamp(clock.read(t,5)).time,'02:00:00');
+  assert.equal(clock.up(5,94,0),'none');
+  clock.cancel();
+  assert.equal(stamp(clock.read(t+9000,9000)).time,'23:00:09');
+  clock.down(8,0,-94,100,t,0);
+  assert.equal(clock.up(8,94,0),'turn');
+  assert.equal(stamp(clock.read(t,6)).time,'02:00:00');
+  assert.equal(clock.key('ArrowLeft',t,100),'turn');
+  assert.equal(stamp(clock.read(t,101)).time,'01:55:00');
+  assert.equal(clock.key('Escape',t,102),'live');
+  assert.equal(stamp(clock.read(t+41000,41000)).time,'23:00:41');
+});
+
+test('clock: cancelled drags preserve the tour and the rehearsal cannot be scrubbed accidentally',()=>{
+  const clock=controller(),t=newYear-3600000;
+  clock.key('End',t,0);
+  clock.down(2,80,0,100,t,0);clock.move(2,0,80);clock.cancel();
+  assert.equal(stamp(clock.read(t,355)).time,'23:59:00');
+  clock.key('ArrowUp',t,364);
+  assert.equal(stamp(clock.read(t,365)).time,'00:59:00');
+  clock.play(t,1000);
+  clock.down(8,0,80,100,t,7672);
+  assert.equal(clock.up(8,80,0),'none');
+  assert.equal(clock.read(t,7673).until,4);
+  assert.equal(clock.key('Home',t,7674),'none');
+  assert.ok(clock.down(2,0,0,100,t,16000));
+  assert.equal(clock.up(2,1,0),'ring');
+  assert.equal(clock.read(t,17172).mode,'rehearsal');
+  clock.play(t,23000);
+  assert.equal(clock.read(t,23001).until,10);
+  clock.live();
+  assert.equal(clock.read(t,23002).mode,'live');
+  assert.equal(clock.key('Tab',t,23003),'none');
+});
