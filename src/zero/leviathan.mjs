@@ -22,24 +22,25 @@ function line(rows,t){
 // Each trailing edge follows a different arc from its leading edge.
 function fins(m,side,detail){
   m.rings(1,detail?38:16,detail?18:10,(t,u,v)=>{
-    const chord=Math.sin(Math.PI*(.144+t*.856))**.673;
+    const chord=Math.sin(Math.PI*t)**.71;
     const ridge=Math.sin(Math.PI*t);
     const ripple=.004*Math.sin(24*t)*ridge;
-    const x=.192-.342*t-.012*ridge;
-    const y=-.012-.126*t-.004*ridge+.019*Math.sin(6.28*t);
-    const z=.071+.191*t+.036*ridge;
-    return [x+u*chord*.024,y-u*chord*.041+v*chord*.006+ripple,
-      side*(z+v*chord*.016+u*chord*.027)];
+    const x=.166-(side>0?.394:.242)*t-.003*ridge;
+    const y=side>0?-.028-.104*t+.022*ridge+.019*Math.sin(5.03*t):
+      -.008-.302*t+.093*ridge;
+    const z=.073+.196*t+.029*ridge;
+    return [x+u*chord*.009,y-u*chord*.043+v*chord*.006+ripple,
+      side*(z+v*chord*.016+-u*chord*.008)];
   });
   m.rings(2,detail?33:16,detail?16:9,(t,u,v)=>{
-    const spread=.291*t;
+    const spread=.309*t;
     const chord=Math.sin(Math.PI*(.171+.829*t))**.749;
     const sweep=.091*Math.sin(3.84*t);
     const notch=.019*Math.sin(9.*t)**2*(1-t);
-    const x=-.394-.093*t+sweep*.467+notch;
-    const y=-.04+.043*Math.sin(3.31*t)-.017*t;
-    const width=chord*(.061+.012*Math.sin(t*4.8));
-    return [x+u*width,y+v*chord*.018+u*.028*chord,side*spread];
+    const x=-.356-.186*t+sweep*.641+notch*.4;
+    const y=-.039+.017*Math.sin(3.31*t)-.009*t;
+    const width=chord*(.059+.024*Math.sin(t*4.8));
+    return [x+u*width,y+v*chord*.018+u*.012*chord,side*spread];
   });
 }
 
@@ -62,7 +63,7 @@ export function leviathan(detail=true){
       const dx=part===5?.0024:0;
       m.rings(part,9,12,(t,u,v)=>{
         const r=radius*Math.sin(t*Math.PI);
-        return [.289+dx-radius*Math.cos(t*Math.PI),-.008+dx+r*u,sign*(.096*offset+r*v)];
+        return [.309+dx-radius*Math.cos(t*Math.PI),.009+dx+r*u,sign*(.092*offset+r*v)];
       });
     }
   }

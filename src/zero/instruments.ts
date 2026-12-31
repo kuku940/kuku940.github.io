@@ -1,3 +1,4 @@
+import {pod} from './frame.mjs';
 import {pose} from './pose.mjs';
 import type {Moment} from './field';
 import type {Sky} from './steer';
@@ -118,11 +119,18 @@ export function orrery(c:Brush,box:Sky,f:Moment){
   c.save();c.globalAlpha*=1-f.vanish;
   const actor=pose(box,f);
   const opacity=c.globalAlpha;
+  const shoal=river>0?pod(box,u):[];
   for(let i=0;i<moons.length;i++){
     const [x,y,r,a,b,s]=moons[i];
     const px=w*mix(x,a,drift)-(.189-u)*unit*r*.714;
     const py=h*mix(y,b,drift)+Math.sin(u*10+i)*unit*r*.42;
     c.globalAlpha=opacity*fade(.52,.71,Math.hypot(px-actor.x,py-actor.y-f.scale*.113)/f.scale);
+    for(const whale of shoal){
+      const a=Math.cos(whale.angle),b=Math.sin(whale.angle);
+      const x=px-whale.x,y=py-whale.y;
+      const dist=Math.hypot(x*a-y*b,1.91*(x*b+y*a));
+      c.globalAlpha*=1-river*(1-fade(.61,.73,(dist-unit*Math.max(r,s))/whale.width));
+    }
     moon(c,px,py,mix(r,s,drift)*unit,Math.atan2(f.ring.y-py,f.ring.x-px),.084+i*.023+.148*river,false);
   }
   c.restore();

@@ -1,3 +1,4 @@
+import {procession} from "./pod";
 import {galaxy} from "./galaxy";
 import {waterfall} from "./river";
 import {astronaut} from "./astronaut";
@@ -63,6 +64,7 @@ export function field(gl:GL){
   const motes=dust(gl);
   const gyres=galaxy(gl);
   const cat=astronaut(gl);
+  const whales=procession(gl);
   const {at}=shader;
   const screen=at('screen'),lens=at('lens'),roll=at('roll'),timeflow=at('timeflow'),grain=at('grain');
   function paint(box:Sky,f:Moment){
@@ -79,8 +81,9 @@ export function field(gl:GL){
     gl.drawArrays(gl.TRIANGLES,0,3);
     motes.paint(box,f);
     gyres.paint(box,f);
+    whales.paint(box,f);
     cat.paint(box,f);
   }
-  function dispose(){cat.dispose();gyres.dispose();motes.dispose();shader.dispose();gl.deleteTexture(plate)}
+  function dispose(){whales.dispose();cat.dispose();gyres.dispose();motes.dispose();shader.dispose();gl.deleteTexture(plate)}
   return {paint,dispose};
 }
