@@ -25,7 +25,7 @@ function place(t,u,v){
 }
 function blue(t,u,v){
   const a=place(t-.001,u,v),b=place(t+.001,u,v);
-  const [,,,w]=frame(Math.min(9.999,t)),h=frame(Math.min(9.999,t))[2];
+  const [,,h,w]=frame(Math.min(9.999,t));
   const normal=unit(cross(diff(b,a),[0,-h*v,-w*u]));
   const color=u<-.13?0xffedcf:u>.81?0xb8f4ff:u>.2?0x75d2fc:0x74b5ef;
   return [place(t,u,v),normal,color];
@@ -56,10 +56,6 @@ export function cloudwhale(m){
   m.strip(0x87cafa,60,32,(t,u,v)=>blue(t*10,u,v));
   for(const k of [-1,1]){
     features(m,k);
-    m.local(-.944,.307,k*.182,[k*.37,0,-.721],()=>{
-      m.ball(0x77c5fe,0,0,0,.264,.075,.146,16);
-      m.ball(ivory,-.106,.029,0,.168,.043,.118);
-    });
     m.local(-.038,-.219,k*.493,[k*.618,0,.646],()=>{
       m.ball(0x66b5fc,0,0,0,.397,.076,.166,20);
       m.ball(0xe5fbf8,-.102,.032,-k*.041,.273,.049,.116);
@@ -68,6 +64,16 @@ export function cloudwhale(m){
   for(const [x,y,r] of [[-.51,.139,.071],[-.374,.193,.096],[-.19,.289,.141],
     [.023,.37,.193],[.184,.407,.174],[.357,.461,.142],[.534,.438,.086]]){
     m.ball(0xf0feff,x,y,0,r,r*.836,r*1.256);
+  }
+}
+
+export function flukes(m){
+  m.ball(0x7bc6f2,-.042,.021,0,.116,.079,.133);
+  for(const k of [-1,1]){
+    m.local(-.149,.127,k*.182,[k*.37,0,-.721],()=>{
+      m.ball(0x77c5fe,0,0,0,.264,.075,.146,16);
+      m.ball(ivory,-.106,.029,0,.168,.043,.118);
+    });
   }
 }
 
