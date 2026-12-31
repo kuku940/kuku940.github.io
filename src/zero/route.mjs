@@ -16,7 +16,8 @@ export function position(box,i){
   const slot=i%3;
   const r=Math.max(22,Math.min(unit*m(.086,.072),w*.093,h*.091));
   const x=[m(.19,.145),m(.794,.854),m(.723,.806)][slot]*w;
-  const y=[m(.298,.389),m(.226,.244),m(.689,.712)][slot]*h;
+  const desired=[m(.298,.389),m(.226,.244),m(.689,.712)][slot]*h;
+  const y=Math.min(h-82-r,Math.max((h<480?38:55)+r*2.07,desired));
   return {x,y,r};
 }
 

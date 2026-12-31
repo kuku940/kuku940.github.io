@@ -196,3 +196,18 @@ test('zero: every handwritten trip visits all eight ports and starts on its own 
   }
   assert.equal(first.size,3);assert.ok(orders.size>=6);
 });
+
+test('zero: dome, antenna, train and labels leave room for the exit and bottom controls',()=>{
+  for(let w=280;w<=1920;w+=20)for(let h=300;h<=1100;h+=20){
+    const box=format(w,h);
+    const points=[0,1,2].map(i=>position(box,i));
+    for(const [i,{x,y,r}] of points.entries()){
+      assert.ok(x>=50&&w-x>=50);
+      assert.ok(y>=r*1.93+36);
+      assert.ok(y+r+23<=h-58);
+      for(const other of points.slice(i+1)){
+        assert.ok(Math.abs(x-other.x)>=100||Math.abs(y-other.y)>=70);
+      }
+    }
+  }
+});
