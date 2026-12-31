@@ -6,14 +6,17 @@ const mix=(a,b,k)=>a+(b-a)*k;
 const unit=x=>Math.max(0,Math.min(1,x));
 const ease=x=>.5-.5*Math.cos(Math.PI*unit(x));
 const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-const snackZ=1.24;
+const snackZ=2.96;
 export const lastBite=2.72;
 export const visitLength=5.68;
 
 function crumb(view,u,v,age){
   const sink=.065*(1-Math.exp(-age*1.08));
-  const x=mix(u,.5,sink)+.011*Math.sin(age*2.3);
-  const y=mix(v,.79,sink*1.54);
+  const settle=ease(age/.74);
+  const padX=Math.min(.26,.41/view.hx),padY=.41/view.hy;
+  const edge=(x,pad)=>mix(x,Math.max(pad,Math.min(1-pad,x)),settle);
+  const x=mix(edge(u,padX),.5,sink)+.011*Math.sin(age*2.3);
+  const y=mix(edge(v,padY),.79,sink*1.54);
   return atDepth(view,x*view.width,y*view.height,snackZ);
 }
 
