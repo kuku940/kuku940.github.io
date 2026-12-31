@@ -1,4 +1,5 @@
 import {program,type GL} from '../tour/display';
+import {eclipse} from './eclipse';
 import {pigment,ink} from './pigment';
 import type {Sky} from './steer';
 import {frame} from './frame.mjs';
@@ -20,6 +21,7 @@ uniform vec4 timeflow;
 uniform float grain;
 out vec4 color;
 
+${eclipse}
 // The faint blue dust behind the lens is also visible in the whirlpool.
 vec3 space(vec2 p){
   vec2 q=rot(.62)*p*vec2(.215,.463);
@@ -45,7 +47,7 @@ void main(){
   vec2 pull=.034*d/(.32+dot(d,d));
   vec3 scene=space(p-pull+vec2(.035,-.096)*flow);
   scene*=1.-.53*dot(uv-.5,uv-.5);
-  // EXPOSURE
+  if(timeflow.w<1.)scene=mix(horizon(scene,local,radius,pixel),scene,timeflow.w);
   color=vec4(scene+(.013+.045*min(.45,scene.b))*(pixel-.5),1.);
 }`;
 
