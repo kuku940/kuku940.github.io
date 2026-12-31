@@ -324,3 +324,26 @@ test('reef: new arrivals stay in view, use stable slots and return without spinn
     }
   }
 });
+
+test('reef: the newest fish swims up to a star even with reduced motion',()=>{
+  for(const quiet of [true,false])for(const small of [true,false]){
+    const l=lagoon(quiet,false);
+    l.size(390,844);
+    if(small)l.simplify();
+    l.stock(['青','白','粉','黄','红','紫','蓝'],5);
+    const first=l.frame();
+    assert.equal(first.skins.length,6);
+    assert.equal(first.fish.filter(r=>r[10]).length,6);
+    assert.ok(l.feed(80,350));
+    if(!quiet)for(let t=0;t<52;t++)l.advance(40);
+    const scene=l.frame();
+    assert.equal(first.skins,scene.skins);
+    const guests=scene.fish.filter(r=>r[9]>0);
+    assert.equal(guests.length,4);
+    assert.deepEqual(guests.filter(r=>r[10]).map(r=>r[10]),[6]);
+    assert.deepEqual(l.frame(),scene);
+    l.stock([]);
+    assert.equal(l.frame().treats.length,0);
+    assert.ok(l.frame().fish.every(r=>!r[10]&&!r[9]));
+  }
+});

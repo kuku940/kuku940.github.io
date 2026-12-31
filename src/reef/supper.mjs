@@ -1,3 +1,4 @@
+import {friends} from './friends.mjs';
 import {patrol} from './current.mjs';
 import {atDepth} from './view.mjs';
 
@@ -22,7 +23,7 @@ function crumb(view,u,v,age){
 
 // Choose from the near shoals only. Use the permanent swim phase as
 // identity, so changing the level of detail never picks a different fish.
-export function drop(servings,view,x,y,time,light=false){
+export function drop(servings,view,x,y,time,light=false,local){
   if(![x,y,time].every(Number.isFinite))return false;
   const available=servings.filter(s=>time-s.start<visitLength);
   if(available.length>=3)return false;
@@ -36,13 +37,22 @@ export function drop(servings,view,x,y,time,light=false){
       return {row,distance};
     }).sort((a,b)=>a.distance-b.distance);
   const guests=[];
-  const picks=candidates.slice(0,4);
+  // Keep one side-on spot for a visitor's own fish. The other three
+  // positions stay available to the ordinary school, even with six pets.
+  const visitors=local?friends(view,time,local.count,local.wave)
+    .filter(r=>!used.has(r[8]))
+    .map(row=>({row,distance:Math.hypot(row[0]-p.x,row[1]-p.y,(row[2]-p.z)*.57)}))
+    .sort((a,b)=>a.distance-b.distance):[];
+  const guest=visitors.find(f=>f.row[10]===local.wave?.index+1)??visitors[0];
+  const picks=guest?[guest,...candidates.slice(0,3)]:candidates.slice(0,4);
   // Assign each fish a side of the star in angular order.
   const phi=({row})=>Math.atan2(row[1]-p.y,row[0]-p.x);
   picks.sort((a,b)=>phi(a)-phi(b));
   const count=picks.length;
-  const lead=picks.reduce((s,f,i)=>s+phi(f)-i*TAU/count,0)/count;
+  const lead=guest?(guest.row[0]>p.x?0:Math.PI)-picks.indexOf(guest)*TAU/count:
+    picks.reduce((s,f,i)=>s+phi(f)-i*TAU/count,0)/count;
   const ending=patrol(view,time+visitLength,light);
+  if(guest)ending.push(...friends(view,time+visitLength,local.count,local.wave));
   const relative=r=>[r[0]/view.hx,r[1]/view.hy,r[2],r[4],r[5]];
   for(let i=0;i<count;i++){
     const {row,distance}=picks[i];
@@ -71,6 +81,7 @@ function approach(row,p,g,age,index,view){
   const away=ease((age-depart-.14)/(visitLength-depart-.14));
   const interest=arrive*(1-away);
   const nibble=ease((age-g.arrival+.082)/.262)*(1-ease((age-g.arrival-.18)/.53));
+  if(row[10])row[3]=mix(row[3],Math.min(.528,.214*view.hx),interest);
   const radius=(1.374-.644*nibble)*row[3];
   const alpha=g.angle+.06*Math.sin((age-g.arrival)*3.);
   const snout=[p.x+radius*Math.cos(alpha),p.y+radius*Math.sin(alpha),p.z+radius*g.z];
@@ -98,8 +109,9 @@ function approach(row,p,g,age,index,view){
 
 // Positions are sampled by simulation time. A pause, a screenshot or a
 // dropped frame therefore can't consume a second serving.
-export function supper(servings,view,time,light=false){
+export function supper(servings,view,time,light=false,local){
   const fish=patrol(view,time,light);
+  if(local)fish.push(...friends(view,time,local.count,local.wave));
   const treats=[];
   for(const s of servings){
     const age=time-s.start;
