@@ -130,6 +130,7 @@ document.addEventListener('visibilitychange',()=>{
   clock.cancel();last=0;
   if(document.hidden){cancel();silence();lastBell=-Infinity;return}
   resize();refresh();
+  if(deferredVisit)arrive();
 });
 
 function apply(action:string){
@@ -139,7 +140,10 @@ function apply(action:string){
     if(tick-lastBell<570)return;
     lastBell=tick;strike();write(status,'守钟猫敲响了两只铜铃');
   }
-  if(action==='live')write(status,'回到现在');
+  if(action==='live'){
+    clearVisit('#midnight');
+    write(status,'回到现在');
+  }
   if(action==='turn')write(status,'拨针预览');
   refresh();
 }
@@ -179,25 +183,29 @@ now.addEventListener('click',()=>{
   clock.live();apply('live');
   chime.focus({preventScroll:true});
 });
+function clearVisit(hash:string){
+  if(location.hash===hash)try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+}
 function play(){
   silence();clock.play(Date.now(),performance.now());lastBell=-Infinity;
   write(status,'彩排开始，十秒后迎接新年');refresh();
 }
 rehearse.addEventListener('click',play);
 pause.addEventListener('click',()=>motion(!quiet));
-function takePhoto(){
+function takePhoto(initial='now'){
   if(covered||failed||!frame)return;
   const shutter=performance.now();
   clock.cancel();cancel();silence();covered=true;
   const leave=()=>{
+    clearVisit('#card');
     clock.hold(performance.now()-shutter);
     covered=false;last=0;lastBell=-Infinity;
     resize();refresh();camera.focus({preventScroll:true});
   };
-  try{studio(canvas,frame,leave)}
+  try{studio(canvas,frame,leave,initial)}
   catch{leave();write(status,'留影窗口未能打开，请截屏保存。')}
 }
-camera.addEventListener('click',takePhoto);
+camera.addEventListener('click',()=>takePhoto());
 document.addEventListener('keydown',e=>{
   if(covered)return;
   if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat||failed)return;
@@ -206,4 +214,13 @@ document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='p')motion(!quiet);
 });
 resize();
-if(location.hash==='#midnight')play();
+let deferredVisit=false;
+function arrive(){
+  if(covered||failed)return;
+  deferredVisit=document.hidden||!frame;
+  if(deferredVisit)return;
+  if(location.hash==='#midnight')play();
+  if(location.hash==='#card')takePhoto('ginger');
+}
+window.addEventListener('hashchange',arrive);
+arrive();

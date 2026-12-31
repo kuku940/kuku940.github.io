@@ -11,7 +11,7 @@ const info=document.getElementById('info')!;
 const save=document.querySelector<HTMLAnchorElement>('#print')!;
 const options=[...dialog.querySelectorAll<HTMLButtonElement>('[data-format]')];
 
-export function studio(view:HTMLCanvasElement,moment:Moment,leave:()=>void){
+export function studio(view:HTMLCanvasElement,moment:Moment,leave:()=>void,initial='now'){
   let alive=true,version=0,url='',saved=false,request=0;
   let change:((s:string)=>void)|undefined;
   function clear(){
@@ -75,7 +75,7 @@ export function studio(view:HTMLCanvasElement,moment:Moment,leave:()=>void){
   function exit(){dialog.close();done()}
   dismiss.onclick=exit;
   delete dialog.dataset.simple;
-  take.value='now';take.disabled=true;
+  take.value=initial;take.disabled=true;
   label.hidden=false;
   note.placeholder=show(moment.reading)?'把第一束星光送给你':'愿这一刻，慢一点';
   for(const button of options){

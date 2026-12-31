@@ -3334,7 +3334,7 @@ test('park shortcuts: the drawing desk, sky album and suitcase can be found with
   await p.goto(url+'log/');
   await p.waitForSelector('.log a[href="/lake/#draw"]');
   await p.click('#open');
-  for(const [key,href] of [['钟楼','/clock/'],['跨年','/clock/#midnight'],['倒计时','/clock/#midnight'],['灯光秀','/lights/'],['无人机','/lights/'],['星座加演','/lights/'],['加演','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
+  for(const [key,href] of [['钟楼','/clock/'],['跨年','/clock/#midnight'],['倒计时','/clock/#midnight'],['新年贺卡','/clock/#card'],['灯光秀','/lights/'],['无人机','/lights/'],['星座加演','/lights/'],['加演','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
     ['云鲸座','/lake/#letter'],['行李箱','/favorites/'],['星球特写','/#guidebook'],['邮票','/#haven'],
     ['星湖观景台','/lake/'],['星图册','/lake/#draw'],['画星座','/lake/#draw'],['星座','/lake/#draw']]){
     await p.fill('[data-index] input',key);
@@ -5046,4 +5046,28 @@ test('light show: drag from the tower, hide all controls, or follow the clock an
   assert.equal(await p.getAttribute('header a','href'),'/lights/');
   await p.tap('header a');
   await p.waitForURL(url+'lights/');
+});
+
+test('clock: a postcard link loads a still cat, respects the message and returns to live time',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await p.clock.setFixedTime(new Date('2026-12-31T09:16:12Z'));
+  const downloads=[];p.on('download',file=>downloads.push(file.suggestedFilename()));
+  await p.goto(url+'clock/#card');
+  await p.waitForSelector('#print[href]');
+  assert.equal(await p.inputValue('#take'),'ginger');
+  assert.equal(await p.inputValue('#note'),'');
+  await p.fill('#note','愿明年与你相见');
+  await p.selectOption('#take','blue');
+  await p.waitForSelector('#print[href]');
+  assert.equal(await p.inputValue('#note'),'愿明年与你相见');
+  assert.equal(p.url(),url+'clock/#card');
+  await p.keyboard.press('Escape');
+  assert.equal(p.url(),url+'clock/');
+  assert.equal(await p.innerText('#digital'),'17:16:12');
+  assert.deepEqual(downloads,[]);
+  await p.goto(url+'clock/#midnight');
+  await p.waitForSelector('#now');
+  assert.match(await p.innerText('#caption'),/彩排/);
+  await p.click('#now');
+  assert.equal(p.url(),url+'clock/');
 });
