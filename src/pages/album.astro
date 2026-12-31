@@ -1,7 +1,8 @@
 ---
-import {ArrowLeft,Map,LockKeyhole} from '@lucide/astro';
-import Guide from '../album/Guide.astro';
 import '../album/book.css';
+import PhotoBook from '../album/PhotoBook.astro';
+import {ArrowLeft,Map,LockKeyhole,Camera,BookOpen} from '@lucide/astro';
+import Guide from '../album/Guide.astro';
 const canonical=new URL('/album/',Astro.site);
 ---
 <!doctype html>
@@ -22,12 +23,15 @@ const canonical=new URL('/album/',Astro.site);
     <header>
       <a href="/" aria-label="回首页"><ArrowLeft size={19}/><span>首页</span></a>
       <h1>游园相册</h1>
+      <button hidden class="to-guide" aria-label="去拍照"><Camera size={19}/><span>去拍照</span></button>
+      <button hidden id="to-photos" aria-label="看相册"><BookOpen size={19}/><span>看相册</span></button>
       <a href="/map/" aria-label="游乐园地图"><Map size={19}/><span>地图</span></a>
     </header>
     <main>
       <div class="binding">
         <div class="rings" aria-hidden="true">{Array.from({length:6},()=><i></i>)}</div>
         <Guide/>
+        <PhotoBook/>
       </div>
       <footer>
         <LockKeyhole size={15}/>
@@ -35,5 +39,8 @@ const canonical=new URL('/album/',Astro.site);
       </footer>
       <noscript>开启 JavaScript 就能保存和查看照片。</noscript>
     </main>
+    <script>
+      import '../album/browse';
+    </script>
   </body>
 </html>

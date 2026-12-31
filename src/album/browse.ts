@@ -1,0 +1,116 @@
+import {list,type Photo} from './shelf';
+import {choose,book,dated,places,printName} from './manifest.mjs';
+import {frame} from './frame';
+
+const get=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
+const opening=get('guide'),album=get('photos');
+const guideButtons=document.querySelectorAll<HTMLButtonElement>('.to-guide');
+const toPhotos=get('to-photos');
+const map=document.querySelector<HTMLAnchorElement>('header a:last-child')!;
+const file=get<HTMLAnchorElement>('download'),large=get<HTMLImageElement>('original');
+const back=get<HTMLAnchorElement>('return-spot'),when=get<HTMLTimeElement>('saved-on');
+const prev=get<HTMLButtonElement>('older'),next=get<HTMLButtonElement>('newer');
+const counter=get('counter'),message=get('message');
+const original=frame(large,false);
+const proofs=[...document.querySelectorAll<HTMLButtonElement>('.thumb')].map(button=>({
+  button,display:frame(button.querySelector('img')!),label:button.querySelector('strong')!
+}));
+const defaultGreeting=get('greeting').textContent;
+let rows:Photo[]=[],index=0,version=0;
+let active=Number(/^#p-(\d+)$/.exec(location.hash)?.[1])||0;
+
+function guide(show:boolean){
+  opening.hidden=!show;
+  album.hidden=show;
+  map.hidden=rows.length>0;
+  toPhotos.hidden=!show||!rows.length;
+  guideButtons.forEach(el=>el.hidden=show);
+  if(show){
+    ++version;
+    original.clear();
+    for(const slot of proofs)slot.display.clear();
+    file.removeAttribute('href');
+  }
+}
+
+function turn(at:number){
+  if(!rows.length)return;
+  active=rows[(at+rows.length)%rows.length].id;
+  draw();
+}
+
+function draw(){
+  if(!rows.length){
+    guide(true);
+    get('greeting').textContent=defaultGreeting;
+    return;
+  }
+  const spread=book(rows,active,index,proofs.length);
+  const selected:Photo=spread.selected;
+  active=selected.id;
+  index=spread.index;
+  const current=++version;
+  const place=places[selected.place],date=dated(selected.added);
+  guide(false);
+  when.dateTime=date;when.textContent=date.replaceAll('-','.');
+  back.href=place.href;
+  back.querySelector('span')!.textContent=place.title;
+  back.setAttribute('aria-label','回到'+place.title);
+  counter.textContent='第 '+(index+1)+' 张 / 共 '+rows.length+' 张';
+  prev.disabled=next.disabled=rows.length<2;
+  file.removeAttribute('href');file.setAttribute('aria-disabled','true');
+  message.hidden=false;message.textContent='正在展开照片…';
+  large.alt=place.title+'，'+date+' 存入，第 '+(index+1)+' 张';
+  original.show(selected).then(url=>{
+    if(!url||current!==version)return;
+    file.href=url;file.download=printName(selected);
+    file.removeAttribute('aria-disabled');
+    message.hidden=true;
+  }).catch(()=>{
+    if(current===version)message.textContent='未能读取原图，请刷新相册。';
+  });
+  get('encourage').hidden=spread.items.length>2;
+  proofs.forEach(({button,display,label},slot)=>{
+    const photo:Photo|undefined=spread.items[slot];
+    button.hidden=!photo;
+    button.removeAttribute('data-missing');
+    if(!photo){display.clear();button.onclick=null;return}
+    const offset=spread.page*proofs.length+slot;
+    button.onclick=()=>turn(offset);
+    button.setAttribute('aria-pressed',String(photo.id===active));
+    button.toggleAttribute('data-star',photo.star);
+    label.textContent=places[photo.place].title;
+    button.setAttribute('aria-label','第 '+(offset+1)+' 张，'+label.textContent+'，'+dated(photo.added));
+    display.show(photo).catch(()=>{
+      if(current===version)button.dataset.missing='';
+    });
+  });
+}
+
+prev.onclick=()=>turn(index-1);
+next.onclick=()=>turn(index+1);
+document.addEventListener('keydown',event=>{
+  if(album.hidden||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if((event.target as Element)?.closest('input,select,textarea,dialog'))return;
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+    event.preventDefault();
+    turn(index+(event.key==='ArrowLeft'?-1:1));
+  }
+});
+guideButtons.forEach(button=>button.onclick=()=>{
+  get('greeting').textContent='下一张，去哪里？';
+  guide(true);toPhotos.focus();
+});
+toPhotos.onclick=()=>{
+  draw();
+  if(!album.hidden)guideButtons[0].focus();
+};
+
+list().then(items=>{
+  rows=choose(items);
+  draw();
+}).catch(()=>{
+  guide(true);
+  get('greeting').textContent='暂时读不到相册';
+  get('tip').textContent='请检查浏览器存储设置。仍可去景点拍照并下载。';
+});

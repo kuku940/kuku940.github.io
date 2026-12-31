@@ -1,0 +1,46 @@
+---
+import {ArrowUpRight,Camera,ChevronLeft,ChevronRight,Download,ImageOff,Star} from '@lucide/astro';
+import './photos.css';
+---
+<section class="spread" id="photos" aria-label="我的照片" hidden>
+  <div class="leaf front">
+    <div class="caption">
+      <a id="return-spot"><span></span><ArrowUpRight size={17}/></a>
+      <time id="saved-on"></time>
+    </div>
+    <div id="enlargement">
+      <img id="original" alt="" hidden/>
+      <span id="message" role="status">正在展开照片…</span>
+    </div>
+    <div id="controls">
+      <button id="older" aria-label="上一张" aria-keyshortcuts="ArrowLeft"><ChevronLeft size={22}/></button>
+      <a id="download" aria-disabled="true" download><Download size={19}/>下载原图</a>
+      <button id="newer" aria-label="下一张" aria-keyshortcuts="ArrowRight"><ChevronRight size={22}/></button>
+    </div>
+  </div>
+  <div class="leaf back">
+    <div id="catalog">
+      <h2>我的照片</h2>
+      <span id="counter" role="status" aria-atomic="true"></span>
+    </div>
+    <div id="contact-sheet" aria-label="本页照片" role="group">
+      {Array.from({length:4},()=>
+        <button class="print thumb" type="button" hidden>
+          <span class="window">
+            <img alt="" hidden/>
+            <ImageOff size={19}/>
+          </span>
+          <strong></strong>
+          <Star size={18} fill="currentColor"/>
+        </button>
+      )}
+    </div>
+    <div class="invite" id="encourage">
+      <img width="300" height="234" src="/orbits/shutter.svg" alt=""/>
+      <div>
+        <h2>下一张，去哪里？</h2>
+        <button class="to-guide"><Camera size={17}/>选个地方</button>
+      </div>
+    </div>
+  </div>
+</section>
