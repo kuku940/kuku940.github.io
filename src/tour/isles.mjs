@@ -20,3 +20,15 @@ export function base(tint,ground){
   }
   return finish();
 }
+
+// Static pieces share one mesh and shadow. Each moving piece has a pivot
+// in island space, so its placement is independent of the camera and map.
+export function miniature(ground){
+  const m=model(),pieces=[];
+  function move(build,pose){
+    const part=model();
+    build(part);
+    pieces.push({mesh:part.finish(),pose});
+  }
+  return {m,move,finish:()=>({ground,body:m.finish(),pieces})};
+}
