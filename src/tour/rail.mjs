@@ -4,7 +4,7 @@ import {turn} from './model.mjs';
 // are true track lengths, including on the return around the wheel.
 export function rail(dx,dz){
   const r=1.684,q=turn/4;
-  const marks=[],legs=[];
+  const marks=[],legs=[],knots=[0];
   let length=0,x=-dx,z=dz+r,heading=0;
   function lay(distance,curve=0){
     const a=x,b=z,h=heading;
@@ -14,6 +14,8 @@ export function rail(dx,dz){
       const v=curve?(Math.cos(h)-Math.cos(angle))/curve:d*Math.sin(h);
       return [a+u,b+v,angle];
     }
+    const steps=curve?Math.ceil(distance/.107):1;
+    for(let i=1;i<=steps;i++)knots.push(length+distance*i/steps);
     legs.push({start:length,at});
     length+=distance;
     [x,z,heading]=at(distance);
@@ -38,5 +40,5 @@ export function rail(dx,dz){
     const [x,z,h]=legs[i].at(s-legs[i].start);
     return {pos:[x,-.18,z],yaw:q-h};
   }
-  return {length,marks,at};
+  return {length,marks,knots,at};
 }
