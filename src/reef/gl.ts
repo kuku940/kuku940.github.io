@@ -3,9 +3,10 @@ export type View=NonNullable<ReturnType<typeof windowAt>>;
 export type GL=WebGL2RenderingContext;
 export type Pose={x:number;y:number;z:number;yaw:number;pitch:number;roll:number;size:number};
 export type Treat={x:number;y:number;z:number;age:number};
+export type Costume={body:HTMLCanvasElement;side:HTMLCanvasElement};
 export type Scene={
   view:View;time:number;deep:number;ray?:Pose;light?:boolean;
-  fish?:number[][];treats?:Treat[];
+  fish?:number[][];skins?:Costume[];treats?:Treat[];
 };
 export type Layer={draw:(scene:Scene)=>void;dispose:()=>void};
 

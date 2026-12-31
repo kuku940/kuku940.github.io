@@ -60,6 +60,16 @@ export function plate(c:Brush,work:Design){
   spot(c,790,308,9,'#fffbd693',4);
 }
 
+function face(c:Brush){
+  spot(c,793,261,43,indigo,46);
+  spot(c,793,261,37,white,40);
+  spot(c,799,257,32,indigo,34);
+  spot(c,811,245,10,white);
+  spot(c,786,269,6,'#90eaff');
+  stroke(c,'M856 295 Q879 331 909 296',indigo,8);
+  spark(c,737,201,13,white);
+}
+
 function fins(c:Brush,dark:string,light:string){
   const tail=wash(c,162,407,[white,light,dark,light,white]);
   shape(c,'M301 269C206 253 143 160 43 155Q130 291 43 421C135 414 215 323 301 307Z',tail,indigo,8);
@@ -81,16 +91,17 @@ export function portrait(c:Brush,work:Design){
   shape(c,'M671 304Q598 286 487 377Q615 394 687 337',
     wash(c,303,379,[dark+'91',light+'f1']),indigo+'bd',5);
   stroke(c,'M541 365L625 338 M540 350L609 329',white+'bd',6);
-  spot(c,793,261,43,indigo,46);
-  spot(c,793,261,37,white,40);
-  spot(c,799,257,32,indigo,34);
-  spot(c,811,245,10,white);
-  spot(c,786,269,6,'#90eaff');
-  stroke(c,'M856 295 Q879 331 909 296',indigo,8);
-  spark(c,737,201,13,white);
+  face(c);
   c.restore();
 }
 export function miniature(work:Design,width=320){
   const c=layer(width,Math.round(width*h/w));c.scale(width/w,width/w);
   portrait(c,work);return c.canvas;
+}
+
+export function costume(work:Design){
+  const c=layer(480,288);
+  c.scale(c.canvas.width/w,c.canvas.height/h);
+  plate(c,work);face(c);
+  return {body:c.canvas,side:miniature(work,c.canvas.width)};
 }
