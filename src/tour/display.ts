@@ -1,5 +1,5 @@
 import {rotation} from './model.mjs';
-import type {lens} from './lens.mjs';
+import {lens} from './lens.mjs';
 export type View=ReturnType<typeof lens>;
 export type GL=WebGL2RenderingContext;
 export type Mesh={vertices:Float32Array;indices:Uint16Array|Uint32Array};
@@ -50,6 +50,20 @@ in vec3 dye;
 uniform vec3 toward;
 uniform vec3 target;
 uniform float perspective;
+uniform highp sampler2DArrayShadow atlas;
+uniform mat4 sunlight;
+uniform vec4 island;
+uniform float softness;
+float lamp(vec3 n){
+  if(island.w<0.)return 1.;
+  vec3 p=(sunlight*vec4(position-island.xyz+n*.009,1.)).xyz*.5+.5;
+  p.z-=.000026;
+  vec2 a=softness*vec2(.45,.91),b=vec2(-a.y,a.x);
+  return .25*(texture(atlas,vec4(p.xy+a,island.w,p.z))+
+    texture(atlas,vec4(p.xy-a,island.w,p.z))+
+    texture(atlas,vec4(p.xy+b,island.w,p.z))+
+    texture(atlas,vec4(p.xy-b,island.w,p.z)));
+}
 out vec4 pixel;
 void main(){
   vec3 n=normalize(N);
@@ -67,16 +81,68 @@ void main(){
   color+=accent*edge*(.145+.245*max(0.,n.y+.35));
   color+=dye*.45*blue*max(0.,n.x*.7-n.z*.66);
   color+=vec3(.12,.034,.092)*max(0.,-n.y);
+  float visibility=lamp(n);
+  color*=mix(vec3(.475,.54,.75),vec3(1.),visibility);
   if(shine>.5)color=dye*(.942+.115*diffuse)+.142*edge*key;
   float air=perspective*smoothstep(2.,27.,-dot(position-target,toward));
   color=mix(color,vec3(.22,.24,.54),min(.7,air*2.84));
   pixel=vec4(color,1.);
 }`;
 
-export function display(gl:GL){
+export function display(gl:GL,resolution=320){
   const draw=program(gl,vertex,fragment);
   const projection=draw.at('projection'),toward=draw.at('toward'),focus=draw.at('target');
   const perspective=draw.at('perspective'),place=draw.at('placement'),axes=draw.at('rotation');
+  // A private depth layer per island can be reused from every camera
+  // angle, including after the whole park is rearranged for a resize.
+  const source=lens(1,1,[0,.83,0],4.55,
+    Math.atan2(.81,Math.hypot(-.59,.45)),Math.atan2(-.59,.45));
+  const light=program(gl,vertex,'void main(){}');
+  const lightProjection=light.at('projection');
+  const shadeAxes=light.at('rotation'),shadePlace=light.at('placement');
+  const islandId=draw.at('island');
+  const fb=gl.createFramebuffer(),texture=gl.createTexture(),type=gl.TEXTURE_2D_ARRAY;
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(type,texture);
+  gl.texStorage3D(type,1,gl.DEPTH_COMPONENT16,resolution,resolution,9);
+  gl.texParameteri(type,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(type,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(type,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(type,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(type,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+  gl.texParameteri(type,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
+  gl.activeTexture(gl.TEXTURE0);
+  draw.use();
+  gl.uniform1i(draw.at('atlas'),1);
+  gl.uniformMatrix4fv(draw.at('sunlight'),false,source.matrix);
+  gl.uniform1f(draw.at('softness'),.79/resolution);
+  let casting=false;
+  function shadows(list:(()=>void)[]){
+    const viewport=gl.getParameter(gl.VIEWPORT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+    gl.viewport(0,0,resolution,resolution);
+    gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+    light.use();gl.uniformMatrix4fv(lightProjection,false,source.matrix);
+    gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1.12,1.);
+    casting=true;
+    try{
+      list.forEach((paint,i)=>{
+        gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,texture,0,i);
+        if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('No light buffer');
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        paint();
+      });
+    }finally{
+      casting=false;
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.viewport(viewport[0],viewport[1],viewport[2],viewport[3]);
+    }
+  }
+  function island(index=-1,pos=[0,0,0]){
+    gl.uniform4f(islandId,pos[0],pos[1],pos[2],index);
+  }
   const id=new Float32Array(rotation().flat());
   function begin(v:View){
     draw.use();
@@ -84,7 +150,7 @@ export function display(gl:GL){
     gl.uniformMatrix4fv(projection,false,v.matrix);
     gl.uniform3fv(toward,v.back);
     gl.uniform3fv(focus,v.target);
-    gl.uniform1f(perspective,v.inv);
+    gl.uniform1f(perspective,v.inv);island();
   }
   function upload({vertices,indices}:Mesh){
     const vertex=gl.createBuffer(),index=gl.createBuffer(),object=gl.createVertexArray();
@@ -102,8 +168,8 @@ export function display(gl:GL){
     const count=indices.length;
     function paint({pos=[0,0,0],angles,size=1}:Transform={}){
       gl.bindVertexArray(object);
-      gl.uniform4f(place,pos[0],pos[1],pos[2],size);
-      gl.uniformMatrix3fv(axes,false,angles?rotation(...angles).flat():id);
+      gl.uniform4f(casting?shadePlace:place,pos[0],pos[1],pos[2],size);
+      gl.uniformMatrix3fv(casting?shadeAxes:axes,false,angles?rotation(...angles).flat():id);
       gl.drawElements(gl.TRIANGLES,count,type,0);
     }
     function dispose(){
@@ -111,5 +177,9 @@ export function display(gl:GL){
     }
     return {paint,dispose};
   }
-  return {begin,upload,dispose:draw.dispose};
+  function dispose(){
+    gl.deleteTexture(texture);gl.deleteFramebuffer(fb);
+    light.dispose();draw.dispose();
+  }
+  return {begin,upload,dispose,shadows,island};
 }
