@@ -11,7 +11,7 @@ import {activities,race,launchUrl,moonTrip} from '../../play/catalog';
 import {posts} from '../../posts';
 import { Map, FerrisWheel, History, Bookmark, Zap, Paintbrush, Heart } from '@lucide/astro';
 const games=posts.filter(p=>p.kind==='game').map(p=>({
-  id:'game' as const,mood:'rush' as const,name:p.href===race?'霓虹超车':p.title,href:p.href,route:p.href===race?launchUrl(race):destination(p),
+  id:'game' as const,mood:'rush' as const,name:p.href===race?'霓虹超车':p.title,href:p.href,route:p.href===race?launchUrl(race):p.href==='/articles/lunar-watch.html'?destination(p)+'?play':destination(p),
   hint:p.href===race?'穿过霓虹车流，挑战自己的纪录。':p.description,cover:p.cover
 }));
 const entries=[...games,...activities];
@@ -20,9 +20,9 @@ const moods=[
   {id:'create',name:'随心创造',Icon:Paintbrush,color:'var(--mint)'},
   {id:'relax',name:'治愈一下',Icon:Heart,color:'var(--lilac)'}
 ] as const;
-// One header and one track for each destination, including the special screening.
+// The book and the special screening share the wide feature above the shelves.
 const shelfHeight=1+Math.max(...moods.map(({id})=>
-  entries.filter(entry=>entry.mood===id).length+Number(id==='rush')));
+  entries.filter(entry=>entry.mood===id).length));
 ---
 <Layout title="宇宙游乐场" active="games/" description="开一圈夜车、寄一架纸飞机，或在湖边放烟花。找回最近玩过和收藏的星际旅行。">
   <div class="wrap port">
@@ -37,12 +37,11 @@ const shelfHeight=1+Math.max(...moods.map(({id})=>
     </div>
     <div id="arcade">
       <div id="by-mood" class="grid" style={`--shelves:${shelfHeight}`}>
-        <div class="feature"><PlayRow entry={moonTrip}/></div>
+        <div class="feature"><PlayRow entry={moonTrip}/><Matinee/></div>
         {moods.map(({id,name,Icon,color})=>
           <section aria-labelledby={id} style={'--mood:'+color}>
             <h2 id={id}><Icon size={21} stroke-width={2.4}/>{name}</h2>
             {entries.filter(entry=>entry.mood===id).map(entry=><PlayRow entry={entry}/>)}
-            {id==='rush'&&<Matinee/>}
           </section>)}
       </div>
       <div id="by-time" class="grid" hidden></div>
@@ -137,6 +136,11 @@ const shelfHeight=1+Math.max(...moods.map(({id})=>
 }
 .feature{grid-column:1/-1;--mood:var(--gold)}
 @media(min-width:681px){
+  .feature{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(12px,2vw,24px)}
+  .feature :global(.matinee){grid-template-columns:35% minmax(0,1fr);align-content:stretch;align-items:center}
+  .feature :global(.still){align-self:stretch;aspect-ratio:auto}
+  .feature :global(.still img){position:absolute}
+  .feature :global(.now small){position:static;background:none;padding:0;color:var(--gold);box-shadow:none}
   #arcade .feature :global(.tile:not([hidden])){
     display:grid;grid-template-columns:37% 1fr;align-items:center;
     background:linear-gradient(115deg,#0a1632,#152d59);color:#fff4d9;

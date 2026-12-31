@@ -14,6 +14,7 @@ export function getStaticPaths(){
 }
 const {game}=Astro.props;
 const neon=game.href==='/articles/neon-overpass.html';
+const lunar=game.href==='/articles/lunar-watch.html';
 const art=game.cover && game.cover!=='stack'?game.cover:'/favicon.svg';
 const versions=releases[game.href as keyof typeof releases] ?? [];
 ---
@@ -21,7 +22,7 @@ const versions=releases[game.href as keyof typeof releases] ?? [];
   <article class="wrap game" data-game={game.href}>
     <a href="/games/" class="back"><ArrowLeft size={16}/>游乐场</a>
     <h1>{game.title}</h1>
-    <div id="stage" class:list={{neon}}>
+    <div id="stage" class:list={{neon,lunar}}>
       <img src={art} alt={game.title}/>
       <a class="cta" href={game.href} id="play"><Play size={20} fill="currentColor"/>立即游玩</a>
       <div id="controls" hidden>
@@ -37,11 +38,12 @@ const versions=releases[game.href as keyof typeof releases] ?? [];
     <div class="game-tools">
       <Bookmark href={game.href}/>
       {neon&&<a href={game.href+'#daily'} id="daily"><CalendarDays size={17}/>每日挑战</a>}
-      {neon&&<a href={game.href} download="霓虹超车.html"><Download size={17}/>离线版</a>}
+      {(neon||lunar)&&<a href={game.href} download={lunar?'月港防线.html':'霓虹超车.html'}><Download size={17}/>离线版</a>}
       <button id="poster" aria-haspopup={neon?'dialog':undefined}><Share2 size={17}/>{neon?'旅程海报':'分享海报'}</button>
       <a href={game.href} target="_blank" rel="noopener" title="独立打开" aria-label="独立打开"><ExternalLink size={18}/></a>
     </div>
     <p>{game.description}</p>
+    {lunar&&<p>主炮自动开火，点僵尸可集火。升级时从三张卡里选一张。第六波首领亮红圈时，按下潮汐炮打断蓄力。战斗进度保存在当前浏览器，离线版单独存档。</p>}
     {neon&&<NeonTrip href={game.href}/>}
     {neon&&<section id="records">
       <h2><Trophy size={20}/>本机战绩</h2>
@@ -74,19 +76,19 @@ h1 { font-size:32px;margin:14px 0 20px }
 #stage:not(.running) {border-radius:19px}
 #stage img { width:100%;height:100%;position:absolute;object-fit:cover }
 #play { position:relative;margin-top:0;box-shadow:0 0 0 4px var(--edge),0 6px 0 2px var(--edge) }
-#stage.neon #play { position:absolute;left:24%;top:64%;transform:translate(-50%,-50%);white-space:nowrap }
+#stage:is(.neon,.lunar) #play { position:absolute;left:24%;top:64%;transform:translate(-50%,-50%);white-space:nowrap }
 @media(max-width:600px){
-  #stage.neon #play { font-size:14px;padding:8px 12px;gap:5px }
+  #stage:is(.neon,.lunar) #play { font-size:14px;padding:8px 12px;gap:5px }
 }
 #controls:not([hidden]) { display:flex;align-items:center;width:100%;padding-inline:14px 2px;color:white }
 #controls strong { flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
 #controls button:hover { color:#ffdc36 }
 #stage.running { position:fixed;inset:0;width:100%;height:100dvh;z-index:20;aspect-ratio:auto;grid-template-rows:40px 1fr }
-#stage.neon.running { box-sizing:border-box;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
-#stage.neon #controls button { display:grid;place-items:center;width:44px;min-height:40px;padding:0 }
-#stage.neon #controls button[hidden] { display:none }
-@media(pointer:coarse){ #stage.neon #controls button { min-height:44px } }
-#stage.neon :global(iframe) { min-width:0;min-height:0 }
+#stage:is(.neon,.lunar).running { box-sizing:border-box;height:100vh;height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+#stage:is(.neon,.lunar) #controls button { display:grid;place-items:center;width:44px;min-height:40px;padding:0 }
+#stage:is(.neon,.lunar) #controls button[hidden] { display:none }
+@media(pointer:coarse){ #stage:is(.neon,.lunar) #controls button { min-height:44px } }
+#stage:is(.neon,.lunar) :global(iframe) { min-width:0;min-height:0 }
 #neon-return:not([hidden]) { display:flex;align-items:center;justify-content:space-between;gap:6px;margin:14px 0;padding:7px 9px 7px 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px }
 #neon-return strong { color:var(--ink);font-size:15px }
 #neon-exit:not([hidden]) { display:block;font-size:13px;color:var(--accent) }
