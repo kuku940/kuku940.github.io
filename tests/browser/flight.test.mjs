@@ -3333,8 +3333,9 @@ test('park shortcuts: the drawing desk, sky album and suitcase can be found with
   await p.route('**/pagefind/**',r=>r.abort());
   await p.goto(url+'log/');
   await p.waitForSelector('.log a[href="/lake/#draw"]');
+  await p.waitForSelector('.log a[href="/album/"]');
   await p.click('#open');
-  for(const [key,href] of [['钟楼','/clock/'],['跨年','/clock/#midnight'],['倒计时','/clock/#midnight'],['新年贺卡','/clock/#card'],['灯光秀','/lights/'],['无人机','/lights/'],['星座加演','/lights/'],['加演','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
+  for(const [key,href] of [['钟楼','/clock/'],['跨年','/clock/#midnight'],['倒计时','/clock/#midnight'],['新年贺卡','/clock/#card'],['游园相册','/album/'],['我的照片','/album/'],['星标照片','/album/'],['photo album','/album/'],['灯光秀','/lights/'],['无人机','/lights/'],['星座加演','/lights/'],['加演','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
     ['云鲸座','/lake/#letter'],['行李箱','/favorites/'],['星球特写','/#guidebook'],['邮票','/#haven'],
     ['星湖观景台','/lake/'],['星图册','/lake/#draw'],['画星座','/lake/#draw'],['星座','/lake/#draw']]){
     await p.fill('[data-index] input',key);
