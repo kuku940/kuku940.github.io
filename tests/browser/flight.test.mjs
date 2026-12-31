@@ -5337,3 +5337,71 @@ test('reef: a browser without Canvas or scripts still has a portrait aquarium an
     assert.match(await p.locator('main').evaluate(el=>getComputedStyle(el).backgroundImage),/reef-tall/);
   }
 });
+
+test('reef: a shutter press holds the current water and downloads the same ticket as the local album',async t=>{
+  const p=await aquariumPage(t);
+  const bad=[];
+  p.on('request',r=>{if(r.method()!=='GET'||r.url().includes('reefPrivate'))bad.push(r.url())});
+  const save=async selector=>{
+    const [f]=await Promise.all([p.waitForEvent('download'),p.tap(selector+'[href]')]);
+    return (await import('node:fs/promises')).readFile(await f.path());
+  };
+  await p.goto(url+'reef/#deep');
+  await p.tap('#feed');
+  await p.tap('#camera');
+  await p.waitForSelector('#print[href]');
+  await p.fill('#note','reefPrivate 星星晚餐');
+  const ticket=await save('#print');
+  const {width,height,format}=await sharp(ticket).metadata();
+  assert.equal(format,'png');assert.ok(height>width&&height>=2160);
+  await p.tap('[data-collect]');await p.waitForSelector('[data-saved="1"]');
+  await p.tap('#plain');
+  const raw=await save('#print');
+  const scene=await sharp(raw).metadata();
+  assert.equal(scene.width,998);assert.equal(scene.height,2160);
+  await p.tap('#ticket');
+  await p.tap('[data-collect]:enabled');await p.waitForSelector('[data-saved="1"]');
+  assert.match(await p.innerText('#info'),/已经/);
+  await p.tap('[data-saved]');
+  const copy=await save('#download');
+  assert.ok(copy.equals(ticket));
+  assert.equal(await p.innerText('#counter'),'1 / 1');
+  assert.deepEqual(bad,[]);
+});
+
+test('reef: a fast rotation and a late PNG cannot replace the next print, even without WebGL',async t=>{
+  const p=await aquariumPage(t);
+  await p.addInitScript(()=>{
+    const proto=HTMLCanvasElement.prototype;
+    const old=proto.getContext;
+    proto.getContext=function(type,...args){return type==='webgl2'?null:old.call(this,type,...args)};
+    const encode=proto.toBlob;
+    proto.toBlob=function(cb,...args){
+      if(this.id==='proof'&&window.hold){
+        window.finish=()=>encode.call(this,cb,...args);
+        return;
+      }
+      return encode.call(this,cb,...args);
+    };
+  });
+  await p.goto(url+'reef/');
+  await p.waitForSelector('#reef[data-mode=paper]');
+  await p.evaluate(()=>window.hold=true);
+  await p.tap('#camera');
+  await p.fill('#note','上一张的题字');
+  await p.waitForFunction(()=>window.finish!==undefined);
+  await p.keyboard.press('Escape');
+  await p.evaluate(()=>window.hold=false);
+  await p.setViewportSize({width:844,height:390});
+  await p.keyboard.press('s');
+  await p.waitForSelector('#print[href]');
+  assert.equal(await p.inputValue('#note'),'');
+  assert.ok(await p.locator('#proof').evaluate(c=>c.width>c.height));
+  const href=await p.getAttribute('#print','href');
+  await p.evaluate(()=>window.finish());
+  await p.evaluate(()=>new Promise(done=>document.querySelector('#proof').toBlob(()=>done())));
+  assert.equal(await p.getAttribute('#print','href'),href);
+  await p.click('#dismiss');
+  assert.equal(await p.getAttribute('#pause','aria-label'),'开启动效');
+  assert.ok(await p.isHidden('#studio'));
+});
