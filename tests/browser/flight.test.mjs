@@ -3757,11 +3757,11 @@ test('lake gift: the public whale letter can be redrawn and sent again as a stan
   assert.equal(await p.evaluate(()=>localStorage.length),0);
 });
 
-test('the illustrated passes open the whale letter, light show and screening room from home',async t=>{
+test('the illustrated passes open the whale letter, light show, screening room and album from home',async t=>{
   const p=await open(t,{viewport:{width:320,height:660},reducedMotion:'reduce'});
   await p.goto(url);
   const passes=p.locator('.passes a');
-  assert.deepEqual(await passes.locator('strong').allTextContents(),['云鲸座来信','云鲸灯光秀','奇遇放映室']);
+  assert.deepEqual(await passes.locator('strong').allTextContents(),['云鲸座来信','云鲸灯光秀','奇遇放映室','游园相册']);
   await passes.first().press('Enter');
   await p.waitForURL(url+'lake/#letter');
   await p.waitForSelector('#untie');
@@ -3771,9 +3771,13 @@ test('the illustrated passes open the whale letter, light show and screening roo
   await p.waitForURL(url+'lights/');
   await p.waitForSelector('#stage:visible');
   await p.goBack();
-  await passes.last().click();
+  await passes.nth(2).click();
   await p.waitForURL(url+'map/#cinema');
   assert.equal(await p.locator('#cinema .strip button').count(),5);
+  await p.goto(url);
+  await passes.last().click();
+  await p.waitForURL(url+'album/');
+  assert.equal(await p.locator('#guide .print').count(),5);
 });
 
 test('a chosen star drawing lights up the home sky and print, removal in another tab restores both',async t=>{
