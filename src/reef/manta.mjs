@@ -23,16 +23,16 @@ export function manta(){
   });
   for(const side of [-1,1]){
     rings(3,24,16,(t,u,v)=>{
-      const r=Math.sqrt(1-t**6)*(.112-.057*t);
-      return [side*(.251+.108*Math.sin(t*2.95)+u*r),
-        .007+.113*t*t+.048*Math.sin(5.7*t)+v*r*.76,.676+.531*t];
+      const r=Math.sqrt(1-t**6)*(.096-.047*t);
+      return [side*(.246+.116*Math.sin(t*1.92)+u*r),
+        -.080-.104*Math.sin(t*2.45)+v*r*.83,.626+.515*t];
     });
-    const x=side*.348;
-    oval(4,x,.066,.725,.122,.12,.122);
-    oval(5,x+side*.027,.074,.751,.103,.106,.11);
-    oval(6,x+side*.048,.088,.776,.083,.088,.096);
-    oval(7,x+side*.05,.128,.857,.025,.024,.018,7,10);
-    oval(7,x+side*.082,.072,.864,.01,.01,.01,6,8);
+    const x=side*.373;
+    oval(4,x,.087,.706,.116,.113,.122);
+    oval(5,x+side*.02,.092,.727,.107,.104,.112);
+    oval(6,x+side*.041,.099,.75,.089,.091,.103);
+    oval(7,x+side*.052,.14,.844,.025,.024,.018,7,10);
+    oval(7,x+side*.09,.075,.836,.01,.01,.01,6,8);
   }
   // Dark curved mouth with ends set into the surface of the snout.
   rings(8,26,10,(t,u,v)=>{
