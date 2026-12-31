@@ -5487,3 +5487,36 @@ test('reef: keyboard drawing works without WebGL or persistent storage',async t=
   await p.reload();await p.tap('#brush');await p.waitForSelector('#atelier[open]');
   assert.equal(await p.innerText('#occupied'),'0/6');
 });
+
+test('reef: group photographs retain the same caption and let the visitor return to the original shot',async t=>{
+  const p=await aquariumPage(t,{viewport:{width:812,height:375}});
+  await p.goto(url+'reef/');
+  await p.tap('#camera');await p.waitForSelector('#print[href]');
+  assert.ok(await p.isHidden('#gather'));
+  await p.keyboard.press('Escape');await p.waitForSelector('#studio',{state:'hidden'});
+  for(const i of [1,3,4]){
+    await p.tap('#brush');await p.tap('[data-pattern="'+i+'"]');
+    await p.tap('#release');await p.waitForSelector('#atelier',{state:'hidden'});
+  }
+  await p.tap('#brush');await p.tap('#switch-desk');await p.tap('#pose-together');
+  await p.waitForSelector('#gather[aria-pressed=true]');await p.waitForSelector('#print[href]');
+  const file=async()=>{
+    const [f]=await Promise.all([p.waitForEvent('download'),p.tap('#print[href]')]);
+    return (await import('node:fs/promises')).readFile(await f.path());
+  };
+  await p.fill('#note','刚好遇见你们');
+  const portrait=await file();
+  assert.match(await p.getAttribute('#print','download'),/小鱼合影/);
+  await p.tap('#gather');
+  const ordinary=await file();assert.ok(!ordinary.equals(portrait));
+  await p.tap('#plain');await p.tap('#gather');await p.tap('#ticket');
+  assert.equal(await p.inputValue('#note'),'刚好遇见你们');
+  assert.ok(portrait.equals(await file()));
+  await p.tap('#gather');
+  assert.ok(ordinary.equals(await file()));
+  await p.keyboard.press('Escape');await p.waitForSelector('#studio',{state:'hidden'});
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'brush');
+  await p.tap('#camera');await p.waitForSelector('#print[href]');
+  assert.equal(await p.inputValue('#note'),'');
+  assert.equal(await p.getAttribute('#gather','aria-pressed'),'false');
+});
