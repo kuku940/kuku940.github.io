@@ -183,3 +183,25 @@ test('clock: sky and snowy ridges blend across every minute, including midnight'
     }
   }
 });
+
+import {viaduct,carriage,wheelRadius} from '../src/tower/rail.mjs';
+
+test('clock: wheels roll without slipping and the viaduct spans the viewport',()=>{
+  for(const width of [280,320,390,768,1366,1920,3440,5000]){
+    const {scale,span,arches}=viaduct(width);
+    assert.ok(arches*span>width/2);
+    const {period}=carriage(width,0);
+    let loops=0;
+    for(let i=0;i<1080;i++){
+      const a=carriage(width,i*period/1080),b=carriage(width,(i+1)*period/1080);
+      if(a.x>b.x){
+        assert.ok(a.x>width+368*scale&&b.x<-80*scale);
+        loops++;
+      }else{
+        const slip=(b.angle-a.angle)*wheelRadius*scale-(b.x-a.x);
+        assert.ok(Math.abs(slip)<1e-8);
+      }
+    }
+    assert.equal(loops,1);
+  }
+});
