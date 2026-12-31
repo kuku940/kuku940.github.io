@@ -1,3 +1,4 @@
+import {painting} from './paint-fish';
 import {stage} from './stage';
 const el=(id:string)=>document.getElementById(id)!;
 const glass=el('glass'),hint=el('hint'),pause=el('pause'),reef=el('reef');
@@ -9,7 +10,7 @@ function say(text:string){
 }
 function update(){
   const open=!aquarium.failed;
-  for(const node of [glass,pause,el('camera'),el('controls')])node.hidden=!open;
+  for(const node of [glass,pause,el('brush'),el('camera'),el('controls')])node.hidden=!open;
   el('rest').hidden=open;
   pause.toggleAttribute('data-off',clock.quiet);
   pause.title=clock.quiet?'开启动效':'暂停动效';
@@ -91,6 +92,7 @@ addEventListener('keydown',e=>{
     else clock.look(clock.pan+.23*dx,clock.lift+.23*dy);
     if(clock.quiet)aquarium.action();
   }else if(!e.repeat&&key==='p')aquarium.pause(!clock.quiet);
+  else if(!e.repeat&&key==='b')void drawFish();
   else if(!e.repeat&&key==='s')void shoot();
   else if(!e.repeat&&key==='d')zone(!clock.deep);
   else if(!e.repeat&&(key==='f'||e.target===glass&&(key==='enter'||key===' ')))feed();
@@ -98,3 +100,7 @@ addEventListener('keydown',e=>{
   e.preventDefault();
 });
 aquarium.start();
+const drawFish=painting(aquarium,text=>{
+  hint.textContent=text;
+  say(text);
+});

@@ -1,6 +1,7 @@
 ---
+import Atelier from "../reef/Atelier.astro";
 import Studio from "../reef/Camera.astro";
-import {ArrowLeft,Camera,Pause,Play,Star,Sun,Orbit} from '@lucide/astro';
+import {ArrowLeft,Camera,Pause,Play,Star,Sun,Orbit,Paintbrush} from '@lucide/astro';
 import '../reef/tide.css';
 const canonical=new URL('/reef/', Astro.site);
 ---
@@ -11,7 +12,7 @@ const canonical=new URL('/reef/', Astro.site);
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
     <meta name="theme-color" content="#061436"/>
     <title>星海水族馆 | 不卜</title>
-    <meta name="description" content="和星斑蝠鲼一起，游过珊瑚浅滩和水母深海。轻点水面喂一颗星，看看哪几条小鱼游过来。"/>
+    <meta name="description" content="和星斑蝠鲼一起，游过珊瑚浅滩和水母深海。画一条自己的小鱼，放进水里，喂它一颗星。"/>
     <meta property="og:title" content="星海水族馆 · 不卜"/>
     <meta property="og:url" content={canonical}/>
     <meta property="og:image" content={new URL('/orbits/reef.jpg', Astro.site)}/>
@@ -24,7 +25,10 @@ const canonical=new URL('/reef/', Astro.site);
     <main id="reef">
       <div id="water" aria-hidden="true"></div>
       <header>
+        <div class="left">
         <a id="return" href="/" aria-label="回首页"><ArrowLeft size={21}/><span>首页</span></a>
+        <button id="brush" aria-label="画小鱼" title="小鱼画室 (B)" aria-keyshortcuts="B" hidden><Paintbrush size={20}/><span>画小鱼</span></button>
+        </div>
         <h1><i></i>星海水族馆<i></i></h1>
         <nav aria-label="观景工具">
           <button id="camera" aria-label="水下留影" title="水下留影 (S)" aria-keyshortcuts="S" hidden><Camera size={22}/></button>
@@ -34,7 +38,7 @@ const canonical=new URL('/reef/', Astro.site);
         </nav>
       </header>
       <div id="glass" role="button" aria-label="在水里投一颗星" aria-describedby="keys" tabindex="0" hidden></div>
-      <p class="sr" id="keys">方向键移动视角，按回车或空格喂鱼，D 键切换水深，P 键暂停。</p>
+      <p class="sr" id="keys">方向键移动视角，按回车或空格喂鱼，D 键切换水深，P 键暂停，B 键打开小鱼画室。</p>
       <section id="controls" aria-label="水族馆控制" hidden>
         <div id="deck">
           <div id="zones" role="group" aria-label="水域">
@@ -50,6 +54,7 @@ const canonical=new URL('/reef/', Astro.site);
       <noscript>打开浏览器脚本就能喂鱼。<a href="/">回到游乐园</a></noscript>
     </main>
     <Studio/>
+    <Atelier/>
     <script is:inline>
       addEventListener('error',event=>{
         if(event.target?.tagName==='SCRIPT'&&document.getElementById('controls').hidden){
