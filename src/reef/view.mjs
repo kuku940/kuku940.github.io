@@ -33,3 +33,11 @@ export function surface(w,h,dpr,light=false){
     Math.sqrt((light?782000:2100000)/(w*h)));
   return {width:Math.max(1,Math.floor(w*ratio)),height:Math.max(1,Math.floor(h*ratio))};
 }
+
+// Keep the angle of view from the shutter press. The separate limit
+// also bounds allocations for extreme ultrawide and square windows.
+export function exposure(view){
+  const {width:w,height:h}=view;
+  const scale=Math.min(2160/Math.max(w,h),Math.sqrt(2700000/(w*h)));
+  return {width:Math.max(1,Math.floor(w*scale)),height:Math.max(1,Math.floor(h*scale))};
+}

@@ -244,3 +244,14 @@ test('reef: a dive reverses from the current depth and pan never overshoots the 
   l.size(0,0);
   assert.deepEqual(l.frame(),still);
 });
+
+import {exposure} from '../src/reef/view.mjs';
+test('reef: the camera keeps the exact view ratio to a pixel and bounds output memory',()=>{
+  for(const w of [280,360,390,768,820,1280,1366,1920,4096]){
+    for(const h of [280,390,560,844,1024,1440,2160,4096]){
+      const {width,height}=exposure(windowAt(w,h));
+      assert.ok(width*height<=2700000&&Math.max(width,height)<=2160);
+      assert.ok(Math.abs(width*h-height*w)<Math.max(w,h)+.01);
+    }
+  }
+});

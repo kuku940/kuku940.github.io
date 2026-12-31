@@ -1,5 +1,5 @@
 import {lagoon} from './lagoon.mjs';
-import {surface} from './view.mjs';
+import {surface,exposure} from './view.mjs';
 import {tank} from './tank';
 import {paper} from './paper';
 import type {Layer,Scene,View} from './gl';
@@ -121,6 +121,26 @@ export function stage(root:HTMLElement,holder:HTMLElement,notify:()=>void){
     if(value)cancel();
     else resize();
   }
+  // drawImage must run in the same task as the WebGL draw. Never rely
+  // on the default framebuffer surviving a pause or a native dialog.
+  function capture(){
+    if(!renderer||failed)throw Error('No aquarium');
+    const scene=frame(),target=exposure(scene.view);
+    const photo=document.createElement('canvas');
+    const c=photo.getContext('2d',{alpha:false});
+    if(!c)throw Error('No camera');
+    try{
+      canvas.width=photo.width=target.width;
+      canvas.height=photo.height=target.height;
+      renderer.draw(scene);
+      c.drawImage(canvas,0,0);
+      if(!flat&&canvas.getContext('webgl2')!.isContextLost())throw Error('Lost aquarium');
+      return {photo,deep:scene.deep>=.5};
+    }finally{
+      allocate();
+      draw();
+    }
+  }
   const observer=new ResizeObserver(resize);
   reduced.addEventListener('change',()=>pause(preference()));
   addEventListener('storage',e=>{if(e.key==='bubu-motion'||e.key===null)pause(preference())});
@@ -131,7 +151,7 @@ export function stage(root:HTMLElement,holder:HTMLElement,notify:()=>void){
   function start(){
     observer.observe(root);resize();
   }
-  return {clock,start,refresh,action,cover,pause,frame,
+  return {clock,start,action,cover,pause,capture,
     expire(){clearHint=clock.quiet?Infinity:frame().time+3.7},
     get failed(){return failed},get covered(){return covered}};
 }
