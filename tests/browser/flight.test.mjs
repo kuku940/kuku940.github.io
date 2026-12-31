@@ -5615,6 +5615,77 @@ test('tour: local links survive no script, module failure, blocked WebGL and con
   }
 });
 
+test('月港防线：清场后立即退出、调整偏好和恢复旧局不会丢档或重复领奖',async t=>{
+  const p=await open(t,{hasTouch:true,viewport:{width:360,height:640}});
+  await p.goto(url+'articles/lunar-watch.html');
+  await p.evaluate(()=>{profile.credits=90;save()});
+  await p.tap('#shop');
+  for(const i of [0,1,2])await p.tap('#buy'+i);
+  await p.tap('#editPlan');
+  await p.tap('#preferarc');await p.tap('#banbot');
+  await p.tap('#ok');await p.tap('#ok');
+  await p.tap('#go');
+  await p.waitForFunction(()=>run.units.length>=7);
+  const kills=await p.evaluate(()=>{
+    run.charge=100;
+    hud();
+    document.querySelector('#tide').click();
+    window.dispatchEvent(new Event('lunar:exit'));
+    return run.kills;
+  });
+  assert.ok(kills>=7);
+  await p.reload();
+  await p.getByRole('button',{name:'继续守卫'}).waitFor();
+  await p.tap('#shop');await p.tap('#editPlan');
+  await p.tap('#preferice');await p.tap('#banarc');
+  await p.tap('#ok');await p.tap('#ok');await p.tap('#go');
+  await p.locator('#pick0').waitFor();
+  assert.equal(await p.evaluate(()=>run.kills),kills);
+  assert.deepEqual(await p.evaluate(()=>run.plan),{prefer:'arc',ban:'bot'});
+  await p.tap('#pick0');
+  const result=await p.evaluate(()=>{
+    run.hp=run.max;run.kills=244;run.status='win';
+    run.damage={core:15760,arc:16236,ice:4204,tide:12163,bot:0,bomb:0};
+    settle();settle();
+    return {credits:profile.credits,save:profile.save,
+      share:[...document.querySelectorAll('.damage small')].reduce((a,b)=>a+parseInt(b.textContent),0)};
+  });
+  assert.deepEqual(result,{credits:103,save:null,share:100});
+  await p.tap('#retry');
+  assert.deepEqual(await p.evaluate(()=>run.plan),{prefer:'ice',ban:'arc'});
+});
+
+test('月港防线：双指同时瞄准和发射，松手恢复自动，暂停冻结弹匣与增援',async t=>{
+  const p=await open(t,{hasTouch:true,viewport:{width:390,height:800}});
+  await p.goto(url+'articles/lunar-watch.html');
+  await p.tap('#go');
+  await p.evaluate(()=>{run.level=12;run.charge=100});
+  await p.waitForFunction(()=>run.units.length>=7&&!document.querySelector('#tide').disabled);
+  const client=await p.context().newCDPSession(p);
+  const touch=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const point={x:111,y:350,id:1};
+  const box=await p.locator('#tide').boundingBox();
+  const action={x:box.x+box.width/2,y:box.y+box.height/2,id:2};
+  await touch('touchStart',point);
+  await p.waitForFunction(()=>!!manual);
+  point.x=170;
+  await touch('touchMove',point);
+  await p.waitForFunction(()=>manual?.x>155);
+  await touch('touchStart',point,action);
+  await touch('touchEnd',action);
+  await p.waitForFunction(()=>run.charge<100&&manual?.x>155);
+  await touch('touchEnd');
+  await p.waitForFunction(()=>!manual&&!press);
+  await p.tap('#pause');
+  const state=()=>p.evaluate(()=>JSON.stringify(run));
+  const before=await state();
+  await p.setViewportSize({width:720,height:360});
+  await p.locator('#resume').waitFor();
+  assert.equal(await state(),before);
+  await p.tap('#resume');
+  await p.waitForFunction(time=>run.time>time,JSON.parse(before).time);
+});
+
 test('月港防线：手机从游乐场启动，选卡时退出可接着选，暂停后能返回港口',async t=>{
   const p=await open(t,{hasTouch:true,viewport:{width:375,height:760},reducedMotion:'reduce'});
   await p.goto(url+'games/');
