@@ -205,3 +205,20 @@ test('clock: wheels roll without slipping and the viaduct spans the viewport',()
     assert.equal(loops,1);
   }
 });
+
+import {stage} from '../src/tower/stage.mjs';
+
+test('clock: crown, flags and swinging star fit the canvas budget at every size',()=>{
+  for(const w of [280,320,360,390,430,568,768,1024,1366,1920,5120]){
+    for(const h of [260,344,480,550,570,640,720,844,1024,1440,2160]){
+      for(const dpr of [1,1.5,2,3]){
+        const s=stage(w,h,dpr),scale=s.diameter/600;
+        assert.ok(s.cx-410*scale>0&&s.cy-482*scale>0);
+        assert.ok(s.cy+496*scale<h);
+        assert.ok(s.pixelsX*s.pixelsY<=2600000);
+        assert.ok(Math.max(s.pixelsX,s.pixelsY)<=4096);
+        assert.ok(s.diameter>106);
+      }
+    }
+  }
+});
