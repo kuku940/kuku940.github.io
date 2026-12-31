@@ -245,3 +245,32 @@ test('clock: the ten numbers and the greeting are shared by the live and rehears
   assert.ok(Math.abs(beat(a.read(newYear,0))-.18)<1e-6);
   assert.equal(beat(a.read(newYear+58000,0)),-1);
 });
+
+import {salute,sparkAt,skyTime} from '../src/tower/salute.mjs';
+
+test('clock: fireworks arrive before midnight, burn out before live mode and keep a still souvenir',()=>{
+  const keys=new Set();
+  let peak=0;
+  for(let i=-100;i<1600;i++){
+    const t=i/100,active=salute.filter(s=>t>=s.time-.8&&t<s.time+s.life);
+    peak=Math.max(peak,active.length);
+    if(t>=0&&t<=14.6)assert.ok(active.length);
+    for(const s of active)keys.add(s);
+    if(t>=0)assert.equal(skyTime(t,false,false),t);
+    if(t>0)assert.ok(skyTime(t,true,false)>=skyTime(t-.01,true,false));
+  }
+  assert.ok(peak<=8);
+  assert.equal(keys.size,salute.length);
+  assert.ok(salute.every(s=>s.time+s.life<=16));
+  assert.equal(skyTime(16,true,false),14);
+  assert.equal(skyTime(11,true,true),14);
+  for(const s of salute)for(const point of s.points){
+    const start=sparkAt(point,0),mid=sparkAt(point,.5),end=sparkAt(point,1);
+    assert.ok(Math.hypot(start.x,start.y)<1e-8);
+    assert.ok(Number.isFinite(mid.x+mid.y+end.x+end.y));
+    const opposite=sparkAt({x:-point.x,y:-point.y},1);
+    assert.ok(Math.abs(end.x+opposite.x)<1e-9);
+    assert.ok(Math.abs((end.y+opposite.y)/2-.52)<1e-9);
+    assert.ok(Math.abs(end.x-mid.x)<=Math.abs(mid.x));
+  }
+});
