@@ -30,3 +30,28 @@ test('album: all printed photographs keep their complete frame, order and even g
     }
   }
 });
+
+import {selection} from '../src/album/selection.mjs';
+
+test('album: draft starts with the current photo and respects opt-in order across pages',()=>{
+  const rows=Array.from({length:19},(_,i)=>({id:i+1,token:String(i+1)}));
+  const pick=selection(rows,17);
+  const ids=()=>pick.picked.map(row=>row.id);
+  assert.equal(pick.page,2);assert.equal(pick.sheets,3);
+  assert.deepEqual(ids(),[17]);assert.equal(pick.toggle(6),false);
+  pick.go(1);assert.equal(pick.page,0);
+  assert.ok(pick.toggle(4)&&pick.toggle(3));
+  pick.go(1);assert.equal(pick.toggle(0),true);
+  assert.deepEqual(ids(),[17,5,4,9]);
+  assert.equal(pick.toggle(1),false);
+  pick.reverse();assert.equal(pick.rank(5),3);
+  pick.go(-1);assert.ok(pick.toggle(4));
+  assert.deepEqual(ids(),[9,4,17]);
+  rows.reverse();
+  assert.equal(pick.validIn(rows),true);
+  assert.equal(pick.validIn(rows.filter(row=>row.id!==17)),false);
+  assert.equal(pick.validIn(rows.map(row=>row.id===17?{...row,token:'different'}:row)),false);
+  assert.equal(pick.visible[0].id,1);
+  pick.picked.length=0;assert.equal(pick.picked.length,3);
+  assert.equal(selection(rows,99),null);assert.equal(selection(rows,2,0),null);
+});
