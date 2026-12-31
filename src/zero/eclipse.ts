@@ -63,6 +63,12 @@ vec3 horizon(vec3 scene,vec2 p,float r,float pixel){
   float veil=band*jet*(.641*exp(-12.*distance)+.29*exp(-3.*distance));
   vec3 emission=lamplight(halo+arcs+iris+.657*spray+band*(foreground*1.45+.579*exp(-81.*distance)),
     heat+.17*shade+.59*veil);
+  if(flip>0.){
+    float glow=exp(-4.28*abs(d-.124))*smoothstep(-.143,.031,d);
+    float thread=streaks(.74*brush-shift,d,.161,.916);
+    vec3 lid=lamplight(glow*(.373+sq(thread))*.583,glow*.469);
+    emission+=lid*flip;
+  }
   return scene+emission;
 }
 `;

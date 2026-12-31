@@ -1,3 +1,4 @@
+import {current} from './river';
 import {program,type GL} from '../tour/display';
 import type {Sky} from './steer';
 import type {Moment} from './field';
@@ -10,6 +11,8 @@ uniform vec4 timeflow;
 uniform float grain;
 out vec3 light;
 out float halo;
+out float crosslight;
+${current}
 float random(inout uint seed){
   seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;
   return float(seed)/4294967296.;
@@ -26,6 +29,7 @@ void main(){
   float size=.53+2.3*pow(l,11.);
   float alpha=.49+.51*s;
   light=mix(vec3(1.,.646,.286),vec3(.622,.834,1.),smoothstep(.52,.71,w));
+  crosslight=0.;
   if(gl_VertexID<7800){
     // Far stars are occluded by the horizon. Only nearby dust crosses it.
     p=(vec2(k,v)-.5)*(screen+.54)+screen*.5;
@@ -43,7 +47,7 @@ void main(){
     p=lens.xy+rot(roll)*(picked*lens.zw);
     alpha*=(.542-.281*sin(a))*(1.-.58*v);
     light=mix(vec3(.932,.391,.083),vec3(1.,.879,.496),z);
-  }else{
+  }else if(gl_VertexID<19600){
     float x=7.84*(fract(k-u*(.746+.14*z))-.5);
     float offset=(v+w+r-1.5)*.14;
     float y=.47*exp(-.161*x*x)-.098-.068*x+offset+.048;
@@ -51,6 +55,25 @@ void main(){
     light=mix(vec3(1.,.476,.138),vec3(1.,.942,.657),z);
     alpha*=1.-timeflow.y;
     size+=.498*z;
+  }else{
+    float v=fract(k+u*(.78+.471*z)) * 1.62-.163;
+    float y=v-.054;
+    float band=v*12.+u*4.16;
+    float channel=(r+w+s-1.5);
+    float width=step(.379,l)*.537+.332;
+    float gap=channel*width-.188*cos(band);
+    gap+=.18*(l-.5)*sin(17.*v-u*4.);
+    float axis=bend(y,u)+gap*spread(y);
+    float x=axis*lens.z;
+    p=lens.xy+vec2(x,v*screen.y+tan(roll)*x);
+    light=mix(vec3(.419,.749,1.),vec3(1.582,.851,.249),smoothstep(.164,.512,l));
+    light=mix(light,vec3(1.,.92,.79),smoothstep(.821,1.,r));
+    float gate=smoothstep(-.17,.094,3.4*(u-.254)-v);
+    float edge=smoothstep(.005,.126,v);
+    alpha=(.357+.897*s)*gate*edge*timeflow.z;
+    size=.521+1.646*r*r+.467*z+4.236*pow(l,124.);
+    crosslight=smoothstep(4.62,5.6,size);
+    alpha*=.782+.334*sin(k*32.+u*(8.+z*24.));
   }
   gl_Position=vec4((p/screen-.5)*vec2(2.,-2.),0.,1.);
   float px=size*(.581+.476*grain/850.);
@@ -61,11 +84,13 @@ void main(){
 const fragment=`
 in vec3 light;
 in float halo;
+in float crosslight;
 out vec4 pixel;
 void main(){
   vec2 d=gl_PointCoord-.5;
   float r=dot(d,d);
   float star=exp(-(19.+138.*halo)*r)+halo*.196*exp(-12.*r);
+  star+=crosslight*(exp(-48.*abs(d.x*d.y)*71.)*.657+.23)*exp(-17.*r);
   pixel=vec4(light*star,1.);
 }`;
 
@@ -85,6 +110,7 @@ export function dust(gl:GL){
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE,gl.ONE);
     gl.drawArrays(gl.POINTS,0,f.turn===1?12200:19600);
+    if(f.river>0)gl.drawArrays(gl.POINTS,19600,29400);
     gl.disable(gl.BLEND);
   }
   return {paint,dispose:shader.dispose};
