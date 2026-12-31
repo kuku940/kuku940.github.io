@@ -159,3 +159,27 @@ test('clock: the seconds pendulum clears its arch for the whole arc',()=>{
   }
   assert.ok(Math.abs(bob(0).x)>70&&Math.abs(bob(.5).x)<1e-6);
 });
+
+import {light} from '../src/tower/weather.mjs';
+
+test('clock: sky and snowy ridges blend across every minute, including midnight',()=>{
+  assert.deepEqual(light(0),light(1440));
+  assert.deepEqual(light(-1),light(1439));
+  assert.equal(light(720).night,0);
+  assert.equal(light(0).night,1);
+  const channels=p=>Object.values(p).filter(v=>typeof v==='string').flatMap(s=>{
+    assert.match(s,/^#[0-9a-f]{6}$/);
+    return s.slice(1).match(/../g).map(n=>Number.parseInt(n,16));
+  });
+  for(let minute=0;minute<1440;minute++){
+    const a=light(minute),b=light(minute+1);
+    assert.ok(a.night>=0&&a.night<=1&&Math.abs(a.night-b.night)<.02);
+    const now=channels(a),next=channels(b);
+    assert.ok(now.every((v,i)=>Math.abs(v-next[i])<=5),minute+' min');
+    for(const body of ['sun','moon']){
+      const p=a[body],q=b[body];
+      assert.ok(p.x>=0&&p.x<=1&&p.y>0&&p.y<=1);
+      if(p.alpha>0&&q.alpha>0)assert.ok(Math.hypot(p.x-q.x,p.y-q.y)<.01);
+    }
+  }
+});
