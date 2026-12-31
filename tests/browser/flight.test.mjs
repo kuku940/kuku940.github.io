@@ -5076,3 +5076,114 @@ test('clock: a postcard link loads a still cat, respects the message and returns
   await p.click('#now');
   assert.equal(p.url(),url+'clock/');
 });
+
+test('album: no script keeps all five photo stops, a blocked shelf still permits a download',async t=>{
+  const still=await open(t,{javaScriptEnabled:false,viewport:{width:280,height:580}});
+  await still.goto(url+'album/');
+  const routes=await still.locator('#guide .print').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
+  assert.deepEqual(routes,['/clock/#card','/lake/','/crystal/','/voyage/','/lights/']);
+  assert.equal(await still.evaluate(()=>document.documentElement.scrollWidth),280);
+  const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce'});
+  await p.addInitScript(()=>Object.defineProperty(window,'indexedDB',{get(){throw Error('off')}}));
+  await p.goto(url+'album/');
+  await p.getByText('暂时读不到相册').waitFor();
+  await p.click('.feature');
+  await p.click('[data-collect]');
+  await p.getByText('相册暂不可用，请直接下载。').waitFor();
+  const [file]=await Promise.all([p.waitForEvent('download'),p.click('#print')]);
+  assert.equal(file.suggestedFilename(),'星光钟楼-明信片.png');
+});
+
+test('album: keep a postcard explicitly, find the original, zoom, star, cancel and confirm removal',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  const requests=[];
+  p.on('request',r=>{if(r.method()!=='GET'||r.url().includes('albumPrivate'))requests.push(r.url())});
+  const image=async query=>{
+    const [file]=await Promise.all([p.waitForEvent('download'),p.tap(query)]);
+    return sharp(await file.path()).raw().toBuffer();
+  };
+  await p.goto(url+'clock/#card');
+  await p.waitForSelector('#print[href]');
+  await p.fill('#note','albumPrivate');
+  const original=await image('#print[href]');
+  assert.deepEqual(await p.evaluate(()=>indexedDB.databases()),[]);
+  await p.tap('[data-collect]');
+  await p.waitForSelector('[data-saved="1"]');
+  await p.tap('[data-format="1"]');
+  await p.waitForSelector('[data-collect]:enabled:not([data-saved])');
+  await p.tap('[data-format="0"]');
+  await p.tap('[data-collect]');
+  await p.waitForSelector('[data-saved="1"]');
+  assert.match(await p.innerText('#info'),/已经/);
+  await p.tap('[data-saved]');
+  const copy=await image('#download[href]');
+  assert.ok(original.equals(copy));
+  assert.equal(await p.innerText('#counter'),'1 / 1');
+  await p.tap('#inspect');
+  await p.tap('#scale');
+  assert.equal(await p.locator('#full').evaluate(img=>img.offsetWidth),1200);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'inspect');
+  await p.tap('#star');
+  await p.waitForSelector('#star[aria-pressed=true]');
+  await p.reload();
+  await p.waitForSelector('#star[aria-pressed=true]');
+  await p.selectOption('#filter','star');
+  await p.tap('#discard');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'cancel-remove');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.locator('.thumb:visible').count(),1);
+  await p.tap('#discard');
+  await p.tap('#remove-now');
+  await p.waitForSelector('#guide:not([hidden])');
+  await p.reload();
+  const counts=await p.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const req=indexedDB.open('bubu-park-album');
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    const stores=['entries','images','previews'];
+    const tx=db.transaction(stores);
+    const result=await Promise.all(stores.map(store=>new Promise((resolve,reject)=>{
+      const req=tx.objectStore(store).count();
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    })));
+    db.close();
+    return result;
+  });
+  assert.deepEqual(counts,[0,0,0]);
+  assert.equal(await p.locator('#photos').isVisible(),false);
+  assert.deepEqual(requests,[]);
+});
+
+test('album: the last light-show photo survives a scene change, mixing views does not change the file',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'lake/');
+  await p.tap('#shutter');
+  await p.fill('#caption','夏天的星湖');
+  await p.tap('[data-collect]');
+  await p.waitForSelector('[data-saved="1"]');
+  await p.goto(url+'lights/');
+  await p.tap('[data-cue="2"]');
+  const [cat]=await Promise.all([p.waitForEvent('download'),p.tap('#camera')]);
+  await p.tap('[data-cue="3"]');
+  await p.tap('[data-collect]');
+  await p.tap('[data-saved="2"]');
+  await p.waitForSelector('#download[href]');
+  assert.equal(await p.getAttribute('#return-spot','href'),'/lights/');
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await p.getAttribute('#return-spot','href'),'/lake/');
+  await p.click('#order');
+  assert.equal(await p.getAttribute('#return-spot','href'),'/lake/');
+  await p.selectOption('#filter','lights');
+  const [again]=await Promise.all([p.waitForEvent('download'),p.tap('#download[href]')]);
+  const pixels=async f=>sharp(await f.path()).raw().toBuffer();
+  assert.ok((await pixels(cat)).equals(await pixels(again)));
+  await p.tap('header .to-guide');
+  await p.waitForSelector('#guide:not([hidden])');
+  await p.tap('#to-photos');
+  await p.waitForSelector('#download[href]');
+  assert.equal(await p.getAttribute('#return-spot','href'),'/lights/');
+});
