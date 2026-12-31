@@ -67,6 +67,7 @@ test('sightseeing: toy surfaces carry unit normals and outward triangles after n
   m.local(1,2,3,[1.6,-.123,.4],()=>{
     m.box(0xff821a,0,0,0,1,.8,.6);
     m.ball(0x9054cc,0,0,0,.32,.59,.78);
+    m.rounded(0x841dbd,0,0,0,1.3,.8,.64,.17);
     m.local(-2,0,1,[.8,.6],()=>{
       m.hoop(light(0xffda71),0,0,0,1,.1);
       m.drum(0xff8751,0,1,-1,.5,.7,.3);
@@ -103,4 +104,17 @@ test('sightseeing: each of the six cars hangs upright above the platform through
     }
     assert.ok(Math.hypot(...diff(car.pose(24).pos,car.pose(0).pos))<1e-6);
   }
+});
+
+test('sightseeing: all six faces of a rounded camera body join without holes',()=>{
+  const m=model();
+  m.rounded(0x5566aa,0,0,0,2,1.32,.92,.124,3);
+  const {vertices,indices}=m.finish(),edges=new Map();
+  const key=i=>vertices.slice(i*10,i*10+6).join(',');
+  for(let i=0;i<indices.length;i++){
+    const a=key(indices[i]),b=key(indices[i%3===2?i-2:i+1]);
+    const edge=[a,b].sort().join('/');
+    edges.set(edge,1+(edges.get(edge)||0));
+  }
+  assert.ok([...edges.values()].every(n=>n===2));
 });

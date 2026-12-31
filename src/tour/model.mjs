@@ -62,6 +62,23 @@ export function model(){
       quad(k,k+1,k+2,k+3);
     }
   }
+  // Offset a smaller box by a sphere. Each face owns half of its
+  // four rounded edges, sharing positions and normals at the seams.
+  function rounded(color,x,y,z,w,h,d,r,steps=2){
+    r=Math.min(r,w/2,h/2,d/2);
+    const core=[w/2-r,h/2-r,d/2-r],row=2*steps+2;
+    const fraction=i=>i<=steps?i/steps-1:(i-steps-1)/steps;
+    for(let i=0;i<3;i++)for(const sign of [-1,1]){
+      const f=scale(axes[i],sign),u=(i+1)%3,v=(i+2)%3;
+      const a=scale(axes[u],sign),b=axes[v],center=add([x,y,z],scale(f,core[i]));
+      for(let j=0;j<row;j++)for(let k=0;k<row;k++){
+        const n=unit(add(f,add(scale(a,fraction(k)),scale(b,fraction(j)))));
+        const corner=add(center,add(scale(a,k<=steps?-core[u]:core[u]),scale(b,j<=steps?-core[v]:core[v])));
+        const last=vertex(color,add(corner,scale(n,r)),n);
+        if(j&&k)quad(last-row-1,last-row,last,last-1);
+      }
+    }
+  }
   function strip(color,steps,n,point){
     for(let i=0;i<=steps;i++){
       const start=data.length/10;
@@ -119,5 +136,5 @@ export function model(){
     const Format=data.length/10<=65536?Uint16Array:Uint32Array;
     return {vertices:new Float32Array(data),indices:new Format(indices)};
   }
-  return {local,facet,rod,drum,ball,hoop,box,strip,finish};
+  return {local,facet,rod,drum,ball,hoop,box,rounded,strip,finish};
 }
