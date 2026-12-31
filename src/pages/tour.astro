@@ -17,6 +17,10 @@ const canonical=new URL('/tour/',Astro.site);
     <meta property="og:image:alt" content="小猫列车沿着金轨环绕星空里的九座小岛。"/>
     <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
     <link rel="canonical" href={canonical}/>
+    <script is:inline>
+      document.documentElement.classList.add('starting');
+      addEventListener('load',()=>document.documentElement.classList.remove('starting'),{once:true});
+    </script>
     <title>星光环线 | 不卜</title>
   </head>
   <body>
@@ -74,5 +78,6 @@ const canonical=new URL('/tour/',Astro.site);
         </div>
       </dialog>
     </main>
+    <script>import '../tour/play';</script>
   </body>
 </html>
