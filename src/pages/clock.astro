@@ -1,0 +1,67 @@
+---
+import {ArrowLeft,BellRing,Pause,Play,RotateCcw,Sparkles} from '@lucide/astro';
+import '../tower/tower.css';
+const canonical=new URL('/clock/',Astro.site);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+    <meta name="theme-color" content="#0c1435"/>
+    <meta name="description" content="在不卜的星光钟楼，拖动指针看雪山从日出走到星夜，和守钟猫一起敲响铜铃、倒数跨年，看一场藏着猫脸的烟花。"/>
+    <meta property="og:title" content="星光钟楼 · 不卜"/>
+    <meta property="og:image" content={new URL('/orbits/clock.jpg',Astro.site)}/>
+    <meta property="og:image:alt" content="守钟猫在星光钟楼上敲响铜铃，红色小火车驶过雪山下的灯火。"/>
+    <meta property="og:url" content={canonical}/>
+    <title>星光钟楼 | 不卜</title>
+    <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
+    <link rel="canonical" href={canonical}/>
+    <noscript><style is:inline>#tower{background-image:url(/orbits/clock.jpg)}@media(orientation:portrait){#tower{background-image:url(/orbits/clock-tall.webp)}}</style></noscript>
+  </head>
+  <body>
+    <main id="tower">
+      <canvas id="snow-town" aria-hidden="true" hidden></canvas>
+      <header>
+        <a href="/" aria-label="回首页"><ArrowLeft size={21}/><span>首页</span></a>
+        <div class="tools">
+          <button id="pause" aria-label="暂停动效" aria-keyshortcuts="P" hidden>
+            <Pause size={18} fill="currentColor"/><Play size={18} fill="currentColor"/>
+          </button>
+        </div>
+      </header>
+      <div id="intro">
+        <h1><i></i>星光钟楼<i></i></h1>
+        <div id="readout" hidden>
+          <div id="caption"><b id="label"></b><span id="date"></span></div>
+          <time id="digital"></time>
+        </div>
+      </div>
+      <div id="clock-face" tabindex="0" role="slider" aria-label="拨动钟面" aria-describedby="keys"
+           aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0" hidden></div>
+      <p class="sr" id="keys">左右键调五分钟，上下键调一小时，回车敲钟，Esc 回到现在。</p>
+      <section id="actions" aria-label="钟楼控制" hidden>
+        <div id="buttons">
+          <button id="chime"><BellRing size={20}/>敲一下</button>
+          <button id="rehearse"><Sparkles size={20}/><span>跨年彩排</span></button>
+          <button id="now" hidden><RotateCcw size={19}/>回到现在</button>
+        </div>
+        <p id="hint">拖动指针看晨昏，轻点钟心敲铃</p>
+      </section>
+      <div class="sr" id="status" role="status"></div>
+      <p id="rest" hidden>钟楼现在是静态画片。<a href="/lights/">去看灯光秀</a></p>
+      <noscript>打开浏览器脚本，就能拨动钟楼的指针。<a href="/">回到游乐园</a></noscript>
+      <script is:inline>
+        addEventListener('load',()=>{
+          if(document.getElementById('snow-town').hidden){
+            document.getElementById('tower').setAttribute('data-rest','');
+            document.getElementById('rest').hidden=false;
+          }
+        },{once:true});
+      </script>
+      <script>
+        import '../tower/play';
+      </script>
+    </main>
+  </body>
+</html>
