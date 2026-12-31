@@ -200,3 +200,47 @@ test('reef: visiting fish turn smoothly and the tip of each snout reaches its st
     }
   }
 });
+
+import {lagoon} from '../src/reef/lagoon.mjs';
+test('reef: still mode composes the bite and the destination without starting the clock',()=>{
+  const l=lagoon(true,false);
+  l.size(390,844);
+  l.feed(200,444);
+  l.zone(true);
+  const photo=l.frame();
+  assert.equal(photo.deep,1);
+  assert.ok(photo.fish.filter(f=>f[9]>0).length===4);
+  l.advance(30000);
+  assert.deepEqual(l.frame(),photo);
+  l.feed(155,389);
+  assert.equal(l.frame().treats.length,1);
+  l.motion(false);
+  l.advance(50000);
+  assert.ok(l.frame().time<=.1);
+  l.zone(false);
+  l.simplify();
+  assert.equal(l.light,false);
+  for(let i=0;i<125;i++)l.advance(40);
+  assert.equal(l.frame().deep,0);
+  l.simplify();
+  assert.ok(l.light&&l.frame().fish.length<30);
+});
+
+test('reef: a dive reverses from the current depth and pan never overshoots the window',()=>{
+  const l=lagoon(false,false);
+  l.size(1366,768);
+  l.zone(true);l.look(-19,38);
+  for(let i=0;i<21;i++)l.advance(32);
+  const before=l.frame();
+  l.zone(false);
+  assert.equal(l.frame().deep,before.deep);
+  assert.ok(before.deep>.33&&before.deep<.55);
+  assert.ok(l.pan===-1&&l.lift===1);
+  l.advance(32);
+  assert.ok(l.frame().deep<before.deep);
+  const still=l.frame();
+  l.motion(true);
+  assert.deepEqual(l.frame(),still);
+  l.size(0,0);
+  assert.deepEqual(l.frame(),still);
+});
