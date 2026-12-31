@@ -5,7 +5,7 @@ export function motto(deep:boolean){
   return deep?'水母提着灯，陪我游过星海':'今天，和小鱼分享了一颗星';
 }
 
-function diver(c:Brush){
+export function diver(c:Brush){
   const brass=wash(c,-116,116,['#e17f39',paper,'#ffbe47','#ca6234','#ffe882']);
   // The little pilot's porthole, hinges and screws.
   spot(c,0,6,125,navy);
