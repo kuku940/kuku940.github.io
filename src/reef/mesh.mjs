@@ -2,16 +2,21 @@
 // illumination and the silhouette stay smooth as an animal turns.
 export function sculpture(){
   const vertices=[],indices=[];
-  function rings(part,steps,sides,point){
+  function strip(part,steps,sides,point,closed){
     const base=vertices.length/7;
     for(let i=0;i<=steps;i++)for(let j=0;j<sides;j++){
-      const angle=j*Math.PI*2/sides;
-      const [x,y,z]=point(i/steps,Math.cos(angle),Math.sin(angle));
+      const [x,y,z]=point(i/steps,j/(closed?sides:sides-1));
       vertices.push(x,y,z,part,0,0,0);
-      if(i===0)continue;
+      if(i===0||(!closed&&j===sides-1))continue;
       const a=base+(i-1)*sides+j,b=base+(i-1)*sides+(j+1)%sides;
       indices.push(a,b,a+sides,b,b+sides,a+sides);
     }
+  }
+  function rings(part,steps,sides,point){
+    strip(part,steps,sides,(t,f)=>point(t,Math.cos(f*2*Math.PI),Math.sin(f*2*Math.PI)),true);
+  }
+  function sheet(part,rows,columns,point){
+    strip(part,rows,columns+1,point,false);
   }
   function oval(part,x,y,z,a,b,c,steps=12,sides=18){
     rings(part,steps,sides,(t,u,v)=>{
@@ -44,5 +49,5 @@ export function sculpture(){
     }
     return {vertices:data,indices:new Uint16Array(indices)};
   }
-  return {rings,oval,finish};
+  return {rings,oval,sheet,finish};
 }
