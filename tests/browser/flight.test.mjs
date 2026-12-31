@@ -5520,3 +5520,86 @@ test('reef: group photographs retain the same caption and let the visitor return
   assert.equal(await p.inputValue('#note'),'');
   assert.equal(await p.getAttribute('#gather','aria-pressed'),'false');
 });
+
+test('tour: nine stations, touch orbit, intentional ride and return to a still map',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  const posters=[];
+  p.on('request',r=>{if(r.url().includes('/orbits/tour/'))posters.push(r.url())});
+  await p.goto(url);
+  await p.tap('a.sight');
+  await p.waitForSelector('[data-screen=map]');
+  assert.equal(await p.locator('#islands a').count(),9);
+  assert.equal(await p.getAttribute('#pause','aria-label'),'开启动效');
+  assert.equal(posters.length,0);
+  await p.tap('[data-stop=clock]');
+  assert.equal(await p.getAttribute('#enter','href'),'/clock/');
+  const before=await p.getAttribute('#orbit','aria-valuenow');
+  const cdp=await p.context().newCDPSession(p);
+  for(const [type,x] of [['touchStart',74],['touchMove',124],['touchMove',182],['touchEnd',182]]){
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:316}]});
+  }
+  const after=await p.getAttribute('#orbit','aria-valuenow');
+  assert.notEqual(after,before);
+  await p.tap('#enter');await p.waitForURL(url+'clock/');
+  await p.goBack();await p.waitForSelector('#orbit');
+  assert.equal(after,await p.getAttribute('#orbit','aria-valuenow'));
+  await p.tap('#back');
+  await p.tap('#board');
+  await p.waitForSelector('[data-screen=ride]');
+  assert.equal(await p.getAttribute('#pause','aria-label'),'暂停动效');
+  await p.tap('#pause');
+  await p.setViewportSize({width:844,height:390});
+  await p.tap('#enter');
+  assert.equal(await p.getAttribute('#tour','data-screen'),'stop');
+  await p.tap('#back');
+  assert.equal(await p.getAttribute('#pause','aria-label'),'开启动效');
+  await p.tap('#index');
+  await p.locator('#directory:modal').waitFor();
+  assert.equal(await p.locator('#directory .tiles a').count(),9);
+  await p.keyboard.press('Escape');
+  await p.locator('#directory').waitFor({state:'hidden'});
+  assert.equal(await p.getAttribute('#tour','data-screen'),'map');
+});
+
+test('tour: keyboard selection follows the layout and the camera remains operable on pause',async t=>{
+  const p=await open(t,{reducedMotion:'no-preference'});
+  await p.addInitScript(()=>localStorage.setItem('bubu-motion','off'));
+  await p.goto(url+'tour/');
+  assert.equal(await p.getAttribute('#pause','aria-label'),'开启动效');
+  await p.locator('[data-stop=reef]').focus();
+  await p.keyboard.press('ArrowUp');await p.keyboard.press('Enter');
+  assert.ok(p.url().endsWith('/tour/#crystal'));
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await p.getAttribute('#enter','href'),'/crystal/');
+  await p.keyboard.press('ArrowDown');
+  assert.equal(await p.getAttribute('#enter','href'),'/map/#wheel');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.stop),'wheel');
+  await p.keyboard.press('p');
+  assert.equal(await p.getAttribute('#pause','aria-label'),'暂停动效');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu-motion')),'off');
+});
+
+test('tour: local links survive no script, module failure, blocked WebGL and context loss',async t=>{
+  for(const mode of ['plain','failed','flat','lost']){
+    const p=await open(t,{javaScriptEnabled:mode!=='plain',viewport:{width:320,height:590}});
+    if(mode==='failed')await p.route(/\/_astro\/tour\..+\.js$/,r=>r.abort());
+    if(mode==='flat')await p.addInitScript(()=>{
+      const context=HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext=function(name,...args){
+        return name==='webgl2'?null:context.call(this,name,...args);
+      };
+    });
+    await p.goto(url+'tour/');
+    if(mode==='lost'){
+      await p.waitForSelector('[data-screen=map]');
+      await p.locator('#night').evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    }
+    await p.locator('#directory[open] .tiles a').first().waitFor();
+    const links=await p.locator('#directory .tiles a').evaluateAll(all=>all.map(a=>a.getAttribute('href')));
+    assert.equal(new Set(links).size,9);
+    assert.deepEqual(links,['/reef/','/album/','/map/#cinema','/lights/','/voyage/','/clock/','/lake/','/crystal/','/map/#wheel']);
+    await p.locator('.tiles a[href="/album/"]').click();
+    await p.waitForURL(url+'album/');
+  }
+});
