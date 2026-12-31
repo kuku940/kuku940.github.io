@@ -1,3 +1,4 @@
+import {waterfall} from "./river";
 import {astronaut} from "./astronaut";
 import {program,type GL} from '../tour/display';
 import {dust} from './dust';
@@ -24,6 +25,7 @@ uniform float grain;
 out vec4 color;
 
 ${eclipse}
+${waterfall}
 // The faint blue dust behind the lens is also visible in the whirlpool.
 vec3 space(vec2 p){
   vec2 q=rot(.62)*p*vec2(.215,.463);
@@ -50,6 +52,7 @@ void main(){
   vec3 scene=space(p-pull+vec2(.035,-.096)*flow);
   scene*=1.-.53*dot(uv-.5,uv-.5);
   if(timeflow.w<1.)scene=mix(horizon(scene,local,radius,pixel),scene,timeflow.w);
+  if(timeflow.z>0.)scene=cascade(scene,uv*screen,pixel);
   color=vec4(scene+(.013+.045*min(.45,scene.b))*(pixel-.5),1.);
 }`;
 
