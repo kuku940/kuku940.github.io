@@ -32,3 +32,29 @@ test('reef: distant and foreground schools exhibit opposite parallax as a swimme
     }
   }
 });
+
+import {manta} from '../src/reef/manta.mjs';
+test('reef: the ray has a welded, symmetric swimming surface and bounded index costs',()=>{
+  const {vertices,indices}=manta();
+  const total=vertices.length/7;
+  assert.ok(total<8000&&indices.length/3<16000);
+  const parts=new Set(),hull=new Set();
+  const key=(x,y,z)=>[x,y,z].map(a=>Math.round(a*1e5)).join(',');
+  for(let i=0;i<vertices.length;i+=7){
+    const [x,y,z,part,a,b,c]=vertices.subarray(i,i+7);
+    assert.ok(Math.hypot(x,y,z)<3&&Math.abs(Math.hypot(a,b,c)-1)<.00001);
+    parts.add(part);
+    if(part===0)hull.add(key(x,y,z));
+  }
+  assert.equal(parts.size,9);
+  for(let i=0;i<vertices.length&&vertices[i+3]===0;i+=7){
+    assert.ok(hull.has(key(-vertices[i],vertices[i+1],vertices[i+2])));
+  }
+  for(let k=0;k<indices.length;k+=3){
+    const part=vertices[indices[k]*7+3];
+    for(let j=k;j<k+3;j++){
+      assert.ok(indices[j]<total);
+      assert.equal(vertices[indices[j]*7+3],part);
+    }
+  }
+});
