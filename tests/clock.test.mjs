@@ -222,3 +222,26 @@ test('clock: crown, flags and swinging star fit the canvas budget at every size'
     }
   }
 });
+
+import {show,beat} from '../src/tower/chimes.mjs';
+
+test('clock: the ten numbers and the greeting are shared by the live and rehearsal dials',()=>{
+  const a=clockwork(),b=clockwork();
+  b.rehearse(newYear-86400000,0);
+  assert.equal(show(a.read(newYear-10001,0)),null);
+  assert.equal(show(a.read(newYear+16000,0)),null);
+  for(let tick=0;tick<26000;tick+=23){
+    const live=a.read(newYear-10000+tick,0),replay=b.read(newYear+tick,tick);
+    assert.deepEqual(show(live),show(replay));
+    const cue=show(live);
+    assert.equal(cue.digit,tick<10000?10-Math.floor(tick/1000):0);
+    assert.equal(cue.year,2027);
+  }
+  assert.ok(show(b.read(newYear,72000)).still);
+  a.visit(0,newYear);
+  assert.equal(show(a.read(newYear,0)),null);
+  assert.equal(beat(a.read(newYear,0)),-1);
+  a.live();
+  assert.ok(Math.abs(beat(a.read(newYear,0))-.18)<1e-6);
+  assert.equal(beat(a.read(newYear+58000,0)),-1);
+});

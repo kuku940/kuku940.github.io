@@ -3,7 +3,7 @@ import {base,pendulum} from './plinth';
 import {keeper} from './keeper';
 import {turrets} from './turret';
 import {plate} from './face';
-import {hands,type Reading} from './hands';
+import {hands} from './hands';
 import {light} from './weather.mjs';
 import {sky} from './sky';
 import {clouds} from './clouds';
@@ -11,10 +11,13 @@ import {mountains} from './ridge';
 import {village} from './village';
 import {bridge,train} from './express';
 import {foreground} from './firs';
+import {beat,show} from './chimes.mjs';
+import {marquee} from './marquee';
+import type {clockwork} from './time.mjs';
 import type {stage} from './stage.mjs';
 
 type Stage=ReturnType<typeof stage>;
-export type Moment={reading:Reading,t:number,age:number};
+export type Moment={reading:ReturnType<ReturnType<typeof clockwork>['read']>,t:number,age:number,quiet?:boolean};
 
 export function theatre(c:Brush,frame:Stage){
   const {width,height,diameter,pixelsX,pixelsY}=frame;
@@ -43,7 +46,9 @@ export function theatre(c:Brush,frame:Stage){
     foreground(snow,w,p);
   }
 
-  function paint({reading,t,age}:Moment){
+  function paint({reading,t,age,quiet=false}:Moment){
+    const event=show(reading);
+    if(age<0&&!quiet)age=beat(reading);
     backdrop(reading.hour*60+reading.minute);
     c.drawImage(landscape.canvas,0,0);
     c.save();c.scale(dx,dy);
@@ -60,7 +65,8 @@ export function theatre(c:Brush,frame:Stage){
     c.beginPath();c.rect(-400,-400,800,960);
     c.moveTo(304,9);c.arc(0,9,304,0,Math.PI*2);c.clip('evenodd');
     pendulum(c,t);c.restore();
-    hands(c,reading,age<0?0:Math.max(0,1-age));
+    if(event)marquee(c,event,quiet);
+    else hands(c,reading,age<0?0:Math.max(0,1-age));
     c.restore();
   }
   return {paint};
