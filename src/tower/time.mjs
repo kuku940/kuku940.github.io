@@ -32,6 +32,9 @@ export function clockwork(){
   return {
     read,
     live(){mode='live'},
+    hold(duration){
+      if(mode==='rehearsal'&&Number.isFinite(duration))started+=Math.max(0,duration);
+    },
     rehearse(now,tick){
       mode='rehearsal';
       target=occasion(beijing(now));

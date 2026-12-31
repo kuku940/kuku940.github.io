@@ -178,8 +178,10 @@ rehearse.addEventListener('click',play);
 pause.addEventListener('click',()=>motion(!quiet));
 function takePhoto(){
   if(covered||failed||!frame)return;
+  const shutter=performance.now();
   clock.cancel();cancel();silence();covered=true;
   const leave=()=>{
+    clock.hold(performance.now()-shutter);
     covered=false;last=0;lastBell=-Infinity;
     resize();refresh();camera.focus({preventScroll:true});
   };

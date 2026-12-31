@@ -63,5 +63,5 @@ export function controller(){
     cancel();watch.visit(to,now);
     return 'turn';
   }
-  return {read,cancel,lost,live,play,down,move,up,key};
+  return {read,cancel,lost,live,play,hold:watch.hold,down,move,up,key};
 }

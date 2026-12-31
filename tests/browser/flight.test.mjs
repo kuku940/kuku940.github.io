@@ -4969,3 +4969,58 @@ test('clock: the pocket watch sits between the cover shortcuts without loading t
   await p.waitForURL(url+'clock/');
   await p.locator('#clock-face').waitFor();
 });
+
+test('clock: opening a camera holds only the rehearsal, not the actual local time',async t=>{
+  const p=await openClock(t);
+  const press=id=>p.locator(id).dispatchEvent('click');
+  await press('#rehearse');
+  await p.clock.runFor(5390);
+  assert.equal(await p.innerText('#digital'),'23:59:55');
+  await press('#camera');
+  await p.clock.runFor(35000);
+  await press('#dismiss');
+  assert.equal(await p.innerText('#digital'),'23:59:55');
+  await p.clock.runFor(5000);
+  assert.equal(await p.innerText('#digital'),'00:00:00');
+  await press('#now');
+  await press('#camera');
+  await p.clock.runFor(21000);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.innerText('#digital'),'09:25:21');
+});
+
+test('clock: exports all three local PNG sizes, preserves the photo and discards the message after closing',async t=>{
+  const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce'});
+  const requests=[];
+  p.on('request',req=>{if(req.method()!=='GET'||req.url().includes('Hello2027'))requests.push(req.url())});
+  await p.goto(url+'clock/');
+  await p.click('#camera');
+  await p.waitForSelector('#print[href]');
+  const get=async(name,width,height)=>{
+    await p.waitForSelector('#print[href]');
+    const [file]=await Promise.all([p.waitForEvent('download'),p.click('#print')]);
+    assert.equal(file.suggestedFilename(),'星光钟楼-'+name+'.png');
+    const img=sharp(await file.path());
+    const meta=await img.metadata();
+    assert.deepEqual([meta.format,meta.width,meta.height],['png',width,height]);
+    return img;
+  };
+  const original=await get('明信片',1200,1600);
+  await p.fill('#note','Hello2027');
+  const written=await get('明信片',1200,1600);
+  const upper=img=>img.clone().extract({left:0,top:0,width:1200,height:1240}).raw().toBuffer();
+  assert.ok((await upper(original)).equals(await upper(written)));
+  assert.ok(!(await original.clone().raw().toBuffer()).equals(await written.clone().raw().toBuffer()));
+  await p.click('[data-format="1"]');
+  await get('手机',1080,1920);
+  await p.click('[data-format="2"]');
+  await get('电脑',1920,1080);
+  await p.click('[data-format="0"]');
+  assert.equal(await p.inputValue('#note'),'Hello2027');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('s');
+  await p.waitForSelector('#print[href]');
+  assert.equal(await p.inputValue('#note'),'');
+  assert.deepEqual(requests,[]);
+  assert.equal(await p.evaluate(()=>JSON.stringify(localStorage).includes('Hello2027')),false);
+});
