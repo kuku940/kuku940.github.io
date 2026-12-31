@@ -2,6 +2,7 @@
 // filenames are always derived from this table, never from visitor text.
 export const places={
   clock:{title:'星光钟楼',href:'/clock/'},
+  reef:{title:'星海水族馆',href:'/reef/'},
   lake:{title:'星湖观景台',href:'/lake/'},
   crystal:{title:'云鲸水晶球',href:'/crystal/'},
   voyage:{title:'云鲸夜航',href:'/voyage/'},

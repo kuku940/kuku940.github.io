@@ -13,13 +13,22 @@ const hints={lake:'在湖边画星座',crystal:'摇一场雪',voyage:'印一张�
         <p id="tip">选个地方拍照，<br/>再点「收进相册」。</p>
       </div>
     </div>
-    <a href="/clock/#card" class="print feature">
-      <div class="window">
-        <img src="/orbits/prints/clock.webp" alt="" width="480" height="275"/>
-        <span><Camera size={18}/>做一张明信片</span>
-      </div>
-      <strong>星光钟楼 <ArrowUpRight size={19}/></strong>
-    </a>
+    <div class="tiles picks">
+      <a href="/clock/#card" class="print feature">
+        <div class="window">
+          <img src="/orbits/prints/clock.webp" alt="" width="480" height="275"/>
+          <span><Camera size={18}/>做明信片</span>
+        </div>
+        <strong>星光钟楼 <ArrowUpRight size={19}/></strong>
+      </a>
+      <a class="print" href="/reef/" data-spot="reef">
+        <div class="window">
+          <img src="/orbits/prints/reef.webp" alt="" width="480" height="276"/>
+          <span><Camera size={18}/>印纪念票</span>
+        </div>
+        <strong>星海水族馆 <ArrowUpRight size={17}/></strong>
+      </a>
+    </div>
   </div>
   <div class="leaf back">
     <h2 class="divider">取景地</h2>

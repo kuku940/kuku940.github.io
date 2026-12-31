@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import {places} from '../../../album/manifest.mjs';
 
 // Small previews of the park's own scenery for the photo guide.
-// Pre-render once so even a first visit doesn't need five full posters.
+// Pre-render once so even a first visit doesn't need full-sized posters.
 export function getStaticPaths(){
   return Object.keys(places).map(spot=>({
     params:{spot},props:{file:spot+(spot==='lights'?'.webp':'.jpg')}

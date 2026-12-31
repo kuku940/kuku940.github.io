@@ -78,11 +78,13 @@ h2{font-size:clamp(18px,2vw,26px);font-weight:900;letter-spacing:.035em}
 .print:nth-child(2){--tape:#ffad96cb;--angle:3.7deg}
 .print:nth-child(3){--tape:#ffcc6edb;--angle:2deg}
 .print:nth-child(4){--tape:#b6a4fcd4;--angle:-3.8deg}
-.feature{--tape:#ffbb52d2;margin:0 2%;width:96%;padding:2.5% 2.5% 0;--angle:-2.7deg}
-.feature .window{aspect-ratio:1.73}
-.feature:before{width:26%;left:37%;height:8%;top:-4%;transform:rotate(5deg)}
-.feature strong{min-height:clamp(40px,4.5vw,54px);font-size:clamp(16px,1.5vw,20px)}
-.window span{position:absolute;right:4%;bottom:7%;min-height:42px;gap:6px;background:var(--gold);font-size:15px;font-weight:800;border:2px solid var(--ink);box-shadow:0 3px var(--ink),inset 0 -3px #eba646;border-radius:30px;padding:2px 15px}
+.picks{margin:5% 0 3%}
+.picks .window{aspect-ratio:.93}
+.picks .print:first-child{--tape:#ffc461d9;--angle:-4deg}
+.picks .print:last-child{--tape:#74d8e9cc;--angle:4deg}
+.picks .print:last-child img{object-position:40% center}
+.picks .print:last-child span{background:#a7fff0;box-shadow:0 3px var(--ink),inset 0 -3px #6cd3d1}
+.window span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:7%;min-height:36px;gap:6px;background:var(--gold);font-size:15px;font-weight:800;border:2px solid var(--ink);box-shadow:0 3px var(--ink),inset 0 -3px #eba646;border-radius:30px;padding:2px 15px}
 footer{gap:7px;color:#fff4d5;margin:28px auto 0;font-size:14px;text-shadow:0 2px 5px #101735}
 footer span{text-wrap:balance}
 footer svg{flex:none}
@@ -110,8 +112,7 @@ footer svg{flex:none}
   .tiles{gap:20px 16px}
   .tiles .window{aspect-ratio:1.34}
   .print strong{min-height:34px}
-  .feature strong{min-height:38px}
-  .feature .window{aspect-ratio:2.04}
+  .picks .window{aspect-ratio:1.12}
   .window span{font-size:14px;min-height:38px;padding-inline:11px}
   footer{font-size:13px;max-width:95%;margin-top:23px}
 }
@@ -126,7 +127,15 @@ footer svg{flex:none}
   .invite p{font-size:13px;margin-top:4px}
   .leaf{padding-inline:5%}
   .tiles{gap:20px 12px}
-  .print:not(.feature) strong{font-size:13px;letter-spacing:0}
+  .print strong{font-size:13px;letter-spacing:0}
   .window span{padding:2px 9px;font-size:13px}
-  .print:not(.feature) strong svg{display:none}
+  .print strong svg{display:none}
+}
+@media(max-width:405px),(min-width:781px) and (max-width:890px){
+  .window span{padding:1px 9px;font-size:13px;min-height:30px}
+  .window span svg{display:none}
+}
+@media(max-width:320px){
+  .picks .window{aspect-ratio:.95}
+  .window span{font-size:12px;padding-inline:5px}
 }

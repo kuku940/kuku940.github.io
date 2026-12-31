@@ -5077,11 +5077,11 @@ test('clock: a postcard link loads a still cat, respects the message and returns
   assert.equal(p.url(),url+'clock/');
 });
 
-test('album: no script keeps all five photo stops, a blocked shelf still permits a download',async t=>{
+test('album: no script keeps all six photo stops, a blocked shelf still permits a download',async t=>{
   const still=await open(t,{javaScriptEnabled:false,viewport:{width:280,height:580}});
   await still.goto(url+'album/');
   const routes=await still.locator('#guide .print').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
-  assert.deepEqual(routes,['/clock/#card','/lake/','/crystal/','/voyage/','/lights/']);
+  assert.deepEqual(routes,['/clock/#card','/reef/','/lake/','/crystal/','/voyage/','/lights/']);
   assert.equal(await still.evaluate(()=>document.documentElement.scrollWidth),280);
   const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce'});
   await p.addInitScript(()=>Object.defineProperty(window,'indexedDB',{get(){throw Error('off')}}));
