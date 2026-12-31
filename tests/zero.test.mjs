@@ -79,3 +79,27 @@ test('zero: sparse, repeated and dense straight segments give one mark',()=>{
   }
   assert.equal(isMark(Array(49).fill([0,0])),false);
 });
+
+import {format,frame,pod,whaleAt,pen} from '../src/zero/frame.mjs';
+test('zero: a single grain of light connects the three acts on phones and desktop',()=>{
+  for(const [w,h] of [[280,560],[390,844],[820,1180],[768,768],[1440,800],[844,360]]){
+    const box=format(w,h);
+    assert.deepEqual(pen(box,...box.seed),[0,0]);
+    assert.deepEqual(frame(box,1).star,box.seed);
+    for(let j=0;j<=200;j++){
+      const u=j/200;
+      const {star,hand}=frame(box,u);
+      for(const [x,y] of [star,hand])assert.ok(x>0&&x<w&&y>0&&y<h);
+    }
+    const herd=pod(box,migration);
+    assert.equal(herd.length,6);
+    for(const {x,y} of herd)assert.ok(whaleAt(box,migration,x,y)>=0);
+    assert.equal(whaleAt(box,0,box.x,box.y),-1);
+    for(let i=0;i<31;i++){
+      const u=.42+i*.01,original=pod(box,u);
+      for(const {id,x,y} of original)assert.equal(whaleAt(box,u,x,y),id);
+      pod(box,u+.12);
+      assert.deepEqual(pod(box,u),original);
+    }
+  }
+});
