@@ -33,7 +33,7 @@ function moon(c:Brush){
   glow(c,0,0,186,'#fcffbb60');
   glow(c,0,0,96,'#ffbe627d');
   ring(c,71,'#fdf39668',1.3);ring(c,75,'#fefaa221',1.5);
-  spot(c,0,0,52,'#2745787a');
+  spot(c,0,0,52,'#aac5ff37');
   const path='M25-45C-23-75-80-5-35 38C-4 67 43 49 51 14C29 31-4 26-11 0Q-17-30 25-45Z';
   ink(c,path,wash(c,-50,48,['#fffceb','#fff5bd','#ffd372']));
   stroke(c,'M-20-45Q-48-32-47-5M-41 20Q-28 44-7 45','#fffde4',3);
