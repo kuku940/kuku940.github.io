@@ -35,7 +35,7 @@ export function viewer(step:(by:number)=>void){
   const error=dialog.querySelector<HTMLElement>('#error')!;
   const control=(key:string)=>dialog.querySelector<HTMLButtonElement>('#'+key)!;
   const scale=control('scale');
-  let url='',alt='';
+  let url='',alt='',key='';
   function zoom(on:boolean){
     pan.toggleAttribute('data-zoom',on);
     scale.setAttribute('aria-pressed',String(on));
@@ -73,15 +73,19 @@ export function viewer(step:(by:number)=>void){
     }
   };
   return {
-    select(caption:string,description:string,single:boolean){
-      url='';alt=description;
-      zoom(false);sync();
-      error.textContent='正在展开照片…';
+    select(caption:string,description:string,single:boolean,token:string){
+      alt=description;
+      if(key!==token||!url){
+        key=token;url='';
+        zoom(false);sync();
+        error.textContent='正在展开照片…';
+        inspect.disabled=scale.disabled=true;
+      }else photo.alt=alt;
       details.textContent=caption;
-      inspect.disabled=scale.disabled=true;
       control('before').disabled=control('after').disabled=single;
     },
     ready(file:string){
+      if(url&&file===url)return;
       url=file;
       error.textContent=file?'':'未能读取这张照片。';
       inspect.disabled=scale.disabled=!file;

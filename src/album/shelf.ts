@@ -1,3 +1,4 @@
+import {changed} from './events';
 import {places,valid} from './manifest.mjs';
 
 export type Place=keyof typeof places;
@@ -85,7 +86,7 @@ export async function collect({place,width,height,original,thumbnail}:Print){
   if(!valid({id:1,place,added,size,width,height,star:false})||original.type!=='image/png'
     ||!thumbnail.size||!/^image\/(webp|jpeg|png)$/.test(thumbnail.type))throw Error('Invalid photo');
   const token=await fingerprint(original);
-  return transaction<{row:Photo;fresh:boolean}>(stores,'readwrite',(tx,done)=>{
+  const result=await transaction<{row:Photo;fresh:boolean}>(stores,'readwrite',(tx,done)=>{
     const catalog=tx.objectStore(entries);
     const existing=catalog.index('token').get(token);
     existing.onsuccess=()=>{
@@ -101,10 +102,12 @@ export async function collect({place,width,height,original,thumbnail}:Print){
       };
     };
   });
+  if(result.fresh)changed();
+  return result;
 }
 
 export async function update(row:Photo,action:'remove'|'star'|'unstar'){
-  return transaction<boolean>(action==='remove'?stores:[entries],'readwrite',(tx,done)=>{
+  const result=await transaction<boolean>(action==='remove'?stores:[entries],'readwrite',(tx,done)=>{
     const catalog=tx.objectStore(entries),req=catalog.get(row.id);
     req.onsuccess=()=>{
       if(!req.result||req.result.token!==row.token){done(false);return}
@@ -114,4 +117,6 @@ export async function update(row:Photo,action:'remove'|'star'|'unstar'){
       done(true);
     };
   });
+  if(result)changed();
+  return result;
 }
