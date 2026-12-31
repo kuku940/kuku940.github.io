@@ -1,4 +1,5 @@
 import {program,type GL} from '../tour/display';
+import {dust} from './dust';
 import {eclipse} from './eclipse';
 import {pigment,ink} from './pigment';
 import type {Sky} from './steer';
@@ -54,6 +55,7 @@ void main(){
 export function field(gl:GL){
   const shader=program(gl,vertex,fragment);
   const plate=pigment(gl);
+  const motes=dust(gl);
   const {at}=shader;
   const screen=at('screen'),lens=at('lens'),roll=at('roll'),timeflow=at('timeflow'),grain=at('grain');
   function paint(box:Sky,f:Moment){
@@ -68,7 +70,8 @@ export function field(gl:GL){
     gl.uniform4f(timeflow,f.u,f.turn,f.river,f.vanish);
     gl.uniform1f(grain,Math.min(gl.drawingBufferWidth,gl.drawingBufferHeight));
     gl.drawArrays(gl.TRIANGLES,0,3);
+    motes.paint(box,f);
   }
-  function dispose(){shader.dispose();gl.deleteTexture(plate)}
+  function dispose(){motes.dispose();shader.dispose();gl.deleteTexture(plate)}
   return {paint,dispose};
 }
