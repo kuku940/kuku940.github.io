@@ -76,3 +76,23 @@ test('reef: the ray looks along its route and stays within view while the eye sh
     }
   }
 });
+
+import {minnow} from '../src/reef/fish.mjs';
+test('reef: school geometry fits one instanced draw with mirrored fins, eyes and a forked tail',()=>{
+  const {vertices:v,indices:i}=minnow();
+  assert.ok(v.length/7<850&&i.length/3<1600);
+  assert.ok(Math.max(...i)<v.length/7&&v.every(Number.isFinite));
+  const parts=new Map();
+  for(let k=0;k<v.length;k+=7){
+    const a=parts.get(v[k+3])||[];
+    a.push([v[k],v[k+1],v[k+2]]);
+    parts.set(v[k+3],a);
+  }
+  assert.equal(parts.size,8);
+  for(const id of [4,5,6,7]){
+    const points=parts.get(id);
+    assert.ok(Math.abs(points.reduce((s,p)=>s+p[0],0))<.00001);
+  }
+  const tails=parts.get(1).filter(p=>p[2]<-.824);
+  assert.ok(tails.some(p=>p[1]>.1)&&tails.some(p=>p[1]<-.1));
+});
