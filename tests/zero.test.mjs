@@ -138,3 +138,21 @@ test('zero: articulated suit meshes are finite and indexable on small mobile buf
     assert.ok(indices instanceof Uint16Array,id);
   }
 });
+
+import {leviathan,spine} from '../src/zero/leviathan.mjs';
+test('zero: whale flukes lead a travelling wave while the eyes stay steady',()=>{
+  for(const detail of [true,false]){
+    const {vertices,indices}=leviathan(detail);
+    assert.ok(vertices.every(Number.isFinite));
+    assert.ok(indices.every(i=>i<vertices.length/7));
+    assert.deepEqual(new Set(Array.from(vertices).filter((_,i)=>i%7===3)),new Set([0,1,2,3,4,5]));
+    for(let i=0;i<vertices.length;i+=7){
+      approx(Math.hypot(...vertices.slice(i+4,i+7)),1);
+    }
+  }
+  for(let i=0;i<64;i++){
+    const t=i*TAU/64;
+    approx(spine(.29,t)[0],0);
+    assert.ok(Math.abs(spine(-.391,t)[0])<=.086);
+  }
+});
