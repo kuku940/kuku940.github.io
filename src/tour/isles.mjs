@@ -30,5 +30,5 @@ export function miniature(ground){
     build(part);
     pieces.push({mesh:part.finish(),pose,glass});
   }
-  return {m,move,finish:()=>({ground,body:m.finish(),pieces})};
+  return {m,move,finish:(dust=undefined)=>({ground,body:m.finish(),pieces,dust})};
 }

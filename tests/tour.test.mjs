@@ -118,3 +118,19 @@ test('sightseeing: all six faces of a rounded camera body join without holes',()
   }
   assert.ok([...edges.values()].every(n=>n===2));
 });
+
+import {snow} from '../src/tour/globe.mjs';
+test('sightseeing: no snow appears outside the glass or below the collar',()=>{
+  for(const density of [36,120]){
+    for(let t=0;t<=150;t++){
+      let count=0;
+      snow(t/5,(x,y,z,size,tint,opacity)=>{
+        assert.ok(Math.hypot(x,y-1.212,z)+size*.5<1.033);
+        assert.ok(y-size/2>.49);
+        assert.ok(opacity>=0&&opacity<=1);
+        count++;
+      },density);
+      assert.equal(count,density<74?42:148);
+    }
+  }
+});

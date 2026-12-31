@@ -15,6 +15,21 @@ function rotor(m){
   m.ball(navy,0,0,.081,.052,.052,.034);
 }
 
+// Keep each flake on a vertical chord within the glass. Dissolve at
+// both tips so wrapping never causes a flash through the windmill.
+export function snow(t,emit,density){
+  const count=density<74?42:148;
+  for(let i=0;i<count;i++){
+    const r=.896*Math.sqrt((i*.61803398875)%1);
+    const a=i*2.546+.131*Math.sin(t*.763+i);
+    const span=Math.sqrt(.95**2-r*r);
+    const floor=Math.min(.644,span);
+    const u=(i*.33517+t*(.114+(i%9)*.009))%1;
+    const light=.85*Math.min(1,u*8,(1-u)*8);
+    emit(r*Math.cos(a),1.212+span-u*(span+floor),r*Math.sin(a),.052+.024*(i%4),0xf0ffff,light);
+  }
+}
+
 export function globe(){
   const {m,move,finish}=miniature(0x7465af);
   const {drum,ball,hoop,box,local}=m;
@@ -44,5 +59,5 @@ export function globe(){
   });
   move(rotor,t=>({pos:[x,1.371,.301],angles:[0,0,.731+t*.79]}));
   move(p=>p.ball(ice,0,0,0,1.033,1.033,1.033,64),()=>({pos:[0,1.212,0]}),true);
-  return finish();
+  return finish(snow);
 }
