@@ -1,3 +1,4 @@
+import {patrol} from './current.mjs';
 import {minnow} from './fish.mjs';
 import {solid} from './solid';
 import type {GL,Layer} from './gl';
@@ -107,7 +108,7 @@ export function schoolLayer(gl:GL):Layer{
   gl.bindVertexArray(null);
   return {
     draw(scene){
-      const fish=scene.fish||[];
+      const fish=scene.fish??patrol(scene.view,scene.time,scene.light);
       if(!fish.length)return;
       const count=Math.min(fish.length,64);
       for(let i=0;i<count;i++)data.set(fish[i],i*12);

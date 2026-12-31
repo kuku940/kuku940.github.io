@@ -96,3 +96,27 @@ test('reef: school geometry fits one instanced draw with mirrored fins, eyes and
   const tails=parts.get(1).filter(p=>p[2]<-.824);
   assert.ok(tails.some(p=>p[1]>.1)&&tails.some(p=>p[1]<-.1));
 });
+
+import {patrol} from '../src/reef/current.mjs';
+test('reef: small fish split to pass the snout without hiding the ray in the main view',()=>{
+  for(const [w,h] of [[390,844],[768,1024],[1366,768]]){
+    const view=windowAt(w,h);
+    const light=patrol(view,0,true);
+    assert.ok(light.length<30&&light.length>12);
+    for(let t=0;t<85;t+=.4){
+      const a=glide(view,t),r=.9*a.size;
+      const face={x:a.x+Math.sin(a.yaw)*r*Math.cos(a.pitch),y:a.y+r*Math.sin(a.pitch),
+        z:a.z+Math.cos(a.yaw)*r*Math.cos(a.pitch)};
+      const p=onGlass(view,face);
+      const fish=patrol(view,t);
+      assert.equal(fish.length,43);
+      for(const row of fish){
+        assert.ok(row.length===12&&row.every(Number.isFinite));
+        const [x,y,z,s]=row;
+        if(z<=face.z)continue;
+        const q=onGlass(view,{x,y,z});
+        assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>.43*r*p.scale+.48*q.scale*s);
+      }
+    }
+  }
+});

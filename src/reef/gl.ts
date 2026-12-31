@@ -2,7 +2,7 @@ import {distance,windowAt} from './view.mjs';
 export type View=NonNullable<ReturnType<typeof windowAt>>;
 export type GL=WebGL2RenderingContext;
 export type Pose={x:number;y:number;z:number;yaw:number;pitch:number;roll:number;size:number};
-export type Scene={view:View;time:number;deep:number;ray?:Pose;fish?:number[][]};
+export type Scene={view:View;time:number;deep:number;ray?:Pose;light?:boolean;fish?:number[][]};
 export type Layer={draw:(scene:Scene)=>void;dispose:()=>void};
 
 export const common=`
