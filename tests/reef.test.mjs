@@ -347,3 +347,22 @@ test('reef: the newest fish swims up to a star even with reduced motion',()=>{
     assert.ok(l.frame().fish.every(r=>!r[10]&&!r[9]));
   }
 });
+
+test('reef: first release leaves the ray’s smile in frame and keeps the close-up steady when panning',()=>{
+  for(const [w,h] of [[280,568],[390,844],[700,700],[1366,768],[920,280]]){
+    const neutral=windowAt(w,h),wave={index:0,start:0};
+    const ray=glide(neutral,0);
+    const face=onGlass(neutral,{x:ray.x+.89*ray.size*Math.cos(ray.pitch)*Math.sin(ray.yaw),
+      y:ray.y+.89*ray.size*Math.sin(ray.pitch),z:ray.z+.89*ray.size*Math.cos(ray.pitch)*Math.cos(ray.yaw)});
+    const coords=(v)=>{
+      const [x,y,z,k]=friends(v,0,1,wave)[0],p=onGlass(v,{x,y,z});
+      return {...p,len:p.scale*k};
+    };
+    const p=coords(neutral);
+    assert.ok(Math.hypot((p.x-face.x)/(.73*p.len),(p.y-face.y)/(.39*p.len))>1);
+    for(const pan of [-1,1]){
+      const q=coords(windowAt(w,h,pan,-pan));
+      assert.ok(Math.hypot(q.x-p.x,q.y-p.y)<.001);
+    }
+  }
+});
