@@ -1,3 +1,4 @@
+import {petals,type Galaxy,projection,pathTexture} from './blossom';
 import {procession} from "./pod";
 import {galaxy} from "./galaxy";
 import {waterfall} from "./river";
@@ -26,6 +27,7 @@ uniform vec4 timeflow;
 uniform float grain;
 out vec4 color;
 
+${petals}
 ${eclipse}
 ${waterfall}
 // The faint blue dust behind the lens is also visible in the whirlpool.
@@ -55,6 +57,10 @@ void main(){
   scene*=1.-.53*dot(uv-.5,uv-.5);
   if(timeflow.w<1.)scene=mix(horizon(scene,local,radius,pixel),scene,timeflow.w);
   if(timeflow.z>0.)scene=cascade(scene,uv*screen,pixel);
+  if(bloom>0.){
+    vec3 light=flower(uv*screen-chart.xy,fract(pixel+ore(gl_FragCoord.xy/512.).a));
+    scene+=light/(1.+.639*light);
+  }
   color=vec4(scene+(.013+.045*min(.45,scene.b))*(pixel-.5),1.);
 }`;
 
@@ -67,12 +73,20 @@ export function field(gl:GL){
   const whales=procession(gl);
   const {at}=shader;
   const screen=at('screen'),lens=at('lens'),roll=at('roll'),timeflow=at('timeflow'),grain=at('grain');
-  function paint(box:Sky,f:Moment){
+  const flower=pathTexture(gl),chart=at('chart'),bloom=at('bloom');
+  shader.use();gl.uniform1i(at('stroke'),1);
+  function paint(box:Sky,f:Moment,drawing?:Galaxy,amount=0){
     const {ring:r}=f,{unit,w,h}=box;
     gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
     gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,plate);
     shader.use();
+    if(drawing&&amount>0){
+      const {x,y,rx,ry}=projection(box);
+      gl.uniform4f(chart,x/unit,y/unit,rx/unit,ry/unit);
+      flower.write(drawing);
+    }
+    gl.uniform1f(bloom,drawing?amount:0);
     gl.uniform2f(screen,w/unit,h/unit);
     gl.uniform4f(lens,r.x/unit,r.y/unit,r.width/unit,r.height/unit);
     gl.uniform1f(roll,r.roll);
@@ -84,6 +98,6 @@ export function field(gl:GL){
     whales.paint(box,f);
     cat.paint(box,f);
   }
-  function dispose(){whales.dispose();cat.dispose();gyres.dispose();motes.dispose();shader.dispose();gl.deleteTexture(plate)}
+  function dispose(){flower.dispose();whales.dispose();cat.dispose();gyres.dispose();motes.dispose();shader.dispose();gl.deleteTexture(plate)}
   return {paint,pick:whales.pick,dispose};
 }
