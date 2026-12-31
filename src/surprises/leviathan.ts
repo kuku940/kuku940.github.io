@@ -22,7 +22,7 @@ const stars=Array.from({length:380},(_,i)=>({
 export function leviathan(c:Brush,t:number,detail:boolean){
   const wave=t*2.55, bend=Math.sin(wave-.5)*34,tail=Math.sin(wave-1.55)*62-25;
   const teal='#80fcff',ice='#ecfffb',gold='#ffe498';
-  function path(d:string,fill:string|CanvasGradient='',edge='',weight=2){
+  function path(d:string,fill:string|CanvasGradient='',edge:string|CanvasGradient='',weight=2){
     const p=new Path2D(d);
     if(fill){c.fillStyle=fill;c.fill(p)}
     if(edge){c.strokeStyle=edge;c.lineWidth=weight;c.stroke(p)}
