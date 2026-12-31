@@ -3334,8 +3334,10 @@ test('park shortcuts: the drawing desk, sky album and suitcase can be found with
   await p.goto(url+'log/');
   await p.waitForSelector('.log a[href="/lake/#draw"]');
   await p.waitForSelector('.log a[href="/album/"]');
+  await p.waitForSelector('.log a[href="/reef/"]');
   await p.click('#open');
-  for(const [key,href] of [['钟楼','/clock/'],['跨年','/clock/#midnight'],['倒计时','/clock/#midnight'],['新年贺卡','/clock/#card'],['游园相册','/album/'],['我的照片','/album/'],['星标照片','/album/'],['photo album','/album/'],['灯光秀','/lights/'],['无人机','/lights/'],['星座加演','/lights/'],['加演','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
+  for(const [key,href] of [['水族馆','/reef/'],['喂鱼','/reef/'],['海底纪念票','/reef/'],['水母','/reef/#deep'],['深海','/reef/#deep'],['aquarium','/reef/'],
+    ['钟楼','/clock/'],['跨年','/clock/#midnight'],['倒计时','/clock/#midnight'],['新年贺卡','/clock/#card'],['游园相册','/album/'],['我的照片','/album/'],['星标照片','/album/'],['photo album','/album/'],['灯光秀','/lights/'],['无人机','/lights/'],['星座加演','/lights/'],['加演','/lights/'],['夜游','/games/#wheel'],['Ferris Wheel','/games/#wheel'],['星湖来信','/lake/#letter'],
     ['云鲸座','/lake/#letter'],['行李箱','/favorites/'],['星球特写','/#guidebook'],['邮票','/#haven'],
     ['星湖观景台','/lake/'],['星图册','/lake/#draw'],['画星座','/lake/#draw'],['星座','/lake/#draw']]){
     await p.fill('[data-index] input',key);
@@ -3777,7 +3779,7 @@ test('the illustrated passes open the whale letter, light show, screening room a
   await p.goto(url);
   await passes.last().click();
   await p.waitForURL(url+'album/');
-  assert.equal(await p.locator('#guide .print').count(),5);
+  assert.equal(await p.locator('#guide .print').count(),6);
 });
 
 test('a chosen star drawing lights up the home sky and print, removal in another tab restores both',async t=>{
