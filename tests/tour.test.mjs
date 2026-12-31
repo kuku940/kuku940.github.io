@@ -87,3 +87,20 @@ test('sightseeing: toy surfaces carry unit normals and outward triangles after n
   const [x,y,z]=rotation(.82,-.91,.392);
   assert.ok(dot(z,cross(x,y))>.999999);
 });
+
+import {wheel} from '../src/tour/wheel.mjs';
+test('sightseeing: each of the six cars hangs upright above the platform throughout the turn',()=>{
+  const [rim,...cars]=wheel().pieces;
+  assert.equal(cars.length,6);
+  const center=rim.pose(0).pos;
+  for(const car of cars){
+    const bottom=Math.min(...car.mesh.vertices.filter((_,i)=>i%10===1));
+    for(let n=0;n<=240;n++){
+      const {pos,angles}=car.pose(n/10);
+      assert.equal(angles,undefined);
+      assert.ok(Math.abs(Math.hypot(...diff(pos,center))-.966)<1e-6);
+      assert.ok(pos[1]+bottom>.08);
+    }
+    assert.ok(Math.hypot(...diff(car.pose(24).pos,car.pose(0).pos))<1e-6);
+  }
+});
