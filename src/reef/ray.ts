@@ -1,3 +1,4 @@
+import {glide} from './current.mjs';
 import {manta} from './manta.mjs';
 import {solid} from './solid';
 import type {GL,Layer} from './gl';
@@ -134,7 +135,7 @@ export function rayLayer(gl:GL):Layer{
     draw(scene){
       mesh.begin(scene);
       const {time:t,view}=scene;
-      const a=scene.ray??{x:0,y:0,z:0,yaw:.51,pitch:-.28,roll:.1*Math.sin(2*t),size:Math.min(1.55,.5*view.hx)};
+      const a=scene.ray??glide(view,t);
       gl.uniform4f(center,a.x,a.y,a.z,a.size);
       gl.uniform3f(bearing,a.yaw,a.pitch,a.roll);
       mesh.render();

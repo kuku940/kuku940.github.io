@@ -58,3 +58,21 @@ test('reef: the ray has a welded, symmetric swimming surface and bounded index c
     }
   }
 });
+
+import {glide} from '../src/reef/current.mjs';
+test('reef: the ray looks along its route and stays within view while the eye shifts',()=>{
+  for(const [w,h] of [[280,652],[390,844],[768,1024],[844,390],[1366,768],[3440,1440]]){
+    for(const pan of [-1,0,1]){
+      const view=windowAt(w,h,pan,pan);
+      for(let t=0;t<22;t+=.1){
+        const p=glide(view,t),q=glide(view,t+.0001);
+        const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;
+        const along=Math.sin(p.yaw)*dx+Math.cos(p.yaw)*dz;
+        const fit=(along*Math.cos(p.pitch)+Math.sin(p.pitch)*dy)/Math.hypot(dx,dy,dz);
+        assert.ok(fit>.99999);
+        const a=onGlass(view,p);
+        assert.ok(a.x>w*.13&&a.x<w*.87&&a.y>h*.19&&a.y<h*.71);
+      }
+    }
+  }
+});
