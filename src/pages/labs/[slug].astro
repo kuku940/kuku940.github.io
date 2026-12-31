@@ -1,7 +1,7 @@
 ---
 import Layout from '../../Layout.astro';
 import {labs} from '../../components/labs/topics';
-import {ArrowLeft,ArrowRight,BookOpen} from '@lucide/astro';
+import {ArrowLeft,ArrowRight} from '@lucide/astro';
 import Experiment from '../../components/labs/Experiment.astro';
 import PoolTimeline from '../../components/labs/PoolTimeline.astro';
 import RedisLab from '../../components/labs/RedisLab.astro';
@@ -12,11 +12,11 @@ export function getStaticPaths(){
 }
 const {lab,next}=Astro.props;
 ---
-<Layout title={lab.title+' · 架构实验室'} active="labs/" description={lab.first} cover={lab.post.cover}>
+<Layout title={lab.title+' · 架构实验室'} active="labs/" description={lab.first} cover={lab.cover}>
   <article class="wrap bench" data-pagefind-body>
     <a href="/labs/" class="back"><ArrowLeft size={16}/>架构实验室</a>
     <header><small>LAB {lab.number}</small><h1 data-pagefind-meta="title">{lab.title}实验</h1></header>
-    <noscript>请启用 JavaScript 操作实验，或阅读下方原文。</noscript>
+    <noscript>请启用 JavaScript 操作实验。</noscript>
     <div class="content">
       <p>{lab.first}</p>
       {lab.primary==='redis-lab'?<RedisLab/>:<Experiment model={lab.primary}/>}
@@ -28,7 +28,6 @@ const {lab,next}=Astro.props;
       <Experiment model={lab.secondary}/>
     </div>
     <div class="links" data-pagefind-ignore>
-      <a href={lab.post.href}><BookOpen size={17}/>{lab.post.title}</a>
       <a href={next.href}>下一组 · {next.title}<ArrowRight size={17}/></a>
     </div>
   </article>
@@ -40,5 +39,5 @@ const {lab,next}=Astro.props;
   small{font:700 14px monospace;white-space:nowrap;padding:6px 10px;background:var(--mint);color:var(--navy);border-radius:20px}
   h1{font-size:clamp(23px,4vw,36px)}
   p{color:var(--body);margin-top:22px}
-  .links{justify-content:space-between;border-top:2px dashed var(--line);padding-top:24px;margin-top:32px}
+  .links{justify-content:flex-end;border-top:2px dashed var(--line);padding-top:24px;margin-top:32px}
 </style>

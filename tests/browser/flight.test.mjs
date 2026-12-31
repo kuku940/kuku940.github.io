@@ -33,7 +33,7 @@ test('不卜 branding and lab settings survive reload and a shared link',async t
   await p.goto(url);
   assert.equal(await p.locator('.brand b').innerText(),'不卜');
   assert.equal(await p.locator('h1').first().innerText(),'不卜');
-  await p.goto(url+'2026/12/16/thread-pool/');
+  await p.goto(url+'labs/thread-pool/');
   const lab=p.locator('[data-model=pool]');
   await lab.locator('[name=queue]').fill('8');
   await lab.locator('[data-action=delivery]').click();
@@ -52,7 +52,7 @@ test('不卜 branding and lab settings survive reload and a shared link',async t
   await other.reload();
   await other.locator('[data-model=pool] .share-lab').waitFor();
   assert.equal(await other.locator('[name=queue]').first().inputValue(),'4');
-  await p.goto(url+'2026/12/16/redis-avalanche/#lab=redis-lab&qps=20000&hit=80&limited=1');
+  await p.goto(url+'labs/redis-avalanche/#lab=redis-lab&qps=20000&hit=80&limited=1');
   await p.locator('redis-lab .share-lab').waitFor();
   assert.equal(await p.locator('redis-lab [data-v=rejected]').innerText(),'2,400');
   assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
@@ -77,9 +77,9 @@ test('deleting consecutive drafts never resurrects a removed document',async t=>
 
 test('article navigation goes through the game room, with independent releases and a non-indexable 404',async t=>{
   const p=await open(t,{viewport:{width:360,height:800}});
-  await p.goto(url+'2026/12/16/redis-avalanche/');
-  assert.equal(await p.locator('a[rel=prev]').getAttribute('href'),'/games/neon-overpass/');
-  await p.locator('a[rel=prev]').click();
+  await p.goto(url+'2026/12/12/relaunch/');
+  assert.equal(await p.locator('a[rel=next]').getAttribute('href'),'/games/neon-overpass/');
+  await p.locator('a[rel=next]').click();
   await p.locator('.game details summary').click();
   const dates=await p.locator('.game details time').evaluateAll(els=>els.map(el=>el.dateTime));
   assert.deepEqual(dates.slice(-3),['2026-12-16','2026-12-15','2026-12-14']);
@@ -205,7 +205,7 @@ test('atlas: no JavaScript retains the chronological archive and taxonomy links'
   }
 });
 
-test('architecture articles and labs stay accessible by link only',async t=>{
+test('deleted architecture articles return 404 and standalone labs stay unlisted',async t=>{
   const p=await open(t);
   const article='/2026/12/16/thread-pool/';
   await p.goto(url);
@@ -223,17 +223,23 @@ test('architecture articles and labs stay accessible by link only',async t=>{
     assert.ok(content.includes('/2026/12/12/relaunch/'),file);
     assert.doesNotMatch(content,/\/(labs|2026\/12\/16)\//,file);
   }
-  for(const path of [article,'/labs/','/labs/thread-pool/']){
+  const removed=['redis-avalanche','jvm-gc','thread-pool','saga','retry-storm',
+    'attention','rag','react-agent','agent-team','context-budget'];
+  for(const slug of removed){
+    const response=await p.request.get(url+'2026/12/16/'+slug+'/',{maxRedirects:0});
+    assert.equal(response.status(),404,slug);
+  }
+  for(const path of ['/labs/','/labs/thread-pool/']){
     const response=await p.goto(new URL(path,url).href);
     assert.ok(response.ok(),path);
     assert.match(await p.locator('meta[name=robots]').getAttribute('content'),/noindex/,path);
   }
 });
 
-test('architecture series: every experiment opens, changes and resets on mobile',async t=>{
+test('architecture labs: experiments open, change and reset on mobile',async t=>{
   const p=await open(t,{viewport:{width:360,height:780}});
-  await p.goto(url+'2026/12/16/redis-avalanche/');
-  const links=await p.locator('.lab-series a').evaluateAll(els=>els.map(el=>el.href));
+  await p.goto(url+'labs/');
+  const links=await p.locator('.directory .grid a').evaluateAll(els=>els.map(el=>el.href));
   assert.equal(new Set(links).size,10);
   for(const link of links.slice(1)){
     await p.goto(link,{waitUntil:'domcontentloaded'});
@@ -257,7 +263,7 @@ test('architecture series: every experiment opens, changes and resets on mobile'
 
 test('thread pool: follow individual reports from admission to deadline',async t=>{
   const p=await open(t,{viewport:{width:360,height:800}});
-  await p.goto(url+'2026/12/16/thread-pool/');
+  await p.goto(url+'labs/thread-pool/');
   const lab=p.locator('architecture-lab[data-model=pool]');
   const rows=()=>lab.locator('.bar-row b').allTextContents();
   const adjust=(name,n)=>lab.locator('[name='+name+']').fill(String(n));
@@ -280,15 +286,8 @@ test('thread pool: follow individual reports from admission to deadline',async t
 
 test('thread pool incident: compare the same second across five configurations',async t=>{
   const p=await open(t,{viewport:{width:360,height:800}});
-  await p.goto(url+'2026/12/16/thread-pool/');
+  await p.goto(url+'labs/thread-pool/');
   const panel=p.locator('pool-timeline');
-  assert.equal(await panel.isVisible(),false);
-  const tables=p.locator('.content > table');
-  assert.deepEqual(await tables.first().locator('tbody td:first-child').allTextContents(),
-    ['核心线程数','等待队列','最大线程数','拒绝策略']);
-  assert.deepEqual(await tables.nth(1).locator('tbody td:last-child').allTextContents(),['8','8','6']);
-  assert.ok(await tables.evaluateAll(els=>els.every(el=>el.getBoundingClientRect().right<=window.innerWidth)));
-  await p.locator('.content details:has(pool-timeline) summary').click();
   await panel.waitFor();
   const value=field=>panel.locator('[data-field='+field+']').innerText();
   assert.equal(await value('active'),'16');
@@ -307,9 +306,9 @@ test('thread pool incident: compare the same second across five configurations',
   assert.equal(await p.locator('architecture-lab').count(),2);
 });
 
-test('Redis article: overload, shedding, refill and a low-traffic counterexample',async t=>{
+test('Redis lab: overload, shedding, refill and a low-traffic counterexample',async t=>{
   const p=await open(t,{viewport:{width:375,height:812}});
-  await p.goto(url+'2026/12/16/redis-avalanche/');
+  await p.goto(url+'labs/redis-avalanche/');
   const lab=p.locator('redis-lab');
   const metric=key=>lab.locator('[data-v='+key+']').first().innerText();
   await lab.locator('.pause').click();
@@ -342,7 +341,6 @@ test('Redis article: overload, shedding, refill and a low-traffic counterexample
   assert.equal(await metric('rejected'),'0');
   await lab.locator('[name=qps]').fill('20000');
   assert.equal(await metric('minHit'),'92%');
-  assert.equal(await p.locator('.prose table tbody tr').count(),5);
   await lab.locator('.reset').click();
   assert.equal(await hit.inputValue(),'98');
   await lab.locator('[name=qps]').fill('1000');
@@ -555,7 +553,7 @@ test('search finds named pages, aliases and content without duplicate destinatio
 
 test('mobile navigation and article outline support keyboard and section jumps',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
-  await p.goto(url+'2026/12/16/thread-pool/');
+  await p.goto(url+'2026/12/12/relaunch/');
   await p.focus('#mobile');
   await p.keyboard.press('Enter');
   assert.ok(await p.locator('#nav a:first-child:focus').count());
@@ -663,7 +661,7 @@ test('night mode follows the site palette across launch cards, banners and embed
 
 test('tablet reading preserves line width and mobile tables follow the reading control',async t=>{
   const p=await open(t,{viewport:{width:860,height:920},reducedMotion:'reduce'});
-  await p.goto(url+'2026/12/16/thread-pool/');
+  await p.goto(url+'2026/12/12/relaunch/');
   const prose=p.locator('.prose');
   const toc=p.locator('.reader aside details').first();
   const width=(await prose.boundingBox()).width;
@@ -678,8 +676,10 @@ test('tablet reading preserves line width and mobile tables follow the reading c
   assert.ok((await prose.boundingBox()).width>640);
   await p.setViewportSize({width:390,height:844});
   await p.waitForSelector('.reader aside details:not([open]) summary');
-  assert.equal(await p.locator('.article-title h1').textContent(),'Java 线程池：队列加倍，为什么反而更慢？');
-  assert.equal(await p.locator('.trail .demo-link').getAttribute('href'),'/labs/thread-pool/');
+  assert.equal(await p.locator('.article-title h1').textContent(),'十年后，我把博客重新做成了静态站');
+  await p.locator('.prose .content').evaluate(content=>{
+    content.insertAdjacentHTML('beforeend','<table><tbody><tr><td>项目</td><td>数值</td></tr></tbody></table>');
+  });
   await p.click('#display-settings');
   const table=p.locator('.content > table').first();
   for(const [key,size] of [['Home',14],['End',18]]){
@@ -895,7 +895,7 @@ test('updates, RSS destinations, social covers and log filters',async t=>{
   assert.equal(await p.locator('meta[property="og:image"]').getAttribute('content'),'https://kuku940.github.io/articles/neon-overpass.png');
 });
 
-test('independent lab panels, mobile layout, shared parameters and original article',async t=>{
+test('independent lab panels, mobile layout, shared parameters and next lab',async t=>{
   const p=await open(t,{viewport:{width:360,height:800}});
   await p.goto(url+'labs/');
   const topics=await p.locator('.directory .grid a').evaluateAll(links=>links.map(a=>a.href));
@@ -903,6 +903,7 @@ test('independent lab panels, mobile layout, shared parameters and original arti
   let panels=0;
   for(const href of topics){
     await p.goto(href,{waitUntil:'domcontentloaded'});
+    assert.equal(await p.locator('a[href^="/2026/12/16/"]').count(),0,href);
     await p.locator('architecture-lab .share-lab').first().waitFor();
     panels+=await p.locator('.content .share-lab:visible').count();
     assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),href);
@@ -912,9 +913,8 @@ test('independent lab panels, mobile layout, shared parameters and original arti
   await p.locator('[data-model=pool] .share-lab').waitFor();
   assert.equal(await p.locator('[name=queue]').inputValue(),'8');
   assert.deepEqual(await p.locator('[data-model=pool] .measures b').allTextContents(),['4','6','0']);
-  await p.click('.bench .links a:first-child');
-  await p.waitForURL(url+'2026/12/16/thread-pool/');
-  assert.equal(await p.locator('meta[property="og:type"]').getAttribute('content'),'article');
+  await p.click('.bench .links a');
+  await p.waitForURL(url+'labs/saga/');
 });
 
 test('continue reading restores progress, respects ordinary links and clears on completion',async t=>{

@@ -1,11 +1,9 @@
 ---
-import { Check, Copy, ArrowUp, ArrowUpRight, ArrowLeft, ArrowRight, Clock3, MessageCircle } from '@lucide/astro';
+import { Check, Copy, ArrowUp, ArrowLeft, ArrowRight, Clock3, MessageCircle } from '@lucide/astro';
 import { link, posts, articlePages, published } from './posts';
 import { isUnlisted } from './publication.mjs';
 import { destination } from './kinds.mjs';
-import {labs} from './components/labs/topics';
 import Media from './Media.astro';
-import LabState from './components/labs/LabState.astro';
 import Discussion from './Discussion.astro';
 import Views from './Views.astro';
 import Bookmark from './Bookmark.astro';
@@ -14,7 +12,6 @@ import Journey from './components/Journey.astro';
 import 'katex/dist/katex.min.css';
 interface Props { post: typeof articlePages[number] }
 const {post} = Astro.props;
-const lab=labs.find(item=>item.post.href===post.href);
 const { Content } = post;
 const headings = post.getHeadings().filter(h=>h.depth === 2);
 const unlisted = isUnlisted(post.href);
@@ -22,8 +19,6 @@ const pool = unlisted ? published : posts;
 const index = pool.findIndex(p=>p.href === post.href);
 const older = pool[index + 1];
 const newer = pool[index - 1];
-const series = post.category==='看得见的架构'
-  ? pool.filter(p=>p.category===post.category).reverse() : [];
 const related = pool.filter(p=>p.href !== post.href)
   .map(p=>({ p, score: Number(p.category === post.category) + 2 * p.tags.filter(tag=>post.tags.includes(tag)).length }))
   .filter(item=>item.score > 0)
@@ -36,9 +31,6 @@ const related = pool.filter(p=>p.href !== post.href)
       <a class="back" href="/archives/" data-pagefind-ignore><ArrowLeft size={16}/> 归档</a>
       {unlisted ? <span class="category">{post.category}</span>
         : <a class="category" href={link('categories/'+post.category+'/')}>{post.category}</a>}
-      {lab && <a class="demo-link" href={lab.href} aria-label={'动手实验 · '+lab.title} data-pagefind-ignore>
-        动手实验 <ArrowUpRight size={16}/>
-      </a>}
     </div>
     <h1 data-pagefind-meta="title"><PostTitle title={post.title}/></h1>
     <div class="meta">
@@ -60,13 +52,6 @@ const related = pool.filter(p=>p.href !== post.href)
       </script>
       {headings.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
     </details>
-    {series.length>1 && <details class="lab-series">
-      <summary>看得见的架构 · {series.findIndex(p=>p.href===post.href)+1} / {series.length}</summary>
-      {series.map((item,i)=>
-        <a href={destination(item)} aria-current={item.href===post.href?'page':undefined}>
-          {String(i+1).padStart(2,'0')} · {item.title}
-        </a>)}
-    </details>}
     <a class="back" href="#start"><ArrowUp size={16}/> 返回顶部</a>
   </aside>
   <div class="prose">
@@ -87,7 +72,6 @@ const related = pool.filter(p=>p.href !== post.href)
   </div>
 </article>
 <Media/>
-<LabState/>
 <template id="copy"><button aria-label="复制代码" title="复制代码"><Copy size={16}/><Check size={16}/></button></template>
 <script>
   import {trackReading} from './reading';
@@ -97,15 +81,11 @@ const related = pool.filter(p=>p.href !== post.href)
   const anchors = [...toc.querySelectorAll('a')];
   const sections = [...document.querySelectorAll('.prose h2')];
   const compact=matchMedia('(width < 1050px)');
-  const panels=document.querySelectorAll<HTMLDetailsElement>('.reader aside details');
   function arrange(){
-    for(const panel of panels)panel.open=!compact.matches && panel===toc;
+    toc.open=!compact.matches;
   }
   arrange();
   compact.addEventListener('change',arrange);
-  for(const panel of panels)panel.addEventListener('toggle',()=>{
-    if(compact.matches && panel.open)for(const other of panels)if(other!==panel)other.open=false;
-  });
   for(const a of anchors)a.addEventListener('click',e=>{
     if(compact.matches && !e.metaKey && !e.ctrlKey && !e.shiftKey)toc.open=false;
   });

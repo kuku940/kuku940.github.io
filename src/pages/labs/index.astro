@@ -13,7 +13,7 @@ import {ArrowUpRight} from '@lucide/astro';
     </div>
     <div class="grid">
       {labs.map(lab=><a href={lab.href}>
-        <img src={catalogCover(lab.post.cover)} alt="" loading="lazy"/>
+        <img src={catalogCover(lab.cover)} alt="" loading="lazy"/>
         <div><small>LAB {lab.number}</small><h3>{lab.title}<ArrowUpRight size={18}/></h3>
         <p>{lab.first}</p></div>
       </a>)}

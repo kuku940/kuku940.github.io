@@ -116,7 +116,7 @@ npm run dev
 - Markdown 和 MDX 在文件头设置 `kind`，独立 HTML 在 head 里设置 `<meta name="kind" content="game">`。支持 `article`、`note`、`report`、`lab` 和仅限 HTML 的 `game`。省略时按分类和标签推断。
 - [随笔](https://kuku940.github.io/journal/)提供筛选、收藏和续读。[探索星图](https://kuku940.github.io/archives/)按年份归档，整合分类和标签。按 Ctrl / Cmd + K 打开站内搜索。
 - 游乐场会收录已公开的独立 HTML 游戏。详情页使用 `/games/文件名/`，独立版保留 `/articles/文件名.html`。收藏和讨论沿用原始地址。
-- 十篇架构文章及配套实验仍可通过原链接访问，公开列表、搜索、RSS 和站点地图不再收录。可见性由 [publication.mjs](src/publication.mjs) 控制。隐藏入口后，知道地址的人仍能访问内容。
+- 十篇架构文章已删除，原文链接不再生成。配套实验仍可通过 `/labs/` 访问，公开列表、搜索、RSS 和站点地图不收录实验页。实验页的可见性由 [publication.mjs](src/publication.mjs) 控制。
 
 ### 导入与导出
 

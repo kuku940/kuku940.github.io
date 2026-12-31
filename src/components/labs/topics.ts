@@ -1,5 +1,3 @@
-import {articlePages} from '../../posts';
-
 const topics = [
   ['redis-avalanche','Redis 雪崩','redis-lab','burst','把命中率降到零再开启限流。超时消失后，还有多少请求能成功？','增加应用实例，观察进程内合并何时挡不住热点回源。'],
   ['jvm-gc','JVM 垃圾回收','heap','headroom','保留缓存引用并执行 GC，再移除引用重复一次，比较存活量。','预留 256 MiB 后，净消耗速度多快会让应用撑不到下一轮回收？'],
@@ -13,8 +11,7 @@ const topics = [
   ['context-budget','上下文预算','context','memory','缩小窗口，再减少历史轮数，观察证据还能保留多少。','把年份更正为今年，比较摘要和独立日期字段能否保留更正。'],
 ] as const;
 
-export const labs=topics.flatMap(([slug,title,primary,secondary,first,second],index)=>{
-  const post=articlePages.find(p=>p.category==='看得见的架构' && p.path.split('/').at(-1)===slug);
-  if(!post)return [];
-  return [{slug,title,primary,secondary,first,second,post,number:String(index+1).padStart(2,'0'),href:'/labs/'+slug+'/'}];
-});
+export const labs=topics.map(([slug,title,primary,secondary,first,second],index)=>({
+  slug,title,primary,secondary,first,second,number:String(index+1).padStart(2,'0'),
+  href:'/labs/'+slug+'/',cover:'/articles/'+slug+'.png',
+}));

@@ -15,15 +15,10 @@ export function releaseTime(post) {
   return post.draft ? Infinity : stamp;
 }
 
-// Keep shared URLs working while the architecture series is off the public lists.
 export const listArchitecture = false;
-const architecturePaths = new Set([
-  'redis-avalanche', 'jvm-gc', 'thread-pool', 'saga', 'retry-storm',
-  'attention', 'rag', 'react-agent', 'agent-team', 'context-budget',
-].map(slug => '/2026/12/16/' + slug + '/'));
 
 export function isUnlisted(href) {
   const path = href.split(/[?#]/, 1)[0].replace(/\/?$/, '/');
   if (path === '/play/') return true; // Legacy index only. Individual games still live under /play/.
-  return !listArchitecture && (path.startsWith('/labs/') || architecturePaths.has(path));
+  return !listArchitecture && path.startsWith('/labs/');
 }
