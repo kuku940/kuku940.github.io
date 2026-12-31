@@ -30,7 +30,8 @@ export type Dust=(time:number,emit:Emit,density:number)=>void;
 export function sparks(gl:GL){
   const draw=program(gl,vertex,fragment),vao=gl.createVertexArray(),buffer=gl.createBuffer();
   const projection=draw.at('projection'),scale=draw.at('scale');
-  const data=new Float32Array(4096*8);
+  const batch=4096*8;
+  let data=new Float32Array(batch);
   let used=0;
   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
@@ -40,23 +41,32 @@ export function sparks(gl:GL){
   gl.bindVertexArray(null);
   function emitAt([x,y,z]:number[]):Emit{
     return (a,b,c,r,tint,opacity=1)=>{
-      if(used>=data.length)return;
+      if(used>=data.length){
+        const full=data;
+        data=new Float32Array(full.length*2);
+        data.set(full);
+      }
       data[used++]=a+x;data[used++]=b+y;data[used++]=c+z;data[used++]=r;
       data[used++]=(tint>>16&255)/255;data[used++]=(tint>>8&255)/255;
       data[used++]=(tint&255)/255;data[used++]=opacity;
     };
   }
   function paint(v:View){
-    if(!used)return;
+    if(!used)return 0;
     draw.use();gl.enable(gl.BLEND);gl.depthMask(false);
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     gl.uniformMatrix4fv(projection,false,v.matrix);
     gl.uniform1f(scale,gl.drawingBufferHeight/(2*v.halfH));
-    gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,used);
-    gl.drawArrays(gl.POINTS,0,used/8);
+    for(let start=0;start<used;start+=batch){
+      const length=Math.min(batch,used-start);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,data,start,length);
+      gl.drawArrays(gl.POINTS,0,length/8);
+    }
     gl.depthMask(true);gl.disable(gl.BLEND);
+    const drawn=used/8;
     used=0;
+    return drawn;
   }
   return {paint,emitAt,dispose(){
     gl.deleteBuffer(buffer);gl.deleteVertexArray(vao);draw.dispose();
