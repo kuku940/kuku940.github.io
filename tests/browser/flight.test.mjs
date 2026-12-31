@@ -96,7 +96,7 @@ test('content filters, original favorites, game progress and recent plays',async
   await p.click('[data-filter="article"]');
   assert.equal(await p.locator('.row[data-kind=game]:visible').count(),0);
   await p.click('[data-filter="game"]');
-  const row=p.locator('.row[data-kind=game]').first();
+  const row=p.locator('.row[data-kind=game]').filter({hasText:'霓虹超车'});
   assert.doesNotMatch(await row.innerText(),/分钟/);
   await row.locator('.bookmark').click();
   await p.evaluate(()=>localStorage.setItem('neon-overpass-1-backup',JSON.stringify({record:888,bestCombo:10})));
@@ -870,7 +870,7 @@ test('no JavaScript: no inert controls and a usable article link',async t=>{
   assert.equal(await p.locator('.home-links a[href="#haven"]:visible').count(),0);
   await p.click('.cta');
   await p.waitForURL(url+'games/');
-  assert.equal(await p.locator('#arcade h3 a:visible').count(),9);
+  assert.equal(await p.locator('#arcade h3 a:visible').count(),10);
   assert.equal(await p.locator('.port :is(.portal,button):visible').count(),0);
   await p.goto(url+'play/');
   await p.waitForURL(url+'games/');
@@ -1027,10 +1027,10 @@ test('home keeps three picks and one surprise link that skips the last stop',asy
   assert.equal(await p.getAttribute('#by-mood .feature h3 a','href'),stops[6]);
   const groups=()=>p.locator('#by-mood section').evaluateAll(groups=>groups.map(group=>
     [...group.querySelectorAll('h3 a')].map(a=>a.pathname+a.search)));
-  const expected=[[stops[0],stops[3]],[stops[4],stops[5],stops[7]],[stops[1],stops[2],stops[8]]];
+  const expected=[['/games/lunar-watch/?play',stops[0],stops[3]],[stops[4],stops[5],stops[7]],[stops[1],stops[2],stops[8]]];
   assert.deepEqual(await groups(),expected);
   await p.click('#relax ~ [data-entry=radio] .bookmark');
-  await p.click('#rush + .row .bookmark');
+  await p.locator('#by-mood .row').filter({hasText:'霓虹超车'}).locator('.bookmark').click();
   await p.click('[data-games=favorite]');
   assert.deepEqual(await p.locator('#arcade .row:visible h3').allTextContents(),['霓虹超车','星际电台']);
   assert.equal(await p.locator('#arcade h2:visible').count(),0);
@@ -1516,13 +1516,13 @@ test('a short sky message round-trips through a fragment without executing marku
   assert.equal(await p.getAttribute('.toy','data-count'),'0');
 });
 
-test('all nine activities, recent filter and saved star survive a round trip',async t=>{
+test('all ten activities, recent filter and saved star survive a round trip',async t=>{
   const p=await open(t,{viewport:{width:390,height:844},reducedMotion:'reduce'});
   await p.goto(url);
   assert.equal(await p.isVisible('#continue-play'),false);
   await p.goto(url+'games/');
   const titles=()=>p.locator('#arcade .row:visible h3').allTextContents();
-  assert.deepEqual(await titles(),['把月亮钓回家','霓虹超车','黑洞吞噬','创造星系','粒子沙盒','捏一个星球','双星邮局','星际电台','星轨特快']);
+  assert.deepEqual(await titles(),['把月亮钓回家','月港防线','霓虹超车','黑洞吞噬','创造星系','粒子沙盒','捏一个星球','双星邮局','星际电台','星轨特快']);
   await p.goto(url+'play/galaxy/#seed=7');
   await p.click('#name-star');
   await p.fill('#star-name','一颗糖');
@@ -2559,7 +2559,7 @@ test('arcade: balanced rows, an uncollected screening and useful empty shelves',
   assert.equal(await p.isVisible('.matinee'),false);
   await p.click('#empty button');
   assert.equal(await p.locator('[data-games=all]').evaluate(el=>el===document.activeElement),true);
-  assert.equal(await p.locator('#arcade .row:visible').count(),9);
+  assert.equal(await p.locator('#arcade .row:visible').count(),10);
   for(const width of [320,390,680,681,768,960,961,1440]){
     await p.setViewportSize({width,height:900});
     const state=await p.evaluate(()=>{
@@ -2595,7 +2595,7 @@ test('arcade: balanced rows, an uncollected screening and useful empty shelves',
   await q.waitForSelector('#empty button');
   assert.match(await q.innerText('#empty'),/未开启本地存储/);
   await q.click('#empty button');
-  assert.equal(await q.locator('#by-mood .row:visible').count(),9);
+  assert.equal(await q.locator('#by-mood .row:visible').count(),10);
 });
 
 test('lake lookout: campsite entrance, three viewpoints, drag, paused frames and small screens',async t=>{
@@ -5602,4 +5602,32 @@ test('tour: local links survive no script, module failure, blocked WebGL and con
     await p.locator('.tiles a[href="/album/"]').click();
     await p.waitForURL(url+'album/');
   }
+});
+
+test('月港防线：手机从游乐场启动，选卡时退出可接着选，暂停后能返回港口',async t=>{
+  const p=await open(t,{hasTouch:true,viewport:{width:375,height:760},reducedMotion:'reduce'});
+  await p.goto(url+'games/');
+  await p.tap('#arcade h3 a[href="/games/lunar-watch/?play"]');
+  const game=p.frameLocator('#stage iframe');
+  await game.locator('#go').tap();
+  await game.locator('#speed').tap();
+  await game.locator('#pick0').waitFor();
+  const initial=await game.locator('.option strong').allTextContents();
+  assert.equal(new Set(initial).size,3);
+  await game.locator('#redraw').tap();
+  const choices=await game.locator('.option strong').allTextContents();
+  assert.notDeepEqual(choices,initial);
+  await p.tap('#quit');
+  assert.equal(await p.getAttribute('.game-tools a[download]','download'),'月港防线.html');
+  await p.tap('#play');
+  assert.match(await game.locator('#go').innerText(),/继续守卫/);
+  await game.locator('#go').tap();
+  assert.deepEqual(await game.locator('.option strong').allTextContents(),choices);
+  await game.locator('#pick0').tap();
+  await game.locator('#pause').tap();
+  await game.locator('#exit').tap();
+  assert.match(await game.locator('#go').innerText(),/继续守卫/);
+  await p.tap('#quit');
+  await p.goto(url+'games/?recent');
+  assert.deepEqual(await p.locator('#arcade .row:visible h3').allTextContents(),['月港防线']);
 });

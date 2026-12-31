@@ -31,7 +31,12 @@ test('a mixed build preserves standalone HTML and lists all formats', t => {
   for (const entry of ['src', 'public', 'scripts', 'examples', 'astro.config.mjs', 'package.json']) {
     // Keep the Dec 15 release fixture independent of newer posts on the real site.
     cpSync(entry, join(cwd, entry), { recursive: true,
-      filter: file => !resolve(file).startsWith(resolve('src/posts') + '/') || resolve(file) === resolve('src/posts/relaunch.md')
+      filter: file => {
+        const path=resolve(file);
+        if(path.startsWith(resolve('src/posts') + '/'))return path===resolve('src/posts/relaunch.md');
+        if(path.startsWith(resolve('public/articles') + '/')&&path.endsWith('.html'))return path===resolve('public/articles/neon-overpass.html');
+        return true;
+      }
     });
   }
   symlinkSync(resolve('node_modules'), join(cwd, 'node_modules'), 'dir');

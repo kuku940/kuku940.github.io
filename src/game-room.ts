@@ -1,5 +1,6 @@
 const stage=document.getElementById('stage')!;
 const href=document.querySelector<HTMLElement>('[data-game]')!.dataset.game!;
+const lunar=href==='/articles/lunar-watch.html';
 const controls=document.getElementById('controls')!;
 const play=document.getElementById('play')!;
 const daily=document.getElementById('daily');
@@ -160,13 +161,13 @@ full.onclick=async()=>{
     if(document.fullscreenElement)await document.exitFullscreen();
     else {
       await stage.requestFullscreen();
-      if(!daily)await orientation?.lock?.('landscape').catch(()=>{});
+      if(!daily&&!lunar)await orientation?.lock?.('landscape').catch(()=>{});
     }
   }catch{full.hidden=true}
   stage.querySelector('iframe')?.focus();
 };
 document.addEventListener('fullscreenchange',()=>{
-  if(!daily&&!document.fullscreenElement)orientation?.unlock?.();
+  if(!daily&&!lunar&&!document.fullscreenElement)orientation?.unlock?.();
 });
 function canClose(frame:HTMLIFrameElement){
   if(!daily||!frame.contentWindow)return true;
@@ -187,6 +188,7 @@ function canClose(frame:HTMLIFrameElement){
 quit.onclick=()=>{
   const frame=stage.querySelector('iframe');
   if(frame&&!canClose(frame))return;
+  if(lunar)frame?.contentWindow?.dispatchEvent(new Event('lunar:exit'));
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   frame?.remove();
   stage.classList.remove('running');

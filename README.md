@@ -26,6 +26,7 @@
 
 **来点刺激**
 
+- [月港防线](https://kuku940.github.io/games/lunar-watch/)　和太空猫一起守住六波尸潮。第六波留一发潮汐炮，在首领蓄力时打断它。
 - [霓虹超车](https://kuku940.github.io/games/neon-overpass/)　开上落日大桥。第三段开始，试试先打掉领队，看看另一列的重装车会怎样。
 - [黑洞吞噬](https://kuku940.github.io/play/black-hole/)　拖着黑洞吞掉星星，再倒带一次。换个顺序，星系还会一样吗？
 
