@@ -366,3 +366,40 @@ test('reef: first release leaves the ray’s smile in frame and keeps the close-
     }
   }
 });
+
+import {draft,trace} from '../src/reef/draft.mjs';
+test('reef: stamp placement, clipped swipes and jitter respect paper coordinates',()=>{
+  const stamp=trace(1,3,0);
+  stamp.add(10,200);assert.equal(stamp.finish(),undefined);
+  stamp.add(552.45,276.63);stamp.add(Infinity,0);
+  assert.deepEqual(stamp.finish().points,[552,277]);
+  const line=trace(0,4,1);
+  for(let x=-4;x<970;x+=.1)line.add(x,289);
+  assert.deepEqual(line.finish().points,[0,289,960,289]);
+  const cross=trace(4,2,2);
+  cross.add(502,-166);cross.add(502,750);
+  assert.deepEqual(cross.finish().points,[502,0,502,576]);
+});
+
+test('reef: template swaps, erasing and redo stay reversible up to the drawing budget',()=>{
+  const empty={name:'',coat:1,strokes:[]},pad=draft(empty);
+  pad.set(example(4));pad.set(empty);pad.undo();
+  assert.deepEqual(pad.get(),example(4));
+  pad.redo();assert.equal(pad.get(),empty);
+  pad.undo();pad.undo();assert.ok(pad.canRedo&&!pad.canUndo);
+  const mark={ink:1,tool:2,size:1,points:[426,289]};
+  for(let i=0;i<quota.strokes;i++)assert.ok(pad.add(mark));
+  assert.ok(pad.full&&!pad.canRedo);assert.equal(pad.add(mark),false);
+  pad.undo();assert.ok(!pad.full&&pad.canRedo);
+  assert.ok(pad.add({...mark,tool:4}));assert.equal(pad.canRedo,false);
+});
+
+test('reef: smoothing retains both sides of a sharp corner after pen-up',()=>{
+  const line=trace(0,2,0);
+  for(let i=0;i<=72;i+=3)line.add(480+i,264+i);
+  for(let i=3;i<=72;i+=3)line.add(552+i,336-i);
+  assert.deepEqual(line.finish().points,[480,264,549,333,552,336,555,333,624,264]);
+  const busy=trace(0,1,1);
+  for(let i=0;i<20000;i++)busy.add(i%2?490:532,i%7*10+220);
+  assert.ok(busy.mark.points.length<=2048&&busy.finish().points.length<=2048);
+});
