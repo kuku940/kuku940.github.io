@@ -236,3 +236,40 @@ test('zero: malformed invites fail closed and can open the normal entrance',()=>
   for(const value of ['','    ','\u200d','\u202ehello','a'.repeat(61),'\udfff',{},null])assert.equal(token(2,value),null);
   for(const tint of [-1,4,'1',1.1,Infinity,NaN])assert.equal(token(tint,'星星'),null);
 });
+
+import {journey,readBookmark} from '../src/zero/journey.mjs';
+test('zero: station returns preserve route and segment, redraw can bring the original back',()=>{
+  const j=journey();
+  assert.equal(j.bookmark(),null);
+  j.clock.seek(.374);j.aboard(4);
+  const k=journey(j.snapshot());assert.equal(k.clock.branch,4);
+  k.clock.returnToRiver();assert.equal(k.clock.u,.374);
+  j.map(arc(-1,1));const m=j.mark;
+  for(let i=0;i<8;i++){
+    const port=j.target;
+    j.jump(port);
+    const saved=journey(JSON.parse(JSON.stringify(j.snapshot())));
+    assert.equal(saved.group,Math.floor(port/3));assert.equal(saved.marks,j.marks);
+    assert.deepEqual(saved.drawing.arm(.5),j.drawing.arm(.5));
+  }
+  const original=j.bookmark();
+  j.start(1);assert.ok(!j.drawing&&j.canRestore);
+  j.map(arc(.57,-1.48));
+  assert.notDeepEqual(j.mark,m);
+  j.restore();assert.deepEqual(j.bookmark(),original);
+  assert.equal(j.marks,255);assert.ok(j.drawing);
+  j.restore();assert.notDeepEqual(j.mark,m);
+});
+test('zero: resume strips unknown content and degraded storage is optional',()=>{
+  for(const raw of ['','{}','null','bad','a'.repeat(10000),'{"mark":"wrong"}']){
+    assert.equal(readBookmark({getItem(){return raw}}),null);
+  }
+  assert.equal(readBookmark({getItem(){throw Error()}}),null);
+  const j=journey({mark:{},u:-1,branch:97,group:7,marks:Infinity});
+  assert.equal(j.group,0);assert.equal(j.clock.u,0);assert.equal(j.marks,0);
+  j.skip();j.jump(6);
+  const bookmark=j.bookmark();
+  const p=journey({...bookmark,tint:3,text:'secret'});
+  assert.deepEqual(p.bookmark(),bookmark);
+  assert.ok(!JSON.stringify(p.snapshot()).includes('secret'));
+});
