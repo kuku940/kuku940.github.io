@@ -1,3 +1,4 @@
+import {discard} from './discard';
 import {viewer} from './viewer';
 import {list,update,type Photo} from './shelf';
 import {choose,book,dated,places,printName} from './manifest.mjs';
@@ -115,6 +116,13 @@ function draw(){
     });
   });
 }
+
+discard(()=>rows[index],row=>{
+  records=records.filter(item=>item.id!==row.id||item.token!==row.token);
+  feedback.textContent='';
+  arrange();draw();
+  if(!rows.length)opening.querySelector('a')!.focus();
+});
 
 filter.onchange=()=>{
   feedback.textContent='';
