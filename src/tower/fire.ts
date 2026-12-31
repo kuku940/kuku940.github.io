@@ -74,6 +74,8 @@ function burst(c:Brush,shell:Shell,u:number,r:number){
 export function fireworks(c:Brush,w:number,t:number,preview:boolean,quiet:boolean){
   const seconds=skyTime(t,preview,quiet);
   const narrow=Math.min(1,Math.max(0,(1100-w)/660));
+  // Near-square prints have less open sky beside the two bells.
+  const square=Math.max(0,1-Math.abs(w-944)/390);
   const silk=Math.min(1.1,w/1100);
   if(seconds<-1.48)return;
   const dim=Math.min(1,seconds+1.48,16-seconds);
@@ -85,11 +87,13 @@ export function fireworks(c:Brush,w:number,t:number,preview:boolean,quiet:boolea
     const age=seconds-shell.time;
     if(age<-.8||age>=shell.life)continue;
     const size=Math.max(.64,silk);
-    const x=Math.max(82*size,Math.min(w-82*size,w*shell.x));
-    const y=shell.y*(1-.29*narrow)-(shell.shape?54*narrow:0);
+    const lift=shell.shape?square:0;
+    const side=shell.x>.5?1:-1;
+    const x=Math.max(82*size,Math.min(w-82*size,w*(shell.x+side*.069*lift)));
+    const y=shell.y*(1-.29*narrow)-(shell.shape?54*narrow:0)-53*lift;
     at(c,x,y,size,0,()=>{
       if(age<0)ascent(c,1+age/.8,hues[shell.tone][1]);
-      else burst(c,shell,age/shell.life,shell.size*silk/size);
+      else burst(c,shell,age/shell.life,shell.size*silk/size*(1-.18*lift));
     });
   }
   c.restore();

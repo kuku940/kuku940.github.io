@@ -331,3 +331,28 @@ test('clock: a short synthesized chime has two contacts, headroom and a quiet re
     assert.ok(peak(1.38,1.5)<.003);
   }
 });
+
+import {portrait} from '../src/tower/chimes.mjs';
+
+test('clock: still fireworks show both cats without changing the clock or running the rehearsal',()=>{
+  const watch=clockwork();
+  for(const now of [newYear-100000,newYear+20,newYear+86400000,newYear+31*86400000]){
+    const r=watch.read(now,0);
+    const m={reading:r,quiet:true,age:-1,t:3};
+    assert.equal(portrait(m,'now'),m);
+    assert.equal(portrait(m,'unknown'),m);
+    for(const preset of ['ginger','blue','bouquet']){
+      const frozen=portrait(m,preset);
+      assert.equal(frozen.reading.year,r.target);
+      assert.equal(frozen.quiet,false);
+      assert.equal(frozen.reading.mode,'rehearsal');
+      const scene=show(frozen.reading);
+      assert.equal(scene.digit,0);
+      const t=skyTime(scene.seconds,true,false);
+      const active=salute.filter(s=>t>s.time&&t<s.time+s.life);
+      if(preset==='bouquet')assert.equal(active.length,6);
+      else assert.ok(active.some(s=>s.shape==='cat'));
+    }
+    assert.deepEqual(watch.read(now,0),r);
+  }
+});

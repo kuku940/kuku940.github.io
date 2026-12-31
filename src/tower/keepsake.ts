@@ -3,6 +3,7 @@ import {stage} from './stage.mjs';
 import {theatre,type Moment} from './theatre';
 import {jewel,shadow,lemon,foil,sweep} from './enamel';
 import {show} from './chimes.mjs';
+export {portrait} from './chimes.mjs';
 import {stamp} from './control.mjs';
 
 export const formats=[

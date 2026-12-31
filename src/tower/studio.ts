@@ -3,6 +3,7 @@ import {show} from './chimes.mjs';
 
 const dialog=document.querySelector<HTMLDialogElement>('#studio')!;
 const proof=document.querySelector<HTMLCanvasElement>('#proof')!;
+const take=document.querySelector<HTMLSelectElement>('#take')!;
 const note=document.querySelector<HTMLInputElement>('#note')!;
 const label=document.getElementById('note-label')!;
 const dismiss=document.getElementById('dismiss')!;
@@ -61,6 +62,7 @@ export function studio(view:HTMLCanvasElement,moment:Moment,leave:()=>void){
     if(!alive)return;
     alive=false;clear();
     dialog.oncancel=dialog.onclose=null;
+    take.onchange=null;
     dismiss.onclick=note.oninput=save.onclick=null;
     for(const button of options)button.onclick=null;
     note.value='';proof.width=proof.height=1;
@@ -73,6 +75,7 @@ export function studio(view:HTMLCanvasElement,moment:Moment,leave:()=>void){
   function exit(){dialog.close();done()}
   dismiss.onclick=exit;
   delete dialog.dataset.simple;
+  take.value='now';take.disabled=true;
   label.hidden=false;
   note.placeholder=show(moment.reading)?'把第一束星光送给你':'愿这一刻，慢一点';
   for(const button of options){
@@ -82,17 +85,23 @@ export function studio(view:HTMLCanvasElement,moment:Moment,leave:()=>void){
   dialog.showModal();
   dialog.oncancel=e=>{e.preventDefault();exit()};
   dialog.onclose=()=>{if(!dialog.open)done()};
-  import('./keepsake').then(({keepsake,formats})=>{
+  import('./keepsake').then(({keepsake,formats,portrait})=>{
     if(!alive||!dialog.open)return;
+    let selected=0;
     const render=(i:number)=>{
+      selected=i;
+      const still=portrait(moment,take.value);
+      note.placeholder=show(still.reading)?'把第一束星光送给你':'愿这一刻，慢一点';
       label.hidden=i!==0;
       options.forEach((el,j)=>el.setAttribute('aria-pressed',String(j===i)));
       try{
-        change=keepsake(proof,moment,i,note.value);
+        change=keepsake(proof,still,i,note.value);
         prepare(formats[i].name);
       }catch{simple()}
     };
     options.forEach((el,i)=>{el.disabled=false;el.onclick=()=>render(i)});
+    take.disabled=false;
+    take.onchange=()=>render(selected);
     note.oninput=()=>{
       if(!change||label.hidden)return;
       try{change(note.value);prepare(formats[0].name)}catch{simple()}
