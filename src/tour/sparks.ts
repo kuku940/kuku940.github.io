@@ -10,7 +10,8 @@ void main(){
   gl_Position=projection*vec4(point.xyz,1.);
   float size=scale*point.w/max(.01,gl_Position.w);
   gl_PointSize=clamp(size,2.,142.);
-  tint=color*min(1.,size*.5);
+  tint=color;
+  tint.a*=min(1.,size*.5)*(1.-.91*smoothstep(1.234,2.095,gl_Position.w));
 }`;
 const fragment=`
 in vec4 tint;

@@ -134,3 +134,23 @@ test('sightseeing: no snow appears outside the glass or below the collar',()=>{
     }
   }
 });
+
+import {visible} from '../src/tour/lens.mjs';
+test('sightseeing: conservative camera bounds never hide a station that enters the frame',()=>{
+  const {sites}=islandMap(768,650);
+  let omitted=0;
+  for(const w of [360,768,1380])for(const a of [0,.5,1,1.5,2,2.5,3])for(const k of [0,.23,.46]){
+    const view=lens(w,650,[0,.82,0],4.1,.3,a,k);
+    for(const pos of sites){
+      const center=add(pos,[0,.82,0]);
+      if(visible(view,center,2.16))continue;
+      omitted++;
+      for(let j=0;j<128;j++){
+        const y=(j-64)/64,d=Math.sqrt(1-y*y);
+        const p=project(view,add(center,scale([d*Math.cos(j*2.4),y,d*Math.sin(j*2.4)],2.16)));
+        assert.ok(!p||p.x<0||p.x>w||p.y<0||p.y>650);
+      }
+    }
+  }
+  assert.ok(omitted>100);
+});

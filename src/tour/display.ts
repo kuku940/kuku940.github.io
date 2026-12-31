@@ -84,7 +84,8 @@ out vec4 pixel;
 void main(){
   vec3 n=normalize(N);
   vec3 ray=normalize(toward-perspective*(position-target));
-  if(polished){pixel=reflection(n,ray);return;}
+  float air=.91*smoothstep(.234,1.095,-perspective*dot(position-target,toward));
+  if(polished){pixel=reflection(n,ray);pixel.a*=1.-air;return;}
   vec3 sun=normalize(vec3(-.59,.81,.45));
   float diffuse=max(0.,dot(n,sun));
   float edge=pow(max(0.,1.-dot(ray,n)),2.55);
@@ -101,8 +102,7 @@ void main(){
   float visibility=lamp(n);
   color*=mix(vec3(.475,.54,.75),vec3(1.),visibility);
   if(shine>.5)color=dye*(.942+.115*diffuse)+.142*edge*key;
-  float air=perspective*smoothstep(2.,27.,-dot(position-target,toward));
-  color=mix(color,vec3(.22,.24,.54),min(.7,air*2.84));
+  color=mix(color,vec3(.154,.228,.506),air);
   pixel=vec4(color,1.);
 }`;
 

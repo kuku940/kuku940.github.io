@@ -46,3 +46,11 @@ export function islandMap(w,h){
   const view=lens(w,h,[0,.653,0],span,tilt);
   return {sites,dx,dz,view};
 }
+
+// Test a sphere against the four side planes, in view coordinates.
+// The changing depth across its radius matters on the ride and in orbit.
+export function visible(view,center,radius){
+  const p=diff(center,view.target),w=1-dot(p,view.back)*view.inv;
+  const fits=(axis,span)=>Math.abs(dot(p,axis))<=w*span+radius*Math.hypot(1,view.inv*span);
+  return fits(view.right,view.halfW)&&fits(view.up,view.halfH);
+}
