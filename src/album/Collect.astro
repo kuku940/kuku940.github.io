@@ -1,0 +1,25 @@
+---
+import {BookHeart,ArrowUpRight} from '@lucide/astro';
+---
+<div class="delivery">
+  <slot/>
+  <button data-collect type="button" disabled>
+    <BookHeart size={18}/><ArrowUpRight size={18}/><span>收进相册</span>
+  </button>
+</div>
+<style>
+  .delivery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;gap:8px;container-type:inline-size}
+  .delivery button{min-width:0;min-height:44px;color:#fff3ce;background:#27345e;display:flex;align-items:center;justify-content:center;gap:6px;font:750 15px/1.35 system-ui,sans-serif;box-shadow:inset 0 -2px #1b274b;border:1px solid #ffdc897a;border-radius:40px;padding:0 5px;cursor:pointer}
+  .delivery button[data-saved]{color:#132449;background:#97ebd9;box-shadow:inset 0 -2px #40b6bc}
+  .delivery button:not([data-saved]) svg:nth-child(2),.delivery button[data-saved] svg:first-child{display:none}
+  .delivery button:disabled,.delivery button[aria-busy]{opacity:.6;cursor:wait}
+  .delivery button:focus-visible{outline:3px solid #97ffef;outline-offset:2px}
+  @media(hover:hover){.delivery button:not(:disabled):hover{border-color:currentColor}}
+  @container (max-width:252px){
+    .delivery :global(:is(a,button)){font-size:14px;gap:3px;padding-inline:0}
+  }
+  @container (max-width:214px){
+    .delivery :global(svg){display:none}
+    .delivery :global(:is(a,button)){font-size:13px;letter-spacing:0}
+  }
+</style>

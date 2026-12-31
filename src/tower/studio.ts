@@ -1,3 +1,4 @@
+import {keeper} from '../album/keeper';
 import type {Moment} from './theatre';
 import {show} from './chimes.mjs';
 
@@ -9,13 +10,14 @@ const label=document.getElementById('note-label')!;
 const dismiss=document.getElementById('dismiss')!;
 const info=document.getElementById('info')!;
 const save=document.querySelector<HTMLAnchorElement>('#print')!;
+const keep=keeper('clock',dialog,info);
 const options=[...dialog.querySelectorAll<HTMLButtonElement>('[data-format]')];
 
 export function studio(view:HTMLCanvasElement,moment:Moment,leave:()=>void,initial='now'){
   let alive=true,version=0,url='',saved=false,request=0;
   let change:((s:string)=>void)|undefined;
   function clear(){
-    version++;
+    version++;keep();
     cancelAnimationFrame(request);
     save.removeAttribute('href');save.setAttribute('aria-disabled','true');
     if(url){
@@ -41,7 +43,7 @@ export function studio(view:HTMLCanvasElement,moment:Moment,leave:()=>void,initi
           try{
             url=URL.createObjectURL(blob);save.href=url;
             save.download='星光钟楼-'+name+'.png';
-            save.removeAttribute('aria-disabled');
+            save.removeAttribute('aria-disabled');keep(blob);
             info.textContent=name+' · '+size+' · PNG';
           }catch{failed()}
         },'image/png');

@@ -1,4 +1,5 @@
 ---
+import Collect from '../album/Collect.astro';
 import {Download,X} from '@lucide/astro';
 ---
 <dialog id="studio" aria-labelledby="studio-title">
@@ -23,7 +24,7 @@ import {Download,X} from '@lucide/astro';
       <label id="note-label">写给你
         <input id="note" maxlength="28" autocomplete="off" placeholder="写一句祝福"/>
       </label>
-      <a id="print" download aria-disabled="true"><Download size={19}/>保存图片</a>
+      <Collect><a id="print" download aria-disabled="true"><Download size={19}/>保存图片</a></Collect>
       <p role="status" id="info">正在冲洗照片…</p>
     </div>
   </div>
