@@ -6,8 +6,6 @@ import {position,sector,stations,signature} from './route.mjs';
 import {migration,clamp} from './time.mjs';
 import {companions,destination,interior} from './cabin';
 import {letter,link,sentence} from './light-link.mjs';
-import {beam} from './lumen';
-import {mist,spark} from './instruments';
 
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const dialog=(id:string)=>el<HTMLDialogElement>(id);
@@ -257,10 +255,17 @@ form.onsubmit=e=>{
   text('words',value);text('delivery','');url.value='';
   show('letter',false);show('preview',true);show('share',false);show('make',true);
   const c=el<HTMLCanvasElement>('stamp').getContext('2d')!;
-  c.fillStyle='#040918';c.fillRect(0,0,960,420);
-  mist(c,480,210,369,'#3347818b');
-  for(let i=1;i<140;i++)spark(c,i*347%960,i*157%420,1+i%4);
-  beam(c,480,210,73,tint);
+  // Composite the actual entrance before the browser presents this frame.
+  // Repaint the parked scene immediately, without moving the timeline.
+  const {w,h}=scene.box;
+  c.canvas.width=Math.round(960*Math.min(1,w/h));
+  c.canvas.height=Math.round(960*Math.min(1,h/w));
+  try{
+    scene.draw({u:0,drawing:null,amount:0,group:0,target:-1,marks:0,held:false,tint,ink:[]});
+    const space=el<HTMLCanvasElement>('cosmos');
+    if(!space.hidden)c.drawImage(space,0,0,c.canvas.width,c.canvas.height);
+    c.drawImage(el<HTMLCanvasElement>('ink'),0,0,c.canvas.width,c.canvas.height);
+  }finally{draw()}
   el('make').focus();
 };
 el('edit').onclick=()=>{show('preview',false);show('letter',true);line.focus()};

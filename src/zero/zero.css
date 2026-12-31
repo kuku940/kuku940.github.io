@@ -105,3 +105,7 @@ textarea,#url{width:100%;padding:12px;background:#020819;border:1px solid var(--
   footer{flex-direction:column-reverse;gap:3px}
   #zero[data-view=map] #prompt{display:none}
 }
+#stamp{object-fit:contain;max-height:36dvh}
+#gifted{border-radius:18px;max-height:29vh;overflow:auto;scrollbar-width:thin;pointer-events:auto;background:#02061187}
+#gifted span{font-size:clamp(14px,2.05vw,23px)}
+@media(max-height:530px){#gifted{max-height:35vh;top:19%}#gifted span{font-size:13px}}
