@@ -25,10 +25,10 @@ export function base(tint,ground){
 // in island space, so its placement is independent of the camera and map.
 export function miniature(ground){
   const m=model(),pieces=[];
-  function move(build,pose){
+  function move(build,pose,glass=false){
     const part=model();
     build(part);
-    pieces.push({mesh:part.finish(),pose});
+    pieces.push({mesh:part.finish(),pose,glass});
   }
   return {m,move,finish:()=>({ground,body:m.finish(),pieces})};
 }

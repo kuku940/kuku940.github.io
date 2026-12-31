@@ -54,6 +54,22 @@ uniform highp sampler2DArrayShadow atlas;
 uniform mat4 sunlight;
 uniform vec4 island;
 uniform float softness;
+uniform bool polished;
+vec4 reflection(vec3 n,vec3 eye){
+  float rim=1.-clamp(dot(n,eye),0.,1.);
+  vec3 r=reflect(-eye,n);
+  vec3 tint=mix(vec3(.185,.69,.97),vec3(.85,.99,1.),smoothstep(.18,.65,rim));
+  vec3 key=normalize(vec3(-.79,.587,.111));
+  float gleam=pow(max(0.,dot(r,key)),88.);
+  float ribbon=pow(max(0.,dot(r,normalize(vec3(.99,r.y*.89,-.22)))),157.);
+  float blue=smoothstep(.09,.67,rim)*.42;
+  float line=1.-smoothstep(.02,.062,abs(rim-.647));
+  float edge=smoothstep(.806,.94,rim);
+  float sheen=.051+.36*rim*rim+blue+.151*line+.56*edge;
+  tint=mix(tint,vec3(.17,.38,.86),smoothstep(.679,.8,rim));
+  tint=mix(tint,vec3(.97,1.,.96),min(1.,gleam*2.+edge+ribbon*.71+line*.74));
+  return vec4(tint,min(1.,sheen+.89*gleam+.54*ribbon));
+}
 float lamp(vec3 n){
   if(island.w<0.)return 1.;
   vec3 p=(sunlight*vec4(position-island.xyz+n*.009,1.)).xyz*.5+.5;
@@ -68,6 +84,7 @@ out vec4 pixel;
 void main(){
   vec3 n=normalize(N);
   vec3 ray=normalize(toward-perspective*(position-target));
+  if(polished){pixel=reflection(n,ray);return;}
   vec3 sun=normalize(vec3(-.59,.81,.45));
   float diffuse=max(0.,dot(n,sun));
   float edge=pow(max(0.,1.-dot(ray,n)),2.55);
@@ -100,7 +117,16 @@ export function display(gl:GL,resolution=320){
   const light=program(gl,vertex,'void main(){}');
   const lightProjection=light.at('projection');
   const shadeAxes=light.at('rotation'),shadePlace=light.at('placement');
-  const islandId=draw.at('island');
+  const islandId=draw.at('island'),polished=draw.at('polished');
+  function glass(paint:()=>void){
+    gl.uniform1i(polished,1);
+    gl.depthMask(false);gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    try{paint()}finally{
+      gl.disable(gl.BLEND);gl.depthMask(true);
+      gl.uniform1i(polished,0);
+    }
+  }
   const fb=gl.createFramebuffer(),texture=gl.createTexture(),type=gl.TEXTURE_2D_ARRAY;
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(type,texture);
   gl.texStorage3D(type,1,gl.DEPTH_COMPONENT16,resolution,resolution,9);
@@ -181,5 +207,5 @@ export function display(gl:GL,resolution=320){
     gl.deleteTexture(texture);gl.deleteFramebuffer(fb);
     light.dispose();draw.dispose();
   }
-  return {begin,upload,dispose,shadows,island};
+  return {begin,upload,dispose,shadows,island,glass};
 }
