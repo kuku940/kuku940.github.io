@@ -3,7 +3,7 @@ import {turn} from './model.mjs';
 // A level loop made of tangent lines and quarter circles. Distances
 // are true track lengths, including on the return around the wheel.
 export function rail(dx,dz){
-  const r=1.684,q=turn/4;
+  const r=1.737,q=turn/4;
   const marks=[],legs=[],knots=[0];
   let length=0,x=-dx,z=dz+r,heading=0;
   function lay(distance,curve=0){

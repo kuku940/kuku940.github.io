@@ -170,9 +170,32 @@ test('sightseeing: all nine stops are in sequence on a tangent loop clear of the
     for(const [i,s] of marks.entries()){
       assert.ok(i===0||s>marks[i-1]);
       const p=at(s).pos;
-      assert.ok(Math.abs(Math.hypot(p[0]-sites[i][0],p[2]-sites[i][2])-1.684)<1e-6);
+      assert.ok(Math.abs(Math.hypot(p[0]-sites[i][0],p[2]-sites[i][2])-1.737)<1e-6);
       check(s);
     }
-    for(let n=0;n<1000;n++)assert.ok(check(length*n/1000)>1.683);
+    for(let n=0;n<1000;n++)assert.ok(check(length*n/1000)>1.736);
+  }
+});
+
+import {cars,train} from '../src/tour/locomotive.mjs';
+test('sightseeing: carriages stay clear of the island bulbs even on the tightest bend',()=>{
+  const width=.216,depth=.462;
+  for(const {vertices:v} of train()){
+    for(let i=0;i<v.length;i+=10){
+      assert.ok(Math.abs(v[i])<=width&&Math.abs(v[i+2])<=depth);
+    }
+  }
+  const outside=(d,r)=>Math.max(0,Math.abs(d)-r);
+  for(const [w,h] of [[390,620],[1366,727],[1000,1000]]){
+    const {sites,dx,dz}=islandMap(w,h),track=rail(dx,dz);
+    for(let i=0;i<2400;i++){
+      for(const {pos:[x,,z],angles:[a]} of cars(track,track.length*i/2400)){
+        const c=Math.cos(a),s=Math.sin(a);
+        for(const [X,,Z] of sites){
+          const u=outside((X-x)*c-(Z-z)*s,width),v=outside((Z-z)*c+(X-x)*s,depth);
+          assert.ok(Math.hypot(u,v)>1.46);
+        }
+      }
+    }
   }
 });
