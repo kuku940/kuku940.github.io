@@ -1,3 +1,4 @@
+import {firstStars} from "./first-stars";
 import {petals,type Galaxy,projection,pathTexture} from './blossom';
 import {procession} from "./pod";
 import {galaxy} from "./galaxy";
@@ -73,6 +74,7 @@ export function field(gl:GL){
   const whales=procession(gl);
   const {at}=shader;
   const screen=at('screen'),lens=at('lens'),roll=at('roll'),timeflow=at('timeflow'),grain=at('grain');
+  const stars=firstStars(gl);
   const flower=pathTexture(gl),chart=at('chart'),bloom=at('bloom');
   shader.use();gl.uniform1i(at('stroke'),1);
   function paint(box:Sky,f:Moment,drawing?:Galaxy,amount=0){
@@ -96,8 +98,9 @@ export function field(gl:GL){
     motes.paint(box,f);
     gyres.paint(box,f);
     whales.paint(box,f);
+    if(drawing&&amount>0)stars.paint(box,amount);
     cat.paint(box,f);
   }
-  function dispose(){flower.dispose();whales.dispose();cat.dispose();gyres.dispose();motes.dispose();shader.dispose();gl.deleteTexture(plate)}
+  function dispose(){stars.dispose();flower.dispose();whales.dispose();cat.dispose();gyres.dispose();motes.dispose();shader.dispose();gl.deleteTexture(plate)}
   return {paint,pick:whales.pick,dispose};
 }
