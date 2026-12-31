@@ -1,5 +1,5 @@
 ---
-import {Download,X} from '@lucide/astro';
+import {Download,X,Fish} from '@lucide/astro';
 import Collect from '../album/Collect.astro';
 ---
 <dialog id="studio" aria-labelledby="title">
@@ -9,6 +9,7 @@ import Collect from '../album/Collect.astro';
     </div>
     <div class="title">
       <h2 id="title">水下留影</h2>
+      <button id="gather" hidden aria-pressed="false" title="让画过的鱼一起入镜，再点一次回到原景"><Fish size={18}/><span>小鱼合影</span></button>
       <button id="dismiss" aria-label="回到水族馆" autofocus><X size={21}/></button>
     </div>
     <div class="desk">
@@ -37,6 +38,8 @@ import Collect from '../album/Collect.astro';
   .desk{align-self:center;display:grid;gap:17px;min-width:0}
   button,a{border:0;min-height:44px;min-width:44px;border-radius:32px;font:inherit;cursor:pointer;color:inherit;background:transparent}
   .title button{background:#172948;border:1px solid #9bcbe780}
+  #gather{margin-left:auto;padding:0 11px;color:var(--aqua);font-size:14px;white-space:nowrap}
+  #gather[aria-pressed=true]{color:#071d3f;background:var(--aqua)}
   .opts{padding:4px;background:#0d1736;border-radius:34px;gap:4px}
   .opts button{flex:1;font-size:15px}
   .opts button[aria-pressed=true]{background:var(--aqua);color:var(--sea)}
@@ -71,5 +74,14 @@ import Collect from '../album/Collect.astro';
     h2{font-size:17px}
     p{font-size:12px}
     .delivery a svg{display:none}
+  }
+  @media(max-width:372px),(min-width:701px) and (max-width:774px),(max-height:533px){
+    #gather{padding:0 8px;font-size:13px}
+    .title:has(#gather:not([hidden])) h2{font-size:17px}
+  }
+  @media(max-height:533px) and (max-width:621px),(max-width:310px){
+    #gather svg{display:none}
+    .title:has(#gather:not([hidden])) h2{position:absolute;clip-path:inset(50%)}
+    #gather{margin-left:0}
   }
 </style>

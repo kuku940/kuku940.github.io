@@ -124,9 +124,9 @@ export function stage(root:HTMLElement,holder:HTMLElement,notify:()=>void){
   }
   // drawImage must run in the same task as the WebGL draw. Never rely
   // on the default framebuffer surviving a pause or a native dialog.
-  function capture(){
+  function capture(scene=frame()){
     if(!renderer||failed)throw Error('No aquarium');
-    const scene=frame(),target=exposure(scene.view);
+    const target=exposure(scene.view);
     const photo=document.createElement('canvas');
     const c=photo.getContext('2d',{alpha:false});
     if(!c)throw Error('No camera');
@@ -136,7 +136,7 @@ export function stage(root:HTMLElement,holder:HTMLElement,notify:()=>void){
       renderer.draw(scene);
       c.drawImage(canvas,0,0);
       if(!flat&&canvas.getContext('webgl2')!.isContextLost())throw Error('Lost aquarium');
-      return {photo,deep:scene.deep>=.5};
+      return {photo,deep:scene.deep>=.5,scene};
     }finally{
       allocate();
       draw();

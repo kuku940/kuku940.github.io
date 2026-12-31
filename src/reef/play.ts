@@ -41,9 +41,9 @@ async function shoot(){
   const when=new Date();
   aquarium.cover(true);
   try{
-    const {photo,deep}=aquarium.capture();
+    const shot=aquarium.capture();
     const {review}=await import('./camera');
-    review(photo,deep,when,()=>aquarium.cover(false));
+    review(shot,when,()=>aquarium.cover(false),s=>aquarium.capture(s).photo);
   }catch{
     aquarium.cover(false);
     hint.textContent='相机暂时不可用，可以截屏留念';
