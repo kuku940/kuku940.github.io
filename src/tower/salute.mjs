@@ -1,5 +1,6 @@
 // A burst is sampled analytically. A slow frame, tab switch or still photo
 // will land on the same trails as a real-time frame at the same instant.
+/** @type {Array<[number, number, number, number, number, ('cat'|'heart')?]>} */
 const score=[
   [0,.206,278,213,0],[.08,.806,319,239,1],
   [.8,.309,412,109,2],[1.05,.68,229,116,3],[1.7,.093,404,124,1],

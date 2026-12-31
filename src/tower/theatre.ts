@@ -12,6 +12,7 @@ import {village} from './village';
 import {bridge,train} from './express';
 import {foreground} from './firs';
 import {beat,show} from './chimes.mjs';
+import {fireworks} from './fire';
 import {marquee} from './marquee';
 import type {clockwork} from './time.mjs';
 import type {stage} from './stage.mjs';
@@ -52,6 +53,7 @@ export function theatre(c:Brush,frame:Stage){
     backdrop(reading.hour*60+reading.minute);
     c.drawImage(landscape.canvas,0,0);
     c.save();c.scale(dx,dy);
+    if(event)fireworks(c,w,event.seconds,reading.mode==='rehearsal',quiet);
     train(c,w,p,t);
     c.restore();
     c.drawImage(snow.canvas,0,snowTop);
