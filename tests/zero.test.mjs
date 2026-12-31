@@ -126,3 +126,15 @@ test('zero: paws, helmet and boots stay in view when the astronaut changes hands
     }
   }
 });
+
+import {suit} from '../src/zero/suit.mjs';
+test('zero: articulated suit meshes are finite and indexable on small mobile buffers',()=>{
+  const parts=suit();
+  for(const [id,{vertices,indices}] of Object.entries(parts)){
+    assert.equal(vertices.length%10,0,id);
+    assert.equal(indices.length%3,0,id);
+    assert.ok(indices.length&&vertices.every(Number.isFinite),id);
+    assert.ok(indices.every(i=>i<vertices.length/10),id);
+    assert.ok(indices instanceof Uint16Array,id);
+  }
+});
