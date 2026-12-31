@@ -1,3 +1,4 @@
+import {silk} from "./silk";
 import {program,type GL,type Mesh} from '../tour/display';
 import type {Sky} from './steer';
 import type {Moment} from './field';
@@ -112,6 +113,7 @@ export function astronaut(gl:GL){
   const shader=program(gl,vertex,fragment);
   const {at}=shader,scale=at('scale'),axis=at('axis'),joint=at('joint'),glass=at('glass');
   const sun=at('sun'),blue=at('blue');
+  const cloth=silk(gl);
   const parts=suit();
   const models=Object.fromEntries(Object.entries(parts).map(([k,m])=>[k,upload(gl,m)]));
   function draw(key:string,part:{axes:number[][];pivot:number[]}){
@@ -120,6 +122,7 @@ export function astronaut(gl:GL){
   }
   function paint(box:Sky,f:Moment){
     const q=pose(box,f);
+    cloth.paint(box,f,q.knot);
     const {w,h}=box;
     gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
     gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);
@@ -141,7 +144,7 @@ export function astronaut(gl:GL){
   }
   function dispose(){
     for(const m of Object.values(models))m.dispose();
-    shader.dispose();
+    shader.dispose();cloth.dispose();
   }
   return {paint,dispose};
 }
