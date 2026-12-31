@@ -43,6 +43,10 @@ export function model(){
       (c>>16&255)/255,(c>>8&255)/255,(c&255)/255,c>>>24);
     return i;
   }
+  function facet(color,a,b,c){
+    const n=unit(cross(diff(b,a),diff(c,a)));
+    indices.push(vertex(color,a,n),vertex(color,b,n),vertex(color,c,n));
+  }
   function quad(a,b,c,d){
     indices.push(a,b,c,a,c,d);
   }
@@ -115,5 +119,5 @@ export function model(){
     const Format=data.length/10<=65536?Uint16Array:Uint32Array;
     return {vertices:new Float32Array(data),indices:new Format(indices)};
   }
-  return {local,rod,drum,ball,hoop,box,strip,finish};
+  return {local,facet,rod,drum,ball,hoop,box,strip,finish};
 }
