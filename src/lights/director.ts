@@ -1,3 +1,4 @@
+import {keeper} from '../album/keeper';
 import {view,belfry} from './view';
 import {lineup} from './lineup';
 import {theatre} from './stage';
@@ -15,6 +16,20 @@ const clock=document.querySelector('output')!;
 const seek=document.querySelector('input')!;
 const extras=document.querySelector<HTMLElement>('.extras')!;
 const camera=document.querySelector<HTMLButtonElement>('#camera')!;
+const print=document.getElementById('last-print')!;
+const proof=print.querySelector('img')!;
+const status=document.getElementById('print-status')!;
+const keep=keeper('lights',print,status);
+print.addEventListener('click',()=>delete status.dataset.initial);
+function dismissPrint(){
+  keep();
+  print.hidden=true;
+  if(proof.hasAttribute('src'))URL.revokeObjectURL(proof.src);
+  proof.removeAttribute('src');
+}
+document.getElementById('put-away')!.onclick=()=>{
+  dismissPrint();camera.focus();
+};
 const front=document.querySelector<HTMLButtonElement>('#front')!;
 const toggle=document.querySelector<HTMLButtonElement>('#toggle')!;
 const cues=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cue]'));
@@ -53,6 +68,7 @@ function stop(){
   film.reset();
 }
 function poster(){
+  dismissPrint();
   stop();failed=true;paint=undefined;
   main.classList.remove('clean');
   document.body.classList.add('poster');
@@ -157,7 +173,13 @@ function picture(){
         save.href=url;save.download='云鲸灯光秀-'+title+'.png';save.click();
         setTimeout(()=>URL.revokeObjectURL(url),30000);
         camera.disabled=false;
-        announce('照片已生成');
+        dismissPrint();
+        proof.src=URL.createObjectURL(blob);
+        proof.alt=title;
+        keep(blob);
+        status.textContent='照片已生成';
+        status.dataset.initial='';
+        print.hidden=false;
       }catch{fail()}
     });
   }catch{fail()}

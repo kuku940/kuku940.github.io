@@ -1,6 +1,6 @@
 ---
 import Cast from '../lights/Cast.astro';
-import {ArrowLeft,Camera,Sparkles,Pause,Play,ScanEye,Orbit,Cat,Send} from '@lucide/astro';
+import {ArrowLeft,Camera,Sparkles,Pause,Play,ScanEye,Orbit,Cat,Send,X,BookHeart} from '@lucide/astro';
 import {acts,cycle} from '../lights/reel.mjs';
 import '../lights/stage.css';
 const canonical=new URL('/lights/',Astro.site);
@@ -50,6 +50,12 @@ const canonical=new URL('/lights/',Astro.site);
           <button id="camera" type="button" aria-label="保存无界面照片" title="保存无界面照片 (S)"><Camera size={20}/><span>拍照</span></button>
         </div>
       </header>
+      <aside id="last-print" hidden aria-label="刚拍的照片">
+        <img width="54" height="48" alt=""/>
+        <button type="button" data-collect disabled><BookHeart size={17}/><span>收进相册</span></button>
+        <button type="button" id="put-away" aria-label="收起照片"><X size={18}/></button>
+        <p id="print-status" role="status"></p>
+      </aside>
       <canvas id="stage" hidden tabindex="0" aria-label="湖畔灯光秀，拖动调整角度，轻点切换界面。方向键转动视角，空格暂停，数字键一到四换幕。"></canvas>
       <a id="bell-door" href="/clock/" aria-label="去星光钟楼敲钟" draggable="false" hidden><span>钟楼 ↗</span></a>
       <p id="fallback">灯光秀静帧 · 云鲸喷水</p>
