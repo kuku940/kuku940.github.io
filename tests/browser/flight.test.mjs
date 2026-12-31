@@ -5236,3 +5236,98 @@ test('album: a late render cannot replace a new poster, only the download button
   assert.equal(await p.evaluate(()=>document.activeElement.id),'compose');
   assert.deepEqual(leaked,[]);
 });
+
+async function aquariumPage(t,options={}){
+  const p=await open(t,{hasTouch:true,viewport:{width:390,height:844},reducedMotion:'reduce',...options});
+  await p.addInitScript(()=>{
+    window.reefFrames=0;
+    const count=(proto,fn)=>{
+      const impl=proto[fn];
+      proto[fn]=function(...args){
+        if(this.canvas.closest('#water'))window.reefFrames++;
+        return impl.apply(this,args);
+      };
+    };
+    if(window.WebGL2RenderingContext)count(WebGL2RenderingContext.prototype,'clear');
+    count(CanvasRenderingContext2D.prototype,'setTransform');
+  });
+  return p;
+}
+
+test('reef: a touch feeds once, dragging only changes the view, keyboard shortcuts follow motion preference',async t=>{
+  const p=await aquariumPage(t);
+  await p.goto(url+'reef/');
+  await p.waitForSelector('#controls');
+  assert.equal(await p.getAttribute('#pause','aria-label'),'开启动效');
+  const mode=await p.getAttribute('#reef','data-mode');
+  assert.ok(['tank','paper'].includes(mode));
+  if(mode==='tank'){
+    assert.ok(await p.evaluate(()=>performance.getEntriesByType('resource').every(r=>!r.name.includes('/orbits/reef'))));
+  }
+  await p.mouse.move(120,440);await p.mouse.down();
+  await p.mouse.move(267,337,{steps:4});await p.mouse.up();
+  assert.equal(await p.innerText('#status'),'');
+  const start=await p.evaluate(()=>window.reefFrames);
+  await p.touchscreen.tap(147,481);
+  if(mode==='tank')assert.equal(await p.evaluate(()=>window.reefFrames),start+1);
+  assert.match(await p.innerText('#status'),/四条小鱼/);
+  await p.keyboard.press('d');
+  assert.equal(await p.getAttribute('#deep','aria-pressed'),'true');
+  await p.locator('#glass').focus();
+  for(const key of ['Home','ArrowDown','ArrowRight','Space'])await p.keyboard.press(key);
+  assert.match(await p.innerText('#status'),/投下/);
+  await p.keyboard.press('p');
+  await p.waitForFunction(n=>window.reefFrames>n+3,await p.evaluate(()=>window.reefFrames));
+  assert.equal(await p.getAttribute('#pause','aria-label'),'暂停动效');
+  await p.tap('#pause');
+  const frames=await p.evaluate(()=>window.reefFrames);
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  assert.equal(await p.evaluate(()=>window.reefFrames),frames);
+});
+
+test('reef: hiding stops the animation and a lost WebGL context keeps navigation, zone and food functional',async t=>{
+  const p=await aquariumPage(t,{reducedMotion:'no-preference',viewport:{width:844,height:390}});
+  await p.goto(url+'reef/#deep');
+  await p.waitForFunction(()=>window.reefFrames>=3);
+  assert.equal(await p.getAttribute('#deep','aria-pressed'),'true');
+  const toggle=hidden=>p.evaluate(hidden=>{
+    Object.defineProperty(document,'hidden',{value:hidden,configurable:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    return window.reefFrames;
+  },hidden);
+  const frames=await toggle(true);
+  await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  assert.equal(await p.evaluate(()=>window.reefFrames),frames);
+  await toggle(false);await p.waitForFunction(n=>window.reefFrames>=n+3,frames);
+  if(await p.getAttribute('#reef','data-mode')==='tank'){
+    await p.evaluate(()=>{
+      const canvas=document.querySelector('#water canvas');
+      const loss=canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
+      if(loss)loss.loseContext();
+      else canvas.dispatchEvent(new Event('webglcontextlost'));
+    });
+  }
+  await p.waitForSelector('#reef[data-mode=paper]');
+  assert.equal(await p.getAttribute('#deep','aria-pressed'),'true');
+  await p.tap('#shoal');await p.tap('#feed');
+  assert.match(await p.innerText('#status'),/投下/);
+  assert.equal(await p.getAttribute('#shoal','aria-pressed'),'true');
+  await p.setViewportSize({width:280,height:525});
+  assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth&&
+    [...document.querySelectorAll('main button:not([hidden]),header a')].every(b=>{
+      const {width,height,left,right}=b.getBoundingClientRect();
+      return width>=44&&height>=44&&left>=0&&right<=innerWidth;
+    })));
+});
+
+test('reef: a browser without Canvas or scripts still has a portrait aquarium and a working exit',async t=>{
+  for(const js of [false,true]){
+    const p=await open(t,{javaScriptEnabled:js,viewport:{width:320,height:568}});
+    if(js)await p.addInitScript(()=>HTMLCanvasElement.prototype.getContext=()=>null);
+    await p.goto(url+'reef/');
+    assert.ok(await p.isVisible(js?'#rest':'main noscript'));
+    assert.ok(await p.isVisible('header a[href="/"]'));
+    assert.ok(await p.isHidden('#controls'));
+    assert.match(await p.locator('main').evaluate(el=>getComputedStyle(el).backgroundImage),/reef-tall/);
+  }
+});
