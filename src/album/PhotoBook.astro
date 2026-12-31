@@ -1,5 +1,5 @@
 ---
-import {ArrowUpRight,Camera,ChevronLeft,ChevronRight,Download,ImageOff,Star} from '@lucide/astro';
+import {ArrowUpRight,Camera,ChevronLeft,ChevronRight,Download,ImageOff,Star,Expand,ZoomIn,ZoomOut,X} from '@lucide/astro';
 import './photos.css';
 ---
 <section class="spread" id="photos" aria-label="我的照片" hidden>
@@ -10,6 +10,7 @@ import './photos.css';
     </div>
     <div id="enlargement">
       <img id="original" alt="" hidden/>
+      <button id="inspect" type="button" aria-label="放大查看照片" aria-haspopup="dialog" disabled><Expand size={18}/></button>
       <span id="message" role="status">正在展开照片…</span>
     </div>
     <div id="controls">
@@ -44,3 +45,22 @@ import './photos.css';
     </div>
   </div>
 </section>
+<dialog id="viewer" aria-label="看大图">
+  <div class="easel">
+    <div class="bar">
+      <span id="details" role="status" aria-atomic="true"></span>
+      <button id="fold" autofocus aria-label="回到相册"><X size={23}/></button>
+    </div>
+    <div id="pan">
+      <img id="full" draggable="false" alt="" hidden/>
+      <span id="error" role="status"></span>
+    </div>
+    <div class="bar">
+      <button id="before" aria-label="上一张"><ChevronLeft size={23}/></button>
+      <button id="scale" aria-label="原尺寸查看" aria-pressed="false">
+        <ZoomIn size={20}/><ZoomOut size={20}/><span>原尺寸</span>
+      </button>
+      <button id="after" aria-label="下一张"><ChevronRight size={23}/></button>
+    </div>
+  </div>
+</dialog>

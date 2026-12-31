@@ -63,3 +63,34 @@ header button{border-radius:40px;min-height:46px;min-width:46px;background:var(-
   .caption a{font-size:15px}
   #contact-sheet{gap:8px}
 }
+#inspect{
+  position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;
+  padding:8px;touch-action:pan-y pinch-zoom;cursor:zoom-in
+}
+#inspect:disabled{visibility:hidden}
+#inspect svg{color:#fffce7;background:#0a1335b8;border:1px solid #fff5c387;box-sizing:content-box;padding:8px;border-radius:50%}
+body:has(#viewer[open]){overflow:hidden}
+#viewer{background:#070f27;color:var(--cream);max-width:none;max-height:none;width:100%;height:100%;padding:0;border:0;--focus:#99fff4}
+#viewer::backdrop{background:#070f27}
+.easel{height:100%;padding:max(5px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
+.bar,#viewer button,#pan{display:flex;align-items:center;justify-content:center;gap:6px}
+.bar{min-width:0;gap:clamp(10px,4vw,24px)}
+.bar:first-child{justify-content:space-between}
+#viewer button{min-width:45px;min-height:45px;border-radius:40px;background:#1a274a;border:1px solid #ffefba6b}
+#viewer button:disabled{opacity:.4;cursor:default}
+#details{font-size:clamp(13px,2vw,16px);font-variant-numeric:tabular-nums}
+#viewer #scale{padding-inline:16px;font-size:15px;color:var(--ink);background:var(--gold)}
+#scale[aria-pressed=true] svg:first-child,#scale[aria-pressed=false] svg:nth-child(2){display:none}
+#pan{min-width:0;min-height:0;overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none}
+#full{width:100%;height:100%;object-fit:contain;display:block}
+#pan[data-zoom]{display:block;touch-action:auto;overflow:auto;overscroll-behavior:contain}
+#pan[data-zoom] #full{width:auto;height:auto;min-height:100%;margin:auto;object-fit:none;object-position:center}
+#error:empty{display:none}
+@media(max-height:480px) and (min-width:510px){
+  .easel{position:relative;display:flex;justify-content:space-between;gap:5px;padding-block:6px}
+  .bar{flex-direction:column;justify-content:center}
+  #details{writing-mode:vertical-rl;font-size:13px;max-height:calc(100dvh - 70px)}
+  #viewer #scale{padding:0}
+  #scale span{display:none}
+  #pan{flex:1}
+}

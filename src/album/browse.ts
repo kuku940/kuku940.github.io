@@ -1,3 +1,4 @@
+import {viewer} from './viewer';
 import {list,type Photo} from './shelf';
 import {choose,book,dated,places,printName} from './manifest.mjs';
 import {frame} from './frame';
@@ -12,6 +13,7 @@ const back=get<HTMLAnchorElement>('return-spot'),when=get<HTMLTimeElement>('save
 const prev=get<HTMLButtonElement>('older'),next=get<HTMLButtonElement>('newer');
 const counter=get('counter'),message=get('message');
 const original=frame(large,false);
+const lightbox=viewer(by=>turn(index+by));
 const proofs=[...document.querySelectorAll<HTMLButtonElement>('.thumb')].map(button=>({
   button,display:frame(button.querySelector('img')!),label:button.querySelector('strong')!
 }));
@@ -27,6 +29,7 @@ function guide(show:boolean){
   guideButtons.forEach(el=>el.hidden=show);
   if(show){
     ++version;
+    lightbox.close();
     original.clear();
     for(const slot of proofs)slot.display.clear();
     file.removeAttribute('href');
@@ -61,13 +64,17 @@ function draw(){
   file.removeAttribute('href');file.setAttribute('aria-disabled','true');
   message.hidden=false;message.textContent='正在展开照片…';
   large.alt=place.title+'，'+date+' 存入，第 '+(index+1)+' 张';
+  lightbox.select(place.title+' · '+(index+1)+' / '+rows.length+' · '+selected.width+' × '+selected.height,large.alt,rows.length===1);
   original.show(selected).then(url=>{
     if(!url||current!==version)return;
+    lightbox.ready(url);
     file.href=url;file.download=printName(selected);
     file.removeAttribute('aria-disabled');
     message.hidden=true;
   }).catch(()=>{
-    if(current===version)message.textContent='未能读取原图，请刷新相册。';
+    if(current!==version)return;
+    lightbox.ready('');
+    message.textContent='未能读取原图，请刷新相册。';
   });
   get('encourage').hidden=spread.items.length>2;
   proofs.forEach(({button,display,label},slot)=>{
