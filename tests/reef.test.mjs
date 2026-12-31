@@ -120,3 +120,24 @@ test('reef: small fish split to pass the snout without hiding the ray in the mai
     }
   }
 });
+
+import {orrery} from '../src/reef/temple.mjs';
+import {nursery,ledges} from '../src/reef/garden.mjs';
+import {seafloor} from '../src/reef/bed.mjs';
+
+test('reef: the planetarium, reef and garden are repeatable and fit 16-bit indices',()=>{
+  let buffers=0;
+  for(const generate of [orrery,seafloor,nursery]){
+    const {vertices,indices}=generate();
+    buffers+=vertices.byteLength+indices.byteLength;
+    assert.deepEqual(vertices,generate().vertices);
+    assert.ok(vertices.every(Number.isFinite));
+    assert.ok(indices.every(i=>i<vertices.length/7));
+    assert.equal(indices.length%3,0);
+    if(generate===nursery){
+      assert.ok(vertices.length/7<=40000);
+      for(let k=3;k<vertices.length;k+=7)assert.ok(ledges[Math.floor(vertices[k]/10)]);
+    }
+  }
+  assert.ok(buffers<3100000);
+});
