@@ -1,6 +1,8 @@
+import {keeper} from '../album/keeper';
 // The plain screenshot is still available if the ticket artwork cannot load.
 const keep=document.querySelector<HTMLButtonElement>('#download')!;
 const text=document.querySelector<HTMLElement>('#developed')!;
+export const collectPrint=keeper('voyage',document.getElementById('darkroom')!,text);
 export function download(source:HTMLCanvasElement,filename:()=>string){
   const controls=document.querySelectorAll<HTMLInputElement|HTMLButtonElement>('#paper,#photo,#inscription,#download');
   const enable=(value:boolean)=>controls.forEach(control=>{control.disabled=!value});
@@ -28,7 +30,7 @@ export function download(source:HTMLCanvasElement,filename:()=>string){
     try{source.toBlob(done,'image/png')}catch{done(null)}
   };
   return ()=>{
-    open=false;
+    open=false;collectPrint();
     enable(true);keep.disabled=true;keep.onclick=null;
     text.textContent='正在准备相纸…';
   };
@@ -47,6 +49,7 @@ export function screenshot(view:HTMLCanvasElement,day:string){
   const copy=print.getContext('2d');
   if(copy)copy.drawImage(view,0,0);
   else print.hidden=true;
+  collectPrint(copy?print:view);
   const dispose=download(copy?print:view,()=>'云鲸夜航-'+day+'.png');
   return ()=>{
     dispose();

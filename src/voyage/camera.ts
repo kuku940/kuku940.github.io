@@ -1,4 +1,4 @@
-import {download} from './download';
+import {download,collectPrint} from './download';
 import {type Moment,expose} from './exposure';
 import {names,scenePrint,ticket} from './ticket';
 
@@ -18,7 +18,7 @@ export function develop(moment:Moment,day:string,aspect:number){
   const picture=scenePrint(moment);
   let landscape=false;
   const project=()=>ticket(c,picture,moment,day,title.value);
-  function render(view:boolean){
+  const render=(view:boolean)=>{
     landscape=view;
     paper.setAttribute('aria-pressed',String(!view));
     plain.setAttribute('aria-pressed',String(view));
@@ -32,13 +32,14 @@ export function develop(moment:Moment,day:string,aspect:number){
     detail.textContent=view?place+' · '+canvas.width+' × '+canvas.height+' 像素':
       (number===3?'三枚图章都收齐了。':'已收集 '+number+' 枚图章，点亮岛屿就能盖章。');
     text.textContent=privacy;
+    collectPrint(canvas);
     keep.querySelector('span')!.textContent=view?'保存照片':'保存纪念票';
-  }
+  };
   title.value='';
   render(false);
   paper.onclick=()=>render(false);
   plain.onclick=()=>render(true);
-  title.oninput=()=>{if(!landscape){text.textContent=privacy;project()}};
+  title.oninput=()=>{if(!landscape){text.textContent=privacy;project();collectPrint(canvas)}};
   const dispose=download(canvas,()=>'云鲸夜航-'+place+'-'+(landscape?'照片':'纪念票')+'-'+day+'.png');
   return ()=>{
     dispose();

@@ -1,4 +1,5 @@
 ---
+import Collect from '../album/Collect.astro';
 import {X,Ticket,Image,Download} from '@lucide/astro';
 ---
 <dialog id="darkroom" aria-labelledby="darkroom-title">
@@ -19,7 +20,7 @@ import {X,Ticket,Image,Download} from '@lucide/astro';
         <input id="inscription" aria-label="在票面写一句话" autocomplete="off" maxlength="22" placeholder="留一句话给今晚"/>
       </label>
       <p id="detail"></p>
-      <button id="download" disabled><Download size={20}/><span>保存纪念票</span></button>
+      <Collect><button id="download" disabled><Download size={20}/><span>保存纪念票</span></button></Collect>
       <p id="developed" role="status">正在准备相纸…</p>
     </div>
   </div>
@@ -49,6 +50,10 @@ import {X,Ticket,Image,Download} from '@lucide/astro';
   input{background:#182757;color:#fff9ef;font:500 16px system-ui;padding:0 13px;display:block;width:100%;height:47px;border:1px solid #a6bfe471;border-radius:13px;margin-top:8px}
   input::placeholder{color:#bdcbea;font-size:14px}
   #download{background:#ffda5a;color:#16204d;font-size:16px;font-weight:800;min-height:49px;box-shadow:inset 0 -3px #e99c40}
+  @container (max-width:264px){
+    #download{font-size:14px;padding:0 2px;gap:4px}
+  }
+  @container (max-width:235px){#download svg{display:none}}
   #download:hover{background:#ffe594}
   p{margin:0;line-height:1.5;font-weight:500;font-size:14px;color:#d0dcff}
   #developed{text-align:center;font-size:13px;color:#bbece2}
@@ -100,5 +105,18 @@ import {X,Ticket,Image,Download} from '@lucide/astro';
     .desk{padding-block:4px}
     .proof{padding:1px}
     #sample{max-height:58px}
+  }
+  @media(max-height:318px) and (max-width:469px){
+    #darkroom{width:98vw;border-radius:14px}
+    .desk{grid-template-columns:minmax(0,1fr) min(66vw,220px);padding-inline:5px}
+    header{grid-area:1/2;padding:0}
+    h2{font-size:16px}
+    .proof{grid-area:1/1/3/2;min-width:0}
+    #sample{max-height:calc(94dvh - 20px)}
+    .choice button{font-size:13px;padding:0}
+    .tools{padding:0}
+    #download{font-size:13px}
+    .choice button svg,#download svg{display:none}
+    #developed{font-size:11px}
   }
 </style>
