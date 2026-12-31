@@ -117,6 +117,7 @@ export function stage(root:HTMLElement,holder:HTMLElement,notify:()=>void){
     notify();refresh();
   }
   function cover(value:boolean){
+    if(value)resize();
     covered=value;
     if(value)cancel();
     else resize();

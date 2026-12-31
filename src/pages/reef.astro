@@ -1,4 +1,5 @@
 ---
+import Studio from "../reef/Camera.astro";
 import {ArrowLeft,Camera,Pause,Play,Star,Sun,Orbit} from '@lucide/astro';
 import '../reef/tide.css';
 const canonical=new URL('/reef/', Astro.site);
@@ -48,6 +49,7 @@ const canonical=new URL('/reef/', Astro.site);
       <p id="rest" hidden>今天是静态画片。<a href="/lake/">去星湖逛逛</a></p>
       <noscript>打开浏览器脚本就能喂鱼。<a href="/">回到游乐园</a></noscript>
     </main>
+    <Studio/>
     <script is:inline>
       addEventListener('error',event=>{
         if(event.target?.tagName==='SCRIPT'&&document.getElementById('controls').hidden){

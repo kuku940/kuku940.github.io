@@ -1,0 +1,75 @@
+---
+import {Download,X} from '@lucide/astro';
+import Collect from '../album/Collect.astro';
+---
+<dialog id="studio" aria-labelledby="title">
+  <div class="camera">
+    <div class="photo">
+      <canvas id="proof" width="1" height="1" aria-label="水下留影预览" role="img"></canvas>
+    </div>
+    <div class="title">
+      <h2 id="title">水下留影</h2>
+      <button id="dismiss" aria-label="回到水族馆" autofocus><X size={21}/></button>
+    </div>
+    <div class="desk">
+      <div class="opts" role="group" aria-label="照片样式">
+        <button id="ticket" aria-pressed="true">纪念票</button>
+        <button id="plain" aria-pressed="false">原画面</button>
+      </div>
+      <label id="message"><span>票根题字</span>
+        <input id="note" aria-label="票根题字" autocomplete="off" maxlength="28" />
+      </label>
+      <Collect><a id="print" aria-disabled="true" download><Download size={17}/>保存图片</a></Collect>
+      <p id="info" role="status"></p>
+    </div>
+  </div>
+</dialog>
+<style>
+  dialog{color:var(--paper);width:min(95vw,1040px);padding:0;max-width:none;max-height:95dvh;overscroll-behavior:contain;background:linear-gradient(140deg,#143555,#0a1e43 76%);border:1px solid #9ce7ff87;border-radius:24px}
+  dialog::backdrop{background:#020a25d1;backdrop-filter:blur(6px)}
+  .camera{display:grid;grid-template-columns:minmax(0,1fr) min(43%,310px);gap:12px 21px;padding:18px;grid-template-rows:auto 1fr}
+  .photo{grid-area:1/1/3/2;display:grid;place-items:center;height:min(81dvh,680px);padding:14px;background:#050b25a8;border-radius:14px;align-self:center;min-width:0}
+  canvas{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;filter:drop-shadow(0 5px 8px #030d2299)}
+  .title,.opts,a,button{display:flex;align-items:center;justify-content:center;gap:6px}
+  .title{justify-content:space-between}
+  h2,p{margin:0}
+  h2{font-size:22px}
+  .desk{align-self:center;display:grid;gap:17px;min-width:0}
+  button,a{border:0;min-height:44px;min-width:44px;border-radius:32px;font:inherit;cursor:pointer;color:inherit;background:transparent}
+  .title button{background:#172948;border:1px solid #9bcbe780}
+  .opts{padding:4px;background:#0d1736;border-radius:34px;gap:4px}
+  .opts button{flex:1;font-size:15px}
+  .opts button[aria-pressed=true]{background:var(--aqua);color:var(--sea)}
+  label{display:grid;min-width:0;gap:8px;font-size:14px}
+  input{font:500 16px/1.4 system-ui;min-width:0;width:100%;min-height:46px;padding:0 10px;background:#031634;color:var(--paper);border-radius:12px;border:1px solid #6898b8}
+  input::placeholder{color:#bfd5e5}
+  a{background:var(--gold);color:var(--sea);box-shadow:inset 0 -3px #f7a240;text-decoration:none;font-size:15px}
+  a[aria-disabled]{opacity:.5}
+  p{font-size:13px;text-align:center;min-height:21px;line-height:1.5;color:#cdecff}
+  @media(hover:hover){button:hover{background:#263b66}a[href]:hover{background:#fff2b8}}
+  @media(max-width:700px){
+    dialog{width:min(95vw,492px)}
+    .camera{display:flex;flex-direction:column;padding:10px 12px;gap:10px}
+    .photo{width:100%;padding:7px;height:clamp(114px,95dvh - 308px,546px)}
+    .title{order:-1}
+    .desk{gap:9px;align-self:stretch}
+    h2{font-size:19px}
+  }
+  @media(max-height:533px){
+    dialog{width:min(97vw,850px);border-radius:15px}
+    .camera{display:grid;grid-template-columns:minmax(0,1fr) clamp(163px,41%,274px);gap:5px 10px;padding:7px 9px}
+    .photo{height:calc(95dvh - 19px);padding:3px}
+    .desk{gap:6px;align-self:center}
+    label span{display:none}
+    .opts{padding:2px}
+    .opts button{font-size:14px}
+  }
+  @media(max-width:373px),(max-height:533px) and (max-width:620px){
+    .camera{gap:5px}
+    .desk{gap:6px}
+    a{font-size:14px;gap:3px}
+    h2{font-size:17px}
+    p{font-size:12px}
+    .delivery a svg{display:none}
+  }
+</style>

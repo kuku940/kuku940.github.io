@@ -9,7 +9,7 @@ function say(text:string){
 }
 function update(){
   const open=!aquarium.failed;
-  for(const node of [glass,pause,el('controls')])node.hidden=!open;
+  for(const node of [glass,pause,el('camera'),el('controls')])node.hidden=!open;
   el('rest').hidden=open;
   pause.toggleAttribute('data-off',clock.quiet);
   pause.title=clock.quiet?'开启动效':'暂停动效';
@@ -35,6 +35,21 @@ function feed(x?:number,y?:number){
   }
   aquarium.expire();aquarium.action();
 }
+async function shoot(){
+  if(aquarium.covered||aquarium.failed)return;
+  const when=new Date();
+  aquarium.cover(true);
+  try{
+    const {photo,deep}=aquarium.capture();
+    const {review}=await import('./camera');
+    review(photo,deep,when,()=>aquarium.cover(false));
+  }catch{
+    aquarium.cover(false);
+    hint.textContent='相机暂时不可用，可以截屏留念';
+    say(hint.textContent);
+  }
+}
+el('camera').addEventListener('click',shoot);
 pause.addEventListener('click',()=>aquarium.pause(!clock.quiet));
 deep.addEventListener('click',()=>zone(true));
 shoal.addEventListener('click',()=>zone(false));
@@ -76,6 +91,7 @@ addEventListener('keydown',e=>{
     else clock.look(clock.pan+.23*dx,clock.lift+.23*dy);
     if(clock.quiet)aquarium.action();
   }else if(!e.repeat&&key==='p')aquarium.pause(!clock.quiet);
+  else if(!e.repeat&&key==='s')void shoot();
   else if(!e.repeat&&key==='d')zone(!clock.deep);
   else if(!e.repeat&&(key==='f'||e.target===glass&&(key==='enter'||key===' ')))feed();
   else return;
