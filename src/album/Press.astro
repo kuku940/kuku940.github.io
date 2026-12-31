@@ -58,7 +58,7 @@ import {X,ChevronLeft,ChevronRight,ArrowRightLeft,Download,Sparkles} from '@luci
   .switcher{display:none}
   h2{font-size:22px}
   #close-press{background:#354671}
-  .settings{display:grid;align-self:center;gap:16px;min-width:0}
+  .settings{display:grid;grid-template-columns:minmax(0,1fr);align-self:center;gap:16px;min-width:0}
   .tools{justify-content:flex-start;font-size:14px}
   .pages{margin-left:auto;font-variant-numeric:tabular-nums;gap:2px}
   .pages button,#reverse{background:#24325a;font-size:14px}
@@ -76,7 +76,7 @@ import {X,ChevronLeft,ChevronRight,ArrowRightLeft,Download,Sparkles} from '@luci
   [data-edition="1"] i{background:#ffdc96}
   [data-edition="2"] i{background:#a34880}
   label{gap:12px;font-size:14px}
-  input{min-width:0;flex:1;background:#0e1741;font:550 16px/1.3 system-ui,sans-serif;padding:0 13px;border-radius:14px;color:var(--cream);border:1px solid #7985af;height:46px}
+  input{width:0;min-width:0;flex:1;background:#0e1741;font:550 16px/1.3 system-ui,sans-serif;padding:0 13px;border-radius:14px;color:var(--cream);border:1px solid #7985af;height:46px}
   input::placeholder{color:#d1d7f0}
   #expose,#save-issue{background:var(--gold);color:var(--ink);box-shadow:inset 0 -3px #e8a956;font-size:16px;font-weight:800;min-height:48px}
   #save-issue{background:#a0f4de;box-shadow:inset 0 -3px #49b7b2}
