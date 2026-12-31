@@ -144,3 +144,18 @@ body:has(#viewer[open]){overflow:hidden}
   #consequence,#confirm div{margin:6px 0}
   #consequence{font-size:13px}
 }
+#controls{container-type:inline-size;gap:6px}
+#controls #compose{background:#a1efdc;padding-inline:13px}
+@container (max-width:365px){
+  #controls a,#controls #compose{padding-inline:9px;font-size:14px;gap:4px}
+}
+@container (max-width:312px){
+  #controls a svg,#controls #compose svg{display:none}
+}
+@container (max-width:277px){
+  #controls a span span{display:none}
+  #controls a,#controls #compose{padding-inline:7px;font-size:14px}
+}
+@container (max-width:229px){
+  #controls a,#controls #compose{padding-inline:4px;font-size:13px}
+}

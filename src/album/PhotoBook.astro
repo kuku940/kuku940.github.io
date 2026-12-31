@@ -1,5 +1,6 @@
 ---
-import {ArrowUpRight,Camera,ChevronLeft,ChevronRight,Download,ImageOff,Star,Expand,ZoomIn,ZoomOut,X,ChevronDown,ArrowDownNarrowWide,ArrowUpNarrowWide,Trash2} from '@lucide/astro';
+import Press from './Press.astro';
+import {PanelsTopLeft,ArrowUpRight,Camera,ChevronLeft,ChevronRight,Download,ImageOff,Star,Expand,ZoomIn,ZoomOut,X,ChevronDown,ArrowDownNarrowWide,ArrowUpNarrowWide,Trash2} from '@lucide/astro';
 import {places} from './manifest.mjs';
 import './photos.css';
 ---
@@ -18,7 +19,8 @@ import './photos.css';
     </div>
     <div id="controls">
       <button id="older" aria-label="上一张" aria-keyshortcuts="ArrowLeft"><ChevronLeft size={22}/></button>
-      <a id="download" aria-disabled="true" download><Download size={19}/>下载原图</a>
+      <a id="download" aria-label="下载原图" aria-disabled="true" download><Download size={19}/><span>下载<span>原图</span></span></a>
+      <button id="compose" aria-haspopup="dialog"><PanelsTopLeft size={18}/>拼画报</button>
       <button id="newer" aria-label="下一张" aria-keyshortcuts="ArrowRight"><ChevronRight size={22}/></button>
     </div>
   </div>
@@ -90,3 +92,4 @@ import './photos.css';
     <button id="remove-now">确认删除</button>
   </div>
 </dialog>
+<Press/>

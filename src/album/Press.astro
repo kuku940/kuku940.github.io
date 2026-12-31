@@ -1,0 +1,157 @@
+---
+import {X,ChevronLeft,ChevronRight,ArrowRightLeft,Download,Sparkles} from '@lucide/astro';
+---
+<dialog id="press" aria-labelledby="press-title">
+  <div class="station">
+    <div class="heading">
+      <h2 id="press-title">拼一张游园画报</h2>
+      <div class="switcher" role="group" aria-label="画报编辑">
+        <button id="arrange" aria-pressed="true">选照片</button>
+        <button id="decorate" aria-pressed="false">配色题字</button>
+      </div>
+      <button id="close-press" autofocus aria-label="回到相册"><X size={21}/></button>
+    </div>
+    <div class="stage">
+      <canvas id="draft" width="1" height="1" role="img" aria-label="游园画报预览" hidden></canvas>
+      <span id="blank">点选照片，最多四张</span>
+    </div>
+    <div class="settings">
+      <div class="tools">
+        <span id="picks" role="status"><span>已选 </span><b id="picked-count"></b></span>
+        <button id="reverse" aria-label="反转选片顺序" title="反转选片顺序"><ArrowRightLeft size={18}/>倒序</button>
+        <div class="pages">
+          <button id="prev-set" aria-label="上一页照片"><ChevronLeft size={21}/></button>
+          <span id="sheet"></span>
+          <button id="next-set" aria-label="下一页照片"><ChevronRight size={21}/></button>
+        </div>
+      </div>
+      <div class="reel" role="group" aria-label="点选照片，再点取消">
+        {Array.from({length:8},()=>(
+          <button class="shot" aria-pressed="false" hidden>
+            <img alt="" hidden/><b></b>
+          </button>
+        ))}
+      </div>
+      <div class="paints" role="group" aria-label="画报配色">
+        {['星夜蓝','杏仁奶','玫瑰紫'].map((name,i)=>(
+          <button data-edition={i} aria-pressed={i===0}><i></i>{name}</button>
+        ))}
+      </div>
+      <label>题字
+        <input id="motto" maxlength="28" autocomplete="off" placeholder="和你一起，收集星光"/>
+      </label>
+      <button id="expose"><Sparkles size={19}/>生成高清图</button>
+      <a id="save-issue" download="不卜-游园画报.png" hidden><Download size={19}/>下载画报</a>
+      <p id="press-note" role="status"></p>
+    </div>
+  </div>
+</dialog>
+<style>
+  dialog{width:min(95vw,1080px);max-width:none;max-height:96dvh;padding:0;background:linear-gradient(145deg,#1d3155,#0e1635 80%);color:var(--cream);border:1px solid #ffe8a475;border-radius:25px;overscroll-behavior:contain;--focus:#a4fceb}
+  dialog::backdrop{background:#060d2ad9;backdrop-filter:blur(8px)}
+  .station{display:grid;grid-template-columns:minmax(0,1fr) clamp(296px,38%,392px);grid-template-rows:auto 1fr;gap:10px 24px;padding:19px}
+  .stage{grid-area:1/1/3/2;align-self:center;display:grid;place-items:center;min-width:0;min-height:0;height:clamp(252px,82dvh,730px);position:relative;border-radius:16px;background:#070f2a}
+  canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px;filter:drop-shadow(0 4px 6px #020620)}
+  button,a,.tools,.heading,.pages,.paints,label{display:flex;align-items:center;justify-content:center;gap:6px}
+  button,a{min-width:44px;min-height:44px;font-weight:720;font-size:15px;border-radius:30px;line-height:1.35}
+  .heading{justify-content:space-between}
+  .switcher{display:none}
+  h2{font-size:22px}
+  #close-press{background:#354671}
+  .settings{display:grid;align-self:center;gap:16px;min-width:0}
+  .tools{justify-content:flex-start;font-size:14px}
+  .pages{margin-left:auto;font-variant-numeric:tabular-nums;gap:2px}
+  .pages button,#reverse{background:#24325a;font-size:14px}
+  #reverse{padding-inline:12px;color:#b1ffee}
+  .reel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  .shot{width:100%;position:relative;isolation:isolate;aspect-ratio:1.1;border:2px solid #949cbd7a;border-radius:9px;background:#0d1534}
+  .shot img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:-1;border-radius:6px}
+  .shot[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .shot b{display:grid;place-items:center;position:absolute;right:3px;bottom:3px;font-size:14px;background:var(--gold);color:var(--ink);border-radius:50%;width:22px;height:22px}
+  .shot b:empty{display:none}
+  .paints{background:#25345a;padding:4px;border-radius:30px;gap:2px}
+  .paints button{flex:1;font-size:14px}
+  .paints [aria-pressed=true]{background:var(--cream);color:var(--ink)}
+  i{width:14px;height:14px;border:1px solid #95a3bb;border-radius:50%;background:#17387b}
+  [data-edition="1"] i{background:#ffdc96}
+  [data-edition="2"] i{background:#a34880}
+  label{gap:12px;font-size:14px}
+  input{min-width:0;flex:1;background:#0e1741;font:550 16px/1.3 system-ui,sans-serif;padding:0 13px;border-radius:14px;color:var(--cream);border:1px solid #7985af;height:46px}
+  input::placeholder{color:#d1d7f0}
+  #expose,#save-issue{background:var(--gold);color:var(--ink);box-shadow:inset 0 -3px #e8a956;font-size:16px;font-weight:800;min-height:48px}
+  #save-issue{background:#a0f4de;box-shadow:inset 0 -3px #49b7b2}
+  #press-note{text-align:center;color:#d3dbff;font-size:13px;line-height:1.4;min-height:1.4em}
+  button:disabled{cursor:default;opacity:.56}
+  @media(hover:hover){button:enabled:hover,a:hover{box-shadow:inset 0 0 0 2px #9af4de}}
+  @media(max-width:745px){
+    dialog{max-width:480px}
+    .station{display:flex;flex-direction:column;padding:9px 14px 11px;gap:7px;height:min(96dvh - 3px,985px)}
+    .stage{flex:1;height:auto;width:100%;min-height:90px}
+    canvas{padding:5px}
+    .settings{align-self:stretch;gap:8px}
+    h2{font-size:19px}
+    .reel{gap:7px}
+    .shot{height:clamp(44px,16vw,70px);aspect-ratio:auto}
+  }
+  @media(max-height:620px) and (min-width:465px),(min-width:630px) and (max-height:749px){
+    dialog{max-width:900px}
+    .station{display:grid;height:auto;grid-template-columns:minmax(0,1fr) clamp(235px,43%,319px);padding:6px 9px;gap:4px 11px}
+    .stage{height:calc(96dvh - 15px);align-self:start;position:sticky;top:6px}
+    .settings{align-self:center;gap:5px}
+    .reel{gap:6px}
+    .shot{aspect-ratio:auto;height:clamp(44px,10.6dvh,68px)}
+    .paints{padding:0}
+    .paints i,#reverse svg{display:none}
+    .tools,#reverse,.paints button{font-size:13px}
+    #reverse{padding:0 6px}
+    canvas{padding:6px}
+    input,#expose,#save-issue{height:44px;min-height:44px}
+    h2{font-size:18px}
+    #press-note{font-size:12px}
+  }
+  @media(max-width:346px){
+    .tools{gap:3px;font-size:13px}
+    #reverse{font-size:13px;padding:0 5px}
+    i,#reverse svg{display:none}
+    .paints button{font-size:13px}
+    .station{padding-inline:9px}
+  }
+  @media(max-width:464px) and (max-height:608px){
+    .settings{gap:4px}
+    .station{gap:4px;padding-block:5px}
+    .shot{height:44px}
+    .paints{padding:0}
+    #expose,#save-issue,input{height:44px;min-height:44px}
+    #press-note{font-size:12px}
+  }
+  @media(max-height:415px),(max-width:464px) and (max-height:524px){
+    dialog{width:98vw;max-height:98dvh;border-radius:16px}
+    .heading h2{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    .switcher{display:flex;gap:3px}
+    .switcher button{font-size:13px;padding:0 8px}
+    .switcher [aria-pressed=true]{background:#fff0c6;color:var(--ink)}
+    dialog:not([data-decorate]) :is(label,.paints),dialog[data-decorate] :is(.tools,.reel){display:none}
+    .station{padding:5px 8px;gap:4px 8px}
+    .settings{gap:4px}
+    .shot{height:44px;aspect-ratio:auto}
+    .tools{font-size:12px}
+    .reel{gap:4px}
+  }
+  @media(max-height:415px) and (min-width:351px),(max-height:374px){
+    .station{height:auto;display:grid;padding:4px;gap:3px;grid-template-columns:minmax(0,1fr) clamp(196px,59vw,300px)}
+    .stage{height:calc(98dvh - 12px);min-width:0;overflow:hidden;border-radius:8px}
+    canvas{padding:2px}
+    .settings{align-self:center;gap:2px}
+    .reel{gap:4px}
+    .paints,.paints button{padding:0}
+    .paints button,#reverse,#press-note{font-size:12px}
+    .paints i,#reverse span{display:none}
+    .tools,.pages{gap:1px}
+    #reverse{padding:0}
+    #picks span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    #picks,#sheet{white-space:nowrap;font-size:11px}
+    .switcher button{padding:0 6px}
+    #press-note{font-size:11px}
+    #blank{padding:4px;text-align:center;font-size:12px}
+  }
+</style>

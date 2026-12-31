@@ -23,6 +23,19 @@ const proofs=[...document.querySelectorAll<HTMLButtonElement>('.thumb')].map(but
 }));
 const defaultTip=get('tip').cloneNode(true);
 const defaultGreeting=get('greeting').textContent;
+let validateDraft:((rows:Photo[])=>void)|undefined;
+const compose=get<HTMLButtonElement>('compose');
+compose.onclick=async()=>{
+  const id=active;
+  if(compose.hasAttribute('aria-busy'))return;
+  compose.setAttribute('aria-busy','true');
+  try{
+    const {edit}=await import('./editor');
+    if(active===id&&!album.hidden)validateDraft=edit(rows,id);
+  }catch{
+    feedback.textContent='未能打开画报，仍可下载原图。';
+  }finally{compose.removeAttribute('aria-busy')}
+};
 let refreshId=0,needsRefresh=false;
 const confirm=get<HTMLDialogElement>('confirm');
 let records:Photo[]=[],oldest=false;
@@ -205,6 +218,7 @@ async function refresh(){
     const picking=album.hidden&&records.length>0;
     if(!records.length)get('tip').replaceWith(defaultTip.cloneNode(true));
     records=items;arrange();
+    validateDraft?.(items);
     if(!picking||!rows.length)draw();
   }catch{
     if(id!==refreshId)return;
