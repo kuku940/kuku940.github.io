@@ -34,6 +34,18 @@ function swimmer(c:Pen,s:Scene,r:number[]){
   c.translate(p.x,p.y);
   c.globalAlpha=Math.min(1,Math.max(.22,1+.096*(z+1)));
   if(glow>.01)haze(c,0,0,len*.87,'rgba(255,206,75,'+Math.min(.85,.62*glow)+')');
+  const sideView=r[10]&&s.skins?.[r[10]-1]?.side;
+  if(sideView){
+    // Face the direction of travel while keeping the dorsal fin up.
+    // Use the cached painted profile when there is no GPU.
+    const dir=side<0?-1:1;
+    c.scale(dir,1);
+    c.rotate(Math.atan2(-rise,Math.max(.12,Math.abs(side)))+roll*.15);
+    c.scale(len*(.31+.69*straight),len);
+    c.drawImage(sideView,-.92,-.48,1.6,.96);
+    c.restore();
+    return;
+  }
   c.rotate(angle+.1*roll);
   c.scale(len*(.32+.68*straight),len*(kind===1?1.31:1));
   c.fillStyle=b;
