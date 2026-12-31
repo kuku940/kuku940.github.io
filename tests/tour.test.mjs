@@ -59,3 +59,31 @@ test('sightseeing: all nine islands fit short, square and tall windows',()=>{
     }
   }
 });
+
+import {model,light,rotation} from '../src/tour/model.mjs';
+import {diff} from '../src/tour/lens.mjs';
+test('sightseeing: toy surfaces carry unit normals and outward triangles after nested rotations',()=>{
+  const m=model();
+  m.local(1,2,3,[1.6,-.123,.4],()=>{
+    m.box(0xff821a,0,0,0,1,.8,.6);
+    m.ball(0x9054cc,0,0,0,.32,.59,.78);
+    m.local(-2,0,1,[.8,.6],()=>{
+      m.hoop(light(0xffda71),0,0,0,1,.1);
+      m.drum(0xff8751,0,1,-1,.5,.7,.3);
+      m.rod(0x593281,[-1,2,.4],[3,.4,1],.3,.12);
+    },.4);
+  });
+  const {vertices:v,indices:i}=m.finish();
+  assert.equal(v.length%10,0);
+  assert.equal(i.length%3,0);
+  for(let j=0;j<v.length;j+=10)assert.ok(Math.abs(Math.hypot(...v.subarray(j+3,j+6))-1)<1e-6);
+  const at=(id,offset=0)=>v.subarray(id*10+offset,id*10+offset+3);
+  for(let j=0;j<i.length;j+=3){
+    const a=at(i[j]),b=at(i[j+1]),c=at(i[j+2]);
+    const area=cross(diff(b,a),diff(c,a));
+    assert.ok(dot(area,at(i[j],3))>=-1e-7);
+  }
+  assert.ok(v.some((x,j)=>j%10===9&&x===1));
+  const [x,y,z]=rotation(.82,-.91,.392);
+  assert.ok(dot(z,cross(x,y))>.999999);
+});
