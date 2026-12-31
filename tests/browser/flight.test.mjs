@@ -5187,3 +5187,52 @@ test('album: the last light-show photo survives a scene change, mixing views doe
   await p.waitForSelector('#download[href]');
   assert.equal(await p.getAttribute('#return-spot','href'),'/lights/');
 });
+
+test('album: a late render cannot replace a new poster, only the download button sends a file',async t=>{
+  const p=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce',hasTouch:true});
+  const files=[],leaked=[];
+  p.on('download',f=>files.push(f.suggestedFilename()));
+  p.on('request',r=>{if(r.method()!=='GET'||r.url().includes('draftPrivate'))leaked.push(r.url())});
+  await p.goto(url+'clock/#card');
+  await p.tap('[data-collect]');
+  await p.waitForSelector('[data-saved="1"]');
+  await p.tap('[data-format="2"]');
+  await p.tap('[data-collect]');
+  await p.tap('[data-saved="2"]');
+  await p.waitForSelector('#download[href]');
+  assert.ok(!(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\/_astro\/editor\.[^/]+\.js/.test(r.name)))));
+  await p.tap('#compose');
+  await p.waitForSelector('#expose:enabled');
+  assert.equal(await p.locator('.shot[aria-pressed=true]').count(),1);
+  await p.tap('.shot:nth-child(2)');
+  await p.tap('#reverse');
+  assert.equal(await p.innerText('.shot:first-child b'),'2');
+  await p.evaluate(()=>{
+    const original=HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob=function(receive,...args){
+      HTMLCanvasElement.prototype.toBlob=original;
+      original.call(this,file=>{window.finishOld=()=>receive(file)},...args);
+    };
+  });
+  await p.tap('#expose');
+  await p.waitForFunction(()=>window.finishOld!==undefined);
+  await p.fill('#motto','draftPrivate');
+  await p.waitForSelector('#expose:enabled');
+  await p.evaluate(()=>window.finishOld());
+  assert.equal(await p.getAttribute('#save-issue','href'),null);
+  await p.setViewportSize({width:520,height:320});
+  await p.tap('#decorate');
+  await p.tap('[data-edition="2"]');
+  await p.tap('#expose');
+  await p.waitForSelector('#save-issue[href]');
+  assert.deepEqual(files,[]);
+  const [file]=await Promise.all([p.waitForEvent('download'),p.tap('#save-issue')]);
+  assert.deepEqual(files,['不卜-游园画报.png']);
+  const {width,height,format}=await sharp(await file.path()).metadata();
+  assert.ok(width>=1200&&height>=1200&&format==='png');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.inputValue('#motto'),'');
+  assert.equal(await p.locator('.shot img[src]').count(),0);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'compose');
+  assert.deepEqual(leaked,[]);
+});
