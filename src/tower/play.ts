@@ -1,5 +1,6 @@
 import {stage} from './stage.mjs';
-import {theatre} from './theatre';
+import {studio} from './studio';
+import {theatre,type Moment} from './theatre';
 import {controller,stamp} from './control.mjs';
 import {strike,silence} from './sound';
 import {show} from './chimes.mjs';
@@ -7,6 +8,7 @@ import {show} from './chimes.mjs';
 const node=(id:string)=>document.getElementById(id)!;
 const canvas=node('snow-town') as HTMLCanvasElement;
 const root=node('tower'),face=node('clock-face'),pause=node('pause');
+const camera=node('camera');
 const chime=node('chime'),rehearse=node('rehearse'),now=node('now');
 const labelText=node('label'),day=node('date'),digital=node('digital'),hint=node('hint'),status=node('status');
 const ctx=canvas.getContext('2d',{alpha:false});
@@ -19,7 +21,7 @@ function preference(){
 let quiet=preference(),failed=false;
 let view:ReturnType<typeof theatre>|undefined,lastSize='';
 let af=0,timer=0,last=0,seconds=0,lastBell=-Infinity;
-let previous='';
+let previous='',covered=false,frame:Moment|undefined;
 function write(el:Element,value:string){
   if(el.textContent!==value)el.textContent=value;
 }
@@ -50,31 +52,32 @@ function cancel(){
   af=timer=0;
 }
 function fallback(){
-  failed=true;cancel();observer.disconnect();view=undefined;
-  for(const el of [canvas,face,pause,node('readout'),node('actions')])el.hidden=true;
+  failed=true;cancel();observer.disconnect();view?.dispose();view=undefined;
+  for(const el of [canvas,face,camera,pause,node('readout'),node('actions')])el.hidden=true;
   root.setAttribute('data-rest','');
   node('rest').hidden=false;
 }
 function draw(tick:number){
-  if(failed||document.hidden||!view)return;
+  if(failed||covered||document.hidden||!view)return;
   const reading=clock.read(Date.now(),tick);
   if(!quiet&&last)seconds+=Math.max(0,Math.min(.1,(tick-last)*.001));
   last=tick;
   const since=(tick-lastBell)/1000;
   const age=quiet?(since<.72 ? .44 : -1):since<1.85?since:-1;
   try{
-    view.paint({reading,t:quiet ? .42 : seconds,age,quiet});
+    frame={reading,t:quiet ? .42 : seconds,age,quiet};
+    view.paint(frame);
     update(reading);
   }catch{fallback()}
 }
 function loop(tick:number){
   af=timer=0;
-  if(failed||document.hidden||!view)return;
+  if(failed||covered||document.hidden||!view)return;
   if(quiet||!last||tick-last>=32)draw(tick);
   schedule();
 }
 function schedule(){
-  if(af||timer||failed||document.hidden||!view)return;
+  if(af||timer||failed||covered||document.hidden||!view)return;
   if(quiet){
     const wait=performance.now()-lastBell;
     const wall=Date.now(),tick=performance.now(),reading=clock.read(wall,tick);
@@ -93,7 +96,7 @@ function motion(off:boolean){
   refresh();
 }
 function resize(){
-  if(failed||document.hidden)return;
+  if(failed||covered||document.hidden)return;
   const width=root.clientWidth,height=root.clientHeight;
   const size=[width,height,devicePixelRatio].join('/');
   if(!width||!height||size===lastSize)return;
@@ -101,9 +104,10 @@ function resize(){
   try{
     lastSize=size;clock.cancel();
     const frame=stage(width,height,devicePixelRatio);
+    view?.dispose();
     view=theatre(ctx,frame);
     face.style.width=frame.diameter+'px';
-    for(const el of [canvas,face,pause,node('readout'),node('actions')])el.hidden=false;
+    for(const el of [canvas,face,camera,pause,node('readout'),node('actions')])el.hidden=false;
     root.removeAttribute('data-rest');
     node('rest').hidden=true;
     motion(quiet);
@@ -172,9 +176,22 @@ function play(){
 }
 rehearse.addEventListener('click',play);
 pause.addEventListener('click',()=>motion(!quiet));
+function takePhoto(){
+  if(covered||failed||!frame)return;
+  clock.cancel();cancel();silence();covered=true;
+  const leave=()=>{
+    covered=false;last=0;lastBell=-Infinity;
+    resize();refresh();camera.focus({preventScroll:true});
+  };
+  try{studio(canvas,frame,leave)}
+  catch{leave();write(status,'留影窗口未能打开，请截屏保存。')}
+}
+camera.addEventListener('click',takePhoto);
 document.addEventListener('keydown',e=>{
+  if(covered)return;
   if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat||failed)return;
   if(e.key==='Escape'&&!now.hidden){clock.live();apply('live');face.focus({preventScroll:true})}
+  if(e.key.toLowerCase()==='s')takePhoto();
   if(e.key.toLowerCase()==='p')motion(!quiet);
 });
 resize();

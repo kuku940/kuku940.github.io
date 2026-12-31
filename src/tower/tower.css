@@ -97,3 +97,20 @@ button:active{transform:translateY(2px)}
 @media(max-width:385px){
   #digital{font-size:18px}
 }
+@media(max-width:411px) and (min-height:551px){
+  h1{position:relative;left:-27px}
+}
+@media(max-width:359px) and (min-height:551px){
+  h1{font-size:17px;gap:4px;letter-spacing:.04em}
+}
+@media(max-height:550px) and (max-width:467px){
+  #intro{transform:translateX(calc(-50% - 27px))}
+  #readout{padding:8px 9px;flex-direction:row;gap:6px}
+  #caption{font-size:12px}
+  #caption span{display:none}
+}
+@media(max-height:550px) and (max-width:327px){
+  #readout{gap:0;flex-direction:column;padding:5px 13px}
+  #digital{font-size:14px}
+  #caption{font-size:11px}
+}
