@@ -1,5 +1,6 @@
 ---
-import {ArrowUpRight,Camera,ChevronLeft,ChevronRight,Download,ImageOff,Star,Expand,ZoomIn,ZoomOut,X} from '@lucide/astro';
+import {ArrowUpRight,Camera,ChevronLeft,ChevronRight,Download,ImageOff,Star,Expand,ZoomIn,ZoomOut,X,ChevronDown,ArrowDownNarrowWide,ArrowUpNarrowWide} from '@lucide/astro';
+import {places} from './manifest.mjs';
 import './photos.css';
 ---
 <section class="spread" id="photos" aria-label="我的照片" hidden>
@@ -7,6 +8,7 @@ import './photos.css';
     <div class="caption">
       <a id="return-spot"><span></span><ArrowUpRight size={17}/></a>
       <time id="saved-on"></time>
+      <button id="star" class="round" aria-label="星标照片" aria-pressed="false" title="加星标"><Star size={22}/></button>
     </div>
     <div id="enlargement">
       <img id="original" alt="" hidden/>
@@ -21,7 +23,17 @@ import './photos.css';
   </div>
   <div class="leaf back">
     <div id="catalog">
-      <h2>我的照片</h2>
+      <label class="filter">
+        <select id="filter" aria-label="按地点或星标筛选">
+          <option value="all">全部照片</option>
+          <option value="star">★ 星标</option>
+          {Object.entries(places).map(([id,place])=><option value={id}>{place.title}</option>)}
+        </select>
+        <ChevronDown size={16}/>
+      </label>
+      <button id="order" class="round" aria-label="最早的照片在前" aria-pressed="false" title="改为最早在前">
+        <ArrowDownNarrowWide size={21}/><ArrowUpNarrowWide size={21}/>
+      </button>
       <span id="counter" role="status" aria-atomic="true"></span>
     </div>
     <div id="contact-sheet" aria-label="本页照片" role="group">
@@ -45,6 +57,7 @@ import './photos.css';
     </div>
   </div>
 </section>
+<p id="feedback" role="status"></p>
 <dialog id="viewer" aria-label="看大图">
   <div class="easel">
     <div class="bar">
