@@ -154,3 +154,49 @@ test('reef: a jellyfish shares a scalloped bell with evenly spaced trailing fila
   assert.equal(byPart.get(4),12*25*5);
   assert.ok(bloom.every(row=>row.length===6&&row[2]<0&&row[3]>0));
 });
+
+import {drop,supper,visitLength} from '../src/reef/supper.mjs';
+test('reef: consecutive stars attract distinct fish, and snapshots do not change their appetite',()=>{
+  for(const light of [false,true]){
+    const s=[],v=windowAt(390,844);
+    assert.equal(drop(s,v,NaN,87,0,light),false);
+    for(let i=0;i<3;i++)assert.ok(drop(s,v,51+i*96,78+i*240,i*.19,light));
+    assert.equal(drop(s,v,100,200,.72,light),false);
+    assert.equal(new Set(s.flatMap(t=>t.guests.map(g=>g.id))).size,12);
+    const stamp=supper(s,v,1.7,light);
+    assert.equal(stamp.treats.length,3);
+    assert.deepEqual(supper(s,v,1.7,light),stamp);
+    const end=visitLength+.45;
+    assert.deepEqual(supper(s,v,end,light),{fish:patrol(v,end,light),treats:[]});
+    assert.ok(drop(s,v,270,410,end,light));
+    assert.equal(s.length,1);
+  }
+});
+
+test('reef: visiting fish turn smoothly and the tip of each snout reaches its star',()=>{
+  for(const [w,h] of [[390,844],[1366,768]]){
+    const v=windowAt(w,h,-.6);
+    for(const u of [.14,.5,.88]){
+      const start=3.45,servings=[];
+      drop(servings,v,w*u,h*.58,start);
+      const pos=r=>[Math.sin(r[4])*Math.cos(r[5]),Math.sin(r[5]),Math.cos(r[4])*Math.cos(r[5])];
+      const prev=new Map();
+      let ate=0;
+      for(let frame=0;frame<344;frame++){
+        const {fish,treats}=supper(servings,v,start+frame/60);
+        for(const g of servings[0].guests){
+          const row=fish.find(r=>r[8]===g.id);
+          const dir=pos(row),last=prev.get(g.id);
+          if(last)assert.ok(dir.reduce((s,n,i)=>s+n*last[i],0)>Math.cos(Math.PI/10));
+          prev.set(g.id,dir);
+          if(frame===Math.round((g.arrival+.18)*60)){
+            const p=treats[0],dist=[p.x,p.y,p.z].map((n,i)=>n-row[i]-.60*row[3]*dir[i]);
+            assert.ok(Math.hypot(...dist)<.14);
+            ate++;
+          }
+        }
+      }
+      assert.equal(ate,4);
+    }
+  }
+});
