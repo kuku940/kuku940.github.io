@@ -1,7 +1,7 @@
 import {clamp,mix,TAU} from './time.mjs';
 
 const steps=48;
-const quantize=x=>Math.round(x*4096)/4096;
+const quantize=x=>Math.round(x*4096)/4096||0;
 const distance=([x,y],[a,b])=>Math.hypot(x-a,y-b);
 
 // Keep a bounded, evenly spaced representation, independent of the

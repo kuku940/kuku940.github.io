@@ -5645,3 +5645,76 @@ test('月港防线：手机从游乐场启动，选卡时退出可接着选，�
   await p.goto(url+'games/?recent');
   assert.deepEqual(await p.locator('#arcade .row:visible h3').allTextContents(),['月港防线']);
 });
+
+test('zero: rewind, ride inside a whale, come back and visit all eight ports',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url);
+  await p.tap('#first-light');
+  await p.waitForSelector('[data-ready=true]');
+  await p.tap('#go');
+  assert.equal(await p.getAttribute('#zero','data-time'),'0.55200');
+  await p.tap('#board');
+  await p.locator('#school nav button').last().tap();
+  await p.waitForSelector('#cabin[open]');
+  await p.locator('#orbit').press('End');
+  assert.equal(await p.inputValue('#orbit'),'360');
+  await p.tap('#ride');await p.waitForURL(url+'reef/#deep');await p.goBack();
+  await p.waitForSelector('#cabin[open]');
+  await p.tap('#disembark');
+  await p.waitForFunction(()=>history.state.zeroTrip.branch===-1);
+  assert.equal(await p.getAttribute('#zero','data-time'),'0.55200');
+  await p.tap('#go');await p.tap('#brush');
+  await p.waitForSelector('#ports:not([hidden])');
+  const mark=await p.evaluate(()=>history.state.zeroTrip.mark);
+  assert.equal(mark.length,49);
+  const routes=['lake/','radio/','play/star-rail/','voyage/','games/neon-overpass/','map/#wheel','journal/'];
+  for(const [i,path] of routes.entries()){
+    if(i===3||i===6)await p.tap('#leg');
+    await p.tap('[data-stop="'+i+'"]');
+    await p.waitForURL(url+path);
+    await p.goBack();
+    await p.waitForSelector('[data-ready=true] #ports:not([hidden])');
+    const trip=await p.evaluate(()=>history.state.zeroTrip);
+    assert.deepEqual(trip.mark,mark);assert.equal(trip.marks,2**(i+1)-1);
+    assert.equal(trip.group,Math.floor(i/3));
+  }
+  await p.tap('[data-stop="7"]');
+  await p.waitForSelector('#terminal[open]');
+  assert.equal(await p.evaluate(()=>history.state.zeroTrip.marks),255);
+  await p.tap('#keep');await p.tap('#restart');await p.tap('#menu');await p.tap('#recall');
+  assert.deepEqual(await p.evaluate(()=>history.state.zeroTrip.mark),mark);
+  await p.tap('#again');await p.tap('#restore');await p.tap('#menu');await p.tap('#forget');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bubu:zero:chart:1')),null);
+});
+
+test('zero: a friend gets only a chosen light and plain text, including without WebGL',async t=>{
+  const p=await open(t,{reducedMotion:'reduce'});
+  await p.goto(url+'zero/?tracking=omit#send');
+  const line='想把银河送给你 <em>✨</em>';
+  await p.fill('#line',line);await p.locator('#letter fieldset label').last().click();
+  await p.click('#letter button');
+  assert.equal(await p.locator('#words').textContent(),line);
+  assert.equal(await p.inputValue('#url'),'');
+  await p.click('#make');
+  const link=await p.inputValue('#url');
+  assert.ok(link.startsWith(url+'zero/#light=1.3.'));
+  const q=await open(t,{viewport:{width:320,height:568},reducedMotion:'reduce'});
+  await q.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(k,...rest){
+      return k==='webgl2'?null:get.call(this,k,...rest);
+    };
+  });
+  await q.goto(link);
+  await q.waitForSelector('#gifted:visible');
+  assert.equal(await q.getAttribute('#zero','data-edition'),'ink');
+  assert.equal(await q.locator('#gifted span').textContent(),line);
+  assert.equal(await q.locator('#gifted em').count(),0);
+  await q.keyboard.press('End');await q.keyboard.press('Enter');
+  await q.waitForSelector('#ports:not([hidden])');
+  await q.goto('about:blank');
+  await q.goto(url+'zero/#light=bad');
+  await q.waitForSelector('[data-ready=true]');
+  assert.equal(await q.isVisible('#gifted'),false);
+  await q.click('#skip');assert.equal(await q.locator('#ports a:visible').count(),3);
+});
