@@ -5,7 +5,7 @@ import PrintBooth from '../park/PrintBooth.astro';
 import Layout from '../Layout.astro';
 import Landmark from '../park/Landmark.astro';
 import {stations,route} from '../park/itinerary';
-import {Map,FerrisWheel,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucide/astro';
+import {Map,FerrisWheel,LayoutList,ArrowRight,Check,Ticket,Compass,TrainFront} from '@lucide/astro';
 ---
 <Layout title="游园地图" active="games/" description="沿着星光航线，和太空猫一起走遍不卜宇宙游乐园的九个站点。">
   <section class="wrap atlas-book" aria-labelledby="park-name">
@@ -15,6 +15,9 @@ import {Map,FerrisWheel,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucid
       <a class="night-link" href="#wheel" aria-label="夜游摩天轮" title="夜游摩天轮"><FerrisWheel size={18}/><span>夜游<b>摩天轮</b></span></a>
       <a href="/games/" aria-label="游乐场列表"><LayoutList size={17}/><span>游乐场<b>列表</b></span></a>
     </header>
+    <a class="connection" href="/tour/" aria-label="星光环线，搭小猫列车逛九座观光岛">
+      <TrainFront size={19}/><strong>星光环线</strong><span>搭小猫列车逛九座浮岛</span><ArrowRight size={17}/>
+    </a>
     <div class="folio">
       <div class="chart">
         <canvas id="night-sky" aria-hidden="true"></canvas>
@@ -83,6 +86,11 @@ import {Map,FerrisWheel,LayoutList,ArrowRight,Check,Ticket,Compass} from '@lucid
   }
   @container(max-width:405px){header a:last-child :global(svg){display:none}}
   header a:hover{color:var(--accent)}
+  .connection{display:flex;min-height:44px;align-items:center;justify-content:center;gap:9px;font-size:14px;border-radius:16px;margin:0 0 12px;color:#ffe6a0;background:radial-gradient(circle at 9% 58%,#ffe799 0 1px,transparent 2px),radial-gradient(circle at 86% 23%,#a4faff 0 1px,transparent 2px),linear-gradient(117deg,#253562,#163574 55%,#80477d);box-shadow:inset 0 0 0 1px #878cdb52}
+  .connection span{color:white;font-size:13px}
+  .connection:hover strong{text-decoration:underline;text-underline-offset:3px}
+  @container(max-width:384px){.connection{gap:6px;font-size:13px}.connection span{font-size:12px}}
+  @container(max-width:265px){.connection span{display:none}}
   .folio{border:2px solid var(--navy);border-radius:26px;overflow:hidden;background:#fff4ce;box-shadow:0 5px 0 var(--navy),0 16px 36px #27315621}
   .chart{position:relative;height:clamp(444px,51cqw,604px);isolation:isolate;background:linear-gradient(#081638,#29508e 62%,#9d65a3)}
   #night-sky,.flight-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

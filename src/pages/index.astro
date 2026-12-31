@@ -1,5 +1,5 @@
 ---
-import {ArrowRight, Gamepad2, PenLine, Map, Mail, History, Play} from '@lucide/astro';
+import {ArrowRight, Gamepad2, PenLine, Map, Mail, History, Play, TrainFront} from '@lucide/astro';
 import Return from '../surprises/Return.astro';
 import Banner from '../Banner.astro';
 import Layout from '../Layout.astro';
@@ -27,6 +27,7 @@ const small=await smallCover();
       <div class="section">
         <h2 id="today"><Gamepad2 size={28} fill="var(--pop)"/>今天玩点什么</h2>
         <a id="post-alert" href="#haven" hidden aria-label="有封回信，去我的小宇宙拆信"><Mail size={17}/><span>有封回信</span></a>
+        <a class="sight" href="/tour/" aria-label="星光环线" title="搭小猫列车逛九座观光岛"><TrainFront size={16}/><span>星光</span>环线</a>
         <a class="tour" href="/map/" aria-label="游园地图"><Map size={16}/><span>游园</span>地图</a>
         <a href="/games/">游乐场 <ArrowRight size={17}/></a>
       </div>
@@ -92,11 +93,30 @@ const small=await smallCover();
   @media(max-width:700px){#post-alert{font-size:12px;gap:4px;padding:5px 9px;margin:0}}
   @media(max-width:355px){#post-alert{padding:5px 7px;gap:0}#post-alert svg{display:none}}
   .section a{min-width:44px;min-height:44px;justify-content:center;white-space:nowrap;color:var(--muted)}
-  .section .tour{gap:3px;margin-right:10px;color:var(--accent)}
-  .tour span{margin-right:-3px}
-  @media(max-width:535px){.section .tour{margin:0}.tour span{display:none}}
-  @media(max-width:455px){.section:has(#post-alert:not([hidden])) .tour{display:none}}
-  @media(max-width:355px){.section .tour :global(svg){display:block}.section .tour{font-size:12px}}
+  .section .tour,.section .sight{gap:3px;margin-right:10px;color:var(--accent)}
+  .tour span,.sight span{margin-right:-3px}
+  @media(max-width:586px){
+    .section .tour,.section .sight{margin-right:0}
+    .tour span,.sight span{display:none}
+  }
+  @media(max-width:400px){
+    .section:has(.sight){gap:5px}
+    .section .sight,.section .tour{font-size:12px;gap:2px}
+  }
+  @media(max-width:348px){
+    .section .sight svg,.section .tour svg{display:none}
+    .section:has(.sight){gap:1px}
+  }
+  @media(max-width:455px){
+    .section:has(#post-alert:not([hidden])){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+    .section:has(#post-alert:not([hidden]))::after{display:none}
+    .section:has(#post-alert:not([hidden])) h2{grid-column:span 2}
+    #post-alert{justify-self:end}
+    .section:has(#post-alert:not([hidden])) :is(.sight,.tour) span{display:inline}
+  }
+  @media(max-width:310px){
+    #today :global(svg),.section:has(.sight)::after{display:none}
+  }
   .section a:hover{color:var(--accent)}
   h2 :global(svg){color:var(--navy);background:var(--gold);padding:4px;border-radius:10px;width:34px;height:34px;transform:rotate(-8deg)}
   #notes :global(svg){background:var(--mint)}
