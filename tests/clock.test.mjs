@@ -145,3 +145,17 @@ test('clock: the mallet hits the lip of the bell before it swings, then both set
   assert.ok(Math.abs(settled.swing)+Math.abs(settled.clapper)<.0001);
   assert.equal(settled.angle,mechanism(-1).angle);
 });
+
+import {bob} from '../src/tower/ringer.mjs';
+
+test('clock: the seconds pendulum clears its arch for the whole arc',()=>{
+  for(let ms=0;ms<2000;ms++){
+    const t=ms/1000;
+    const {x,y}=bob(t);
+    assert.ok(Math.abs(Math.hypot(x,y-150)-294)<1e-6);
+    assert.ok(Math.abs(x)+46<132&&y+46<500);
+    assert.ok(Math.abs(x+bob(t+1).x)<1e-6);
+    assert.ok(Math.abs(x-bob(t+2).x)<1e-6);
+  }
+  assert.ok(Math.abs(bob(0).x)>70&&Math.abs(bob(.5).x)<1e-6);
+});

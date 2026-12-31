@@ -13,3 +13,8 @@ export function mechanism(age){
   return {angle,swing,clapper,pulse:dt<0?0:Math.exp(-6*t),
     x:45+64*Math.cos(angle),y:-35+64*Math.sin(angle)};
 }
+
+export function bob(seconds){
+  const angle=.26*Math.cos(Math.PI*(seconds%2));
+  return {angle,x:-294*Math.sin(angle),y:150+294*Math.cos(angle)};
+}
