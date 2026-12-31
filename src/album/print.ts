@@ -1,21 +1,8 @@
+import {decode} from './decode';
 import {collect,type Place} from './shelf';
 
 // Use the same immutable file as the download. The drawing may already
 // have changed or the visitor may have closed the camera while we load.
-async function decode(file:Blob){
-  if(typeof createImageBitmap==='function'){
-    const image=await createImageBitmap(file);
-    return {image,release:()=>image.close()};
-  }
-  const url=URL.createObjectURL(file);
-  try{
-    const image=new Image();
-    image.src=url;
-    await image.decode();
-    return {image,release:()=>URL.revokeObjectURL(url)};
-  }catch(error){URL.revokeObjectURL(url);throw error}
-}
-
 export async function preserve(place:Place,original:Blob){
   const {image,release}=await decode(original);
   const {width,height}=image;
