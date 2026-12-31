@@ -103,12 +103,16 @@ export function desk(say:(s?:string)=>void,submit:Submit){
     refresh();
   }
   function forget(entry?:Fish){
-    papers.delete(entry?.revision??'');
-    if(doc.entry?.revision===entry?.revision)select();
+    const key=entry?.revision??'';
+    const same=doc.entry?.revision===entry?.revision;
+    if(entry||papers.get(key)===doc)papers.delete(key);
+    if(same)select();
   }
   function asNew(){
+    if(doc.entry)papers.delete(doc.entry.revision);
     doc.entry=undefined;
-    papers.set('',doc);
+    // Do not replace an unrelated draft already on the blank sheet.
+    if(!papers.has(''))papers.set('',doc);
     refresh();
   }
   select();

@@ -178,3 +178,11 @@
   #atelier :is(.coats,.dyes) button{height:38px}
   #atelier .window{max-width:min(100%,max(230px,146dvh - 226px))}
 }
+#atelier:has(#my-fish:not([hidden])){width:min(96vw,879px)}
+#atelier article [data-edit],#atelier article [data-remove]{min-width:38px}
+#atelier article [data-remove]{color:#ffb7c8}
+#atelier article h3{max-width:100%}
+@media(max-width:386px){
+  #atelier article div{gap:2px}
+  #atelier article [data-call]{padding:0 5px}
+}
