@@ -222,3 +222,39 @@ test('sightseeing: ride keeps all three cars on screen and wraps continuously',(
     assert.ok(a.matrix.every((n,i)=>Math.abs(n-b.matrix[i])<1e-5));
   }
 });
+
+import {journey} from '../src/tour/journey.mjs';
+test('sightseeing: one lap survives a resize and pause, then restores the still map',()=>{
+  const maps=[[320,680],[1376,700]].map(([w,h])=>{
+    const m=islandMap(w,h);return {...m,track:rail(m.dx,m.dz)};
+  });
+  const j=journey(true);
+  const start=j.snapshot();
+  j.advance(1,maps[0]);assert.deepEqual(j.snapshot(),start);
+  j.board(maps[0]);
+  const seen=new Set();
+  for(let n=0;n<5000&&j.mode==='ride';n++){
+    seen.add(j.selected);
+    if(n===16){
+      j.pause(true);const snap=j.snapshot();
+      j.advance(2,maps[0]);assert.deepEqual(snap,j.snapshot());
+      j.pause(false);
+    }
+    j.advance(1/60,maps[+(n>=920)]);
+  }
+  assert.equal(j.mode,'map');assert.equal(j.paused,true);
+  assert.equal(seen.size,9);
+  assert.ok(Math.abs(j.position-start.position)<1e-8);
+});
+
+test('sightseeing: restoring a link preserves the angle only for that station',()=>{
+  const j=journey(false,2);
+  j.turn(2.91);const saved=j.snapshot();
+  assert.equal(j.fragment,'#cinema');
+  assert.deepEqual(journey(false,2,saved).snapshot(),saved);
+  assert.notEqual(journey(true,1,saved).heading,2.91);
+  j.step('ArrowUp');assert.equal(j.fragment,'#lights');
+  j.step(-1);assert.equal(j.fragment,'#cinema');
+  j.home();assert.equal(j.fragment,'');
+  assert.equal(journey(false,-1,{selected:-1,time:Infinity,position:-1}).time,0);
+});
