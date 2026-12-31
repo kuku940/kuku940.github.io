@@ -1,14 +1,16 @@
 import {sculpture} from './mesh.mjs';
 
+export function hull(t,u,v){
+  const r=Math.sin(t*Math.PI)**.63;
+  const weight=.48+.65*t;
+  return [.155*u*r*weight,.296*v*r*weight,.60-1.15*(1-t)**1.28];
+}
+
 // Shared by every member of a school. Shape, palette, fin speed and
 // shoaling direction are instanced rather than baked into the mesh.
 export function minnow(){
   const {rings,oval,finish}=sculpture();
-  rings(0,17,12,(t,u,v)=>{
-    const r=Math.sin(t*Math.PI)**.63;
-    const weight=.48+.65*t;
-    return [.155*u*r*weight,.296*v*r*weight,.60-1.15*(1-t)**1.28];
-  });
+  rings(0,17,12,hull);
   // Sweep towards the trailing edge of a forked, ribbed caudal fin.
   rings(1,12,8,(t,u,v)=>{
     const tip=Math.sqrt(1-t**12);

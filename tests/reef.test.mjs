@@ -255,3 +255,32 @@ test('reef: the camera keeps the exact view ratio to a pixel and bounds output m
     }
   }
 });
+
+import {outline,onBody,texture,quota,cost,validDesign} from '../src/reef/scales.mjs';
+test('reef: paper coordinates agree with both flanks of the actual fish geometry',()=>{
+  const {vertices}=minnow();
+  assert.equal(outline.length,18);
+  let checks=0;
+  for(let i=0;i<vertices.length&&vertices[i+3]===0;i+=7){
+    const [,y,z]=vertices.subarray(i,i+3);
+    const [x,v]=texture(z,y);
+    assert.ok(onBody(x,v,1)&&onBody(x,576-v,1));checks++;
+  }
+  assert.equal(checks,216);
+  assert.equal(onBody(20,10),false);
+  assert.equal(onBody(552,288),true);
+  assert.equal(onBody(NaN,288),false);
+});
+
+test('reef: reject over-budget or malformed brush commands before painting',()=>{
+  const line={ink:3,tool:0,size:2,points:[426,371,665,252]};
+  const work={name:'橘子汽水',coat:1,strokes:[line]};
+  assert.ok(validDesign(work));assert.equal(cost(work),2);
+  for(const change of [{name:'\u202e'},{coat:99},{strokes:null},{strokes:Array(quota.strokes+1).fill(line)}]){
+    assert.equal(validDesign({...work,...change}),false);
+  }
+  for(const patch of [{tool:1},{ink:-2},{size:4},{points:[0,0,1]},{points:[0,577]},
+      {points:[null,null]},{points:Array(2*quota.points+2).fill(2)}]){
+    assert.equal(validDesign({...work,strokes:[{...line,...patch}]}),false);
+  }
+});
