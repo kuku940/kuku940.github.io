@@ -1,3 +1,4 @@
+import {galaxy} from "./galaxy";
 import {waterfall} from "./river";
 import {astronaut} from "./astronaut";
 import {program,type GL} from '../tour/display';
@@ -60,6 +61,7 @@ export function field(gl:GL){
   const shader=program(gl,vertex,fragment);
   const plate=pigment(gl);
   const motes=dust(gl);
+  const gyres=galaxy(gl);
   const cat=astronaut(gl);
   const {at}=shader;
   const screen=at('screen'),lens=at('lens'),roll=at('roll'),timeflow=at('timeflow'),grain=at('grain');
@@ -76,8 +78,9 @@ export function field(gl:GL){
     gl.uniform1f(grain,Math.min(gl.drawingBufferWidth,gl.drawingBufferHeight));
     gl.drawArrays(gl.TRIANGLES,0,3);
     motes.paint(box,f);
+    gyres.paint(box,f);
     cat.paint(box,f);
   }
-  function dispose(){cat.dispose();motes.dispose();shader.dispose();gl.deleteTexture(plate)}
+  function dispose(){cat.dispose();gyres.dispose();motes.dispose();shader.dispose();gl.deleteTexture(plate)}
   return {paint,dispose};
 }
