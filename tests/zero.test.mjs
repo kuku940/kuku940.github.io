@@ -103,3 +103,26 @@ test('zero: a single grain of light connects the three acts on phones and deskto
     }
   }
 });
+
+import {pose,place} from '../src/zero/pose.mjs';
+test('zero: paws, helmet and boots stay in view when the astronaut changes hands',()=>{
+  for(const [w,h] of [[280,560],[390,844],[820,1180],[768,768],[980,720],[1440,800],[844,360]]){
+    const box=format(w,h);
+    for(let j=0;j<=200;j++){
+      const f=frame(box,j/200);
+      const q=pose(box,f);
+      const points=[...q.paws,q.knot,
+        ...q.legs.map(leg=>q.project(place(leg,[0,-36,0]))),
+        ...[[-21.4,0,0],[21.4,0,0],[0,21.4,0]].map(p=>q.project(place(q.head,p)))];
+      for(const [x,y] of points){
+        assert.ok(x>0&&x<w&&y>0&&y<h,[w,h,j,x,y].join(','));
+      }
+      for(const part of [q.torso,q.head,q.right,q.left,...q.legs]){
+        for(const v of part.axes)approx(Math.hypot(...v),1);
+      }
+      if(q.swap===0||q.swap===1){
+        for(let i=0;i<2;i++)approx(q.paws[q.swap][i],f.hand[i]);
+      }
+    }
+  }
+});

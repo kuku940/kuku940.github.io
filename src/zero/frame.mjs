@@ -17,7 +17,7 @@ export function frame(box,u){
   const vanish=fade(.765,.994,u);
   const scatter=fade(.02,.32,u);
   const a=starAngle(u)-m(.268,0);
-  const hand=[w*m(.207,.363),h*m(.572,.663)];
+  const hand=[w*m(.232,.363),h*m(.572,.663)];
   const star=[x+Math.cos(a)*r*1.032,y+Math.sin(a)*r*1.032];
   const target=[w*m(.562,.437),h*m(.639,.57)];
   const rise=fade(.196,.446,u);
