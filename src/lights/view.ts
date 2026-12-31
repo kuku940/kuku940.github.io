@@ -1,3 +1,5 @@
+export const belfry={offset:147,scale:1.06,dial:101};
+
 export function view(w:number,h:number){
   const slim=h<500;
   const bank=Math.round(h*(slim?.735:.704));

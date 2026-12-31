@@ -1,3 +1,4 @@
+import {belfry} from './view';
 import {at,glow,ink,random,shape,spark,spot,stroke,tau,wash,type Brush} from '../voyage/art';
 
 const dark='#0c0b2a',wine='#432550',gold='#ffc257',light='#fff9c1',aqua='#76fdf6';
@@ -43,7 +44,7 @@ function spire(c:Brush){
   stroke(c,'M0 -205V-189M-32 -127L-2 -188L31 -127M-36 -125H36M-25 -75H25',gold,2.6);
   shape(c,'M2 -203Q17 -209 41 -199L31 -195L38 -188Q17 -195 2 -187Z','#ff565c',wine,2);
   lamp(c,0,-205,4);spark(c,0,-205,10);
-  spot(c,0,-101,18,dark);spot(c,0,-101,15,light);glow(c,0,-101,39,'#ffe47b60');
+  spot(c,0,-belfry.dial,18,dark);spot(c,0,-belfry.dial,15,light);glow(c,0,-belfry.dial,39,'#ffe47b60');
   for(let i=0;i<12;i++)spot(c,Math.sin(tau*i/12)*12,-101+12*Math.cos(tau*i/12),1.1,dark);
   stroke(c,'M-8 -106L0 -101V-110',wine,3.2);
   for(const x of [-13,0,13])for(const y of [-60,-34]){
@@ -122,7 +123,7 @@ export function quay(c:Brush,w:number,h:number,unit:number){
     for(let i=0;i<7;i++)spot(c,x+rng()*12,-rng()*h,1.05,rng()>.27?'#ff956b':'#ffdc86');
   }
   at(c,width-145,-124,.88,0,()=>wheel(c));
-  for(const [x,z] of [[86,.65],[212,.56],[147,1.06],[52,.44],[245,.39]])at(c,x,0,z,0,()=>spire(c));
+  for(const [x,z] of [[86,.65],[212,.56],[belfry.offset,belfry.scale],[52,.44],[245,.39]])at(c,x,0,z,0,()=>spire(c));
   const bridge=Math.min(612,width*.5);
   at(c,width/2,0,.86,0,()=>crossing(c,bridge));
   for(const side of [0,1]){

@@ -1,3 +1,4 @@
+import {view,belfry} from './view';
 import {lineup} from './lineup';
 import {theatre} from './stage';
 import {reel,acts,cycle} from './reel.mjs';
@@ -5,6 +6,7 @@ import {layer} from '../voyage/art';
 
 const main=document.querySelector('main')!;
 const stage=document.querySelector<HTMLCanvasElement>('#stage')!;
+const door=document.querySelector<HTMLAnchorElement>('#bell-door')!;
 const desk=document.getElementById('desk')!;
 const message=document.getElementById('notice')!;
 const fallback=document.getElementById('fallback')!;
@@ -55,7 +57,7 @@ function poster(){
   main.classList.remove('clean');
   document.body.classList.add('poster');
   fallback.hidden=false;
-  stage.hidden=extras.hidden=desk.hidden=true;
+  door.hidden=stage.hidden=extras.hidden=desk.hidden=true;
 }
 const seconds=(value:number)=>'0:'+String(Math.floor(value)).padStart(2,'0');
 function render(){
@@ -106,9 +108,15 @@ function resize(){
     stage.width=Math.round(w*d);stage.height=Math.round(h*d);
     make??=theatre();
     paint=make(c,w,h);
+    const {city,bank}=view(w,h);
+    const dial=belfry.dial*belfry.scale*city;
+    // Scale with the old canvas until the newly sized skyline is painted.
+    door.style.left='max(29px,'+100*city*belfry.offset/w+'%)';
+    door.style.top=100*(bank-dial)/h+'%';
+    door.style.setProperty('--dial',100*dial/h+'dvh');
     document.body.classList.remove('poster');
     fallback.hidden=true;
-    stage.hidden=extras.hidden=desk.hidden=false;
+    door.hidden=stage.hidden=extras.hidden=desk.hidden=false;
     render();run();
   }catch{poster()}
 }
@@ -162,24 +170,27 @@ seek.oninput=()=>{
   film.seek(seek.valueAsNumber);render();
 };
 cues.forEach((cue,i)=>cue.onclick=()=>select(i));
-stage.onpointerdown=e=>{
+let turned=false;
+door.onclick=e=>{if(turned&&e.detail)e.preventDefault()};
+stage.onpointerdown=door.onpointerdown=e=>{
   if(dragging||e.button!==0||!e.isPrimary)return;
-  stage.setPointerCapture(e.pointerId);
+  turned=false;
+  (e.currentTarget as Element).setPointerCapture(e.pointerId);
   dragging={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
   film.hold(e.clientX,e.clientY);
 };
-stage.onpointermove=e=>{
+stage.onpointermove=door.onpointermove=e=>{
   if(!dragging||dragging.id!==e.pointerId)return;
   if(!dragging.moved&&Math.hypot(e.clientX-dragging.x,e.clientY-dragging.y)<5)return;
-  dragging.moved=true;
+  turned=dragging.moved=true;
   film.turn(e.clientX,e.clientY,Math.min(width,height));render();
 };
-stage.onpointerup=e=>{
+stage.onpointerup=door.onpointerup=e=>{
   if(dragging?.id!==e.pointerId)return;
-  if(!dragging.moved)clean(!main.classList.contains('clean'));
+  if(!dragging.moved&&e.currentTarget===stage)clean(!main.classList.contains('clean'));
   release();
 };
-stage.onlostpointercapture=stage.onpointercancel=e=>{if(dragging?.id===e.pointerId)release()};
+stage.onlostpointercapture=stage.onpointercancel=door.onlostpointercapture=door.onpointercancel=e=>{if(dragging?.id===e.pointerId)release()};
 stage.addEventListener('contextlost',poster);
 window.addEventListener('keydown',e=>{
   if(!paint||casting.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;

@@ -11,6 +11,15 @@ const root=node('tower'),face=node('clock-face'),pause=node('pause');
 const camera=node('camera');
 const chime=node('chime'),rehearse=node('rehearse'),now=node('now');
 const labelText=node('label'),day=node('date'),digital=node('digital'),hint=node('hint'),status=node('status');
+if(document.referrer){
+  const from=new URL(document.referrer);
+  if(from.origin===location.origin&&from.pathname==='/lights/'){
+    const back=document.querySelector('header a')!;
+    back.setAttribute('href','/lights/');
+    back.setAttribute('aria-label','回到灯光秀');
+    back.querySelector('span')!.textContent='灯光秀';
+  }
+}
 const ctx=canvas.getContext('2d',{alpha:false});
 const clock=controller();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');

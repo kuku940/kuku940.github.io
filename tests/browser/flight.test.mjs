@@ -5024,3 +5024,26 @@ test('clock: exports all three local PNG sizes, preserves the photo and discards
   assert.deepEqual(requests,[]);
   assert.equal(await p.evaluate(()=>JSON.stringify(localStorage).includes('Hello2027')),false);
 });
+
+test('light show: drag from the tower, hide all controls, or follow the clock and return to the lake',async t=>{
+  const p=await open(t,{viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await p.goto(url+'lights/');
+  const link=p.locator('#bell-door');
+  await link.waitFor();
+  const box=await link.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+  const picture=()=>p.locator('#stage').evaluate(el=>el.toDataURL());
+  const initial=await picture();
+  await p.mouse.move(x,y);await p.mouse.down();
+  await p.mouse.move(x+101,y-130,{steps:6});await p.mouse.up();
+  assert.equal(p.url(),url+'lights/');
+  assert.ok(await picture()!==initial);
+  await p.tap('#front');assert.ok(await picture()===initial);
+  await p.keyboard.press('h');
+  assert.ok(!await link.isVisible());
+  await p.keyboard.press('Escape');
+  await link.locator('span').tap();
+  await p.waitForURL(url+'clock/');
+  assert.equal(await p.getAttribute('header a','href'),'/lights/');
+  await p.tap('header a');
+  await p.waitForURL(url+'lights/');
+});

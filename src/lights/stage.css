@@ -94,3 +94,12 @@ input::-moz-range-thumb{width:13px;height:13px;border:2px solid #fff7ce;backgrou
   #cast b{display:none}
   #cast{padding:0}
 }
+#bell-door{position:absolute;z-index:2;transform:translate(-50%,-50%);width:clamp(44px,calc(var(--dial)*.58),min(15vw,92px));height:clamp(44px,calc(var(--dial)*.58),min(15vw,92px));border-radius:50%;background:none;touch-action:none;user-select:none;-webkit-user-select:none;border-color:transparent}
+#bell-door span{position:absolute;top:calc(50% + var(--dial) + 7px);display:block;padding:4px 10px;background:#140c33d6;color:#ffdf8b;border:1px solid #ffd47578;white-space:nowrap;font-size:12px;border-radius:16px}
+#bell-door span::after{content:'';position:absolute;inset:-9px -2px}
+#bell-door:is(:hover,:focus-visible){border-color:#ffe786;box-shadow:0 0 18px #ffd45db3}
+#bell-door:is(:hover,:focus-visible) span{background:#ffda7a;color:#160d39}
+.clean #bell-door{visibility:hidden}
+@media(max-height:570px){
+  #bell-door span{top:50%;left:100%;transform:translateY(-50%);padding:3px 8px}
+}
