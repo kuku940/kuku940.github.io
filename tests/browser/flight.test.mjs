@@ -5532,11 +5532,19 @@ test('tour: nine stations, touch orbit, intentional ride and return to a still m
   assert.equal(await p.getAttribute('#pause','aria-label'),'开启动效');
   assert.equal(posters.length,0);
   await p.tap('[data-stop=clock]');
+  await p.waitForSelector('#tour[data-screen=stop] #orbit');
   assert.equal(await p.getAttribute('#enter','href'),'/clock/');
   const before=await p.getAttribute('#orbit','aria-valuenow');
   const cdp=await p.context().newCDPSession(p);
+  // CDP can acknowledge the touch before the compositor delivers the move.
+  // Wait for each turn to reach the slider before ending the gesture.
+  let angle=before;
   for(const [type,x] of [['touchStart',74],['touchMove',124],['touchMove',182],['touchEnd',182]]){
     await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:316}]});
+    if(type==='touchMove'){
+      await p.waitForFunction(previous=>document.querySelector('#orbit').getAttribute('aria-valuenow')!==previous,angle);
+      angle=await p.getAttribute('#orbit','aria-valuenow');
+    }
   }
   const after=await p.getAttribute('#orbit','aria-valuenow');
   assert.notEqual(after,before);
@@ -5548,8 +5556,11 @@ test('tour: nine stations, touch orbit, intentional ride and return to a still m
   await p.waitForSelector('[data-screen=ride]');
   assert.equal(await p.getAttribute('#pause','aria-label'),'暂停动效');
   await p.tap('#pause');
+  await p.waitForSelector('#pause[data-off]');
   await p.setViewportSize({width:844,height:390});
+  await p.waitForFunction(()=>innerWidth===844&&innerHeight===390&&document.querySelector('#world').clientWidth>390);
   await p.tap('#enter');
+  await p.waitForSelector('#tour[data-screen=stop] #orbit');
   assert.equal(await p.getAttribute('#tour','data-screen'),'stop');
   await p.tap('#back');
   assert.equal(await p.getAttribute('#pause','aria-label'),'开启动效');
