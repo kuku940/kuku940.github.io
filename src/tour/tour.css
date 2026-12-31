@@ -104,3 +104,9 @@ footer{padding:12px 18px calc(15px + env(safe-area-inset-bottom));background:lin
   #islands strong{font-size:11px;padding:1px 8px}
   #islands a{transform:translate(-50%,-100%) translateY(9px)}
 }
+
+@media(max-width:349px){
+  h1{font-size:16px;letter-spacing:.06em}
+  h1 svg,#games{display:none}
+}
+@media(max-width:299px){h1{left:43%}}

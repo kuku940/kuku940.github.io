@@ -9,6 +9,13 @@ const valid=(n,lo,hi)=>typeof n==='number'&&Number.isFinite(n)&&n>=lo&&n<=hi;
 export function journey(quiet,initial=-1,saved){
   let selected=-1,mode='map',heading=0,time=0,position=.058,remaining=0;
   let paused=quiet,afterRide=quiet;
+  let ready=valid(saved?.position,0,1)&&saved.selected===initial;
+  function arrange(track){
+    if(ready)return;
+    // On the first frame the train sits between the two nearest islands.
+    position=(track.marks[1]*.5+.746)/track.length;
+    ready=true;
+  }
   function leave(){
     if(mode==='ride')paused=afterRide;
     remaining=0;
@@ -67,6 +74,6 @@ export function journey(quiet,initial=-1,saved){
     get mode(){return mode},get position(){return position},get time(){return time},
     get fragment(){return selected===-1?'':'#'+stops[selected].key},
     snapshot:()=>({selected,position,time,heading}),
-    advance,step,turn,choose,home,pause,board
+    arrange,advance,step,turn,choose,home,pause,board
   };
 }

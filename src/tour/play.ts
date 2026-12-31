@@ -73,12 +73,17 @@ function toggle(){
 }
 function position(map:Layout){
   const {view,sites}=map;
+  clock.arrange(map.track);
+  const short=matchMedia('(max-height:540px) and (orientation:landscape)').matches;
   for(const [i,a] of links.entries()){
     const p=project(view,sites[i])!;
     a.style.left=p.x+'px';
-    a.style.top=(p.y+.911*p.scale)+'px';
+    const tall=view.h*.304>3.98*p.scale+26;
+    const margin=i<3||tall?1.356*p.scale+(short?9:14):.857*p.scale;
+    const y=Math.min(view.h-(short?14:20),p.y+margin);
+    a.style.top=y+'px';
     a.style.width=Math.min(view.w*.308,Math.max(87,p.scale*2.98))+'px';
-    a.style.height=Math.max(44,p.scale*2.934)+'px';
+    a.style.height=Math.max(44,Math.min(.294*view.h,2.056*p.scale+y-p.y+12))+'px';
   }
 }
 function fallback(){

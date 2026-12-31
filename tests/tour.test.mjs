@@ -258,3 +258,16 @@ test('sightseeing: restoring a link preserves the angle only for that station',(
   j.home();assert.equal(j.fragment,'');
   assert.equal(journey(false,-1,{selected:-1,time:Infinity,position:-1}).time,0);
 });
+
+test('sightseeing: fresh and restored views never snap the train to the wrong platform',()=>{
+  for(const [w,h] of [[280,560],[390,706],[1366,618],[844,286]]){
+    const {dx,dz}=islandMap(w,h),track=rail(dx,dz),j=journey(true);
+    j.arrange(track);
+    const xs=cars(track,j.position*track.length).map(c=>c.pos[0]);
+    assert.ok(xs[0]<-.28*dx&&xs[2]>-.72*dx);
+    const snap={...j.snapshot(),position:.179};
+    const restored=journey(true,-1,snap);
+    restored.arrange(track);
+    assert.equal(restored.position,.179);
+  }
+});
