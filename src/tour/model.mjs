@@ -84,8 +84,8 @@ export function model(){
       const start=data.length/10;
       for(let j=0;j<n;j++){
         const [u,v]=circle(n)[j];
-        const [p,normal]=point(i/steps,u,v);
-        const a=vertex(color,p,normal),b=start+(j+1)%n;
+        const [p,normal,tint=color]=point(i/steps,u,v);
+        const a=vertex(tint,p,normal),b=start+(j+1)%n;
         if(i)quad(a-n,a,b,b-n);
       }
     }
