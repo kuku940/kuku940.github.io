@@ -211,3 +211,28 @@ test('zero: dome, antenna, train and labels leave room for the exit and bottom c
     }
   }
 });
+
+import {sentence,token,letter,link} from '../src/zero/light-link.mjs';
+test('zero: light links only carry an explicit colour and line in a fragment',()=>{
+  const base='https://example.test/zero/';
+  const source=base+'?utm=ignored&private=omit#station';
+  for(let tint=0;tint<4;tint++)for(const raw of [
+    '星光照到你的窗前了 🌌','  写一颗星\n 落在半山  ','🌟'.repeat(60),
+    '🛰️ / + = ? & 🐈','黎明前，<b>先伸个懒腰</b>','صديقي مرحبًا','e\u0301'
+  ]){
+    const url=link(source,tint,raw);
+    const target=new URL(url);
+    assert.equal(target.origin+target.pathname+target.search,base);
+    assert.deepEqual(letter(target.hash),{tint,text:sentence(raw)});
+    assert.equal(token(tint,raw),target.hash);
+    assert.ok(!url.includes('ignored')&&!url.includes('private'));
+  }
+});
+test('zero: malformed invites fail closed and can open the normal entrance',()=>{
+  for(const invalid of ['','#light=1.0.AA','#light=1.2._w','#light=1.1.a','#light=1.4.5L2g','#light=2.0.5L2g',
+    '#light=1.0.5L2g&extra','#light=1.0.5L2g\n','#light=1.2.'+'c'.repeat(1000),null,{}]){
+    assert.equal(letter(invalid),null);
+  }
+  for(const value of ['','    ','\u200d','\u202ehello','a'.repeat(61),'\udfff',{},null])assert.equal(token(2,value),null);
+  for(const tint of [-1,4,'1',1.1,Infinity,NaN])assert.equal(token(tint,'星星'),null);
+});
