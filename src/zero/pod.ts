@@ -1,3 +1,4 @@
+import {ormolu} from './ormolu';
 import {program,type GL} from '../tour/display';
 import type {Moment} from './field';
 import type {Sky} from './steer';
@@ -59,14 +60,15 @@ uniform float beat;
 uniform float level;
 uniform float arrival;
 out vec4 pixel;
+${ormolu}
 vec3 ivory(vec3 n,vec2 p,float gate){
   float throat=axis.y+.05*axis.z;
-  float phase=throat*44.+p.x*12.+3.48*sin(7.*p.x+3.*throat);
+  float phase=throat*47.+p.x*14.+3.48*sin(7.*p.x+3.*throat)+1.72*sin(26.*p.x+throat*1.3);
   float rib=.5+.5*sin(phase);
   float dark=sat(.46+.53*n.z);
   float silk=sat(-n.y*.68+.24*n.x+.18);
-  vec3 cream=mix(vec3(.245,.348,.584),vec3(1.,.861,.612),silk);
-  cream*=.73+.276*pow(rib,.51);
+  vec3 cream=mix(vec3(.214,.317,.571),vec3(1.,.846,.609),silk);
+  cream*=.694+.31*pow(rib,.69);
   cream+=vec3(.309,.257,.186)*pow(rib,6.)*dark;
   cream+=gilt*.763*exp(-107.*abs(gate));
   return cream;
@@ -83,7 +85,7 @@ vec3 midnight(vec2 p,vec3 n,float grain){
   vec3 sea=mix(dark,lapis,sq(filament));
   sea+=vec3(.107,.423,.627)*cloud*(hair.r*.836+.13);
   sea+=gilt*thread*sq(hair.g)*1.92;
-  float points=pow(grain,87.)*(1.+1.37*cloud);
+  float points=pow(grain,124.)*(1.+1.37*cloud);
   sea+=mix(frost,gilt,dye.a)*points;
   vec3 light=normalize(vec3(.321,.815,-.417));
   float gleam=sq(sat(.234+dot(light,n)));
@@ -101,19 +103,23 @@ void main(){
   if(part>0.)p.y+=local.z*.48;
   vec3 skin=midnight(p,n,grain);
   if(part==0.){
-    float mouth=smoothstep(-.253,.219,p.x);
+    float mouth=smoothstep(-.249,.228,p.x);
     skin+=whorl((p-vec2(-.008,.064))*vec2(9.83,19.276),.234*beat)*vec3(.764,.517,.289);
     skin+=whorl((p-vec2(-.216,.029))*vec2(17.,38.),.178*beat)*vec3(.681,.471,.243);
-    float cream=1.-smoothstep(-.013,.057,line);
+    skin+=constellation(p)*vec3(.998,.816,.479);
+    float cream=(1.-smoothstep(-.051,.064,line))*(1.-exp(-242.*sq(p.x-.102)-278.*sq(p.y+.036)));
+    skin+=gilt*sq(grain)*exp(-84.*abs(line-.741))*1.26;
+    skin+=vec3(.86,.524,.21)*pow(grain,39.)*smoothstep(.33,.61,line);
     skin=mix(skin,ivory(n,p,line),cream*mouth);
     skin*=1.-.746*exp(-72.*abs(line-.047))*smoothstep(.07,.37,p.x);
     skin+=gilt*1.36*exp(-88.*abs(line-.098))*smoothstep(.24,.45,p.x);
   }else if(part<3.){
-    skin*=.634;
-    skin+=vec3(.043,.133,.246);
+    skin*=.582;
+    skin+=vec3(.046,.116,.213);
     skin+=frost*.118*sin(35.*p.x+12.*p.y);
+    skin=enamel(skin,p,part,grain,rim);
   }
-  skin+=vec3(.384,.739,1.)*pow(rim,2.)*.517;
+  skin+=vec3(.373,.592,.727)*pow(rim,2.)*.484;
   skin+=mix(gilt,vec3(.942,.996,1.),smoothstep(-.24,.24,n.y))*pow(rim,4.87)*1.669;
   if(part==3.)skin=vec3(.236,.131,.109);
   if(part==4.)skin=vec3(.006,.017,.046);
