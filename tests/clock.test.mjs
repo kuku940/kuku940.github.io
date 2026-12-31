@@ -66,3 +66,63 @@ test('clock: touring a day never changes the real date, rings in a fake New Year
   watch.live();
   assert.equal(time(watch.read(newYear,90000)),'00:00:00');
 });
+
+import {dial,handAngles} from '../src/tower/dial.mjs';
+
+test('clock: one rotation advances twelve hours, including both seams',()=>{
+  for(const start of [0,1,719,720,1145,1439]){
+    for(const dir of [-1,1]){
+      const d=dial();
+      for(let i=0;i<=240;i++){
+        const a=i*dir*Math.PI/120;
+        const x=120*Math.sin(a),y=-120*Math.cos(a);
+        if(i===0)d.grab(x,y,120,start);
+        else d.drag(x,y);
+        if(i>3)assert.equal(d.minutes,(start+i*dir*3+1440)%1440);
+      }
+      assert.equal(d.drop(0,-120).action,'turn');
+      assert.equal(d.minutes,(start+720)%1440);
+      assert.equal(d.active,false);
+    }
+  }
+});
+
+test('clock: a tap on a number picks the same half-day, the hub rings and a missed dial stays put',()=>{
+  const d=dial();
+  for(let j=0;j<24;j++){
+    const a=j*Math.PI/6,x=95*Math.sin(a),y=-95*Math.cos(a);
+    assert.ok(d.grab(x,y,120,j<12?523:983));
+    const result=d.drop(x+.15,y-.11);
+    assert.equal(result.action,'hour');
+    assert.equal(d.minutes,j*60);
+  }
+  assert.equal(d.grab(122,0,120,15),false);
+  assert.equal(d.active,false);
+  assert.ok(d.grab(2,1,120,400));
+  assert.equal(d.drop(3,1).action,'ring');
+  assert.equal(d.minutes,400);
+  assert.equal(d.grab(0,0,0,400),false);
+});
+
+test('clock: crossing the spindle does not teleport six hours and a cancelled drag is discarded',()=>{
+  const d=dial();
+  d.grab(120,0,120,250);
+  d.drag(0,0);
+  d.drag(-120,0);
+  assert.equal(d.minutes,250);
+  d.drag(0,-120);
+  assert.equal(d.minutes,430);
+  d.cancel();
+  assert.equal(d.minutes,250);
+  assert.equal(d.active,false);
+  assert.equal(d.drop(10,0).action,'none');
+  d.grab(-120,0,120,250);
+  d.drag(120,0);
+  assert.equal(d.minutes,250);
+});
+
+test('clock: all three hands keep correct ratios between ticks',()=>{
+  const p=handAngles(beijing(Date.parse('2026-12-30T19:30:15.500Z')));
+  const degrees=x=>Math.round(x*180/Math.PI*1e6)/1e6;
+  assert.deepEqual([degrees(p.hour),degrees(p.minute),degrees(p.second)],[105.129167,181.55,93]);
+});
