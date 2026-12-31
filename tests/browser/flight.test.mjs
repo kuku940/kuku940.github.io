@@ -4927,3 +4927,24 @@ test('clock: static art and home remain available when scripting or Canvas is un
     assert.match(await p.locator('main').evaluate(el=>getComputedStyle(el).backgroundImage),/clock-tall/);
   }
 });
+
+test('clock: rehearsal and hourly bells are silent, explicit taps work even with blocked audio',async t=>{
+  const p=await openClock(t);
+  await p.evaluate(()=>{
+    window.starts=0;
+    window.AudioContext=class {
+      constructor(){window.starts++;throw new Error('disabled')}
+    };
+  });
+  await p.locator('#rehearse').dispatchEvent('click');
+  await p.clock.runFor(11500);
+  assert.equal(await p.evaluate(()=>window.starts),0);
+  await p.locator('#now').dispatchEvent('click');
+  await p.clock.setSystemTime(new Date('2026-12-31T01:59:59Z'));
+  await p.clock.runFor(1500);
+  assert.equal(await p.evaluate(()=>window.starts),0);
+  for(let i=0;i<5;i++)await p.locator('#chime').dispatchEvent('click');
+  assert.equal(await p.evaluate(()=>window.starts),1);
+  assert.match(await p.innerText('#status'),/铜铃/);
+  assert.ok(await p.isVisible('#snow-town'));
+});

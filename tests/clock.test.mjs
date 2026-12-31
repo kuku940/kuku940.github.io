@@ -318,3 +318,16 @@ test('clock: cancelled drags preserve the tour and the rehearsal cannot be scrub
   assert.equal(clock.read(t,23002).mode,'live');
   assert.equal(clock.key('Tab',t,23003),'none');
 });
+
+import {bellSample} from '../src/tower/brass.mjs';
+
+test('clock: a short synthesized chime has two contacts, headroom and a quiet release',()=>{
+  for(const rate of [22050,44100,48000,96000]){
+    const data=bellSample(rate);
+    const peak=(a,b)=>data.subarray(Math.floor(a*rate),Math.floor(b*rate)).reduce((v,n)=>Math.max(v,Math.abs(n)),0);
+    assert.equal(peak(0,.17),0);
+    assert.ok(peak(.18,.22)>.08&&peak(.44,.48)>.08);
+    assert.ok(peak(0,2)<.23);
+    assert.ok(peak(1.38,1.5)<.003);
+  }
+});

@@ -42,7 +42,7 @@ const canonical=new URL('/clock/',Astro.site);
       <p class="sr" id="keys">左右键调五分钟，上下键调一小时，回车敲钟，Esc 回到现在。</p>
       <section id="actions" aria-label="钟楼控制" hidden>
         <div id="buttons">
-          <button id="chime"><BellRing size={20}/>敲一下</button>
+          <button id="chime" title="敲响铜铃（有声音）" aria-label="敲一下，播放铜铃声"><BellRing size={20}/>敲一下</button>
           <button id="rehearse"><Sparkles size={20}/><span>跨年彩排</span></button>
           <button id="now" hidden><RotateCcw size={19}/>回到现在</button>
         </div>

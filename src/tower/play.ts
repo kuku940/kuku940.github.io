@@ -1,6 +1,7 @@
 import {stage} from './stage.mjs';
 import {theatre} from './theatre';
 import {controller,stamp} from './control.mjs';
+import {strike,silence} from './sound';
 import {show} from './chimes.mjs';
 
 const node=(id:string)=>document.getElementById(id)!;
@@ -114,14 +115,16 @@ window.addEventListener('resize',resize);
 reduced.addEventListener('change',()=>motion(preference()));
 document.addEventListener('visibilitychange',()=>{
   clock.cancel();last=0;
-  if(document.hidden){cancel();return}
+  if(document.hidden){cancel();silence();lastBell=-Infinity;return}
   resize();refresh();
 });
 
 function apply(action:string){
   if(action==='none')return;
   if(action==='ring'){
-    lastBell=performance.now();write(status,'守钟猫敲响了两只铜铃');
+    const tick=performance.now();
+    if(tick-lastBell<570)return;
+    lastBell=tick;strike();write(status,'守钟猫敲响了两只铜铃');
   }
   if(action==='live')write(status,'回到现在');
   if(action==='turn')write(status,'拨针预览');
@@ -164,7 +167,7 @@ now.addEventListener('click',()=>{
   chime.focus({preventScroll:true});
 });
 function play(){
-  clock.play(Date.now(),performance.now());lastBell=-Infinity;
+  silence();clock.play(Date.now(),performance.now());lastBell=-Infinity;
   write(status,'彩排开始，十秒后迎接新年');refresh();
 }
 rehearse.addEventListener('click',play);
