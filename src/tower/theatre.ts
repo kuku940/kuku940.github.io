@@ -71,5 +71,8 @@ export function theatre(c:Brush,frame:Stage){
     else hands(c,reading,age<0?0:Math.max(0,1-age));
     c.restore();
   }
-  return {paint};
+  function dispose(){
+    for(const ctx of [landscape,snow,structure])ctx.canvas.width=ctx.canvas.height=1;
+  }
+  return {paint,dispose};
 }
