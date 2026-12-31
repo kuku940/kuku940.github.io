@@ -1,4 +1,5 @@
 ---
+import Collect from '../album/Collect.astro';
 import {Download, X, ChevronDown} from '@lucide/astro';
 ---
 <dialog id="studio" aria-labelledby="studio-name">
@@ -18,7 +19,7 @@ import {Download, X, ChevronDown} from '@lucide/astro';
         </select>
         <ChevronDown size={17}/>
       </label>
-      <a id="wallpaper" aria-disabled="true" download><Download size={20}/>保存壁纸</a>
+      <Collect><a id="wallpaper" aria-disabled="true" download><Download size={20}/>保存壁纸</a></Collect>
       <p role="status" id="info">正在准备画纸…</p>
     </div>
   </div>
@@ -79,6 +80,18 @@ import {Download, X, ChevronDown} from '@lucide/astro';
     .preview{height:calc(95dvh - 14px);min-height:0}
     .settings{align-self:center}
     h2{font-size:17px}
+  }
+  @media(max-width:341px) and (max-height:410px){
+    dialog{width:98vw;border-radius:15px}
+    .stationery{display:grid;grid-template-columns:minmax(0,1fr) min(59vw,188px);padding:5px;gap:6px}
+    .preview{height:calc(95dvh - 14px);min-height:0}
+    .settings{align-self:center}
+    .size button{padding:0 1px;font-size:13px}
+    label{gap:4px;font-size:12px}
+    select{padding-left:7px;padding-right:24px}
+    label svg{right:5px}
+    h2{font-size:16px}
+    p{font-size:11px}
   }
   @media(max-width:760px){select{font-size:16px}}
 </style>

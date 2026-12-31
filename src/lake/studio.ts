@@ -1,3 +1,4 @@
+import {keeper} from '../album/keeper';
 import {type Brush,at,layer,spot,stroke,tau} from './brush';
 
 type Shutter={source:HTMLCanvasElement;place:string;paint:(c:Brush)=>void};
@@ -27,6 +28,7 @@ export function studio(dialog:HTMLDialogElement,returnToLake:()=>void){
   const c=canvas.getContext('2d')!;
   const caption=dialog.querySelector<HTMLInputElement>('#caption')!;
   const status=dialog.querySelector<HTMLElement>('[role=status]')!;
+  const store=keeper('lake',dialog,status);
   const keep=dialog.querySelector<HTMLButtonElement>('#keep-photo')!;
   const options=Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-finish]'));
   const sameDevice='照片和文字只在这台设备上生成。';
@@ -43,6 +45,7 @@ export function studio(dialog:HTMLDialogElement,returnToLake:()=>void){
     if(canvas.height!==H)canvas.height=H;
     c.fillStyle='#fff6df';c.fillRect(0,0,W,H);
     c.drawImage(frame,border,border);
+    store(canvas);
     if(plain)return;
     const pad=border+w*.016;
     c.fillStyle='#142046';c.textAlign='left';
@@ -74,6 +77,7 @@ export function studio(dialog:HTMLDialogElement,returnToLake:()=>void){
   dialog.querySelector<HTMLButtonElement>('#leave-studio')!.onclick=()=>dialog.close();
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
   function release(){
+    store();
     session++;
     caption.value='';
     canvas.width=canvas.height=1;

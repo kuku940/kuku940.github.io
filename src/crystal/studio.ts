@@ -1,3 +1,4 @@
+import {keeper} from '../album/keeper';
 import type {Artwork} from '../lake/pigments';
 import type {Moment} from './theatre';
 
@@ -5,6 +6,7 @@ const dialog=document.querySelector<HTMLDialogElement>('#studio')!;
 const proof=document.querySelector<HTMLCanvasElement>('#proof')!;
 const info=document.getElementById('info')!;
 const save=document.querySelector<HTMLAnchorElement>('#wallpaper')!;
+const keep=keeper('crystal',dialog,info);
 const ornament=document.querySelector<HTMLSelectElement>('#ornament')!;
 const sizes=[...dialog.querySelectorAll<HTMLButtonElement>('[data-size]')];
 const close=document.querySelector<HTMLButtonElement>('#close-studio')!;
@@ -17,7 +19,7 @@ export function studio(frozen:Moment,view:HTMLCanvasElement,place:string,leave:(
     for(const button of sizes)button.disabled=busy;
   };
   function clear(){
-    version++;
+    version++;keep();
     if(src){
       const prev=src;
       if(used)setTimeout(()=>URL.revokeObjectURL(prev),15000);
@@ -40,7 +42,7 @@ export function studio(frozen:Moment,view:HTMLCanvasElement,place:string,leave:(
         try{
           src=URL.createObjectURL(blob);
           save.href=src;save.download='云鲸水晶球-'+place+'-'+name+'.png';
-          save.removeAttribute('aria-disabled');
+          save.removeAttribute('aria-disabled');keep(blob);
           info.textContent=dialog.hasAttribute('data-simple')?'当前画面 · '+detail:detail;
         }catch{failed()}
       },'image/png');

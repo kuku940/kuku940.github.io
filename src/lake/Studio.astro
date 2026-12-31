@@ -1,4 +1,5 @@
 ---
+import Collect from '../album/Collect.astro';
 import {X,Download,Image,GalleryVerticalEnd} from '@lucide/astro';
 ---
 <dialog id="studio" aria-labelledby="studio-title">
@@ -19,7 +20,7 @@ import {X,Download,Image,GalleryVerticalEnd} from '@lucide/astro';
         <input type="text" id="caption" autocomplete="off" maxlength="22" placeholder="留一句话给今天"/>
       </label>
       <p role="status">照片和文字只在这台设备上生成。</p>
-      <button type="button" id="keep-photo"><Download size={18}/>保存照片</button>
+      <Collect><button type="button" id="keep-photo"><Download size={18}/>保存照片</button></Collect>
     </div>
   </div>
 </dialog>
