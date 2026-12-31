@@ -141,3 +141,16 @@ test('reef: the planetarium, reef and garden are repeatable and fit 16-bit indic
   }
   assert.ok(buffers<3100000);
 });
+
+import {bloom,jellyfish} from '../src/reef/medusa.mjs';
+test('reef: a jellyfish shares a scalloped bell with evenly spaced trailing filaments',()=>{
+  const {vertices,indices}=jellyfish();
+  assert.ok(indices.length/3<8500&&vertices.every(Number.isFinite));
+  const byPart=new Map();
+  for(let i=0;i<vertices.length;i+=7){
+    const id=vertices[i+3];
+    byPart.set(id,(byPart.get(id)??0)+1);
+  }
+  assert.equal(byPart.get(4),12*25*5);
+  assert.ok(bloom.every(row=>row.length===6&&row[2]<0&&row[3]>0));
+});
