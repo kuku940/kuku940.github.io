@@ -21,7 +21,8 @@ const clamp=x=>Math.max(0,Math.min(1,x));
 function orbit(t,moon){
   const progress=clamp(t);
   // Leave the brightest hours clear of the tower's silhouette.
-  const travel=.064+.25*progress+.536*smooth(clamp((progress-.51)/.25));
+  const u=moon?progress:1-progress;
+  const travel=.064+.25*u+.536*smooth(clamp((u-.51)/.25));
   const x=moon?travel:1-travel;
   const y=.635-(moon ? .445 : .406)*Math.sin(Math.PI*progress);
   return {x,y,alpha:smooth(clamp(Math.min(t,1-t)*10))};
