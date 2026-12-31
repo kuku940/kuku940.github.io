@@ -403,3 +403,28 @@ test('reef: smoothing retains both sides of a sharp corner after pen-up',()=>{
   for(let i=0;i<20000;i++)busy.add(i%2?490:532,i%7*10+220);
   assert.ok(busy.mark.points.length<=2048&&busy.finish().points.length<=2048);
 });
+
+import {group} from '../src/reef/group.mjs';
+test('reef: a group portrait brings everyone forward without touching the running simulation',()=>{
+  for(const [w,h] of [[280,812],[390,844],[768,1024],[600,600],[820,520],[1920,1080],[844,280]]){
+    const sim=lagoon(false,false);
+    sim.size(w,h);sim.look(.8,.34);sim.advance(73);
+    const empty=sim.frame();
+    assert.equal(group(empty),empty);
+    for(let n=1;n<=capacity;n++){
+      sim.stock(Array.from({length:n},(_,i)=>i),0);
+      sim.feed();
+      const start=sim.frame(),picture=group(start);
+      assert.equal(picture.fish.length,n);
+      assert.ok(picture.ray&&picture.treats.length===0);
+      for(const [i,r] of picture.fish.entries()){
+        assert.ok(r.every(Number.isFinite));
+        assert.equal(r[10],i+1);
+        const p=onGlass(picture.view,{x:r[0],y:r[1],z:r[2]});
+        assert.ok(p.x>w*.1&&p.x<w*.9&&p.y>h*.28&&p.y<h*.9);
+        assert.ok(Math.abs(Math.sin(r[4])*Math.cos(r[5]))>.95);
+      }
+      assert.deepEqual(sim.frame(),start);
+    }
+  }
+});
