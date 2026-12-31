@@ -1,0 +1,85 @@
+---
+import {Pencil,Star,Heart,Bubbles,Eraser,Undo2,Redo2,BrushCleaning,Palette,
+  X,Fish,Paintbrush,Waves,Trash,Plus} from '@lucide/astro';
+import {coats,paints,brushes,quota} from './scales.mjs';
+import {patterns} from './patterns.mjs';
+import './atelier.css';
+const tools=[Pencil,Star,Heart,Bubbles,Eraser];
+const names=['奶油白','柠檬黄','橘子橙','西瓜红','兰花紫','宝石蓝','墨蓝','海蓝','湖水青','嫩叶绿'];
+---
+<dialog id="atelier" aria-labelledby="atelier-title">
+  <div class="room">
+    <div class="mast">
+      <h2 id="atelier-title" tabindex="-1" autofocus><Palette size={24}/><span>小鱼画室</span></h2>
+      <button id="switch-desk">
+        <span id="to-pool"><Fish size={20}/>我的鱼 <small id="occupied">0/6</small></span>
+        <span id="to-easel" hidden><Paintbrush size={18}/>回画纸</span>
+      </button>
+      <button id="leave-desk" aria-label="回到水族馆"><X size={21}/></button>
+    </div>
+    <div id="drawing">
+      <div class="window">
+        <div class="porthole">
+          <canvas id="paper" tabindex="0" width="960" height="576"
+            aria-label="在鱼身上画花纹" aria-describedby="draw-keys"></canvas>
+          <p class="sr" id="draw-keys">方向键移动，按住 Shift 微调。空格点一下，回车开始或结束画线，Escape 取消当前笔触。Home 回到鱼身中央。</p>
+        </div>
+        <div class="toolbar">
+          <span id="draw-help">在鱼身上画一笔</span>
+          <button id="step-back" aria-label="撤销" title="撤销" aria-keyshortcuts="Control+Z Meta+Z"><Undo2 size={19}/></button>
+          <button id="step-next" aria-label="重做" title="重做" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"><Redo2 size={19}/></button>
+          <button id="wipe" title="清空花纹"><BrushCleaning size={18}/>清空</button>
+        </div>
+        <div class="examples" role="group" aria-label="选一款花纹继续画">
+          {patterns.map((name,i)=><button data-pattern={i} aria-label={name} title={name} aria-pressed="false"></button>)}
+        </div>
+      </div>
+      <div class="kit">
+        <div class="coats" role="group" aria-label="鱼身底色">
+          <span>底色</span>
+          {coats.map(([name,a,b],i)=>
+            <button data-coat={i} aria-label={name} title={name} style={`--swatch:linear-gradient(45deg,${a} 30%,${b} 86%)`}><i/></button>)}
+        </div>
+        <div class="tools" role="group" aria-label="绘画工具">
+          {tools.map((Icon,i)=><button data-tool={i}><Icon size={21}/>{brushes[i]}</button>)}
+        </div>
+        <div class="dyes" role="group" aria-label="颜料">
+          {paints.map((color,i)=>
+            <button data-ink={i} aria-label={names[i]} title={names[i]} style={`--swatch:${color}`}><i/></button>)}
+        </div>
+        <div class="widths" role="group" aria-label="笔触大小">
+          <span>大小</span>
+          {['细','中','粗'].map((name,i)=><button data-size={i}><i style={`--dot:${6+i*5}px`}/>{name}</button>)}
+        </div>
+        <div class="drop">
+          <label for="fish-name">名字</label>
+          <input id="fish-name" type="text" autocomplete="off" maxlength={quota.name}/>
+          <button id="release"><Waves size={22}/><span>放进水里</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="my-fish" hidden>
+      <div id="school-list"></div>
+      <button id="one-more"><Plus size={21}/>画一条新鱼</button>
+      <template id="one-fish">
+        <article>
+          <h3></h3>
+          <div>
+            <button data-call><Waves size={18}/>游过来</button>
+            <button data-edit title="改画"><Pencil size={17}/></button>
+            <button data-remove title="移除"><Trash size={17}/></button>
+          </div>
+        </article>
+      </template>
+    </div>
+    <p id="paint-status" role="status"></p>
+  </div>
+</dialog>
+<dialog id="send-away" aria-labelledby="remove-title">
+  <h2 id="remove-title">从本机移除这条鱼？</h2>
+  <p></p>
+  <div>
+    <button id="keep-fish" autofocus>留下它</button>
+    <button id="remove-fish">确认移除</button>
+  </div>
+</dialog>

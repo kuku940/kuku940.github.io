@@ -1,0 +1,180 @@
+:is(#atelier,#send-away){
+  --muted:#b4d9f5;--rim:#68a2ca66;--well:#061738;--pool:#123663;
+  box-sizing:border-box;color:var(--paper);padding:0;
+  background:radial-gradient(90% 110% at 27% 0%,#1a4c77 0%,transparent 70%),linear-gradient(139deg,#0a2c58,#0b1b42);
+  border:1px solid #87c9e3aa;border-radius:26px;max-width:none;max-height:96dvh;
+  box-shadow:0 18px 84px #01082482,inset 0 2px #e1fffe1a;overscroll-behavior:contain
+}
+:is(#atelier,#send-away)::backdrop{background:#030922bc;backdrop-filter:blur(7px)}
+:is(#atelier,#send-away) :is(p,h2,h3){margin:0}
+:is(#atelier,#send-away) button{
+  cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;
+  min-width:0;min-height:42px;border:1px solid var(--rim);border-radius:30px;
+  padding:0 12px;font:inherit;background:var(--well);color:inherit;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+:is(#atelier,#send-away) button:disabled{opacity:.45;cursor:default}
+:is(#atelier,#send-away) button:active:not(:disabled){transform:translateY(1.5px)}
+#atelier{width:min(96vw,1066px)}
+#atelier .room{padding:17px 22px 13px;display:grid;gap:14px}
+#atelier .mast,#atelier h2,#atelier .mast span,#atelier .toolbar,#atelier .coats,#atelier .widths{
+  display:flex;align-items:center;gap:9px
+}
+#atelier .mast h2{font-size:23px;letter-spacing:.054em;margin-right:auto}
+#atelier h2 svg{color:var(--gold)}
+#switch-desk{font-size:14px!important}
+#switch-desk span{gap:6px!important}
+#switch-desk small{color:var(--gold);font-size:.92em;font-variant-numeric:tabular-nums}
+#atelier #leave-desk{padding:0;width:42px}
+#drawing{display:grid;grid-template-columns:minmax(0,1fr) minmax(291px,34%);gap:24px;align-items:center}
+#atelier .window,#atelier .kit{display:grid;gap:10px;min-width:0}
+#atelier .porthole{
+  position:relative;isolation:isolate;overflow:hidden;border:2px solid #1f4871;
+  background:#0e365c;border-radius:23px;box-shadow:0 1px #aff8ff7d,0 -1px #01163391
+}
+#atelier .porthole:focus-within{outline:3px solid var(--aqua);outline-offset:1px}
+#atelier .porthole::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 3px 18px #0723544a,inset 0 0 0 2px #beffff41}
+#paper{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#atelier .toolbar{gap:7px;color:var(--muted);font-size:14px}
+#draw-help{margin-right:auto;overflow-wrap:anywhere}
+#atelier .toolbar button{width:42px;padding:0;color:var(--paper)}
+#atelier #wipe{width:auto;padding:0 12px}
+#atelier .examples{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#atelier .examples button{padding:3px 0;background:#081935ad;border-radius:13px}
+#atelier .examples canvas,#atelier article canvas,#send-away canvas{width:100%;height:auto;display:block}
+#atelier button[aria-pressed=true]{background:var(--aqua);color:var(--well);border-color:#affffc}
+#atelier .examples button[aria-pressed=true]{background:#216293;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#atelier .kit{gap:17px;min-height:0}
+#atelier .kit :is(.coats,.widths){gap:3px;font-size:14px;color:var(--muted)}
+#atelier .kit :is(.coats,.widths) span{margin-right:7px}
+#atelier :is(.coats,.dyes) button{
+  background:transparent;border:0;flex:1;padding:0;height:44px;min-height:0;border-radius:13px
+}
+#atelier :is(.coats,.dyes) i{
+  background:var(--swatch);display:block;width:min(78%,33px);aspect-ratio:1;
+  border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff48,inset 0 -3px #0a204b33,0 2px 4px #00102c75
+}
+#atelier :is(.coats,.dyes) [aria-pressed=true] i{outline:2px solid #fff9cd;outline-offset:2px}
+#atelier .tools,#atelier .dyes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#atelier .tools button{flex-direction:column;gap:5px;border-radius:13px;padding:10px 1px;font-size:13px;color:#d4eafd}
+#atelier :is(.tools,.widths) [aria-pressed=true]{color:var(--sea)}
+#atelier .dyes{background:var(--well);border-radius:19px;padding:8px;row-gap:3px}
+#atelier .dyes i{width:min(86%,34px)}
+#atelier .widths button{flex:1;color:var(--paper);padding:0 6px}
+#atelier .widths i{border-radius:50%;width:var(--dot);height:var(--dot);background:currentColor}
+#atelier .drop{display:grid;gap:12px;grid-template-columns:auto minmax(0,1fr);align-items:center}
+#atelier label{font-size:14px;color:var(--muted)}
+#fish-name{
+  font:620 16px/1.4 system-ui,sans-serif;min-width:0;width:100%;height:46px;border-radius:14px;
+  background:var(--well);color:var(--paper);border:1px solid var(--rim);padding:0 12px
+}
+#fish-name::placeholder{color:#a7c9e4}
+#atelier :is(#release,#one-more){
+  grid-column:1/-1;min-height:51px;font-weight:810;font-size:17px;letter-spacing:.06em;
+  color:#40253b;background:linear-gradient(#fff0a6,#ffbd3d);border-color:#fff6b4;
+  box-shadow:inset 0 -4px #e88736,0 5px 16px #020a324f
+}
+#paint-status{min-height:21px;text-align:center;font-size:13px;color:#c8edf8;overflow-wrap:anywhere}
+#school-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#atelier article{display:grid;justify-items:center;border-radius:18px;background:linear-gradient(168deg,#2872a5,#102858 75%);padding:8px 10px 14px;gap:5px;border:1px solid var(--rim)}
+#atelier article canvas{max-width:min(183px,29vh)}
+#atelier article h3{font-size:16px;text-align:center;overflow-wrap:anywhere}
+#atelier article div,#send-away div{display:flex;align-items:center;justify-content:center;gap:5px}
+#atelier article button{padding:0 10px;font-size:14px}
+#atelier [data-call]{color:var(--sea);background:var(--aqua)}
+#atelier #one-more{min-width:min(268px,100%);margin:16px auto 0}
+#send-away{padding:21px;width:min(94vw,357px);text-align:center}
+#send-away h2{font-size:19px}
+#send-away canvas{max-width:224px;margin:10px auto}
+#send-away p{overflow-wrap:anywhere;margin:10px 0 18px;color:var(--muted)}
+#send-away button{flex:1;font-size:15px}
+#send-away #remove-fish{background:#ff8f99;color:#301930}
+@media(hover:hover){
+  :is(#atelier,#send-away) button:hover:not(:disabled){border-color:var(--gold);filter:brightness(1.13)}
+  #atelier :is(.dyes,.coats) button:hover{background:#4076a36b}
+}
+@media(max-width:920px),(max-height:694px){
+  #atelier .room{padding:10px 14px;gap:9px}
+  #drawing{gap:13px;grid-template-columns:minmax(0,1fr) minmax(273px,36%)}
+  #atelier .kit,#atelier .window{gap:8px}
+  #atelier .drop{gap:8px}
+  #atelier .mast h2{font-size:20px}
+  #atelier .dyes{padding:5px;gap:0}
+  #school-list{gap:7px}
+  #atelier article{padding:6px 4px 10px}
+  #atelier article button{padding:0 7px}
+}
+@media(max-width:736px) and (min-height:501px),(max-width:570px){
+  #atelier{width:min(96vw,515px);border-radius:20px}
+  #atelier .room{padding:9px 12px;gap:8px}
+  #drawing{grid-template-columns:1fr;gap:5px}
+  #atelier .kit,#atelier .window{gap:6px}
+  #atelier .porthole{border-radius:16px}
+  #atelier .examples{gap:5px}
+  #atelier .toolbar{font-size:13px;gap:5px}
+  #atelier .tools button{padding:6px 2px;gap:2px}
+  #atelier .dyes{grid-template-columns:repeat(10,minmax(0,1fr));padding:0 4px}
+  #atelier .dyes i{width:76%}
+  #atelier .drop{grid-template-columns:auto minmax(0,1fr) auto;gap:7px}
+  #atelier #release{grid-column:auto;font-size:15px;padding:0 13px;min-height:47px}
+  #school-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #atelier article div{gap:3px}
+  #atelier article button{padding:0 8px;font-size:13px}
+  #atelier [data-call] svg{display:none}
+  #atelier article canvas{max-width:min(124px,24vh)}
+}
+@media(max-width:386px){
+  #atelier .room{padding:7px 8px;gap:7px}
+  #atelier .mast,#atelier h2{gap:5px}
+  #atelier h2 svg,#atelier #wipe svg,#atelier #release svg{display:none}
+  #atelier .mast h2{font-size:18px}
+  #atelier #switch-desk{padding:0 9px}
+  #atelier .toolbar{font-size:12px}
+  #atelier .toolbar button{width:38px}
+  #atelier #wipe{padding:0 8px}
+  #atelier .drop{grid-template-columns:minmax(0,1fr) auto}
+  #atelier label{position:absolute;clip-path:inset(50%)}
+  #atelier article button{padding:0 6px}
+}
+@media(max-width:340px){
+  #school-list{grid-template-columns:1fr}
+  #atelier article canvas{max-width:115px}
+  #switch-desk svg{display:none}
+}
+@media(max-height:500px) and (min-width:571px){
+  #atelier{width:min(97vw,860px);border-radius:16px}
+  #atelier .room{padding:6px 9px;gap:5px}
+  #drawing{grid-template-columns:minmax(0,1fr) minmax(246px,40%);gap:10px}
+  #atelier .window,#atelier .kit{gap:4px}
+  #atelier .window{align-self:start;position:sticky;top:0}
+  #atelier .tools button{padding:4px 0;gap:2px}
+  #atelier .dyes{grid-template-columns:repeat(10,minmax(0,1fr));padding:0 4px}
+  #atelier .dyes i{width:74%}
+  #atelier .drop{grid-template-columns:minmax(0,1fr) auto}
+  #atelier label{position:absolute;clip-path:inset(50%)}
+  #atelier #release{grid-column:auto;min-height:44px;font-size:14px}
+  #atelier #release svg,#atelier #wipe svg,#atelier [data-call] svg{display:none}
+  #atelier .toolbar{font-size:12px;gap:4px}
+  #atelier .toolbar button{width:38px}
+  #atelier #wipe{padding:0 8px}
+  #atelier .examples{gap:4px}
+  #atelier .window{max-width:min(100%,max(252px,145dvh - 226px));justify-self:center}
+}
+#atelier-title:focus{outline:0}
+@media(max-width:570px) and (max-height:683px){
+  #atelier .room{padding-block:5px;gap:4px}
+  #drawing,#atelier .kit,#atelier .window{gap:3px}
+  #atelier :is(.mast,.toolbar,.widths,.examples) button{min-height:36px}
+  #atelier :is(.coats,.dyes) button{height:36px}
+  #atelier .tools button{min-height:38px;padding:2px 0;gap:0}
+  #atelier .tools svg{width:18px;height:18px}
+  #atelier .examples button{padding-block:1px}
+  #atelier #fish-name,#atelier #release{min-height:40px;height:40px}
+  #atelier #paint-status{font-size:12px;min-height:18px}
+}
+@media(max-height:385px) and (min-width:571px){
+  #atelier .room{padding-block:4px;gap:3px}
+  #atelier :is(.mast,.toolbar,.widths,.examples) button{min-height:36px}
+  #atelier :is(.coats,.dyes) button{height:38px}
+  #atelier .window{max-width:min(100%,max(230px,146dvh - 226px))}
+}
