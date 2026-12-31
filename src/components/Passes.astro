@@ -3,8 +3,9 @@ import {ArrowUpRight} from '@lucide/astro';
 const passes=[
   {art:'whale-mail',title:'云鲸座来信',line:'给小鲸鱼添颗星',href:'/lake/#letter'},
   {art:'curtain',title:'云鲸灯光秀',line:'点亮 960 盏灯',href:'/lights/'},
-  {art:'reel',title:'奇遇放映室',line:'五场奇遇，任你挑',href:'/map/#cinema'},
-  {art:'shutter',title:'游园相册',line:'留住这一刻',href:'/album/'}
+  {art:'reel',title:'奇遇放映室',line:'挑一场奇遇',href:'/map/#cinema'},
+  {art:'shutter',title:'游园相册',line:'留住这一刻',href:'/album/'},
+  {art:'fin',title:'星海水族馆',line:'喂小鱼一颗星',href:'/reef/'}
 ];
 ---
 <aside class="passes" aria-label="游园赠票">
@@ -17,7 +18,7 @@ const passes=[
   )}
 </aside>
 <style>
-  .passes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin-top:clamp(14px,1.6vw,20px)}
+  .passes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin-top:clamp(14px,1.6vw,20px)}
   a{--tab:clamp(48px,5.5vw,74px);position:relative;isolation:isolate;display:flex;align-items:center;line-height:1.5;min-height:92px;color:var(--navy);border-radius:16px}
   a::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;
     mask:radial-gradient(circle at calc(100% - var(--tab)) 0,transparent 7px,#000 7.6px) 0 0/100% 51% no-repeat,
@@ -25,6 +26,10 @@ const passes=[
   .whale-mail::before{
     background:repeating-linear-gradient(-36deg,#f27253 0 10px,#fff5d9 10px 17px,#5185ad 17px 27px,#fff5d9 27px 34px) 0 0/9px 100% no-repeat,
       radial-gradient(ellipse at 8% 0,#ffe4a7,transparent 76%),#ffedcf}
+  .fin{color:#eefffa}
+  .fin::before{background:radial-gradient(ellipse at 27% -16%,#39c7da,transparent 64%),linear-gradient(128deg,#1264ad,#162f75 76%,#522b77)}
+  .fin::after{content:"";position:absolute;inset:4px;border-radius:inherit;z-index:-1;background:radial-gradient(circle at 12% 15%,#b9fbff 1px,transparent 1.5px),radial-gradient(circle at 72% 82%,#fffca5 1px,transparent 1.5px),radial-gradient(circle at 57% 14%,#d5fff3 1px,transparent 1.5px)}
+  .fin i :global(svg){background:#a7fff5;color:#11224e}
   .shutter::before{background:radial-gradient(ellipse at 15% 20%,#dcf9c6,transparent 70%),linear-gradient(120deg,#99ebd4,#9fe5ef)}
   .shutter::after{content:"";position:absolute;inset:7px 9px;border-radius:10px;border:1px dashed #27637955;z-index:-1}
   .shutter i :global(svg){background:#155b64}
@@ -60,7 +65,7 @@ const passes=[
     .passes{grid-template-columns:repeat(2,minmax(0,1fr))}
     a{min-height:78px}
   }
-  @media(max-width:519px),(min-width:680px) and (max-width:965px){
+  @media(max-width:519px),(min-width:680px) and (max-width:1165px){
     a{flex-direction:column;justify-content:center;padding:7px 3px 10px;gap:6px;min-height:121px;text-align:center;border-radius:14px}
     a::before{mask:radial-gradient(circle at 0 58%,transparent 5px,#000 5.6px) 0 0/51% 100% no-repeat,
       radial-gradient(circle at 100% 58%,transparent 5px,#000 5.6px) right top/51% 100% no-repeat}
@@ -77,6 +82,40 @@ const passes=[
   @media(min-width:520px) and (max-width:679px){
     img{max-height:66px;object-fit:contain}
     span{padding-block:13px}
+  }
+  @media(max-width:679px){
+    .fin{grid-column:1/-1;flex-direction:row;min-height:78px;padding:4px 0 4px 9px;gap:7px;text-align:left}
+    .fin::before{mask:radial-gradient(circle at calc(100% - 48px) 0,transparent 7px,#000 7.6px) 0 0/100% 51% no-repeat,radial-gradient(circle at calc(100% - 48px) 100%,transparent 7px,#000 7.6px) left bottom/100% 51% no-repeat}
+    .fin img{width:36%;height:70px;max-width:166px;object-fit:contain}
+    .fin span{font-size:13px}
+    .fin strong{font-size:18px}
+    .fin i{position:relative;inset:auto;width:48px;height:auto}
+    .fin i::before{display:block}
+    .fin i :global(svg){width:29px;height:29px}
+  }
+  @media(min-width:680px) and (max-width:825px){
+    .passes{gap:8px}
+    strong{font-size:15px}
+  }
+  @media(min-width:1166px){
+    .passes{gap:13px}
+    a{--tab:32px}
+    img{width:28%;margin-inline:2.1%}
+    span{font-size:12px}
+    strong{font-size:16px}
+    i :global(svg){width:23px;height:23px}
+  }
+  @media(min-width:680px) and (max-width:1030px), (max-width:378px){
+    a:not(.fin) img{left:-6%;position:relative;width:56%}
+    i{top:7px;right:6px;width:20px;height:20px}
+    i :global(svg){width:20px;height:20px}
+  }
+  @media(min-width:680px) and (max-width:1030px){
+    a.fin img{left:-6%;position:relative;width:56%}
+  }
+  @media(max-width:320px){
+    .fin strong{font-size:16px}
+    .fin img{width:33%}
   }
   @media(max-width:355px){
     img{transform:translateX(-4px)}
