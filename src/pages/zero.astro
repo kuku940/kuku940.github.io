@@ -14,6 +14,7 @@ const canonical=new URL('/zero/',Astro.site);
   <meta name="theme-color" content="#040811"/>
   <meta name="referrer" content="no-referrer"/>
   <meta property="og:title" content="不卜 · 宇宙的第零秒"/>
+  <meta property="og:image" content={new URL('/orbits/zero.webp',Astro.site)}/>
   <meta property="og:url" content={canonical}/>
   <link rel="canonical" href={canonical}/>
   <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
@@ -57,7 +58,7 @@ const canonical=new URL('/zero/',Astro.site);
   </main>
   <dialog id="terminal" aria-labelledby="station-title">
     <button class="close" aria-label="关闭空间站"><X/></button>
-    <small>不卜　✦　中转航站</small><h2 id="station-title">不卜空间站</h2>
+    <small id="station">不卜　✦　中转航站</small><h2 id="station-title">不卜空间站</h2>
     <div class="links">
       <button id="restart">重看开场</button><button id="river">停在鲸群</button><button id="origin">从第零秒画起</button>
       <button id="to-chart">直达星图</button><button id="to-post">送一颗星</button><button id="recall" hidden>上次的星图</button>

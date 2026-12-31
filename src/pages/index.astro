@@ -12,6 +12,7 @@ import {destination} from '../kinds.mjs';
 import {catalogCover} from '../components/posters';
 import {smallCover,smallScreen} from '../assets/home-cover';
 import Haven from '../haven/Haven.astro';
+import Gateway from '../zero/Gateway.astro';
 import Passes from '../components/Passes.astro';
 import {stops} from '../haven/world.mjs';
 import Portal from '../play/Portal.astro';
@@ -23,6 +24,7 @@ const small=await smallCover();
   <Banner title="不卜" home/>
   <div class="wrap latest" id="latest">
     <Weather/>
+    <Gateway/>
     <section aria-labelledby="today">
       <div class="section">
         <h2 id="today"><Gamepad2 size={28} fill="var(--pop)"/>今天玩点什么</h2>

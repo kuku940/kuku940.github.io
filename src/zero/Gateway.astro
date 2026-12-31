@@ -1,0 +1,30 @@
+---
+import {ArrowUpRight} from '@lucide/astro';
+---
+<a id="first-light" href="/zero/" aria-label="宇宙的第零秒，逆拨星环，画出你的第一条航线">
+  <img src="/orbits/zero.webp" width="1000" height="563" fetchpriority="low" alt=""/>
+  <span>
+    <strong>宇宙的第零秒</strong>
+    <small>逆拨星环，画出你的第一条航线</small>
+  </span>
+  <b>启程 <ArrowUpRight size={17}/></b>
+</a>
+<style>
+  #first-light{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;border-radius:20px;background:#070e1b;color:#ffedc7;padding:0 clamp(18px,3vw,36px);height:100px;margin:0 0 22px;box-shadow:0 6px 19px #18124512;text-decoration:none}
+  img{position:absolute;inset:0 0 0 auto;width:70%;height:100%;object-fit:cover;object-position:center 63%;z-index:-2;transition:transform .6s}
+  #first-light:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#091226 0%,#070e1b 29%,transparent 54%,transparent 74%,#060f1c96)}
+  span{display:grid;gap:5px;text-shadow:0 1px 5px #000}
+  strong{font:600 clamp(20px,2.2vw,28px)/1.38 "Songti SC",serif;letter-spacing:.14em}
+  small{color:#eed9b5;font-size:13px;letter-spacing:.13em}
+  b{display:flex;align-items:center;gap:4px;margin-left:auto;padding:8px 17px;border-radius:28px;background:#ffdfa4;color:#362023;font-size:14px}
+  @media(hover:hover) and (prefers-reduced-motion:no-preference){#first-light:hover img{transform:scale(1.052)}}
+  @media(max-width:680px){
+    #first-light{border-radius:16px;padding-inline:16px;height:91px;margin-bottom:17px}
+    img{width:79%}
+    #first-light:before{background:linear-gradient(90deg,#070e1b 18%,#070e1bde 41%,transparent 69%)}
+    strong{font-size:18px;letter-spacing:.04em}
+    small{font-size:11px;max-width:117px;letter-spacing:.07em}
+    b{padding:8px;font-size:0;gap:0;align-self:flex-end;margin-bottom:12px}
+  }
+  @media(max-width:355px){#first-light{padding-inline:12px}b{display:none}strong{font-size:16px}}
+</style>
