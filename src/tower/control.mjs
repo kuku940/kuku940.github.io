@@ -26,6 +26,10 @@ export function controller(){
     return watch.read(now,tick);
   }
   function cancel(){pointer=null;wheel.cancel()}
+  function lost(id){
+    if(id!==pointer)return false;
+    cancel();return true;
+  }
   function live(){cancel();watch.live()}
   function play(now,tick){cancel();watch.rehearse(now,tick)}
   function down(id,x,y,radius,now,tick){
@@ -59,5 +63,5 @@ export function controller(){
     cancel();watch.visit(to,now);
     return 'turn';
   }
-  return {read,cancel,live,play,down,move,up,key};
+  return {read,cancel,lost,live,play,down,move,up,key};
 }

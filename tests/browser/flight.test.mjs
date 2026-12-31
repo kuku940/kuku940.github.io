@@ -4822,3 +4822,108 @@ test('reader: the outline matches breakpoints before external modules arrive and
   await plain.goto(url+'2026/12/12/relaunch/');
   assert.ok(await plain.locator('.reader aside details a').first().isVisible());
 });
+
+async function openClock(t,opts={}){
+  const p=await open(t,{hasTouch:true,timezoneId:'America/New_York',viewport:{width:390,height:844},reducedMotion:'reduce',...opts});
+  await p.clock.install({time:new Date('2026-12-31T01:24:00Z')});
+  await p.clock.pauseAt(new Date('2026-12-31T01:24:15Z'));
+  await p.goto(url+'clock/');
+  await p.locator('#clock-face').waitFor();
+  return p;
+}
+
+test('clock: real touch, keyboard and pointer capture agree on the tower, with no media or poster preload',async t=>{
+  const p=await openClock(t);
+  const digital=()=>p.innerText('#digital');
+  assert.equal(await digital(),'09:24:15');
+  assert.match(await p.innerText('#caption'),/北京时间/);
+  assert.equal(await p.locator('#pause').getAttribute('aria-label'),'开启动效');
+  assert.deepEqual(await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/orbits/')).map(r=>r.name)),[]);
+  const box=await p.locator('#clock-face').boundingBox();
+  const x=box.x+box.width/2,y=box.y+box.height/2,r=box.width*.39;
+  await p.touchscreen.tap(x,y);
+  assert.match(await p.textContent('#status'),/铜铃/);
+  await p.touchscreen.tap(x+r,y);
+  assert.equal(await digital(),'03:00:00');
+  await p.mouse.move(x,y-r);await p.mouse.down();
+  await p.mouse.move(x+r,y,{steps:7});await p.mouse.up();
+  assert.equal(await digital(),'06:00:00');
+  await p.keyboard.press('ArrowLeft');
+  assert.equal(await digital(),'05:55:00');
+  await p.keyboard.press('End');
+  assert.equal(await digital(),'23:59:00');
+  await p.clock.runFor(2493);
+  assert.equal(await digital(),'23:59:00');
+  await p.keyboard.press('Escape');
+  assert.equal(await digital(),'09:24:17');
+  await p.keyboard.press('p');
+  assert.equal(await p.getAttribute('#pause','aria-label'),'暂停动效');
+});
+
+test('clock: dropping one of two fingers cannot cancel the first and cancelling restores live time',async t=>{
+  const p=await openClock(t);
+  const input=await p.context().newCDPSession(p);
+  const send=(type,...touchPoints)=>input.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const a={x:195,y:328,id:11},b={x:289,y:422,id:11},d={x:188,y:368,id:12};
+  await send('touchStart',a);await send('touchMove',b);
+  await send('touchStart',b,d);await send('touchEnd',d);
+  await send('touchMove',{x:195,y:516,id:11});await send('touchEnd');
+  await p.clock.runFor(60);
+  assert.equal(await p.innerText('#digital'),'15:24:00');
+  await p.keyboard.press('Escape');
+  await send('touchStart',a);await send('touchMove',b);await send('touchCancel');
+  await p.clock.runFor(60);
+  assert.equal(await p.innerText('#digital'),'09:24:15');
+});
+
+test('clock: rehearsal finishes, replays, and never changes the system clock',async t=>{
+  const p=await openClock(t);
+  await p.locator('#rehearse').dispatchEvent('click');
+  assert.match(await p.innerText('#caption'),/彩排/);
+  assert.equal(await p.innerText('#digital'),'23:59:50');
+  await p.clock.runFor(10042);
+  assert.equal(await p.innerText('#digital'),'00:00:00');
+  assert.match(await p.innerText('#hint'),/2027/);
+  await p.clock.runFor(16020);
+  assert.equal(await p.innerText('#digital'),'00:00:16');
+  await p.clock.runFor(4500);
+  assert.equal(await p.innerText('#digital'),'00:00:16');
+  await p.locator('#rehearse').dispatchEvent('click');
+  assert.equal(await p.innerText('#digital'),'23:59:50');
+  await p.locator('#now').dispatchEvent('click');
+  assert.equal(await p.innerText('#digital'),'09:24:45');
+});
+
+test('clock: live midnight catches up when visibility returns, then the clock is usable again',async t=>{
+  const p=await openClock(t);
+  const visible=hidden=>p.evaluate(hidden=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:hidden});
+    document.dispatchEvent(new Event('visibilitychange'));
+  },hidden);
+  await visible(true);
+  await p.clock.setSystemTime(new Date('2026-12-31T15:59:59Z'));
+  await p.clock.runFor(150);
+  assert.equal(await p.innerText('#digital'),'09:24:15');
+  await visible(false);
+  assert.equal(await p.innerText('#digital'),'23:59:59');
+  await p.clock.runFor(1060);
+  assert.match(await p.innerText('#hint'),/2027/);
+  assert.ok(await p.isHidden('#rehearse'));
+  await p.clock.runFor(16055);
+  assert.ok(await p.isVisible('#rehearse'));
+  await p.locator('#clock-face').focus();
+  await p.keyboard.press('Home');
+  assert.match(await p.innerText('#caption'),/预览/);
+});
+
+test('clock: static art and home remain available when scripting or Canvas is unavailable',async t=>{
+  for(const js of [false,true]){
+    const p=await open(t,{javaScriptEnabled:js,viewport:{width:320,height:568}});
+    if(js)await p.addInitScript(()=>HTMLCanvasElement.prototype.getContext=()=>null);
+    await p.goto(url+'clock/');
+    assert.ok(await p.isVisible(js?'#rest':'main noscript'));
+    assert.ok(await p.isVisible('header a[href="/"]'));
+    assert.ok(await p.isHidden('#actions'));
+    assert.match(await p.locator('main').evaluate(el=>getComputedStyle(el).backgroundImage),/clock-tall/);
+  }
+});

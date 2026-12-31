@@ -145,9 +145,14 @@ face.addEventListener('pointermove',e=>{
 });
 face.addEventListener('pointerup',e=>{
   const {x,y}=point(e);
-  apply(clock.up(e.pointerId,x,y));
+  const action=clock.up(e.pointerId,x,y);
+  if(action==='none')refresh();else apply(action);
 });
-face.addEventListener('lostpointercapture',()=>{clock.cancel();refresh()});
+function release(e:PointerEvent){
+  if(clock.lost(e.pointerId))refresh();
+}
+face.addEventListener('lostpointercapture',release);
+face.addEventListener('pointercancel',release);
 face.addEventListener('keydown',e=>{
   const action=clock.key(e.key,Date.now(),performance.now());
   if(action!=='none'){e.preventDefault();apply(action)}
