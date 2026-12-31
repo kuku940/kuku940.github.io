@@ -1,0 +1,115 @@
+---
+import {ArrowLeft,ArrowRight,ChevronRight,Copy,Gift,House,Menu,Pause,Play,RotateCcw,Sparkle,Star,X} from '@lucide/astro';
+import {stations} from '../zero/route.mjs';
+import {lights} from '../zero/lumen';
+import '../zero/zero.css';
+const canonical=new URL('/zero/',Astro.site);
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="description" content="在黑洞边缘拨动星环，跟随鲸群回到宇宙的第零秒。用第一笔画出自己的星系，把一颗星送给朋友。"/>
+  <meta name="theme-color" content="#040811"/>
+  <meta name="referrer" content="no-referrer"/>
+  <meta property="og:title" content="不卜 · 宇宙的第零秒"/>
+  <meta property="og:url" content={canonical}/>
+  <link rel="canonical" href={canonical}/>
+  <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
+  <title>宇宙的第零秒 | 不卜</title>
+</head>
+<body>
+  <main id="zero" aria-label="宇宙的第零秒">
+    <canvas id="cosmos" aria-hidden="true"></canvas>
+    <canvas id="ink" aria-hidden="true"></canvas>
+    <div id="dial" role="slider" tabindex="0" aria-label="时间星环，逆时针或向右键倒流，顺时针或向左键回看" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <header>
+      <a class="brand" href="/" aria-label="不卜首页"><b>不卜<sup>✦</sup></b><small>宇宙游乐园</small></a>
+      <h1>宇宙的第零秒</h1>
+      <nav>
+        <button id="skip" hidden>跳过序幕 <ChevronRight size={15}/></button>
+        <button id="menu" aria-label="空间站与快捷导航" aria-haspopup="dialog" hidden><Menu size={24}/></button>
+      </nav>
+    </header>
+    <div id="gifted" hidden><small>有人留给你的第一束光</small><span dir="auto"></span></div>
+    <nav id="ports" hidden aria-label="手绘星图">
+      {stations.map((stop,i)=><a href={stop.path} data-stop={i} aria-label={stop.name}>
+        <span>{stop.name}<i>✦</i></span>
+      </a>)}
+    </nav>
+    <footer hidden>
+      <div class="row" id="controls">
+        <button id="back" hidden><RotateCcw size={15}/><span>回看</span></button>
+        <button id="go"><Play class="play" size={15} fill="currentColor"/><Pause class="pause" size={15} fill="currentColor"/><span>自动倒流</span></button>
+        <button id="board" hidden>选一只鲸</button>
+        <button id="restore" hidden>恢复上一笔</button>
+        <button id="brush" hidden><Sparkle size={15}/>替我画一笔</button>
+        <button id="again" hidden><RotateCcw size={15}/>重画</button>
+        <button id="leg" hidden><span>下一段</span><ArrowRight size={16}/></button>
+        <button id="send" hidden><Gift size={16}/>送星光</button>
+      </div>
+      <p id="prompt" role="status"></p>
+    </footer>
+    <div id="notice" role="status"></div>
+    <div id="loading">正在聚起最后一束光</div>
+    <noscript><p>开启 JavaScript 即可拨动星环。也可以直接前往 <a href="/lake/">星湖</a> · <a href="/tour/">星光环线</a> · <a href="/">首页</a></p></noscript>
+  </main>
+  <dialog id="terminal" aria-labelledby="station-title">
+    <button class="close" aria-label="关闭空间站"><X/></button>
+    <small>不卜　✦　中转航站</small><h2 id="station-title">不卜空间站</h2>
+    <div class="links">
+      <button id="restart">重看开场</button><button id="river">停在鲸群</button><button id="origin">从第零秒画起</button>
+      <button id="to-chart">直达星图</button><button id="to-post">送一颗星</button><button id="recall" hidden>上次的星图</button>
+      <button id="keep" hidden>保存在本机</button><button id="forget" hidden>清除本机存图</button>
+    </div>
+    <small>八站航线</small>
+    <nav class="routes">{stations.map((stop,i)=><a href={stop.path} data-index={i}>
+      <b>{stop.name}</b><span>{stop.hint}</span></a>)}</nav>
+    <nav class="links">
+      <a href="/tour/">星光环线</a><a href="/clock/">星光钟楼</a><a href="/reef/">星海水族馆</a>
+      <a href="/album/">游园相册</a><a href="/games/">游乐场</a><a href="/map/">游园地图</a>
+      <a href="/"><House size={15}/>首页</a>
+    </nav>
+    <p id="storage-note">仅在你选择保存后，把这一刻的笔迹与到站记录留在此浏览器。</p>
+  </dialog>
+  <dialog id="school" aria-labelledby="shoal-title">
+    <button class="close" aria-label="关闭鲸群"><X/></button>
+    <small>深空旅伴</small><h2 id="shoal-title">选一只鲸，看看它的星系</h2>
+    <nav class="routes"></nav>
+  </dialog>
+  <dialog id="cabin" aria-labelledby="whale-name">
+    <button class="close" aria-label="离开鲸背"><X/></button>
+    <small id="signal"></small><h2 id="whale-name"></h2>
+    <canvas id="heart" width="960" height="460" aria-label="鲸体内的星系"></canvas>
+    <p id="whisper"></p>
+    <label>转动星系<input id="orbit" type="range" min="0" max="360" value="0"/></label>
+    <div class="row"><button id="disembark"><ArrowLeft size={16}/>返回鲸群</button><a id="ride" href="/lake/"></a></div>
+  </dialog>
+  <dialog id="post" aria-labelledby="post-title">
+    <button class="close" aria-label="关闭赠星"><X/></button>
+    <small>不卜　✦　星光信笺</small><h2 id="post-title">把第一束光送给朋友</h2>
+    <form id="letter">
+      <fieldset><legend>选一颗星</legend>
+        {lights.map((star,i)=><label style={'--star:'+star.aura}><input type="radio" name="tint" value={i} checked={i===0}/><Star size={20} fill="currentColor"/>{star.name}</label>)}
+      </fieldset>
+      <label for="line">给对方留一句话</label>
+      <textarea id="line" rows="2" placeholder="愿你抬头时，总能看见自己的星。" required></textarea>
+      <p id="limit" role="status">最多 60 个字符</p>
+      <button class="gold">预览开场 <ArrowRight size={15}/></button>
+    </form>
+    <section id="preview" hidden>
+      <canvas id="stamp" width="960" height="420"></canvas>
+      <p id="words" dir="auto"></p>
+      <div class="row"><button id="edit">再改改</button><button id="make" class="gold">生成链接</button></div>
+      <div id="share" hidden>
+        <input id="url" aria-label="赠星链接" readonly/>
+        <button id="copy"><Copy size={16}/>复制链接</button>
+      </div>
+      <p id="delivery" role="status"></p>
+    </section>
+    <p class="fine">星色与留言会写进链接，任何拿到链接的人都能看到。请勿填写私密信息。不会自动发送。</p>
+  </dialog>
+  <script>import '../zero/play';</script>
+</body>
+</html>
