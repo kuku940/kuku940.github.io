@@ -284,3 +284,17 @@ test('reef: reject over-budget or malformed brush commands before painting',()=>
     assert.equal(validDesign({...work,strokes:[{...line,...patch}]}),false);
   }
 });
+
+import {patterns,example} from '../src/reef/patterns.mjs';
+test('reef: every sample fits the same drawing tools and leaves room to paint',()=>{
+  const names=new Set();
+  for(const i of patterns.keys()){
+    const fish=example(i);
+    assert.ok(validDesign(fish));assert.ok(cost(fish)<quota.points/4);
+    assert.ok(fish.strokes.length<=quota.strokes/2);
+    names.add(fish.name);
+    fish.strokes[0].points[0]=-1;
+    assert.ok(validDesign(example(i)));
+  }
+  assert.equal(names.size,6);
+});
