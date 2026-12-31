@@ -1,0 +1,39 @@
+---
+import {ArrowLeft,Map,LockKeyhole} from '@lucide/astro';
+import Guide from '../album/Guide.astro';
+import '../album/book.css';
+const canonical=new URL('/album/',Astro.site);
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+    <meta name="theme-color" content="#101937"/>
+    <meta name="description" content="在不卜宇宙游乐园收集旅行照片。看钟楼烟花、星湖极光，和云鲸一起飞，把喜欢的一刻留在这本浏览器里的相册。"/>
+    <meta property="og:title" content="游园相册 · 不卜"/>
+    <meta property="og:image" content={new URL('/orbits/voyage.jpg',Astro.site)}/>
+    <meta property="og:url" content={canonical}/>
+    <title>游园相册 | 不卜</title>
+    <link rel="icon" href="/favicon.svg?cat" type="image/svg+xml"/>
+    <link rel="canonical" href={canonical}/>
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label="回首页"><ArrowLeft size={19}/><span>首页</span></a>
+      <h1>游园相册</h1>
+      <a href="/map/" aria-label="游乐园地图"><Map size={19}/><span>地图</span></a>
+    </header>
+    <main>
+      <div class="binding">
+        <div class="rings" aria-hidden="true">{Array.from({length:6},()=><i></i>)}</div>
+        <Guide/>
+      </div>
+      <footer>
+        <LockKeyhole size={15}/>
+        <span>照片仅存此浏览器。清除数据前请先下载原图。</span>
+      </footer>
+      <noscript>开启 JavaScript 就能保存和查看照片。</noscript>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="364" viewBox="0 0 396 364" fill="#ffedb6">
+ <defs>
+   <path id="spark" d="M0 -9 Q1 -1 6 0Q1 1 0 9Q-1 1 -6 0Q-1 -1 0 -9"/>
+   <g id="sky">
+     <circle cx="23" cy="46" r=".9"/><circle cx="49" cy="7" r=".8"/><circle cx="51" cy="61" r="1.2"/>
+     <circle cx="105" cy="102" r=".7"/><circle cx="115" cy="36" r=".76"/><circle cx="142" cy="82" r="1.4"/>
+     <circle cx="177" cy="91" r="1"/><circle cx="39" cy="111" r=".7"/><circle cx="119" cy="97" r=".55"/>
+     <circle cx="6" cy="122" r="1.1"/><circle cx="80" cy="41" r=".5"/><circle cx="74" cy="131" r=".7"/>
+   </g>
+ </defs>
+ <use href="#sky" opacity=".64"/><use href="#sky" transform="translate(183 30)" opacity=".5"/>
+ <use href="#sky" transform="translate(360 287) rotate(164)" opacity=".73"/>
+ <use href="#sky" transform="translate(32 170) rotate(-7)" opacity=".4"/>
+ <use href="#sky" transform="translate(150 350) rotate(216)" opacity=".8"/>
+ <use href="#sky" transform="translate(385 320) rotate(178)" opacity=".46"/>
+ <use href="#spark" transform="translate(174 27) scale(.59)"/>
+ <use href="#spark" transform="translate(50 182)"/>
+ <use href="#spark" transform="translate(328 207) scale(.74)" fill="#affbf7"/>
+ <use href="#spark" transform="translate(209 313) scale(.42)"/>
+</svg>
