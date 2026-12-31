@@ -1,5 +1,5 @@
 ---
-import {ArrowLeft,ArrowRight,ChevronLeft,ChevronRight,House,LayoutGrid,Map,Pause,Play,Sparkle,TrainFront,X} from '@lucide/astro';
+import {ArrowLeft,ArrowRight,ChevronLeft,ChevronRight,House,LayoutGrid,Map,Pause,Play,Rotate3D,Sparkle,TrainFront,X} from '@lucide/astro';
 import {stops} from '../tour/stops.mjs';
 import '../tour/tour.css';
 const canonical=new URL('/tour/',Astro.site);
@@ -45,7 +45,8 @@ const canonical=new URL('/tour/',Astro.site);
           </a>)}
         </nav>
         <div id="orbit" tabindex="0" aria-label="拖动或按左右键转动视角" role="slider"
-          aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" hidden></div>
+          aria-describedby="spin-hint" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" hidden></div>
+        <div id="spin-hint"><Rotate3D size={17}/>左右拖动看背面</div>
       </div>
       <footer hidden>
         <section id="start">

@@ -73,8 +73,10 @@ export function viewport(canvas:HTMLCanvasElement,clock:ReturnType<typeof journe
     if(failed)return;
     const w=frame.clientWidth,h=frame.clientHeight;
     if(!w||!h||map&&map.view.w===w&&map.view.h===h&&ratio===devicePixelRatio)return;
+    const sizeOnly=map&&w===map.view.w&&Math.abs(h-map.view.h)<30;
     map=layout(w,h);ratio=devicePixelRatio||1;size();place(map);
-    refresh();
+    if(sizeOnly&&start){cancel();tick(performance.now())}
+    else refresh();
   }
   const observer=new ResizeObserver(resize);
   canvas.addEventListener('webglcontextlost',unavailable,{once:true});

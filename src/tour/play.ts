@@ -125,6 +125,7 @@ function mount(){
   orbit.addEventListener('keydown',e=>{
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();e.stopPropagation();
+      root.setAttribute('data-turned','');
       clock.turn(clock.heading+(e.key==='ArrowRight'?.21:-.21));angle();stage.refresh();
     }
   });
@@ -147,6 +148,7 @@ function mount(){
   };
   orbit.onpointermove=e=>{
     if(grip?.id!==e.pointerId)return;
+    if(Math.abs(e.clientX-grip.x)>5)root.setAttribute('data-turned','');
     clock.turn(grip.angle-(e.clientX-grip.x)*5/Math.min(860,orbit.clientWidth));
     angle();stage.refresh();
   };
